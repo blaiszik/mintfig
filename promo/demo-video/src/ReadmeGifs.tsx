@@ -20,7 +20,7 @@ import agentAssets from "./agent_assets.json";
 export const README_W = 1280;
 export const README_H = 720;
 export const README_FPS = 15;
-export const OPENER_DURATION = 330; // 22.0 s
+export const OPENER_DURATION = 405; // 27.0 s (5 beats: Text -> Chips -> Table -> Figure -> Matrix)
 export const CHECK_DURATION = 330; // 22.0 s
 
 const C = {
@@ -55,20 +55,22 @@ const within = (f: number, [a, b]: readonly [number, number]) => f >= a && f < b
 
 // ============================================================================
 // 1. README OPENER: Wall of text -> mintchip (immediate chips + table) ->
-//    mintchip table highlight -> mintfig interactive figure (hover + cite)
+//    mintchip table highlight -> 2-panel mintfig interactive figure (hover + cite)
+//    -> color-aligned --matrix dark obsidian terminal view
 // ============================================================================
 
 const OS = {
-  wall: [0, 70],
-  chips: [70, 152],
-  table: [152, 218],
-  figure: [218, 330],
+  wall: [0, 62],
+  chips: [62, 138],
+  table: [138, 198],
+  figure: [198, 306],
+  matrix: [306, 405],
 } as const;
 
-const POP_AT = 103;
-const POP_END = 146;
-const HOVER_AT = 264;
-const CLICK_AT = 280;
+const POP_AT = 92;
+const POP_END = 132;
+const HOVER_AT = 244;
+const CLICK_AT = 260;
 
 // Chat window at native 1:1 CSS pixels inside 1280x720 (inner column = 722 px >= 700 px -> .mf-v2)
 const WIN = { x: 454, y: 22, w: 794, h: 676, bar: 36, input: 56, pad: 36 };
@@ -167,20 +169,20 @@ const relPos = (el: Element, root: HTMLElement): Pt => {
 
 function openerCursorAt(frame: number, pts: { chip?: Pt; mark?: Pt }) {
   const press = (at: number) => interpolate(frame, [at - 2, at, at + 3], [0, 1, 0], clamp);
-  if (pts.chip && within(frame, [82, 148])) {
+  if (pts.chip && within(frame, [74, 134])) {
     const tx = pts.chip.x + pts.chip.w * 0.65;
     const ty = pts.chip.y + pts.chip.h * 0.55;
-    const p = ramp(frame, 83, POP_AT - 2);
+    const p = ramp(frame, 75, POP_AT - 2);
     return {
       x: interpolate(p, [0, 1], [tx + 140, tx]),
       y: interpolate(p, [0, 1], [ty + 96, ty]),
       press: press(POP_AT - 1),
     };
   }
-  if (pts.mark && within(frame, [246, 330])) {
+  if (pts.mark && within(frame, [226, OS.matrix[0] - 2])) {
     const tx = pts.mark.x + pts.mark.w / 2;
     const ty = pts.mark.y + pts.mark.h / 2;
-    const p = ramp(frame, 247, HOVER_AT);
+    const p = ramp(frame, 227, HOVER_AT);
     return {
       x: interpolate(p, [0, 1], [tx + 170, tx]),
       y: interpolate(p, [0, 1], [ty + 110, ty]),
@@ -191,12 +193,12 @@ function openerCursorAt(frame: number, pts: { chip?: Pt; mark?: Pt }) {
 }
 
 function openerInputText(frame: number) {
-  const q = "Can I see the loss curves?";
-  if (frame >= 184 && frame < 224) {
-    const n = Math.floor(interpolate(frame, [184, 210], [0, q.length], clamp));
+  const q = "Show the full ablation figure";
+  if (frame >= 166 && frame < 204) {
+    const n = Math.floor(interpolate(frame, [166, 192], [0, q.length], clamp));
     return { text: q.slice(0, n), active: true, cite: "" };
   }
-  if (frame >= CLICK_AT + 4) {
+  if (frame >= CLICK_AT + 4 && frame < OS.matrix[0]) {
     const follow = " does it hold at 10 seeds?";
     const n = Math.floor(interpolate(frame, [CLICK_AT + 8, CLICK_AT + 26], [0, follow.length], clamp));
     return { text: follow.slice(0, n) || "\u200b", active: true, cite: agentAssets.figure.cite };
@@ -243,11 +245,20 @@ const OPENER_CAPTIONS: {
   {
     id: 3,
     at: OS.figure,
-    eyebrow: "mintfig · Figure",
+    eyebrow: "mintfig · prism",
     accent: C.mint,
-    title: "A figure that states the result.",
-    body: "Sized for chat, claims checked against the data. Hover to inspect, click to cite back.",
+    title: "Multi-panel briefing, fact-checked.",
+    body: "95% CIs, shaded ±1 s.d. loss curves, and entity colors. Hover to inspect, click to cite.",
     pill: "4 Figure",
+  },
+  {
+    id: 4,
+    at: OS.matrix,
+    eyebrow: "mintfig · --matrix",
+    accent: C.blue,
+    title: "Same figure over SSH & terminals.",
+    body: "2×4 dot-matrix curves with shaded 24-bit CI ribbons — color-aligned, zero image viewer needed.",
+    pill: "5 Matrix",
   },
 ];
 
@@ -348,7 +359,7 @@ const OpenerSidebar: React.FC<{ frame: number }> = ({ frame }) => {
       </div>
 
       {/* Step pills */}
-      <div style={{ display: "flex", gap: 8, flexWrap: "nowrap" }}>
+      <div style={{ display: "flex", gap: 6, flexWrap: "nowrap" }}>
         {OPENER_CAPTIONS.map((step) => {
           const isCur = step.id === active.id;
           const done = step.id < active.id;
@@ -359,13 +370,13 @@ const OpenerSidebar: React.FC<{ frame: number }> = ({ frame }) => {
             <div
               key={step.id}
               style={{
-                padding: "5px 10px",
+                padding: "5px 8px",
                 borderRadius: 8,
                 border: `1.5px solid ${borderColor}`,
                 background: bgColor,
                 color: txtColor,
                 fontFamily: MONO,
-                fontSize: 12.5,
+                fontSize: 11.5,
                 fontWeight: isCur ? 700 : 500,
                 whiteSpace: "nowrap",
               }}
@@ -443,11 +454,14 @@ const OpenerChatWindow: React.FC<{ frame: number }> = ({ frame }) => {
   }, [frame]);
 
   // Smooth crossfade from wall of text to the COMPLETE upgraded reply (both chips + table immediately!)
-  const wallOut = 1 - ramp(frame, 68, 74);
-  const upgradedIn = ramp(frame, 68, 74);
+  const wallOut = 1 - ramp(frame, OS.chips[0] - 2, OS.chips[0] + 4);
+  const upgradedIn = ramp(frame, OS.chips[0] - 2, OS.chips[0] + 4);
 
   // Smooth highlight around the ALREADY-VISIBLE table during the table beat (no flashing/popping!)
   const tableHi = ramp(frame, OS.table[0], OS.table[0] + 9) * (1 - ramp(frame, OS.table[1] - 6, OS.table[1]));
+
+  // Smooth fade-out of the light chat window as Beat 5 (--matrix terminal) enters
+  const chatOut = 1 - ramp(frame, OS.matrix[0] - 2, OS.matrix[0] + 8);
 
   // Scroll smoothly to the second exchange (mintfig interactive figure)
   const scroll =
@@ -502,6 +516,7 @@ const OpenerChatWindow: React.FC<{ frame: number }> = ({ frame }) => {
         color: C.pageInk,
         fontFamily: UI,
         boxSizing: "border-box",
+        opacity: chatOut,
       }}
     >
       <style>
@@ -593,7 +608,7 @@ const OpenerChatWindow: React.FC<{ frame: number }> = ({ frame }) => {
             {who}
             <div style={{ position: "relative" }}>
               {/* Before: wall of text */}
-              {frame < 76 && (
+              {frame < OS.chips[0] + 6 && (
                 <div style={{ position: "absolute", inset: 0, opacity: wallOut }}>
                   <WallText frame={frame} />
                 </div>
@@ -665,7 +680,7 @@ const OpenerChatWindow: React.FC<{ frame: number }> = ({ frame }) => {
                 color: C.pageInk,
               }}
             >
-              Can I see the loss curves?
+              Show the full ablation figure
             </div>
           </div>
 
@@ -681,7 +696,7 @@ const OpenerChatWindow: React.FC<{ frame: number }> = ({ frame }) => {
           >
             {who}
             <p style={{ margin: "0 0 8px", fontSize: 15.5, lineHeight: 1.5, color: C.pageInk }}>
-              Here is validation loss for all four variants:
+              Here is the 2-panel ablation briefing (95% CIs + ±1 s.d. loss curves):
             </p>
             <div ref={fig}>
               <Html html={agentAssets.figure.fragment} />
@@ -772,12 +787,158 @@ const OpenerChatWindow: React.FC<{ frame: number }> = ({ frame }) => {
   );
 };
 
+const OpenerMatrixPane: React.FC<{ frame: number }> = ({ frame }) => {
+  if (frame < OS.matrix[0] - 4) return null;
+  const inP = ramp(frame, OS.matrix[0] - 2, OS.matrix[0] + 10);
+  const cmd = "mintfig show ablation.png --matrix --style obsidian --width 108";
+  const typedLen = Math.floor(interpolate(frame, [OS.matrix[0] + 4, OS.matrix[0] + 28], [0, cmd.length], clamp));
+  const termIn = ramp(frame, OS.matrix[0] + 22, OS.matrix[0] + 34);
+  const badgesIn = ramp(frame, OS.matrix[0] + 36, OS.matrix[0] + 46);
+
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: WIN.x,
+        top: WIN.y,
+        width: WIN.w,
+        height: WIN.h,
+        borderRadius: 14,
+        background: "#0B1210",
+        border: "1.5px solid #233830",
+        padding: "20px 22px 18px",
+        boxSizing: "border-box",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "space-between",
+        opacity: inP,
+        transform: `translateY(${(1 - inP) * 14}px)`,
+        fontFamily: SANS,
+      }}
+    >
+      {/* Top command prompt strip */}
+      <div>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            marginBottom: 10,
+          }}
+        >
+          <span
+            style={{
+              fontFamily: MONO,
+              fontSize: 12.5,
+              fontWeight: 700,
+              letterSpacing: 1.1,
+              textTransform: "uppercase",
+              color: C.mint,
+            }}
+          >
+            SAME SPEC · 1:1 COLOR-ALIGNED TERMINAL RENDER
+          </span>
+          <span
+            style={{
+              fontFamily: MONO,
+              fontSize: 12,
+              color: "#94ACA3",
+              padding: "3px 10px",
+              borderRadius: 999,
+              background: "#13211C",
+              border: "1px solid #263E35",
+            }}
+          >
+            style=&quot;obsidian&quot; · --matrix
+          </span>
+        </div>
+
+        <div
+          style={{
+            background: "#0F1715",
+            border: "1.5px solid #274037",
+            borderRadius: 10,
+            padding: "10px 14px",
+            fontFamily: MONO,
+            fontSize: 14,
+            color: "#E8F1EE",
+            whiteSpace: "nowrap",
+            overflow: "hidden",
+          }}
+        >
+          <span style={{ color: "#38E0AC", fontWeight: 700 }}>$ </span>
+          <span>{cmd.slice(0, typedLen)}</span>
+          {typedLen < cmd.length && (
+            <span style={{ color: "#38E0AC", opacity: Math.floor(frame / 4) % 2 ? 0 : 1 }}>▍</span>
+          )}
+        </div>
+      </div>
+
+      {/* Main 2-panel 2x4 dot-matrix terminal render */}
+      <div
+        style={{
+          flex: 1,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          margin: "12px 0",
+          opacity: termIn,
+          transform: `translateY(${(1 - termIn) * 10}px)`,
+        }}
+      >
+        <Img
+          src={staticFile("ablation_matrix.png")}
+          style={{
+            width: "100%",
+            maxHeight: 480,
+            objectFit: "contain",
+            borderRadius: 10,
+          }}
+        />
+      </div>
+
+      {/* Bottom feature pills */}
+      <div
+        style={{
+          display: "flex",
+          gap: 10,
+          justifyContent: "space-between",
+          opacity: badgesIn,
+        }}
+      >
+        {[
+          { k: "2×4 Dot-Matrix", v: "8× higher res than ASCII" },
+          { k: "24-bit CI Ribbons", v: "True-color translucent bands" },
+          { k: "Zero Viewer Needed", v: "SSH · tmux · text agents" },
+        ].map((item) => (
+          <div
+            key={item.k}
+            style={{
+              flex: 1,
+              padding: "9px 12px",
+              borderRadius: 9,
+              background: "#111C18",
+              border: "1px solid #233830",
+            }}
+          >
+            <div style={{ fontFamily: MONO, fontSize: 12.5, fontWeight: 700, color: "#38E0AC" }}>
+              {item.k}
+            </div>
+            <div style={{ fontSize: 12.5, color: "#94ACA3", marginTop: 2 }}>{item.v}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
 export const ReadmeOpener: React.FC = () => {
   const frame = useCurrentFrame();
   return (
     <AbsoluteFill style={{ background: C.bg }}>
       <OpenerSidebar frame={frame} />
       <OpenerChatWindow frame={frame} />
+      <OpenerMatrixPane frame={frame} />
     </AbsoluteFill>
   );
 };

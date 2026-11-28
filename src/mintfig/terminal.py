@@ -2278,12 +2278,12 @@ def _render_trend_braille(
     spare = [c for c in palette if c not in own.values()]
     series_hex: dict[str, str] = {}
     for nm in series_map:
-        if nm in own:
-            series_hex[nm] = own[nm]
-        elif base_name is not None and nm == base_name:
+        if base_name is not None and nm == base_name:
             series_hex[nm] = ink_hex
-        elif hl_set:
+        elif hl_set and nm not in hl_set:
             series_hex[nm] = context_hex
+        elif nm in own:
+            series_hex[nm] = own[nm]
         else:
             series_hex[nm] = spare.pop(0) if spare else (palette[0] if palette else "#1F5A9D")
 

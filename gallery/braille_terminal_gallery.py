@@ -373,7 +373,8 @@ def render_ansi_to_png(
                     fill=(*fg_col, 255),
                 )
             else:
-                font = bold_font if cell.bold else reg_font
+                # Menlo Bold lacks box-drawing glyphs (U+2500..U+257F), so fall back to regular weight
+                font = reg_font if (0x2500 <= code <= 0x257F) else (bold_font if cell.bold else reg_font)
                 draw.text((x0, y0), ch, font=font, fill=(*fg_col, 255))
 
     if ss > 1:
