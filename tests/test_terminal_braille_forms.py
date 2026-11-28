@@ -15,6 +15,7 @@ matplotlib.use("Agg")
 import mintfig as mint
 from mintfig.terminal import (
     BrailleCanvas,
+    _nice_bounds,
     _visible_len,
     render_terminal,
     show_in_terminal,
@@ -467,8 +468,61 @@ class TestEditorialChromeSideBySideAndEnv:
 
             # show_in_terminal also supports width="auto" and color=None with NO_COLOR
             show_no_color = show_in_terminal(
-                exp, mode="braille", width="auto", color=None, env={"NO_COLOR": "1"}
+                exp, mode="matrix", width="auto", color=None, env={"NO_COLOR": "1"}
             )
             assert "\x1b[" not in show_no_color
         finally:
             plt.close(exp.fig)
+
+
+class TestNiceAxisBounds:
+    def test_nice_bounds_linear_zero_and_log(self) -> None:
+        # Typical fractional range that previously rendered 0.267 / 0.632 / 0.996
+        lo, mid, hi = _nice_bounds(0.267, 0.996)
+        assert lo <= 0.267 and hi >= 0.996
+        assert lo == pytest.approx(0.2)
+        assert mid == pytest.approx(0.6)
+        assert hi == pytest.approx(1.0)
+
+        # Demo accuracy range (60.5..92.1) snaps to 60 / 80 / 100
+        lo2, mid2, hi2 = _nice_bounds(60.5, 92.1)
+        assert (lo2, mid2, hi2) == (60.0, 80.0, 100.0)
+
+        # zero=True forces 0 inside bounds
+        zlo, zmid, zhi = _nice_bounds(0.32, 0.83, zero=True)
+        assert zlo == 0.0 and zhi >= 0.83
+        assert zmid == pytest.approx(0.5 * (zlo + zhi))
+
+        # log=True snaps cleanly across decades
+        llo, lmid, lhi = _nice_bounds(0.15, 2.85, log=True)
+        assert llo == 0.0 and lhi == 3.0 and lmid == 1.5
+
+        # Degenerate constant range still yields valid expanded bounds
+        clo, cmid, chi = _nice_bounds(5.0, 5.0)
+        assert clo < 5.0 < chi and cmid == pytest.approx(0.5 * (clo + chi))
+
+    def test_trend_matrix_uses_clean_rounded_y_ticks(self) -> None:
+        exp = mint.explain(
+            "Spearmint rises from 0.30 to 0.96 across 1,000 steps",
+            mint.trend(
+                [0, 250, 500, 750, 1000],
+                {"Spearmint": [0.30, 0.56, 0.77, 0.90, 0.96], "Baseline": [0.30, 0.48, 0.61, 0.70, 0.75]},
+                title="Validation accuracy",
+                label="Accuracy",
+                x_label="Step",
+                highlight="Spearmint",
+            ),
+            style="obsidian",
+        )
+        try:
+            plain = render_terminal(exp, width=80, color=False, high_res=True)
+        finally:
+            plt.close(exp.fig)
+
+        # Extract tick labels right before '┤'
+        ticks = [ln.split("┤", 1)[0].strip() for ln in plain.splitlines() if "┤" in ln]
+        assert len(ticks) == 3
+        # Clean rounded ticks (no 3-decimal awkward raw values like 0.267 / 0.632 / 0.996)
+        assert "0.267" not in plain and "0.996" not in plain
+        assert ticks[0] in {"1.00", "1.0", "1"}
+        assert ticks[-1] in {"0.20", "0.2", "0.25", "0.30", "0.3"}

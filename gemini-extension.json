@@ -1,12 +1,12 @@
 {
   "name": "mintfig",
-  "version": "0.3.4",
+  "version": "0.3.5",
   "description": "Message-first scientific figures, automatic Matplotlib figure auditing, 2x4 dot-matrix terminal charts, PR KPI cards, and interactive MCP App UI for coding agents.",
   "contextFileName": "GEMINI.md",
   "mcpServers": {
     "mintfig": {
       "command": "uvx",
-      "args": ["mintfig", "mcp"]
+      "args": ["--from", "mintfig[chip]", "mintfig", "mcp"]
     }
   }
 }

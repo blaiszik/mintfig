@@ -172,20 +172,23 @@ def test_theme_aliases_and_unknown_style_rejection() -> None:
     assert "editorial" in err.value.fix_hint and "bold" in err.value.fix_hint
 
 
-def test_matrix_mode_matches_braille_alias(capsys: pytest.CaptureFixture[str]) -> None:
+def test_matrix_mode_and_cli_rejects_removed_braille(capsys: pytest.CaptureFixture[str]) -> None:
     exp = mint.explain(
         TAKEAWAY,
         mint.trend(WEEKS, LATENCY, label="p99 latency", unit="ms", x_label="Week"),
         style="obsidian",
     )
-    assert exp.to_text(mode="matrix", width=78, color=True) == exp.to_text(
-        mode="braille", width=78, color=True
-    )
+    mat_txt = exp.to_text(mode="matrix", width=78, color=True)
+    assert "\x1b[" in mat_txt
+    with pytest.raises(ValueError, match="Unknown text mode"):
+        exp.to_text(mode="braille", width=78, color=True)
+
     from mintfig.terminal import show_in_terminal
 
-    assert show_in_terminal(exp, mode="matrix", width=78, color=True) == show_in_terminal(
-        exp, mode="braille", width=78, color=True
-    )
+    assert show_in_terminal(exp, mode="matrix", width=78, color=True) == mat_txt
+    with pytest.raises(ValueError, match="Unknown terminal mode"):
+        show_in_terminal(exp, mode="braille", width=78, color=True)
+
     rc = cli_main(["explain", "--example"])
     assert rc == 0
     spec_text = capsys.readouterr().out
@@ -197,10 +200,10 @@ def test_matrix_mode_matches_braille_alias(capsys: pytest.CaptureFixture[str]) -
     try:
         rc_mat = cli_main(["show", spec_path, "--matrix", "--style", "obsidian", "--width", "78"])
         out_mat = capsys.readouterr().out
-        rc_br = cli_main(["show", spec_path, "--braille", "--style", "obsidian", "--width", "78"])
-        out_br = capsys.readouterr().out
-        assert rc_mat == 0 and rc_br == 0
-        assert out_mat == out_br
+        assert rc_mat == 0 and "\x1b[" in out_mat
+        with pytest.raises(SystemExit) as exc:
+            cli_main(["show", spec_path, "--braille"])
+        assert exc.value.code == 2
     finally:
         Path(spec_path).unlink(missing_ok=True)
 

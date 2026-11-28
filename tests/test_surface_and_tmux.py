@@ -207,13 +207,13 @@ class TestSurfaceDetection:
     @pytest.mark.parametrize(
         ("env", "expected_harness", "expected_surface", "expected_protocol"),
         [
-            ({"CLAUDECODE": "1"}, "claude_code", "terminal_braille", "unicode"),
-            ({"CLAUDE_CODE_ENTRYPOINT": "cli"}, "claude_code", "terminal_braille", "unicode"),
+            ({"CLAUDECODE": "1"}, "claude_code", "terminal_matrix", "unicode"),
+            ({"CLAUDE_CODE_ENTRYPOINT": "cli"}, "claude_code", "terminal_matrix", "unicode"),
             ({"ANTIGRAVITY_SESSION": "abc"}, "antigravity", "ide_chat", "unicode"),
             ({"AGY_WORKSPACE": "/tmp/ws"}, "antigravity", "ide_chat", "unicode"),
             ({"CURSOR_TRACE_ID": "xyz"}, "cursor", "ide_chat", "unicode"),
-            ({"CODEX_SANDBOX": "seatbelt"}, "codex", "terminal_braille", "unicode"),
-            ({"GEMINI_CLI": "1"}, "gemini_cli", "terminal_braille", "unicode"),
+            ({"CODEX_SANDBOX": "seatbelt"}, "codex", "terminal_matrix", "unicode"),
+            ({"GEMINI_CLI": "1"}, "gemini_cli", "terminal_matrix", "unicode"),
             ({"COLAB_RELEASE_TAG": "release-2026"}, "colab", "notebook_html", "unicode"),
             ({"JPY_PARENT_PID": "9999"}, "jupyter", "notebook_html", "unicode"),
             ({"MARIMO_RUNTIME_DIR": "/tmp/marimo"}, "marimo", "notebook_html", "unicode"),
@@ -237,8 +237,8 @@ class TestSurfaceDetection:
             ({"TERM": "xterm-ghostty"}, "ghostty", "terminal_image", "kitty"),
             ({"ITERM_SESSION_ID": "w0t0p0:1"}, "iterm2", "terminal_image", "iterm2"),
             ({"WEZTERM_EXECUTABLE": "/usr/bin/wezterm"}, "wezterm", "terminal_image", "iterm2"),
-            ({"WT_SESSION": "abc-def"}, "windows_terminal", "terminal_braille", "unicode"),
-            ({"TERM": "xterm-256color"}, "terminal", "terminal_braille", "unicode"),
+            ({"WT_SESSION": "abc-def"}, "windows_terminal", "terminal_matrix", "unicode"),
+            ({"TERM": "xterm-256color"}, "terminal", "terminal_matrix", "unicode"),
             ({"TERM": "dumb"}, "terminal", "terminal_ascii", "unicode"),
             ({"CI": "true"}, "unknown", "ci_plain", "unicode"),
             ({}, "unknown", "ci_plain", "unicode"),
@@ -269,7 +269,7 @@ class TestSurfaceDetection:
             }
         )
         assert info.harness == "claude_code"
-        assert info.surface == "terminal_braille"
+        assert info.surface == "terminal_matrix"
         assert info.protocol == "kitty"
         assert info.width_cols == 72
         assert info.supports_images is False
@@ -294,7 +294,7 @@ class TestSurfaceDetection:
         )
         assert forced.color is True
         assert forced.truecolor is True
-        assert forced.surface == "terminal_braille"
+        assert forced.surface == "terminal_matrix"
 
         # Non-TTY Kitty avoids emitting raw image escape sequences
         piped_kitty = detect_surface({"KITTY_WINDOW_ID": "1"}, is_tty=False)
@@ -384,25 +384,25 @@ class TestDeliverForSurface:
         finally:
             plt.close(exp.fig)
 
-    def test_deliver_braille_ascii_and_no_color(self) -> None:
+    def test_deliver_matrix_ascii_and_no_color(self) -> None:
         exp = _sample_exp()
         try:
-            braille = deliver_for_surface(exp, env={"CLAUDECODE": "1"})
-            assert braille["surface"] == "terminal_braille"
-            assert braille["harness"] == "claude_code"
-            assert braille["mode"] == "braille"
-            assert braille["inline_escape"] is None
-            assert braille["html"] is None
-            assert _BRAILLE_RE.search(braille["text"])
-            assert "\x1b[" in braille["text"]
-            assert "\x1b[" not in braille["markdown"]
+            mat = deliver_for_surface(exp, env={"CLAUDECODE": "1"})
+            assert mat["surface"] == "terminal_matrix"
+            assert mat["harness"] == "claude_code"
+            assert mat["mode"] == "matrix"
+            assert mat["inline_escape"] is None
+            assert mat["html"] is None
+            assert _BRAILLE_RE.search(mat["text"])
+            assert "\x1b[" in mat["text"]
+            assert "\x1b[" not in mat["markdown"]
 
-            braille_no_color = deliver_for_surface(
+            mat_no_color = deliver_for_surface(
                 exp, env={"CLAUDECODE": "1", "NO_COLOR": "1"}
             )
-            assert braille_no_color["surface"] == "terminal_braille"
-            assert _BRAILLE_RE.search(braille_no_color["text"])
-            assert "\x1b[" not in braille_no_color["text"]
+            assert mat_no_color["surface"] == "terminal_matrix"
+            assert _BRAILLE_RE.search(mat_no_color["text"])
+            assert "\x1b[" not in mat_no_color["text"]
 
             ci = deliver_for_surface(exp, env={"GITHUB_ACTIONS": "true"})
             assert ci["surface"] == "ci_plain"

@@ -1,24 +1,26 @@
 """Zero-dependency JSON-RPC 2.0 stdio MCP server & interactive MCP App for mintfig.
 
-Exposes five message-first visualization tools over standard Model Context Protocol
+Exposes seven message-first visualization tools over standard Model Context Protocol
 (JSON-RPC 2.0 over newline-delimited stdin/stdout) plus a self-contained interactive
 MCP App resource (``ui://mintfig/figure`` with MIME ``text/html;profile=mcp-app``)
 compatible with Antigravity, Claude Desktop, Claude Code, Cursor, and Gemini CLI.
 
 Tools
 -----
-- ``mint_explain``: Render a multi-panel ``mint.explain`` JSON spec (Braille + PNG + interactive UI).
-- ``mint_check``: Audit an existing Matplotlib ``.py`` script or ``.ipynb`` notebook.
+- ``mint_explain``: Render a multi-panel ``mint.explain`` JSON spec (dot-matrix + PNG + interactive UI).
+- ``mint_check``: Audit an existing Matplotlib ``.py`` script or ``.ipynb`` notebook (with PNG previews).
 - ``mint_plot_file``: Plot CSV/TSV/JSON/JSONL/hyperfine/pytest/JUnit files automatically.
 - ``mint_card``: Render a PR/release KPI summary card (terminal card + PNG + interactive UI).
+- ``mint_edit``: Surgically edit a saved mintfig PNG or JSON spec without rewriting a script.
+- ``mint_diff``: Compare two benchmark or evaluation runs with noise-gated regression checks.
 - ``mint_chip``: Render an inline ``mintchip`` chip or shared-scale table when installed.
 
 CLI Entry Point
 ---------------
 - ``mintfig mcp``: Start the stdio JSON-RPC 2.0 MCP server.
-- ``mintfig mcp --install [--target ...] [--dry-run]``: Register mintfig in agent hosts.
+- ``mintfig mcp --install [--target ...] [--no-chip] [--dry-run]``: Register mintfig in agent hosts.
 - ``mintfig mcp --status [--json]``: Report which MCP hosts have mintfig configured.
-- ``mintfig mcp --print-config``: Print the standard ``mcpServers`` JSON config snippet.
+- ``mintfig mcp --print-config [--no-chip]``: Print the standard ``mcpServers`` JSON config snippet.
 """
 
 from __future__ import annotations
@@ -27,11 +29,13 @@ import argparse
 import base64
 import contextlib
 import html as _html
+import inspect
 import io
 import json
 import os
 import re
 import sys
+import tempfile
 import xml.etree.ElementTree as ET
 from collections.abc import Mapping, Sequence
 from pathlib import Path
@@ -44,6 +48,7 @@ __all__ = [
     "APP_RESOURCE_URI",
     "DEFAULT_PROTOCOL_VERSION",
     "MCP_SERVER_ENTRY",
+    "MCP_SERVER_ENTRY_NO_CHIP",
     "MCP_TARGETS",
     "SUPPORTED_PROTOCOL_VERSIONS",
     "MCPServer",
@@ -63,8 +68,13 @@ APP_MIME_TYPE: str = "text/html;profile=mcp-app"
 DEFAULT_PROTOCOL_VERSION: str = "2025-03-26"
 #: Recognized MCP protocol versions (client version echoed when supported).
 SUPPORTED_PROTOCOL_VERSIONS: tuple[str, ...] = ("2025-03-26", "2024-11-05")
-#: Standard zero-install ``uvx`` MCP server registration entry.
+#: Standard zero-install ``uvx`` MCP server registration entry (includes companion ``mintchip``).
 MCP_SERVER_ENTRY: dict[str, Any] = {
+    "command": "uvx",
+    "args": ["--from", "mintfig[chip]", "mintfig", "mcp"],
+}
+#: Minimal ``uvx`` MCP server registration entry without companion ``mintchip`` (``--no-chip``).
+MCP_SERVER_ENTRY_NO_CHIP: dict[str, Any] = {
     "command": "uvx",
     "args": ["mintfig", "mcp"],
 }
@@ -103,11 +113,12 @@ _UI_META: dict[str, Any] = {
 
 _SERVER_INSTRUCTIONS = (
     "mintfig renders message-first scientific and engineering figures with verified facts, "
-    "72-column Unicode/Braille terminal summaries, high-DPI PNGs, and an interactive "
+    "72-column 2x4 dot-matrix terminal summaries, high-DPI PNGs, and an interactive "
     "ui://mintfig/figure MCP App viewer. Use mint_explain for multi-panel specs, "
     "mint_plot_file for CSV/TSV/JSON/hyperfine/pytest/JUnit files, mint_card for PR/release "
-    "KPI cards, mint_check to audit Matplotlib scripts or notebooks, and mint_chip for inline "
-    "word-sized graphics when mintchip is installed."
+    "KPI cards, mint_check to audit Matplotlib scripts or notebooks (with PNG previews), "
+    "mint_edit to refine saved figures, mint_diff to compare benchmark runs, and mint_chip "
+    "for inline word-sized graphics when mintchip is installed."
 )
 
 
@@ -219,6 +230,149 @@ def _derive_takeaway(panel: Any, path: Path) -> str:
     return f"Summary of {path.name}"
 
 
+_FOREST_CI_PAIRS: tuple[tuple[str, str], ...] = (
+    ("lo", "hi"),
+    ("ci_lo", "ci_hi"),
+    ("lower", "upper"),
+    ("ci_lower", "ci_upper"),
+    ("err_lo", "err_hi"),
+    ("low", "high"),
+    ("min", "max"),
+)
+_FOREST_ERR_COLS: tuple[str, ...] = (
+    "error",
+    "err",
+    "ci",
+    "se",
+    "sem",
+    "sd",
+    "std",
+    "stddev",
+    "half_width",
+)
+_FOREST_EST_HINTS: tuple[str, ...] = (
+    "estimate",
+    "effect",
+    "value",
+    "mean",
+    "beta",
+    "hr",
+    "or",
+    "lift",
+    "delta",
+    "score",
+    "diff",
+)
+_FOREST_N_COLS: tuple[str, ...] = ("n", "sample_size", "count")
+
+
+def _build_forest_panel_from_rows(
+    rows: Sequence[Mapping[str, Any]],
+    *,
+    name_col: str | None = None,
+    val_col: str | None = None,
+    error_col: str | None = None,
+    error_lo: str | None = None,
+    error_hi: str | None = None,
+    error_label: str | None = None,
+    kw: Mapping[str, Any] | None = None,
+) -> Any:
+    """Build a ``mint.forest`` panel from tabular rows with CI/error auto-detection."""
+    import mintfig as mint
+
+    if not rows:
+        raise ValueError("Data file contains zero rows.")
+
+    cols = list(dict.fromkeys(str(k) for row in rows for k in row))
+    col_lower = {c.lower(): c for c in cols}
+    num_cols = [
+        c
+        for c in cols
+        if any(isinstance(r.get(c), (int, float)) and not isinstance(r.get(c), bool) for r in rows)
+    ]
+    cat_cols = [c for c in cols if c not in num_cols]
+
+    lo_c = error_lo
+    hi_c = error_hi
+    if (lo_c is None) ^ (hi_c is None):
+        raise ValueError("Specify both lower and upper interval columns (e.g. lo and hi).")
+    if lo_c is None and hi_c is None and error_col is None:
+        for lo_cand, hi_cand in _FOREST_CI_PAIRS:
+            if lo_cand in col_lower and hi_cand in col_lower:
+                lo_c, hi_c = col_lower[lo_cand], col_lower[hi_cand]
+                break
+
+    err_c = error_col
+    if lo_c is None and err_c is None:
+        for cand in _FOREST_ERR_COLS:
+            if cand in col_lower and col_lower[cand] in num_cols:
+                err_c = col_lower[cand]
+                break
+
+    if lo_c is None and err_c is None:
+        raise ValueError(
+            "kind='forest' requires uncertainty columns: provide a lower/upper CI pair "
+            "(lo/hi, ci_lo/ci_hi, lower/upper) or a symmetric error column (error, err, se, sd, stddev). "
+            f"Found columns: {', '.join(cols)}."
+        )
+
+    reserved = {c for c in (lo_c, hi_c, err_c) if c is not None}
+    n_c = next(
+        (col_lower[c] for c in _FOREST_N_COLS if c in col_lower and col_lower[c] in num_cols and col_lower[c] not in reserved),
+        None,
+    )
+    if n_c is not None:
+        reserved.add(n_c)
+
+    name_c = name_col or (cat_cols[0] if cat_cols else cols[0])
+    if val_col is not None:
+        est_c = val_col
+    else:
+        avail_nums = [c for c in num_cols if c not in reserved and c != name_c]
+        est_c = next(
+            (c for c in avail_nums if c.lower() in _FOREST_EST_HINTS),
+            avail_nums[0] if avail_nums else (num_cols[0] if num_cols else cols[1]),
+        )
+
+    data_map: dict[str, float] = {}
+    error_map: dict[str, Any] = {}
+    n_map: dict[str, int] = {}
+    for r in rows:
+        raw_name = r.get(name_c)
+        raw_est = r.get(est_c)
+        if raw_name is None or raw_est is None:
+            continue
+        key = str(raw_name)
+        data_map[key] = float(raw_est)
+        if lo_c is not None and hi_c is not None:
+            if r.get(lo_c) is None or r.get(hi_c) is None:
+                raise ValueError(f"Row {key!r} is missing interval bounds in columns {lo_c!r}/{hi_c!r}.")
+            error_map[key] = (float(r[lo_c]), float(r[hi_c]))
+        elif err_c is not None:
+            if r.get(err_c) is None:
+                raise ValueError(f"Row {key!r} is missing error value in column {err_c!r}.")
+            error_map[key] = float(r[err_c])
+        if n_c is not None and r.get(n_c) is not None:
+            n_map[key] = round(float(r[n_c]))
+
+    if not data_map:
+        raise ValueError(f"No valid forest rows found using name={name_c!r}, value={est_c!r}.")
+
+    panel_kw = dict(kw or {})
+    if error_label is not None:
+        panel_kw["error_label"] = error_label
+    elif "error_label" not in panel_kw:
+        if lo_c is not None:
+            panel_kw["error_label"] = "95% CI" if "ci" in lo_c.lower() else "interval"
+        elif err_c is not None and ("sd" in err_c.lower() or "std" in err_c.lower()):
+            panel_kw["error_label"] = "±1 s.d."
+        else:
+            panel_kw["error_label"] = "±error"
+    if n_map and "n" not in panel_kw:
+        panel_kw["n"] = n_map
+    return mint.forest(data_map, error=error_map, **panel_kw)
+
+
 def _build_panel_from_rows(rows: list[dict[str, Any]], kind: str, title: str | None = None) -> Any:
     """Build an explicit mintfig panel from loaded rows for ``mint_plot_file``."""
     import mintfig as mint
@@ -297,10 +451,7 @@ def _build_panel_from_rows(rows: list[dict[str, Any]], kind: str, title: str | N
             stages.append((str(r.get(name_c, "")), float(r.get(val_c, 0.0))))
         return mint.flow(stages, **kw)
     if kind == "forest":
-        name_c = cat_cols[0] if cat_cols else cols[0]
-        val_c = num_cols[0] if num_cols else cols[1]
-        data_map = {str(r[name_c]): float(r[val_c]) for r in rows if r.get(val_c) is not None}
-        return mint.forest(data_map, **kw)
+        return _build_forest_panel_from_rows(rows, kw=kw)
     raise ValueError(
         f"Unsupported panel kind {kind!r}. Use 'auto', compare, trend, change, "
         "distribution, histogram, relate, matrix, table, waterfall, timeline, flow, forest, or share."
@@ -749,15 +900,53 @@ html, body {{
 # --------------------------------------------------------------------------- #
 
 
+def _style_and_palette_enums() -> tuple[list[str], list[str]]:
+    """Derive canonical style and palette enums dynamically from ``mintfig.themes``."""
+    from .themes import EXPLAIN_PALETTES, THEMES
+
+    return list(THEMES.keys()), list(EXPLAIN_PALETTES.keys())
+
+
+_PANEL_KINDS: list[str] = [
+    "compare",
+    "trend",
+    "change",
+    "distribution",
+    "histogram",
+    "relate",
+    "matrix",
+    "table",
+    "waterfall",
+    "timeline",
+    "flow",
+    "forest",
+    "share",
+]
+
+
 def _tool_definitions() -> list[dict[str, Any]]:
-    """Return the 5 MCP tool definitions with crisp JSON Schemas."""
+    """Return the 7 MCP tool definitions with live-synced JSON Schemas."""
+    style_names, palette_names = _style_and_palette_enums()
+    style_desc = f"Visual theme (flagships first: {', '.join(style_names)})."
+    palette_desc = f"Color palette override ({', '.join(palette_names)})."
+    style_prop: dict[str, Any] = {
+        "type": "string",
+        "enum": style_names,
+        "description": style_desc,
+    }
+    palette_prop: dict[str, Any] = {
+        "type": "string",
+        "enum": palette_names,
+        "description": palette_desc,
+    }
+
     return [
         {
             "name": "mint_explain",
             "title": "Explain Data with mintfig",
             "description": (
                 "Render a message-first multi-panel mintfig figure from a JSON spec. "
-                "Returns a 72-column Unicode/Braille summary, verified facts + ship gate, "
+                "Returns a 72-column 2x4 dot-matrix summary, verified facts + ship gate, "
                 "a PNG image, and updates the interactive ui://mintfig/figure MCP App."
             ),
             "inputSchema": {
@@ -771,28 +960,71 @@ def _tool_definitions() -> list[dict[str, Any]]:
                         "type": "array",
                         "minItems": 1,
                         "description": (
-                            "List of panel specs, each with 'kind' (compare, trend, change, "
-                            "distribution, histogram, relate, matrix, table, waterfall, "
-                            "timeline, flow, forest, share) and its data fields."
+                            "List of panel specs (each requires 'kind'). Per-kind fields: "
+                            "compare={values, error?, error_label?, baseline?, reference?, show_delta?, sort?}; "
+                            "trend={x, series, band?, band_label?, events?, x_label?, reference?}; "
+                            "change={before, after, labels?}; "
+                            "distribution={groups, mode?('dots'|'swarm'|'quantile'|'ecdf')}; "
+                            "histogram={groups, bins?}; "
+                            "relate={x, y, names?, groups?, x_label?, y_label?, fit?, frontier?}; "
+                            "matrix={values, rows, cols, diverging?, normalize?, triangle?}; "
+                            "table={rows, columns?, bars?, interval?, spark?}; "
+                            "waterfall={steps, start?, total_label?}; "
+                            "timeline={spans}; flow={stages}; "
+                            "forest={data, error, error_label?, reference?, pooled?, n?}; "
+                            "share={parts, kind?('bars'|'pie'|'donut')}."
                         ),
-                        "items": {"type": "object"},
+                        "items": {
+                            "type": "object",
+                            "required": ["kind"],
+                            "properties": {
+                                "kind": {
+                                    "type": "string",
+                                    "enum": list(_PANEL_KINDS),
+                                    "description": "Panel chart form.",
+                                },
+                                "title": {"type": "string", "description": "Optional panel title."},
+                                "label": {"type": "string", "description": "Optional measured quantity label."},
+                                "unit": {"type": "string", "description": "Optional short unit symbol (e.g. 'ms', '%')."},
+                                "highlight": {
+                                    "oneOf": [
+                                        {"type": "string"},
+                                        {"type": "array", "items": {"type": "string"}},
+                                    ],
+                                    "description": "Optional item or series name(s) to highlight.",
+                                },
+                                "baseline": {"type": "string", "description": "Optional baseline/control name."},
+                            },
+                            "additionalProperties": True,
+                        },
                     },
                     "kicker": {"type": "string", "description": "Optional short uppercase kicker."},
                     "subtitle": {"type": "string", "description": "Optional subtitle with context/units."},
                     "source": {"type": "string", "description": "Optional data source footnote."},
                     "note": {"type": "string", "description": "Optional explanatory note."},
-                    "style": {
-                        "type": "string",
-                        "description": "Visual theme (mintfig, mint, pine, dark, editorial, paper, bold, mono).",
-                    },
-                    "palette": {
-                        "type": "string",
-                        "description": "Color palette override (default, mint, okabe, editorial, vibrant).",
-                    },
+                    "style": dict(style_prop),
+                    "palette": dict(palette_prop),
                     "accent": {"type": "string", "description": "Optional hex accent color override."},
                     "width": {
                         "oneOf": [{"type": "string"}, {"type": "number"}],
                         "description": "Width preset ('narrow', 'chat', 'slide') or width in mm.",
+                    },
+                    "layout": {
+                        "description": "Optional 2D panel layout grid, e.g. [['a', 'b']] or [['a'], ['b']].",
+                    },
+                    "density": {
+                        "type": "string",
+                        "enum": ["regular", "compact"],
+                        "description": "Layout density ('regular' default or 'compact').",
+                    },
+                    "color_names": {
+                        "type": "boolean",
+                        "description": "Color entity names in titles to match their series color.",
+                    },
+                    "strict": {
+                        "type": "boolean",
+                        "description": "When false, auto-adjust soft limits instead of rejecting.",
+                        "default": True,
                     },
                     "out": {
                         "type": "string",
@@ -809,7 +1041,7 @@ def _tool_definitions() -> list[dict[str, Any]]:
             "description": (
                 "Audit an existing Matplotlib .py script or .ipynb notebook against its own data "
                 "and visual legibility gates (text size, overlap, clipping, claim-number mismatch). "
-                "Returns ship status, issues, fix_hint, and extracted data facts."
+                "Returns ship status, issues, fix_hint, extracted data facts, and rendered PNG preview(s)."
             ),
             "inputSchema": {
                 "type": "object",
@@ -837,7 +1069,7 @@ def _tool_definitions() -> list[dict[str, Any]]:
             "description": (
                 "Load a CSV, TSV, JSON, JSONL, hyperfine, pytest-benchmark, go/cargo bench, "
                 "or JUnit XML file, auto-infer the best mintfig panel, and return a 72-column "
-                "Braille summary, verified facts, PNG image, and interactive MCP App UI."
+                "dot-matrix summary, verified facts, PNG image, and interactive MCP App UI."
             ),
             "inputSchema": {
                 "type": "object",
@@ -852,11 +1084,12 @@ def _tool_definitions() -> list[dict[str, Any]]:
                     },
                     "kind": {
                         "type": "string",
-                        "description": "Panel kind ('auto', compare, trend, change, distribution, histogram, relate, matrix, table, waterfall, timeline, flow, forest, share).",
+                        "enum": ["auto", *_PANEL_KINDS],
+                        "description": "Panel kind ('auto' or an explicit form; forest auto-detects lo/hi, ci_lo/ci_hi, or error columns).",
                         "default": "auto",
                     },
-                    "style": {"type": "string", "description": "Optional visual theme name."},
-                    "palette": {"type": "string", "description": "Optional palette override."},
+                    "style": dict(style_prop),
+                    "palette": dict(palette_prop),
                     "out": {
                         "type": "string",
                         "description": "Optional output file path (.png, .svg, .pdf, .html) to save on disk.",
@@ -893,8 +1126,8 @@ def _tool_definitions() -> list[dict[str, Any]]:
                     },
                     "subtitle": {"type": "string", "description": "Optional context subtitle."},
                     "source": {"type": "string", "description": "Optional source footnote."},
-                    "style": {"type": "string", "description": "Optional theme name."},
-                    "palette": {"type": "string", "description": "Optional palette name."},
+                    "style": dict(style_prop),
+                    "palette": dict(palette_prop),
                     "accent": {"type": "string", "description": "Optional hex accent color."},
                     "width": {
                         "oneOf": [{"type": "string"}, {"type": "number"}],
@@ -906,6 +1139,151 @@ def _tool_definitions() -> list[dict[str, Any]]:
                     },
                 },
                 "required": ["takeaway", "metrics"],
+            },
+            "_meta": dict(_UI_META),
+        },
+        {
+            "name": "mint_edit",
+            "title": "Edit Existing mintfig Figure",
+            "description": (
+                "Surgically edit a saved mintfig PNG (via its embedded spec), JSON spec file, "
+                "or inline spec dict (change takeaway, style, palette, highlight, baseline, "
+                "drop/keep items, etc.) and return the updated dot-matrix summary, PNG, and MCP App."
+            ),
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "figure": {
+                        "oneOf": [{"type": "string"}, {"type": "object"}],
+                        "description": "Path to a saved mintfig PNG or JSON spec file, or an inline spec dict.",
+                    },
+                    "takeaway": {"type": "string", "description": "Updated takeaway headline."},
+                    "subtitle": {"type": ["string", "null"], "description": "Updated subtitle (null to clear)."},
+                    "source": {"type": ["string", "null"], "description": "Updated source line (null to clear)."},
+                    "note": {"type": ["string", "null"], "description": "Updated note (null to clear)."},
+                    "style": dict(style_prop),
+                    "palette": dict(palette_prop),
+                    "accent": {"type": ["string", "null"], "description": "Hex accent color override (null to clear)."},
+                    "width": {
+                        "oneOf": [{"type": "string"}, {"type": "number"}],
+                        "description": "Width preset ('narrow', 'chat', 'slide') or mm float.",
+                    },
+                    "layout": {"description": "Updated 2D panel layout grid."},
+                    "density": {
+                        "type": "string",
+                        "enum": ["regular", "compact"],
+                        "description": "Layout density ('regular' or 'compact').",
+                    },
+                    "color_names": {"type": "boolean", "description": "Color entity names in titles."},
+                    "panel": {
+                        "oneOf": [{"type": "string"}, {"type": "integer"}],
+                        "description": "Target panel key ('a', 'b', ...) or 0-based index (default: 'a').",
+                        "default": "a",
+                    },
+                    "title": {"type": ["string", "null"], "description": "Updated panel title."},
+                    "label": {"type": ["string", "null"], "description": "Updated panel quantity label."},
+                    "unit": {"type": ["string", "null"], "description": "Updated panel unit symbol."},
+                    "highlight": {
+                        "oneOf": [
+                            {"type": "string"},
+                            {"type": "array", "items": {"type": "string"}},
+                            {"type": "null"},
+                        ],
+                        "description": "Updated highlight item/series name(s) (null to clear).",
+                    },
+                    "baseline": {"type": ["string", "null"], "description": "Updated baseline name (null to clear)."},
+                    "sort": {
+                        "oneOf": [{"type": "boolean"}, {"type": "string"}, {"type": "null"}],
+                        "description": "Updated sort order (true, false, 'asc', 'desc', or column).",
+                    },
+                    "reference": {"description": "Updated reference value or [value, label]."},
+                    "show_delta": {
+                        "oneOf": [{"type": "boolean"}, {"type": "string"}],
+                        "description": "Toggle inline baseline delta ('auto', true, or false).",
+                    },
+                    "drop": {
+                        "oneOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}],
+                        "description": "Item or series name(s) to remove from the target panel.",
+                    },
+                    "keep": {
+                        "oneOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}],
+                        "description": "Keep only these item or series name(s) in the target panel.",
+                    },
+                    "drop_panel": {
+                        "oneOf": [{"type": "string"}, {"type": "integer"}],
+                        "description": "Optional panel key or index to remove from a multi-panel figure.",
+                    },
+                    "strict": {
+                        "type": "boolean",
+                        "description": "When false, auto-adjust soft limits instead of rejecting.",
+                        "default": True,
+                    },
+                    "out": {
+                        "type": "string",
+                        "description": "Optional output file path (.png, .svg, .pdf, .html) to save on disk.",
+                    },
+                    "write_spec": {
+                        "type": "boolean",
+                        "description": "When saving --out, also write companion <out>.json spec.",
+                        "default": False,
+                    },
+                },
+                "required": ["figure"],
+            },
+            "_meta": dict(_UI_META),
+        },
+        {
+            "name": "mint_diff",
+            "title": "Diff Two Benchmark or Eval Runs",
+            "description": (
+                "Compare base vs head benchmark/evaluation runs (hyperfine, pytest-benchmark, "
+                "go/cargo bench, k6, esbuild, CSV/TSV/JSON/JSONL, or inline mappings/rows) with "
+                "interval-overlap noise gating. Returns a dot-matrix figure, PNG, regression summary, "
+                "Markdown table, and interactive MCP App UI."
+            ),
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "base": {
+                        "oneOf": [
+                            {"type": "string"},
+                            {"type": "array", "items": {"type": "object"}},
+                            {"type": "object"},
+                        ],
+                        "description": "Base run file path, list of row dicts, or {name: value} mapping.",
+                    },
+                    "head": {
+                        "oneOf": [
+                            {"type": "string"},
+                            {"type": "array", "items": {"type": "object"}},
+                            {"type": "object"},
+                        ],
+                        "description": "Head run file path, list of row dicts, or {name: value} mapping.",
+                    },
+                    "metric": {"type": "string", "description": "Optional explicit metric column name."},
+                    "name": {"type": "string", "description": "Optional explicit item name column."},
+                    "higher_is_better": {
+                        "type": "boolean",
+                        "description": "Override metric direction (true = higher is better, false = lower is better).",
+                    },
+                    "takeaway": {"type": "string", "description": "Optional override takeaway headline."},
+                    "source": {"type": "string", "description": "Optional source footnote."},
+                    "style": dict(style_prop),
+                    "width": {
+                        "oneOf": [{"type": "string"}, {"type": "number"}],
+                        "description": "Width preset ('narrow', 'chat', 'slide') or width in mm.",
+                        "default": "chat",
+                    },
+                    "fail_on_regression": {
+                        "type": "number",
+                        "description": "Optional regression threshold percentage to flag regression_exceeded.",
+                    },
+                    "out": {
+                        "type": "string",
+                        "description": "Optional output file path (.png, .svg, .pdf, .html) to save on disk.",
+                    },
+                },
+                "required": ["base", "head"],
             },
             "_meta": dict(_UI_META),
         },
@@ -934,14 +1312,15 @@ def _tool_definitions() -> list[dict[str, Any]]:
                         "description": "Optional keyword arguments passed to mintchip.<kind>(*args, **kwargs).",
                         "default": {},
                     },
-                    "braille": {
+                    "matrix": {
                         "type": "boolean",
-                        "description": "Render high-res Braille glyphs for text/markdown output.",
+                        "description": "Render high-resolution 2x4 Unicode dot-matrix glyphs for text/markdown output.",
                         "default": False,
                     },
                     "theme": {
                         "type": "string",
-                        "description": "Theme for SVG/HTML rendering ('auto', 'light', 'dark', 'mono').",
+                        "enum": ["auto", "light", "dark", "mono", "mint", "mint_dark"],
+                        "description": "Theme for terminal, SVG, and HTML rendering ('auto', 'light', 'dark', 'mono', 'mint', 'mint_dark').",
                         "default": "auto",
                     },
                     "format": {
@@ -1159,6 +1538,8 @@ class MCPServer:
             "mint_check": self._tool_mint_check,
             "mint_plot_file": self._tool_mint_plot_file,
             "mint_card": self._tool_mint_card,
+            "mint_edit": self._tool_mint_edit,
+            "mint_diff": self._tool_mint_diff,
             "mint_chip": self._tool_mint_chip,
         }
         handler = dispatch[name]
@@ -1276,12 +1657,25 @@ class MCPServer:
             raise ValueError("mint_explain requires a non-empty 'panels' list of panel specs.")
 
         spec: dict[str, Any] = {"takeaway": takeaway, "panels": list(panels)}
-        for key in ("kicker", "subtitle", "source", "note", "style", "palette", "accent", "width"):
+        for key in (
+            "kicker",
+            "subtitle",
+            "source",
+            "note",
+            "style",
+            "palette",
+            "accent",
+            "width",
+            "layout",
+            "density",
+            "color_names",
+        ):
             if args.get(key) is not None:
                 spec[key] = args[key]
 
+        strict = bool(args["strict"]) if args.get("strict") is not None else True
         out_path = args.get("out")
-        exp = explain_from_spec(spec, out=str(out_path) if out_path else None)
+        exp = explain_from_spec(spec, out=str(out_path) if out_path else None, strict=strict)
         try:
             extra = {"out": str(Path(out_path).resolve())} if out_path else None
             return self._render_explanation_result(exp, tool_name="mint_explain", extra_structured=extra)
@@ -1301,10 +1695,17 @@ class MCPServer:
 
         claim = args.get("claim")
         width = args.get("width", "chat")
-        if target.suffix.lower() == ".ipynb":
-            reports = check_notebook(target, claim=claim, width=width)
-        else:
-            reports = check_script(target, claim=claim, width=width)
+        preview_images: list[str] = []
+        with tempfile.TemporaryDirectory(prefix="mintfig-mcp-check-") as cap_dir:
+            if target.suffix.lower() == ".ipynb":
+                reports = check_notebook(target, claim=claim, width=width, capture_dir=cap_dir)
+            else:
+                reports = check_script(target, claim=claim, width=width, capture_dir=cap_dir)
+            cap_path = Path(cap_dir)
+            for idx in range(min(len(reports), 4)):
+                png_file = cap_path / f"figure_{idx}.png"
+                if png_file.is_file():
+                    preview_images.append(base64.b64encode(png_file.read_bytes()).decode("ascii"))
 
         all_issues: list[dict[str, Any]] = []
         all_facts: list[str] = []
@@ -1342,6 +1743,7 @@ class MCPServer:
             "tool": "mint_check",
             "path": str(target),
             "figure_count": len(reports),
+            "image_count": len(preview_images),
             "ship": ship,
             "issues": all_issues,
             "fix_hint": fix_hint,
@@ -1373,9 +1775,12 @@ class MCPServer:
             )
             + "\n```"
         )
+        content: list[dict[str, Any]] = [{"type": "text", "text": text_body}]
+        for img_b64 in preview_images:
+            content.append({"type": "image", "data": img_b64, "mimeType": "image/png"})
         return {
             "isError": False,
-            "content": [{"type": "text", "text": text_body}],
+            "content": content,
             "structuredContent": payload,
         }
 
@@ -1535,6 +1940,135 @@ class MCPServer:
         finally:
             plt.close(summary_card.fig)
 
+    def _tool_mint_edit(self, args: Mapping[str, Any]) -> dict[str, Any]:
+        _ensure_agg_backend()
+        import matplotlib.pyplot as plt
+
+        from .edit import edit as _edit
+
+        figure = args.get("figure")
+        if figure is None or (isinstance(figure, str) and not figure.strip()):
+            raise ValueError("mint_edit requires 'figure' (path to a mintfig PNG/JSON or inline spec dict).")
+        if isinstance(figure, str):
+            target: Any = Path(figure).expanduser()
+            if not target.exists():
+                raise FileNotFoundError(f"Figure file does not exist: {target}")
+        elif isinstance(figure, Mapping):
+            target = dict(figure)
+        else:
+            raise TypeError("mint_edit 'figure' must be a file path string or spec JSON object.")
+
+        edit_kw: dict[str, Any] = {}
+        for key in (
+            "takeaway",
+            "subtitle",
+            "source",
+            "note",
+            "style",
+            "palette",
+            "accent",
+            "width",
+            "layout",
+            "density",
+            "color_names",
+            "panel",
+            "title",
+            "label",
+            "unit",
+            "highlight",
+            "baseline",
+            "sort",
+            "reference",
+            "show_delta",
+            "drop",
+            "keep",
+            "drop_panel",
+            "strict",
+            "write_spec",
+        ):
+            if key in args:
+                edit_kw[key] = args[key]
+
+        out_path = args.get("out")
+        if out_path:
+            edit_kw["out"] = str(out_path)
+
+        exp = _edit(target, **edit_kw)
+        try:
+            extra: dict[str, Any] = {}
+            if isinstance(figure, str):
+                extra["source_figure"] = str(Path(figure).expanduser())
+            if out_path:
+                extra["out"] = str(Path(out_path).resolve())
+            return self._render_explanation_result(
+                exp, tool_name="mint_edit", extra_structured=extra or None
+            )
+        finally:
+            plt.close(exp.fig)
+
+    def _tool_mint_diff(self, args: Mapping[str, Any]) -> dict[str, Any]:
+        _ensure_agg_backend()
+        import matplotlib.pyplot as plt
+
+        from .diff import diff_runs
+
+        base = args.get("base")
+        head = args.get("head")
+        if base is None or head is None:
+            raise ValueError("mint_diff requires both 'base' and 'head' inputs.")
+        if isinstance(base, str):
+            base_p = Path(base).expanduser()
+            if not base_p.exists():
+                raise FileNotFoundError(f"Base file does not exist: {base_p}")
+            base_in: Any = base_p
+        else:
+            base_in = base
+        if isinstance(head, str):
+            head_p = Path(head).expanduser()
+            if not head_p.exists():
+                raise FileNotFoundError(f"Head file does not exist: {head_p}")
+            head_in: Any = head_p
+        else:
+            head_in = head
+
+        diff_kw: dict[str, Any] = {}
+        for key in ("metric", "name", "higher_is_better", "takeaway", "source", "style", "width"):
+            if args.get(key) is not None:
+                diff_kw[key] = args[key]
+
+        diff_res = diff_runs(base_in, head_in, **diff_kw)
+        exp = diff_res.explanation
+        try:
+            out_path = args.get("out")
+            if out_path:
+                exp.save(str(out_path))
+            extra: dict[str, Any] = {
+                "metric": diff_res.metric,
+                "unit": diff_res.unit,
+                "higher_is_better": diff_res.higher_is_better,
+                "base_label": diff_res.base_label,
+                "head_label": diff_res.head_label,
+                "max_regression_pct": diff_res.max_regression_pct,
+                "regressions": diff_res.regressions,
+                "improvements": diff_res.improvements,
+                "within_noise": diff_res.within_noise,
+                "markdown": diff_res.markdown,
+                "diff_text": diff_res.text,
+            }
+            if out_path:
+                extra["out"] = str(Path(out_path).resolve())
+            if args.get("fail_on_regression") is not None:
+                threshold = float(args["fail_on_regression"])
+                extra["regression_threshold_pct"] = threshold
+                extra["regression_exceeded"] = bool(
+                    diff_res.regressions and diff_res.max_regression_pct > threshold
+                )
+            return self._render_explanation_result(
+                exp, tool_name="mint_diff", extra_structured=extra
+            )
+        finally:
+            plt.close(exp.fig)
+
     def _tool_mint_chip(self, args: Mapping[str, Any]) -> dict[str, Any]:
         from ._chip_bridge import chip_css, import_mintchip
 
@@ -1568,7 +2102,7 @@ class MCPServer:
         if not isinstance(kw_args, Mapping):
             raise TypeError("mint_chip 'kwargs' must be a JSON object.")
 
-        braille = bool(args.get("braille", False))
+        matrix = bool(args.get("matrix", False))
         theme = str(args.get("theme") or "auto")
         fmt = str(args.get("format") or "text").strip().lower()
         if fmt not in {"text", "markdown", "svg", "html", "all"}:
@@ -1592,15 +2126,20 @@ class MCPServer:
             "format": fmt,
         }
 
+        text_sig = inspect.signature(obj.text).parameters
+        text_kw: dict[str, Any] = {"matrix": matrix}
+        if "theme" in text_sig:
+            text_kw["theme"] = theme
+
         if is_table_obj:
-            text_out = obj.text(braille=braille)
-            md_out = obj.markdown(braille=braille)
+            text_out = obj.text(**text_kw)
+            md_out = obj.markdown(matrix=matrix)
             html_out = f"<style>{chip_css()}</style>\n{obj.html(theme=theme)}"
             svg_out = ""
             facts = list(getattr(obj, "facts", ()) or ())
         else:
-            text_out = obj.text(braille=braille)
-            md_out = obj.markdown(braille=braille)
+            text_out = obj.text(**text_kw)
+            md_out = obj.markdown(matrix=matrix)
             svg_out = obj.svg(theme=theme)
             html_out = f"<style>{chip_css()}</style>\n{obj.html(theme=theme)}"
             facts = list(getattr(obj, "facts", ()) or ())
@@ -1699,6 +2238,7 @@ def install_mcp_config(
     targets: Sequence[str] | None = None,
     *,
     dry_run: bool = False,
+    no_chip: bool = False,
     config_paths: Mapping[str, str | Path] | None = None,
     entry: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
@@ -1712,16 +2252,19 @@ def install_mcp_config(
         every configured target.
     dry_run:
         When ``True``, compute planned changes without creating or writing any files.
+    no_chip:
+        When ``True``, register minimal ``uvx mintfig mcp`` instead of ``uvx --from mintfig[chip] mintfig mcp``.
     config_paths:
         Optional mapping of target name -> config file path (ideal for tests or custom homes).
     entry:
-        Optional override for the server entry (default ``{"command": "uvx", "args": ["mintfig", "mcp"]}``).
+        Optional override for the server entry (default ``MCP_SERVER_ENTRY``).
     """
     paths = _resolve_config_paths(config_paths)
     chosen = _normalize_mcp_targets(targets, paths)
+    base_entry = MCP_SERVER_ENTRY_NO_CHIP if no_chip else MCP_SERVER_ENTRY
     server_entry = dict(entry) if entry is not None else {
-        "command": MCP_SERVER_ENTRY["command"],
-        "args": list(MCP_SERVER_ENTRY["args"]),
+        "command": base_entry["command"],
+        "args": list(base_entry["args"]),
     }
 
     results: list[dict[str, Any]] = []
@@ -1828,13 +2371,14 @@ def mcp_status(
     }
 
 
-def print_mcp_config() -> dict[str, Any]:
+def print_mcp_config(*, no_chip: bool = False) -> dict[str, Any]:
     """Return the canonical ``mcpServers`` JSON config snippet for mintfig."""
+    base_entry = MCP_SERVER_ENTRY_NO_CHIP if no_chip else MCP_SERVER_ENTRY
     return {
         "mcpServers": {
             "mintfig": {
-                "command": MCP_SERVER_ENTRY["command"],
-                "args": list(MCP_SERVER_ENTRY["args"]),
+                "command": base_entry["command"],
+                "args": list(base_entry["args"]),
             }
         }
     }
@@ -1874,6 +2418,11 @@ def cli_mcp(argv: Sequence[str] | None = None) -> int:
         ),
     )
     parser.add_argument(
+        "--no-chip",
+        action="store_true",
+        help="Register minimal `uvx mintfig mcp` instead of `uvx --from mintfig[chip] mintfig mcp`.",
+    )
+    parser.add_argument(
         "--dry-run",
         action="store_true",
         help="Preview --install changes without modifying any files.",
@@ -1898,7 +2447,7 @@ def cli_mcp(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(list(argv) if argv is not None else None)
 
     if args.print_config:
-        print(json.dumps(print_mcp_config(), indent=2, ensure_ascii=False))
+        print(json.dumps(print_mcp_config(no_chip=args.no_chip), indent=2, ensure_ascii=False))
         return 0
 
     if args.status:
@@ -1916,7 +2465,7 @@ def cli_mcp(argv: Sequence[str] | None = None) -> int:
 
     if args.install:
         try:
-            res = install_mcp_config(targets=args.target, dry_run=args.dry_run)
+            res = install_mcp_config(targets=args.target, dry_run=args.dry_run, no_chip=args.no_chip)
         except ValueError as exc:
             print(f"Error: {exc}", file=sys.stderr)
             return 2

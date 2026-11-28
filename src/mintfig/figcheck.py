@@ -1962,6 +1962,7 @@ def _run_via_subprocess(
     mode: str,
     claim: str | None,
     width: str | int,
+    capture_dir: str | os.PathLike[str] | None = None,
     timeout: float | None = _SUBPROCESS_TIMEOUT_S,
 ) -> list[FigureCheck]:
     """Execute ``_check_runner.py`` in a subprocess using ``interpreter``."""
@@ -2000,6 +2001,8 @@ def _run_via_subprocess(
         ]
         if claim is not None:
             cmd.extend(["--claim", claim])
+        if capture_dir is not None:
+            cmd.extend(["--capture-dir", str(Path(capture_dir).resolve())])
         try:
             proc = subprocess.run(
                 cmd,
@@ -2041,8 +2044,10 @@ def _run_with_savefig_hook(
     *,
     claim: str | None = None,
     width: str | int = "chat",
+    capture_dir: str | os.PathLike[str] | None = None,
 ) -> list[FigureCheck]:
     """Run ``exec_fn()`` under the Agg backend and ``Figure.savefig`` / ``plt.show`` hooks."""
+    import contextlib
     import sys
     from pathlib import Path
 
@@ -2053,6 +2058,9 @@ def _run_with_savefig_hook(
     from matplotlib.figure import Figure
 
     target = Path(target_path).resolve()
+    cap_root = Path(capture_dir).resolve() if capture_dir is not None else None
+    if cap_root is not None:
+        cap_root.mkdir(parents=True, exist_ok=True)
     saves: dict[int, tuple[Any, str, dict[str, Any]]] = {}
     original_save, original_show = Figure.savefig, plt.show
     busy = False
@@ -2066,6 +2074,15 @@ def _run_with_savefig_hook(
             if prev is None or (not prev[1].lower().endswith(".png") and name.lower().endswith(".png")):
                 saves[id(self)] = (self, name, {"dpi": kwargs.get("dpi"), "bbox_inches": kwargs.get("bbox_inches")})
         return out
+
+    def _capture_preview(fig: Any, idx: int, *, dpi: float | None = None, bbox: str | None = None) -> None:
+        if cap_root is None:
+            return
+        save_kw: dict[str, Any] = {"format": "png", "dpi": int(dpi) if dpi else 150}
+        if bbox is not None:
+            save_kw["bbox_inches"] = bbox
+        with contextlib.suppress(Exception):
+            original_save(fig, str(cap_root / f"figure_{idx}.png"), **save_kw)
 
     reports: list[FigureCheck] = []
     cwd, argv = os.getcwd(), sys.argv
@@ -2084,6 +2101,7 @@ def _run_with_savefig_hook(
             report = check(fig, claim, width=width, dpi=dpi, bbox_inches=bbox)
             report["path"] = name
             reports.append(report)
+            _capture_preview(fig, len(reports) - 1, dpi=dpi, bbox=bbox)
         saved = {id(fig) for fig, _, _ in saves.values()}
         for num in plt.get_fignums():
             fig = plt.figure(num)
@@ -2091,6 +2109,7 @@ def _run_with_savefig_hook(
                 report = check(fig, claim, width=width)
                 report["path"] = None
                 reports.append(report)
+                _capture_preview(fig, len(reports) - 1)
     finally:
         Figure.savefig = original_save  # type: ignore[method-assign]
         plt.show = original_show  # type: ignore[assignment]
@@ -2107,6 +2126,7 @@ def _run_script_in_process(
     *,
     claim: str | None = None,
     width: str | int = "chat",
+    capture_dir: str | os.PathLike[str] | None = None,
 ) -> list[FigureCheck]:
     import runpy
     from pathlib import Path
@@ -2119,6 +2139,7 @@ def _run_script_in_process(
         lambda p: runpy.run_path(str(p), run_name="__main__"),
         claim=claim,
         width=width,
+        capture_dir=capture_dir,
     )
 
 
@@ -2128,6 +2149,7 @@ def check_script(
     claim: str | None = None,
     width: str | int = "chat",
     python: str | os.PathLike[str] | None = None,
+    capture_dir: str | os.PathLike[str] | None = None,
 ) -> list[FigureCheck]:
     """Run a plotting script and :func:`check` every figure it saves (or leaves open).
 
@@ -2149,13 +2171,17 @@ def check_script(
     interp = _resolve_python(script, python)
     if interp is not None:
         try:
-            return _run_via_subprocess(interp, script, mode="script", claim=claim, width=width)
+            return _run_via_subprocess(
+                interp, script, mode="script", claim=claim, width=width, capture_dir=capture_dir
+            )
         except RuntimeError as exc:
             if python is None and _is_missing_matplotlib_error(exc):
                 _MPL_PROBE_CACHE[_interp_cache_key(interp)] = False
-                return _run_script_in_process(script, claim=claim, width=width)
+                return _run_script_in_process(
+                    script, claim=claim, width=width, capture_dir=capture_dir
+                )
             raise
-    return _run_script_in_process(script, claim=claim, width=width)
+    return _run_script_in_process(script, claim=claim, width=width, capture_dir=capture_dir)
 
 
 _PYTHON_CELL_MAGICS = frozenset({"time", "capture", "prun"})
@@ -2191,6 +2217,7 @@ def _run_notebook_in_process(
     *,
     claim: str | None = None,
     width: str | int = "chat",
+    capture_dir: str | os.PathLike[str] | None = None,
 ) -> list[FigureCheck]:
     from pathlib import Path
 
@@ -2218,7 +2245,9 @@ def _run_notebook_in_process(
             code_obj = compile(cleaned, f"{target.name}#cell-{idx}", "exec")
             exec(code_obj, ns)  # noqa: S102 - executing user notebook cells like runpy
 
-    return _run_with_savefig_hook(nb_path, _exec_nb, claim=claim, width=width)
+    return _run_with_savefig_hook(
+        nb_path, _exec_nb, claim=claim, width=width, capture_dir=capture_dir
+    )
 
 
 def check_notebook(
@@ -2227,6 +2256,7 @@ def check_notebook(
     claim: str | None = None,
     width: str | int = "chat",
     python: str | os.PathLike[str] | None = None,
+    capture_dir: str | os.PathLike[str] | None = None,
 ) -> list[FigureCheck]:
     """Execute a Jupyter notebook's code cells in order and :func:`check` every figure.
 
@@ -2242,13 +2272,17 @@ def check_notebook(
     interp = _resolve_python(nb_path, python)
     if interp is not None:
         try:
-            return _run_via_subprocess(interp, nb_path, mode="notebook", claim=claim, width=width)
+            return _run_via_subprocess(
+                interp, nb_path, mode="notebook", claim=claim, width=width, capture_dir=capture_dir
+            )
         except RuntimeError as exc:
             if python is None and _is_missing_matplotlib_error(exc):
                 _MPL_PROBE_CACHE[_interp_cache_key(interp)] = False
-                return _run_notebook_in_process(nb_path, claim=claim, width=width)
+                return _run_notebook_in_process(
+                    nb_path, claim=claim, width=width, capture_dir=capture_dir
+                )
             raise
-    return _run_notebook_in_process(nb_path, claim=claim, width=width)
+    return _run_notebook_in_process(nb_path, claim=claim, width=width, capture_dir=capture_dir)
 
 
 def format_report(report: Mapping[str, Any]) -> str:

@@ -2170,6 +2170,113 @@ def _braille_frame(
     return out
 
 
+def _clean_float(val: float, step: float) -> float:
+    """Round ``val`` cleanly to the decimal precision implied by ``step``."""
+    if abs(val) < 1e-12 * max(1.0, abs(step)):
+        return 0.0
+    exp = math.floor(math.log10(abs(step))) if step > 0 else 0
+    prec = max(0, -exp + 2)
+    out = round(val, prec)
+    return 0.0 if out == 0.0 else out
+
+
+def _nice_bounds(
+    lo: float,
+    hi: float,
+    *,
+    zero: bool = False,
+    log: bool = False,
+) -> tuple[float, float, float]:
+    """Snap axis bounds ``(lo, hi)`` to clean Wilkinson/Heckbert rounded ticks ``(nice_lo, nice_mid, nice_hi)``.
+
+    When ``log=True``, ``lo`` and ``hi`` are in ``log10`` coordinates and returned bounds are
+    likewise in ``log10`` coordinates so powers of 10 (or clean positive rounded bounds on
+    narrow sub-decade spans) align cleanly. When ``zero=True`` (linear scale), ``0`` is
+    included inside the returned bounds.
+    """
+    if log:
+        if hi <= lo:
+            lo, hi = lo - 0.5, hi + 0.5
+        if hi - lo >= 0.6:
+            n_lo = float(math.floor(lo + 1e-9))
+            n_hi = float(math.ceil(hi - 1e-9))
+            if n_hi <= n_lo:
+                n_hi = n_lo + 1.0
+            n_mid = 0.5 * (n_lo + n_hi)
+            return (n_lo, n_mid, n_hi)
+        raw_lo, raw_hi = 10.0**lo, 10.0**hi
+        r_lo, _r_mid, r_hi = _nice_bounds(raw_lo, raw_hi, zero=False, log=False)
+        if r_lo > 0 and r_hi > r_lo:
+            l_lo, l_hi = math.log10(r_lo), math.log10(r_hi)
+            return (l_lo, 0.5 * (l_lo + l_hi), l_hi)
+        n_lo = float(math.floor(lo + 1e-9))
+        n_hi = float(math.ceil(hi - 1e-9))
+        if n_hi <= n_lo:
+            n_hi = n_lo + 1.0
+        return (n_lo, 0.5 * (n_lo + n_hi), n_hi)
+
+    if zero:
+        lo = min(lo, 0.0)
+        hi = max(hi, 0.0)
+    if hi <= lo:
+        pad = abs(lo) * 0.1 or 1.0
+        lo, hi = lo - pad, hi + pad
+        if zero:
+            lo = min(lo, 0.0)
+            hi = max(hi, 0.0)
+
+    span = hi - lo
+    base_exp = math.floor(math.log10(span))
+    best: tuple[float, float, float, float] | None = None
+
+    for exp in range(base_exp - 2, base_exp + 2):
+        pow10 = 10.0**exp
+        for mult in (1.0, 2.0, 2.5, 5.0):
+            step = mult * pow10
+            if step <= 0:
+                continue
+            lo_idx = math.floor(lo / step + 1e-9)
+            if lo_idx * step > lo + 1e-9 * step:
+                lo_idx -= 1
+            hi_idx = math.ceil(hi / step - 1e-9)
+            if hi_idx * step < hi - 1e-9 * step:
+                hi_idx += 1
+            if hi_idx <= lo_idx:
+                hi_idx = lo_idx + 2
+
+            pairs: list[tuple[int, int]] = []
+            if (hi_idx - lo_idx) % 2 == 0:
+                pairs.append((lo_idx, hi_idx))
+            else:
+                if not (zero and hi <= 0.0):
+                    pairs.append((lo_idx, hi_idx + 1))
+                if not (zero and lo >= 0.0) and not (lo >= 0.0 and lo_idx == 0):
+                    pairs.append((lo_idx - 1, hi_idx))
+
+            for a_idx, b_idx in pairs:
+                n_steps = b_idx - a_idx
+                if n_steps < 2 or n_steps > 12 or n_steps % 2 != 0:
+                    continue
+                n_lo = a_idx * step
+                n_hi = b_idx * step
+                overshoot = (n_hi - n_lo) / span
+                if overshoot > 2.4:
+                    continue
+                mult_pen = 0.0 if mult in (1.0, 2.0, 5.0) else 0.08
+                step_pen = 0.04 * abs(n_steps - 4)
+                zero_bonus = -0.05 if (lo >= 0.0 and a_idx == 0) else 0.0
+                score = overshoot + mult_pen + step_pen + zero_bonus
+                if best is None or score < best[0]:
+                    c_lo = _clean_float(n_lo, step)
+                    c_hi = _clean_float(n_hi, step)
+                    c_mid = _clean_float(0.5 * (c_lo + c_hi), step)
+                    best = (score, c_lo, c_mid, c_hi)
+
+    if best is not None:
+        return (best[1], best[2], best[3])
+    return (lo, 0.5 * (lo + hi), hi)
+
+
 def _render_trend_braille(
     panel: Panel,
     *,
@@ -2258,13 +2365,12 @@ def _render_trend_braille(
     if not all_y:
         return [f"  {fact}" for fact in panel.facts]
 
-    y_lo, y_hi = min(all_y), max(all_y)
-    if y_hi <= y_lo:
-        pad = abs(y_lo) * 0.1 or 1.0
-        y_lo, y_hi = y_lo - pad, y_hi + pad
-    else:
-        pad = (y_hi - y_lo) * 0.06
-        y_lo, y_hi = y_lo - pad, y_hi + pad
+    y_lo, y_mid, y_hi = _nice_bounds(
+        min(all_y),
+        max(all_y),
+        zero=bool(spec.get("zero", False)),
+        log=log_y,
+    )
     x_lo, x_hi = min(xs_coord), max(xs_coord)
     if x_hi <= x_lo:
         x_hi = x_lo + 1.0
@@ -2301,7 +2407,7 @@ def _render_trend_braille(
     )
 
     y_hi_raw = 10**y_hi if log_y else y_hi
-    y_mid_raw = 10 ** ((y_lo + y_hi) / 2.0) if log_y else (y_lo + y_hi) / 2.0
+    y_mid_raw = 10**y_mid if log_y else y_mid
     y_lo_raw = 10**y_lo if log_y else y_lo
     y_hi_lbl = fmt_fn(y_hi_raw)
     y_mid_lbl = fmt_fn(y_mid_raw)
@@ -2467,10 +2573,7 @@ def _render_ecdf_braille(
     log_x = bool(panel.spec.get("log"))
     all_vals = [v for _, arr in parsed for v in arr]
     tf_vals = [math.log10(v) if log_x and v > 0 else v for v in all_vals]
-    x_lo, x_hi = min(tf_vals), max(tf_vals)
-    if x_hi <= x_lo:
-        pad = abs(x_lo) * 0.1 or 1.0
-        x_lo, x_hi = x_lo - pad, x_hi + pad
+    x_lo, _x_mid, x_hi = _nice_bounds(min(tf_vals), max(tf_vals), log=log_x)
 
     fmt_fn = _formatter(all_vals, panel.spec.get("fmt"), unit=panel.unit, log=log_x)
     u = panel.unit
@@ -2674,13 +2777,9 @@ def _render_relate_braille(
     )
     ref_y = (math.log10(ref_v) if log_y and ref_v > 0 else ref_v) if ref_v is not None else None
 
-    x_lo, x_hi = min(tx), max(tx)
+    x_lo, _x_mid, x_hi = _nice_bounds(min(tx), max(tx), log=log_x)
     y_all = [*ty, *([ref_y] if ref_y is not None else [])]
-    y_lo, y_hi = min(y_all), max(y_all)
-    x_pad = (x_hi - x_lo) * 0.05 if x_hi > x_lo else (abs(x_lo) * 0.1 or 1.0)
-    y_pad = (y_hi - y_lo) * 0.06 if y_hi > y_lo else (abs(y_lo) * 0.1 or 1.0)
-    x_lo, x_hi = x_lo - x_pad, x_hi + x_pad
-    y_lo, y_hi = y_lo - y_pad, y_hi + y_pad
+    y_lo, y_mid, y_hi = _nice_bounds(min(y_all), max(y_all), log=log_y)
 
     # Assign group colors
     group_order: list[str] = []
@@ -2700,7 +2799,7 @@ def _render_relate_braille(
     fmt_y = _formatter([y for _, y, _, _ in pts], None, unit=panel.unit, log=log_y)
     fmt_x = _formatter([x for x, _, _, _ in pts], None, unit=spec.get("x_unit"), log=log_x)
     y_hi_lbl = fmt_y(10**y_hi if log_y else y_hi)
-    y_mid_lbl = fmt_y(10 ** ((y_lo + y_hi) / 2.0) if log_y else (y_lo + y_hi) / 2.0)
+    y_mid_lbl = fmt_y(10**y_mid if log_y else y_mid)
     y_lo_lbl = fmt_y(10**y_lo if log_y else y_lo)
     y_w = max(4, len(y_hi_lbl), len(y_mid_lbl), len(y_lo_lbl))
 
@@ -3009,13 +3108,7 @@ def _render_swarm_braille(
     tf_all = [_tf(v) for v in all_vals]
     if ref_tf is not None:
         tf_all.append(ref_tf)
-    x_lo, x_hi = min(tf_all), max(tf_all)
-    if x_hi <= x_lo:
-        pad = abs(x_lo) * 0.1 or 1.0
-        x_lo, x_hi = x_lo - pad, x_hi + pad
-    else:
-        pad = (x_hi - x_lo) * 0.04
-        x_lo, x_hi = x_lo - pad, x_hi + pad
+    x_lo, _x_mid, x_hi = _nice_bounds(min(tf_all), max(tf_all), log=log)
 
     hl_raw = spec.get("highlight") or []
     hl_set = {str(h) for h in ([hl_raw] if isinstance(hl_raw, str) else hl_raw)}
@@ -3206,8 +3299,7 @@ def _render_change_braille(
     fmt_fn = _formatter(all_vals, spec.get("fmt"), unit=u)
     lo, hi = min(all_vals), max(all_vals)
     span = (hi - lo) or abs(hi) or 1.0
-    pad = span * 0.08
-    y_lo, y_hi = lo - pad, hi + pad
+    y_lo, _y_mid, y_hi = _nice_bounds(lo, hi)
 
     hl_raw = spec.get("highlight") or []
     hl_set = {str(h) for h in ([hl_raw] if isinstance(hl_raw, str) else hl_raw)}
@@ -4498,7 +4590,7 @@ def show_in_terminal(
 
     ``path_or_spec`` may be a PNG path, a JSON spec path, an ``Explanation``, or
     a spec dict. ``mode`` may be ``"auto"``, ``"kitty"``, ``"iterm2"``, ``"matrix"``
-    (2×4 Unicode dot-matrix; alias ``"braille"``), ``"unicode"``, or ``"ascii"``.
+    (2×4 Unicode dot-matrix), ``"unicode"``, or ``"ascii"``.
     When ``mode="auto"`` falls back to an ANSI terminal without Kitty/iTerm2 and
     ``color=True``, high-resolution 2×4 dot-matrix plotting is enabled automatically
     (override with ``high_res=False``). Pass ``width="auto"`` to fit the current
@@ -4506,7 +4598,7 @@ def show_in_terminal(
     ``passthrough=True`` (the default) to wrap Kitty/iTerm2 escape sequences in
     ``tmux`` DCS passthrough when ``TMUX`` is present in ``env``.
     """
-    valid_modes = {"auto", "kitty", "iterm2", "matrix", "braille", "unicode", "ascii"}
+    valid_modes = {"auto", "kitty", "iterm2", "matrix", "unicode", "ascii"}
     if mode not in valid_modes:
         raise ValueError(
             f"Unknown terminal mode {mode!r}. Choose one of: {', '.join(sorted(valid_modes))}."
@@ -4552,7 +4644,7 @@ def show_in_terminal(
         return seq
 
     ascii_only = resolved == "ascii"
-    if resolved in {"matrix", "braille"}:
+    if resolved == "matrix":
         use_high_res = True
     elif high_res is not None:
         use_high_res = bool(high_res) and not ascii_only

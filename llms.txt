@@ -1,0 +1,49 @@
+# mintfig
+
+> Give your coding agent visual taste — and a fact-checker. Message-first verified figures (`mint.explain`), automatic legibility & claim auditing for existing Matplotlib/Seaborn code (`mint.check`), high-resolution 2×4 dot-matrix terminal charts (`--matrix`), an interactive MCP App (`ui://mintfig/figure`), and exact-millimetre publication plates (`mint.Plate`).
+
+## Escalation Ladder
+
+- **1–3 scalar numbers or routine coding tasks** (edits, bug fixes, tests, git, stack traces, configs) → reply in prose. Do **not** plot.
+- **Inline word-sized sparklines, intervals, deltas, or compact zero-dep terminal/PR tables** → use [`mintchip`](https://github.com/blaiszik/mintchip) (or the `mint_chip` MCP tool).
+- **5+ numbers, comparisons, trends, distributions, 2D relationships, multi-panel arguments, Matplotlib audits, interactive HTML/MCP App views, or journal plates** → use `mintfig`.
+
+## Install & Agent Wiring
+
+- Python library + CLI + MCP + `mintchip`: `pip install "mintfig[chip]"`
+- Zero-install 15-second showcase: `uvx mintfig demo`
+- Audit any existing Matplotlib script or notebook: `uvx mintfig check plot.py`
+- Global agent skill (Claude Code, Codex, Cursor, Gemini CLI, Antigravity, Copilot): `mintfig skill --install --global` or `npx skills add blaiszik/mintfig`
+- Safe AST-gated `PostToolUse` Matplotlib audit hook: `mintfig hook --install --global`
+- MCP server (stdio + `ui://mintfig/figure` interactive App): `uvx --from "mintfig[chip]" mintfig mcp` (or `mintfig mcp --install`)
+
+## MCP Tools (7)
+
+- `mint_explain` — Render a message-first 1–4 panel figure from a JSON spec (`takeaway`, `panels`, optional `kicker`, `subtitle`, `source`, `style`, `palette`, `width`, `density`, `layout`, `color_names`, `strict`).
+- `mint_check` — Audit any existing Matplotlib `.py` script or `.ipynb` notebook against its plotted data and reading-width legibility (`path`, optional `claim`, `width`), returning rendered PNG preview(s) and `fix_hint`s.
+- `mint_plot_file` — Auto-infer and render a figure from CSV, TSV, JSON, hyperfine, pytest-benchmark, or JUnit files (`path`, optional `takeaway`, `kind`, `style`, `palette`).
+- `mint_card` — Build a PR/release KPI summary card with bold tiles, deltas, inline sparklines, and an optional companion panel.
+- `mint_edit` — Round-trip edit an existing `mintfig` PNG (embedded spec) or JSON spec without regenerating data (`figure`, optional `takeaway`, `style`, `palette`, `highlight`, `drop_panel`, `width`, `out`).
+- `mint_diff` — Noise-gated before/after benchmark diff from two JSON/CSV/hyperfine/pytest-benchmark runs (`base`, `head`, optional `metric`, `higher_is_better`, `takeaway`, `fail_on_regression`, `style`, `out`).
+- `mint_chip` — Render an inline `mintchip` micro-graphic or shared-scale terminal/Markdown table (`kind`, optional `args`, `kwargs`, `matrix`, `theme`, `format`).
+
+## Core Documentation & References
+
+- [README](https://github.com/blaiszik/mintfig/blob/main/README.md): Problem → 3-layer solution overview, quickstart, forms matrix, benchmark results, and CLI cheat sheet.
+- [Agent Skill (`SKILL.md`)](https://github.com/blaiszik/mintfig/blob/main/skills/mintfig/SKILL.md): Full agent prompt guide, panel picker, every public argument, and limits (kept under 12 kB for chat).
+- [Scientific Data, Sizing & Colour (`science.md`)](https://github.com/blaiszik/mintfig/blob/main/skills/mintfig/references/science.md): Uncertainty labeling, log axes, height budgets, all 15 themes, and all 11 CVD-safe palettes.
+- [Worked Recipes (`recipes.md`)](https://github.com/blaiszik/mintfig/blob/main/skills/mintfig/references/recipes.md): Tidy rows, model-release charts, intervals/regions/fits, waterfall/timeline/flow, `mint.edit`, `Session`, `brief`, HTML, and `--matrix` terminal output.
+- [Publication Figures (`publication.md`)](https://github.com/blaiszik/mintfig/blob/main/skills/mintfig/references/publication.md): Exact-mm journal specs (`nature`, `science`, `science_advances`, `cell`, `pnas`, `neurips`), Tufte primitives, and `mintfig run --bundle`.
+- [Terminal Matrix & 24-bit True-Color (`terminal-braille.md`)](https://github.com/blaiszik/mintfig/blob/main/docs/terminal-braille.md): 8 runnable 2×4 dot-matrix and true-color terminal examples.
+- [Interactive Showcase & Leaderboard](https://blaiszik.github.io/mintfig/): Live 6-surface interactive HTML demo and `figure-bench v0.1` explorer.
+- [Visual Gallery](https://github.com/blaiszik/mintfig/blob/main/gallery/README.md): 45+ rendered figures with copy-pasteable Python snippets.
+- [Stability Policy](https://github.com/blaiszik/mintfig/blob/main/docs/STABILITY_POLICY.md): 1.0 SemVer contract, exit codes (`0` ship / `1` fix / `2` error), and embedded PNG spec round-trip guarantee.
+- [Benchmark Report (`figure-bench v0.1`)](https://github.com/blaiszik/mintfig/blob/main/docs/figure-bench.md): 100-task × 4-arm evaluation results and failure anatomy.
+
+## Non-Negotiable Quality Rules
+
+1. **Takeaway first:** State the conclusion and its key number in the headline; verify every number against computed `summary["panels"][i]["facts"]`.
+2. **Name uncertainty:** Always pass `error_label=` / `band_label=` when drawing intervals or bands.
+3. **Respect the ship gate:** Only deliver figures with `ship: true` (no overlaps, clipped text, truncated bar baselines, or text under 11 px at reading width).
+4. **Styles (15):** `prism`, `folio`, `nordic`, `obsidian`, `monograph`, `mintfig`, `mint`, `pine`, `botanical`, `editorial`, `paper`, `bold`, `dark`, `mono`, `sketch`.
+5. **Palettes (11):** `mint`, `spearmint`, `matcha`, `glacier`, `mineral`, `default`, `okabe_ito`, `tol`, `earth`, `ocean`, `berry`.

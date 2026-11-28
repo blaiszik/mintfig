@@ -4,16 +4,16 @@ build-backend = "hatchling.build"
 
 [project]
 name = "mintfig"
-version = "0.3.4"
-description = "Message-first figures for agents explaining scientific results to people, plus journal-ready plates with preflight QA and reproducible bundles."
+version = "0.3.5"
+description = "Message-first figures for coding agents and scientists: explain data, audit existing Matplotlib plots (mint.check), render 2×4 dot-matrix terminal charts, serve interactive MCP Apps, and build journal-ready plates."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Ben Blaiszik" }]
-keywords = ["matplotlib", "scientific figures", "data visualization", "agents", "publication"]
+keywords = ["matplotlib", "scientific figures", "data visualization", "agents", "publication", "mcp"]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 4 - Beta",
     "Intended Audience :: Science/Research",
     "Programming Language :: Python :: 3",
     "Topic :: Scientific/Engineering :: Visualization",
@@ -26,7 +26,7 @@ dependencies = [
 
 [project.optional-dependencies]
 chip = [
-    "mintchip>=0.2",
+    "mintchip>=0.2.3",
 ]
 pub = [
     "pypdf>=4.0",
@@ -42,7 +42,7 @@ dev = [
 
 [project.urls]
 Homepage = "https://github.com/blaiszik/mintfig"
-Documentation = "https://github.com/blaiszik/mintfig#readme"
+Documentation = "https://blaiszik.github.io/mintfig/"
 Repository = "https://github.com/blaiszik/mintfig"
 Issues = "https://github.com/blaiszik/mintfig/issues"
 Changelog = "https://github.com/blaiszik/mintfig/blob/main/CHANGELOG.md"
@@ -55,7 +55,7 @@ packages = ["src/mintfig"]
 artifacts = ["src/mintfig/assets/*.md", "src/mintfig/assets/references/*.md"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src", "tests", "README.md", "CHANGELOG.md", "LICENSE", "pyproject.toml"]
+only-include = ["src", "tests", "README.md", "CHANGELOG.md", "LICENSE", "pyproject.toml"]
 artifacts = ["src/mintfig/assets/*.md", "src/mintfig/assets/references/*.md"]
 
 [tool.pytest.ini_options]

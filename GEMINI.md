@@ -1,32 +1,34 @@
 # mintfig — Visual Briefing & Figure QA Instructions
 
-Use `mintfig` whenever a user needs to inspect five or more numbers (benchmarks, ablations, trends, distributions, CSV/experiment outputs, profiles, or logs), audit an existing Matplotlib figure, or build a publication-ready journal plate.
+Use `mintfig` whenever a user needs to inspect five or more numbers (benchmarks, ablations, comparisons, trends, distributions, CSV/experiment outputs, profiles, or logs), audit an existing Matplotlib figure, or build a publication-ready journal plate.
 
 ## Escalation Rules
 
 - **1–3 scalar numbers or routine coding tasks** (edits, bug fixes, tests, git, stack traces, configs) → reply in prose. Do **not** plot.
-- **Inline word-sized sparklines, intervals, or compact terminal/PR tables** → use `mintchip` (or the `mint_chip` MCP tool).
+- **Inline word-sized sparklines, intervals, or compact zero-dep terminal/PR tables** → use `mintchip` (or the `mint_chip` MCP tool).
 - **5+ numbers, comparisons, trends, distributions, multi-panel arguments, Matplotlib audits, interactive HTML/MCP App views, or journal plates** → use `mintfig`.
 
-## MCP Tools (`uvx mintfig mcp`)
+## MCP Tools (`uvx --from "mintfig[chip]" mintfig mcp`)
 
-This extension wires the `mintfig` MCP server automatically. Prefer these tools when working directly from data, specs, or existing plot files — they return a verified PNG, a 72-column terminal Braille summary, computed `facts`, a `ship` verdict, and an interactive `ui://mintfig/figure` MCP App view:
+This extension wires the `mintfig` MCP server automatically. Prefer these tools when working directly from data, specs, or existing plot files — they return a verified PNG, a 72-column terminal dot-matrix summary, computed `facts`, a `ship` verdict, and an interactive `ui://mintfig/figure` MCP App view:
 
-- **`mint_explain`** — Render a message-first 1–4 panel figure from a JSON spec (`takeaway`, `panels`, optional `kicker`, `subtitle`, `source`, `style`, `palette`, `width`).
-- **`mint_check`** — Audit any existing Matplotlib `.py` script or `.ipynb` notebook against its plotted data and reading-width legibility (`path`, optional `claim`, `width`). Apply `fix_hint` until `ship` is `true` (max 2 rounds).
+- **`mint_explain`** — Render a message-first 1–4 panel figure from a JSON spec (`takeaway`, `panels`, optional `kicker`, `subtitle`, `source`, `style`, `palette`, `width`, `density`, `layout`, `color_names`, `strict`).
+- **`mint_check`** — Audit any existing Matplotlib `.py` script or `.ipynb` notebook against its plotted data and reading-width legibility (`path`, optional `claim`, `width`), returning rendered PNG preview(s), structured defects, and `fix_hint`s. Apply `fix_hint` until `ship` is `true` (max 2 rounds).
 - **`mint_plot_file`** — Auto-infer and render a figure straight from CSV, TSV, JSON, hyperfine, pytest-benchmark, or JUnit files (`path`, optional `takeaway`, `kind`, `style`, `palette`).
 - **`mint_card`** — Build a PR or release KPI summary card with bold tiles, deltas, inline sparklines, and an optional companion panel (`takeaway`, `metrics`, optional `panel`, `style`).
-- **`mint_chip`** — Render an inline `mintchip` micro-graphic or shared-scale terminal/Markdown table when `mintchip` is installed.
+- **`mint_edit`** — Round-trip edit an existing `mintfig` PNG (with embedded spec) or JSON spec without regenerating raw data (`figure`, optional `takeaway`, `style`, `palette`, `highlight`, `drop_panel`, `width`, `out`, `write_spec`).
+- **`mint_diff`** — Noise-gated before/after benchmark diff from two JSON/CSV/hyperfine/pytest-benchmark runs (`base`, `head`, optional `metric`, `higher_is_better`, `takeaway`, `fail_on_regression`, `style`, `width`, `out`).
+- **`mint_chip`** — Render an inline `mintchip` micro-graphic or shared-scale terminal/Markdown table (`kind`, optional `args`, `kwargs`, `matrix`, `theme`, `format`; supports `matrix=True`, `theme="mint_dark"` out of the box).
 
 ## CLI & Python Workflows
 
 Drop to the CLI or Python when transforming large DataFrames/NumPy arrays, iterating inside a terminal, or building manuscript plates:
 
 - **Terminal & zero-script CLI:**
-  - `mintfig plot data.csv --braille --style pine` — 2×4 Unicode Braille + 24-bit ANSI chart directly in the terminal.
+  - `mintfig plot data.csv --matrix --style obsidian` — 2×4 Unicode dot-matrix + 24-bit ANSI chart directly in the terminal.
   - `mintfig check plot.py --claim "..."` — audit an existing Matplotlib script or `.ipynb` notebook (exit `0` ship, `1` fix, `2` error).
   - `mintfig demo` — 15-second terminal showcase (`--html showcase.html` for all 6 surfaces).
-  - `mintfig doctor` — report detected harness/surface, graphics protocol, `mintchip`, and MCP config status.
+  - `mintfig doctor` — report detected harness/surface, graphics protocol, `mintchip`, skills, hooks, and MCP config status.
 - **Python API:**
   - Use `mint.explain(takeaway, *panels)`, `mint.table(rows)`, `mint.card(...)`, and `mint.check(fig, "claim")`.
   - Use `mintfig.surface.detect_surface()` when choosing delivery formats programmatically, or `fig.save("fig.html", compact=True)` for lean inline Antigravity HTML embeds (never hand-write SVG).

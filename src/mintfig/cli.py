@@ -312,10 +312,20 @@ def _print_summary(summary: Any, view: str = "compact") -> None:
 
 def _build_parser() -> argparse.ArgumentParser:
     from .skill import VALID_TARGETS
+    from .themes import EXPLAIN_PALETTES, THEMES
+
+    style_list = ", ".join(THEMES)
+    palette_list = ", ".join(EXPLAIN_PALETTES)
+    style_help = f"Visual theme ({style_list})."
+    palette_help = f"Color palette override ({palette_list})."
 
     parser = argparse.ArgumentParser(
         prog="mintfig",
-        description="Publication-ready scientific figure runner, preflight linter, and skill CLI.",
+        description=(
+            "Message-first figures for coding agents and scientists: explain data, "
+            "audit Matplotlib scripts (mint.check), render 2×4 dot-matrix terminal charts, "
+            "serve MCP tools, and build journal plates."
+        ),
     )
     parser.add_argument(
         "-V",
@@ -457,30 +467,29 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     explain_parser.add_argument(
         "--matrix",
-        "--braille",
-        dest="braille",
+        dest="matrix",
         action="store_true",
-        help="Print a high-resolution 2×4 dot-matrix ANSI chart straight to stdout (alias: --braille; no --out required).",
+        help="Print a high-resolution 2×4 dot-matrix ANSI chart straight to stdout (no --out required).",
     )
     explain_parser.add_argument(
         "--show-width",
         default="78",
-        help="Terminal column width or 'auto' when --matrix/--braille is set (default: 78).",
+        help="Terminal column width or 'auto' when --matrix is set (default: 78).",
     )
     explain_parser.add_argument(
         "--no-color",
         action="store_true",
-        help="Disable ANSI color escape sequences when --matrix/--braille is set.",
+        help="Disable ANSI color escape sequences when --matrix is set.",
     )
     explain_parser.add_argument(
         "--style",
         default=None,
-        help="Visual style override: prism, folio, nordic, obsidian, monograph, mintfig (default), mint, pine, botanical, editorial, paper, bold, dark, mono, or sketch.",
+        help=f"Visual style override ({style_list}).",
     )
     explain_parser.add_argument(
         "--palette",
         default=None,
-        help="Color palette override: default, okabe_ito, tol, earth, ocean, or berry.",
+        help=palette_help,
     )
     explain_parser.add_argument(
         "--accent",
@@ -513,7 +522,7 @@ def _build_parser() -> argparse.ArgumentParser:
     _add_density_args(explain_parser)
     _add_summary_arg(explain_parser)
 
-    # `mintfig show <path_or_spec> [--matrix] [--mode auto|kitty|iterm2|matrix|braille|unicode|ascii] [--style obsidian] [--width 78|auto] [--no-color]`
+    # `mintfig show <path_or_spec> [--matrix] [--mode auto|kitty|iterm2|matrix|unicode|ascii] [--style obsidian] [--width 78|auto] [--no-color]`
     show_parser = subparsers.add_parser(
         "show",
         help="Display a mintfig spec or PNG in the terminal (Kitty/iTerm2 graphics or 2×4 dot-matrix/Unicode/ASCII).",
@@ -524,21 +533,20 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     show_parser.add_argument(
         "--matrix",
-        "--braille",
-        dest="braille",
+        dest="matrix",
         action="store_true",
-        help="Render high-resolution 2×4 dot-matrix ANSI chart (shorthand for --mode matrix; alias: --braille).",
+        help="Render high-resolution 2×4 dot-matrix ANSI chart (shorthand for --mode matrix).",
     )
     show_parser.add_argument(
         "--mode",
-        choices=("auto", "kitty", "iterm2", "matrix", "braille", "unicode", "ascii"),
+        choices=("auto", "kitty", "iterm2", "matrix", "unicode", "ascii"),
         default="auto",
         help="Rendering mode (default: auto).",
     )
     show_parser.add_argument(
         "--style",
         default=None,
-        help="Optional visual theme override when rendering a spec or mintfig PNG (e.g. obsidian, pine, prism, folio).",
+        help=f"Optional visual theme override when rendering a spec or mintfig PNG ({style_list}).",
     )
     show_parser.add_argument(
         "--width",
@@ -592,6 +600,7 @@ def _build_parser() -> argparse.ArgumentParser:
             "waterfall",
             "timeline",
             "flow",
+            "forest",
         ),
         help="Chart form to render (default: 'auto' to pick the top recommended form).",
     )
@@ -599,21 +608,20 @@ def _build_parser() -> argparse.ArgumentParser:
         "--takeaway",
         "-t",
         default=None,
-        help="One-sentence takeaway title (auto-derived from top fact when --braille is set).",
+        help="One-sentence takeaway title (or 'auto'; auto-derived from top fact for --matrix, --text, or --markdown).",
     )
     plot_parser.add_argument("--out", "-o", type=Path, default=None, help="Output path (.png, .svg, .pdf, or .html).")
     plot_parser.add_argument("--show", action="store_true", help="Display the figure in the terminal.")
     plot_parser.add_argument(
         "--matrix",
-        "--braille",
-        dest="braille",
+        dest="matrix",
         action="store_true",
-        help="Print a high-resolution 2×4 dot-matrix ANSI chart straight to stdout (alias: --braille; no --out required).",
+        help="Print a high-resolution 2×4 dot-matrix ANSI chart straight to stdout (no --out required).",
     )
     plot_parser.add_argument(
         "--no-color",
         action="store_true",
-        help="Disable ANSI color escape sequences in --matrix/--braille output.",
+        help="Disable ANSI color escape sequences in --matrix output.",
     )
     plot_parser.add_argument(
         "--text",
@@ -627,7 +635,7 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     plot_parser.add_argument(
         "--show-mode",
-        choices=("auto", "kitty", "iterm2", "matrix", "braille", "unicode", "ascii"),
+        choices=("auto", "kitty", "iterm2", "matrix", "unicode", "ascii"),
         default="auto",
         help="Terminal rendering mode when --show is set (default: auto).",
     )
@@ -639,13 +647,13 @@ def _build_parser() -> argparse.ArgumentParser:
     plot_parser.add_argument("--subtitle", default=None, help="Figure subtitle.")
     plot_parser.add_argument("--source", default=None, help="Data source line.")
     plot_parser.add_argument("--note", default=None, help="Figure footer note.")
-    plot_parser.add_argument("--style", default="mintfig", help="Visual theme name.")
-    plot_parser.add_argument("--palette", default=None, help="Color palette name.")
+    plot_parser.add_argument("--style", default="mintfig", help=style_help)
+    plot_parser.add_argument("--palette", default=None, help=palette_help)
     plot_parser.add_argument("--accent", default=None, help="Custom accent hex color.")
     plot_parser.add_argument("--width", default="chat", help="Target width preset ('narrow', 'chat', 'slide') or mm.")
     plot_parser.add_argument("--title", default=None, help="Panel headline.")
     plot_parser.add_argument("--label", default=None, help="Measured quantity label.")
-    plot_parser.add_argument("--unit", default=None, help="Short unit symbol (e.g. ms, %).")
+    plot_parser.add_argument("--unit", default=None, help="Short unit symbol (e.g. ms, %%).")
     plot_parser.add_argument("--x-label", default=None, help="X-axis label.")
     plot_parser.add_argument("--y-label", default=None, help="Y-axis label (relate).")
     plot_parser.add_argument("--name", default=None, help="Item/stage name column.")
@@ -662,6 +670,10 @@ def _build_parser() -> argparse.ArgumentParser:
     plot_parser.add_argument("--end", default=None, help="End column (timeline).")
     plot_parser.add_argument("--names", default=None, help="Point name column (relate).")
     plot_parser.add_argument("--groups", default=None, help="Point group column (relate).")
+    plot_parser.add_argument("--error", default=None, help="Symmetric error column (forest).")
+    plot_parser.add_argument("--error-lo", default=None, help="Lower interval bound column (forest).")
+    plot_parser.add_argument("--error-hi", default=None, help="Upper interval bound column (forest).")
+    plot_parser.add_argument("--error-label", default=None, help="Uncertainty label, e.g. '95%% CI' (forest).")
     plot_parser.add_argument("--highlight", action="append", default=None, help="Highlight name(s), comma-separated or repeated.")
     plot_parser.add_argument("--baseline", default=None, help="Baseline/control item name.")
     plot_parser.add_argument("--reference", default=None, help="Reference value or value:label.")
@@ -671,7 +683,7 @@ def _build_parser() -> argparse.ArgumentParser:
     plot_parser.add_argument("--log-x", action="store_true", help="Use log scale on x axis.")
     plot_parser.add_argument("--no-zero", action="store_true", help="Do not force zero baseline (compare dots).")
     plot_parser.add_argument("--show-delta", action="store_true", help="Show inline baseline delta (compare).")
-    plot_parser.add_argument("--mode", default=None, help="Distribution mode ('dots' or 'quantile').")
+    plot_parser.add_argument("--mode", default=None, help="Distribution mode ('dots', 'swarm', 'quantile', or 'ecdf').")
     plot_parser.add_argument("--bins", default=None, help="Histogram bins ('auto' or integer).")
     plot_parser.add_argument("--frontier", action="store_true", help="Draw Pareto frontier (relate).")
     plot_parser.add_argument("--label-all", action="store_true", help="Label all points (relate).")
@@ -700,20 +712,19 @@ def _build_parser() -> argparse.ArgumentParser:
     diff_parser.add_argument("--out", "-o", type=Path, default=None, help="Optional figure output path (.png, .svg, .pdf, or .html).")
     diff_parser.add_argument(
         "--matrix",
-        "--braille",
-        dest="braille",
+        dest="matrix",
         action="store_true",
-        help="Print a high-resolution 2×4 dot-matrix ANSI diff chart straight to stdout (alias: --braille).",
+        help="Print a high-resolution 2×4 dot-matrix ANSI diff chart straight to stdout.",
     )
     diff_parser.add_argument(
         "--show-width",
         default="78",
-        help="Terminal column width or 'auto' when --matrix/--braille is set (default: 78).",
+        help="Terminal column width or 'auto' when --matrix is set (default: 78).",
     )
     diff_parser.add_argument(
         "--no-color",
         action="store_true",
-        help="Disable ANSI color escape sequences when --matrix/--braille is set.",
+        help="Disable ANSI color escape sequences when --matrix is set.",
     )
     diff_parser.add_argument(
         "--text",
@@ -749,7 +760,7 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Exit 1 if any non-noise regression exceeds PCT%% (else 0).",
     )
     diff_parser.add_argument("--source", default=None, help="Optional figure source line.")
-    diff_parser.add_argument("--style", default="mintfig", help="Visual theme name (default: mintfig).")
+    diff_parser.add_argument("--style", default="mintfig", help=style_help)
     diff_parser.add_argument("--width", default="chat", help="Target width preset ('narrow', 'chat', 'slide') or mm.")
     diff_parser.add_argument(
         "--json",
@@ -797,7 +808,7 @@ def _build_parser() -> argparse.ArgumentParser:
     edit_parser.add_argument("--show", action="store_true", help="Display the edited figure in the terminal.")
     edit_parser.add_argument(
         "--show-mode",
-        choices=("auto", "kitty", "iterm2", "matrix", "braille", "unicode", "ascii"),
+        choices=("auto", "kitty", "iterm2", "matrix", "unicode", "ascii"),
         default="auto",
         help="Terminal rendering mode when --show is set (default: auto).",
     )
@@ -810,8 +821,8 @@ def _build_parser() -> argparse.ArgumentParser:
     edit_parser.add_argument("--subtitle", default=None, help="New subtitle (pass '' to clear).")
     edit_parser.add_argument("--source", default=None, help="New source line (pass '' to clear).")
     edit_parser.add_argument("--note", default=None, help="New note (pass '' to clear).")
-    edit_parser.add_argument("--style", default=None, help="New theme name.")
-    edit_parser.add_argument("--palette", default=None, help="New palette name.")
+    edit_parser.add_argument("--style", default=None, help=style_help)
+    edit_parser.add_argument("--palette", default=None, help=palette_help)
     edit_parser.add_argument("--accent", default=None, help="New accent hex color (pass '' to clear).")
     edit_parser.add_argument("--width", default=None, help="New target width ('narrow', 'chat', 'slide', or mm).")
     edit_parser.add_argument("--panel", default="a", help="Panel key ('a', 'b', ...) to edit (default: a).")
@@ -843,7 +854,7 @@ def _build_parser() -> argparse.ArgumentParser:
         "--out",
         type=Path,
         default=None,
-        help="Directory for the sample figure (default: a new temporary directory, kept).",
+        help="Optional directory to persist the sample figure (default: ephemeral temp dir, cleaned up automatically).",
     )
 
     # `mintfig skill [--install] [--global] [--target ...] [--root .] [--print [--all]] [--snippet]`
@@ -1034,7 +1045,7 @@ def _build_parser() -> argparse.ArgumentParser:
     # `mintfig card spec.json --out card.png [--pair] [--terminal]`
     subparsers.add_parser(
         "card",
-        help="Render a PR / release KPI summary card (terminal Braille, PNG, SVG, HTML, or light/dark pair).",
+        help="Render a PR / release KPI summary card (terminal card, PNG, SVG, HTML, or light/dark pair).",
     )
 
     # `mintfig mcp [--install] [--status] [--print-config]`
@@ -1043,7 +1054,7 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Run the mintfig MCP server over stdio or install MCP host configs.",
     )
 
-    # `mintfig demo [--html PATH] [--style pine] [--width 72|auto] [--no-color] [--ascii]`
+    # `mintfig demo [--html PATH] [--style obsidian] [--width 72|auto] [--no-color] [--ascii]`
     demo_parser = subparsers.add_parser(
         "demo",
         help="Run the 15-second live terminal demo (and optional 6-surface showcase HTML).",
@@ -1057,8 +1068,8 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     demo_parser.add_argument(
         "--style",
-        default="pine",
-        help="Visual theme for the live terminal demo (default: pine).",
+        default="obsidian",
+        help=f"Visual theme for the live terminal demo (default: obsidian; {style_list}).",
     )
     demo_parser.add_argument(
         "--width",
@@ -1073,7 +1084,7 @@ def _build_parser() -> argparse.ArgumentParser:
     demo_parser.add_argument(
         "--ascii",
         action="store_true",
-        help="Use pure ASCII output instead of Unicode Braille and box borders.",
+        help="Use pure ASCII output instead of 2×4 dot-matrix and Unicode box borders.",
     )
 
     # `mintfig watch <path> [--matrix] [--kind auto] [--takeaway "..."] [--style obsidian] [--interval 1.0] [--width auto] [--once]`
@@ -1088,10 +1099,9 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     watch_parser.add_argument(
         "--matrix",
-        "--braille",
-        dest="braille",
+        dest="matrix",
         action="store_true",
-        help="Render high-resolution 2×4 dot-matrix ANSI output (alias: --braille; enabled by default unless --ascii).",
+        help="Render high-resolution 2×4 dot-matrix ANSI output (enabled by default unless --ascii).",
     )
     watch_parser.add_argument(
         "--ascii",
@@ -1121,6 +1131,7 @@ def _build_parser() -> argparse.ArgumentParser:
             "waterfall",
             "timeline",
             "flow",
+            "forest",
         ),
         help="Chart form to render (default: auto).",
     )
@@ -1130,8 +1141,12 @@ def _build_parser() -> argparse.ArgumentParser:
         default=None,
         help="Optional takeaway headline (defaults to top computed fact from the file).",
     )
-    watch_parser.add_argument("--style", default="pine", help="Visual theme name (default: pine).")
-    watch_parser.add_argument("--palette", default=None, help="Optional color palette override.")
+    watch_parser.add_argument(
+        "--style",
+        default="obsidian",
+        help=f"Visual theme name (default: obsidian; {style_list}).",
+    )
+    watch_parser.add_argument("--palette", default=None, help=palette_help)
     watch_parser.add_argument(
         "--interval",
         type=float,
@@ -1190,11 +1205,11 @@ def _run_explain(args: argparse.Namespace) -> int:
 
     if (
         args.spec_path is None
-        or (args.out is None and args.pr_card is None and not args.show_spec and not args.braille)
+        or (args.out is None and args.pr_card is None and not args.show_spec and not args.matrix)
     ):
         return _reject(
-            "mintfig explain needs a spec and --out (or --braille / --pr-card).",
-            "Run `mintfig explain spec.json --out fig.png` (or `--braille`, `--pr-card dir/`, "
+            "mintfig explain needs a spec and --out (or --matrix / --pr-card).",
+            "Run `mintfig explain spec.json --out fig.png` (or `--matrix`, `--pr-card dir/`, "
             "`-` to read stdin, or a PNG saved by mintfig); `mintfig explain --example` prints a spec to start from.",
         )
     try:
@@ -1251,14 +1266,14 @@ def _run_explain(args: argparse.Namespace) -> int:
             name=_pr_card_stem(args, "figure"),
             repo_prefix=args.pr_card_prefix,
         )
-    if args.braille:
+    if args.matrix:
         if args.out is not None:
             explanation.save(args.out, write_spec=args.write_spec)
         print(
             explanation.to_text(
                 width=_resolve_term_width(args.show_width, 78),
                 color=_resolve_term_color(args.no_color),
-                mode="braille",
+                mode="matrix",
             )
         )
         return 0 if (explanation.ok and (card is None or card["ok"])) else 1
@@ -1309,7 +1324,7 @@ def _run_show(args: argparse.Namespace) -> int:
                     if isinstance(spec_obj, dict):
                         target = {**spec_obj, "style": args.style}
 
-        effective_mode = "braille" if args.braille else args.mode
+        effective_mode = "matrix" if args.matrix else args.mode
         rendered = show_in_terminal(
             target,
             mode=effective_mode,
@@ -1457,19 +1472,23 @@ def _run_plot(args: argparse.Namespace) -> int:
         args.out is None
         and args.pr_card is None
         and not args.show
-        and not args.braille
+        and not args.matrix
         and not args.text
         and not args.markdown
     ):
         return _reject(
-            "mintfig plot needs --out <path>, --pr-card <dir>, --braille, --show, --text, or --markdown.",
-            "Pass --out fig.png (or fig.html), --braille, --pr-card dir/, --show, --text (terminal), or --markdown.",
+            "mintfig plot needs --out <path>, --pr-card <dir>, --matrix, --show, --text, or --markdown.",
+            "Pass --out fig.png (or fig.html), --matrix, --pr-card dir/, --show, --text (terminal), or --markdown.",
         )
 
-    if args.takeaway is None and not args.braille:
+    auto_takeaway = (
+        (args.takeaway is not None and args.takeaway.strip().lower() == "auto")
+        or (args.takeaway is None and (args.matrix or args.text or args.markdown))
+    )
+    if args.takeaway is None and not auto_takeaway:
         return _reject(
-            "mintfig plot needs --takeaway \"...\" (or pass --braille to auto-derive from the top fact).",
-            'Pass --takeaway "One-sentence conclusion from the data" (or --braille for quick terminal preview).',
+            'mintfig plot needs --takeaway "..." (or --takeaway auto / --matrix / --text / --markdown to auto-derive from the top fact).',
+            'Pass --takeaway "One-sentence conclusion from the data", --takeaway auto, or --matrix for quick terminal preview.',
         )
 
     try:
@@ -1674,10 +1693,30 @@ def _run_plot(args: argparse.Namespace) -> int:
                 if args.reason:
                     kw["reason"] = args.reason
                 panel = fm_exp.flow(rows, **kw)
+            elif kind == "forest":
+                from .mcp_server import _build_forest_panel_from_rows
+
+                kw = {**common}
+                if ref is not None:
+                    kw["reference"] = ref
+                if sort_v is not None:
+                    kw["sort"] = sort_v
+                if args.log:
+                    kw["log"] = True
+                panel = _build_forest_panel_from_rows(
+                    rows,
+                    name_col=args.name,
+                    val_col=args.value,
+                    error_col=args.error,
+                    error_lo=args.error_lo,
+                    error_hi=args.error_hi,
+                    error_label=args.error_label,
+                    kw=kw,
+                )
             else:
                 raise ExplainError(f"Unsupported kind {kind!r}.", fix_hint="Choose a valid form.")
 
-            takeaway_text = args.takeaway
+            takeaway_text = None if auto_takeaway else args.takeaway
             if not takeaway_text:
                 takeaway_text = (
                     panel.facts[0]
@@ -1695,7 +1734,7 @@ def _run_plot(args: argparse.Namespace) -> int:
                 palette=args.palette,
                 accent=args.accent,
                 width=_parse_width_arg(args.width) or "chat",
-                strict=(not args.lenient and not (args.braille and args.takeaway is None)),
+                strict=(not args.lenient and not auto_takeaway),
                 **_density_overrides(args),
             )
     except ExplainError as exc:
@@ -1714,14 +1753,14 @@ def _run_plot(args: argparse.Namespace) -> int:
             repo_prefix=args.pr_card_prefix,
         )
 
-    if args.braille:
+    if args.matrix:
         if args.out is not None:
             explanation.save(args.out, write_spec=args.write_spec)
         print(
             explanation.to_text(
                 width=_resolve_term_width(args.show_width, 78),
                 color=_resolve_term_color(args.no_color),
-                mode="braille",
+                mode="matrix",
             )
         )
         return 0 if (explanation.ok and (card is None or card["ok"])) else 1
@@ -1816,12 +1855,12 @@ def _run_diff(args: argparse.Namespace) -> int:
                 "ship": card["ship"],
             }
         print(json.dumps(payload, indent=2, ensure_ascii=False))
-    elif args.braille:
+    elif args.matrix:
         print(
             result.explanation.to_text(
                 width=_resolve_term_width(args.show_width, 78),
                 color=_resolve_term_color(args.no_color),
-                mode="braille",
+                mode="matrix",
             )
         )
     elif args.markdown:
@@ -1973,8 +2012,8 @@ def _run_brief(args: argparse.Namespace) -> int:
     return 0 if meta["ship_all"] else 1
 
 
-def _stdout_supports_braille() -> bool:
-    """Return True when stdout's encoding can represent Unicode Braille glyphs."""
+def _stdout_supports_matrix() -> bool:
+    """Return True when stdout's encoding can represent 2×4 Unicode dot-matrix glyphs."""
     enc = getattr(sys.stdout, "encoding", None) or "utf-8"
     try:
         "\u2800\u28ff".encode(enc)
@@ -1992,7 +2031,7 @@ def _doctor_surface_info(protocol: str, tty: bool, notebook: bool) -> dict[str, 
         if hasattr(info, "to_dict"):
             return dict(info.to_dict())
         return {
-            "surface": str(getattr(info, "surface", "terminal_braille")),
+            "surface": str(getattr(info, "surface", "terminal_matrix")),
             "harness": str(getattr(info, "harness", "terminal")),
             "protocol": str(getattr(info, "protocol", protocol)),
             "color": bool(getattr(info, "color", not bool(os.environ.get("NO_COLOR")))),
@@ -2016,7 +2055,7 @@ def _doctor_surface_info(protocol: str, tty: bool, notebook: bool) -> dict[str, 
         elif protocol in {"kitty", "iterm2"} and tty:
             surface, harness = "terminal_image", protocol
         elif tty or force_color:
-            surface, harness = "terminal_braille", "terminal"
+            surface, harness = "terminal_matrix", "terminal"
         else:
             surface, harness = "ci_plain", "unknown"
         return {
@@ -2047,8 +2086,92 @@ def _doctor_mcp_status() -> dict[str, Any]:
         return {"available": False, "hosts": {}}
 
 
+def _doctor_skills_status() -> dict[str, Any]:
+    """Check whether mintfig agent skills are installed locally or globally."""
+    from .skill import MARKER_START
+
+    cwd = Path.cwd()
+    home = Path.home()
+
+    local_checks: tuple[tuple[str, Path], ...] = (
+        ("claude", cwd / ".claude" / "skills" / "mintfig" / "SKILL.md"),
+        ("antigravity", cwd / ".agent" / "skills" / "mintfig" / "SKILL.md"),
+        ("gemini", cwd / ".gemini" / "skills" / "mintfig" / "SKILL.md"),
+        ("cursor", cwd / ".cursor" / "rules" / "mintfig.mdc"),
+        ("codex", cwd / ".codex" / "skills" / "mintfig" / "SKILL.md"),
+        ("copilot", cwd / ".github" / "copilot-instructions.md"),
+    )
+    global_checks: tuple[tuple[str, Path], ...] = (
+        ("claude", home / ".claude" / "skills" / "mintfig" / "SKILL.md"),
+        ("antigravity", home / ".gemini" / "antigravity" / "skills" / "mintfig" / "SKILL.md"),
+        ("gemini", home / ".gemini" / "skills" / "mintfig" / "SKILL.md"),
+        ("cursor", home / ".cursor" / "rules" / "mintfig.mdc"),
+        ("codex", home / ".codex" / "skills" / "mintfig" / "SKILL.md"),
+    )
+
+    def _safe_is_file(p: Path) -> bool:
+        try:
+            return p.is_file()
+        except OSError:
+            return False
+
+    local_found: list[str] = []
+    for name, path in local_checks:
+        if _safe_is_file(path):
+            if name == "copilot":
+                try:
+                    if MARKER_START in path.read_text(encoding="utf-8", errors="ignore"):
+                        local_found.append(name)
+                except OSError:
+                    continue
+            else:
+                local_found.append(name)
+    for name, fname in (("agents-md", "AGENTS.md"), ("claude-md", "CLAUDE.md")):
+        p = cwd / fname
+        if _safe_is_file(p):
+            try:
+                if MARKER_START in p.read_text(encoding="utf-8", errors="ignore"):
+                    local_found.append(name)
+            except OSError:
+                continue
+
+    global_found = [name for name, path in global_checks if _safe_is_file(path)]
+    combined = sorted(set(local_found) | set(global_found))
+    return {"installed": combined, "local": local_found, "global": global_found}
+
+
+def _doctor_hooks_status() -> dict[str, Any]:
+    """Check whether mintfig PostToolUse audit hooks are installed locally or globally."""
+    try:
+        from .hooks import hook_status
+
+        local_raw = hook_status(global_install=False)
+        global_raw = hook_status(global_install=True)
+    except Exception:  # noqa: BLE001
+        return {"installed": [], "local": [], "global": []}
+
+    def _active(raw: Any) -> list[str]:
+        if not isinstance(raw, dict):
+            return []
+        targets = raw.get("targets") if isinstance(raw.get("targets"), dict) else raw
+        out: list[str] = []
+        for k, v in targets.items():
+            if (isinstance(v, dict) and v.get("installed")) or v is True:
+                out.append(str(k))
+        return sorted(out)
+
+    local_found = _active(local_raw)
+    global_found = _active(global_raw)
+    return {
+        "installed": sorted(set(local_found) | set(global_found)),
+        "local": local_found,
+        "global": global_found,
+    }
+
+
 def _run_doctor(args: argparse.Namespace) -> int:
     """Report the delivery surfaces available here and render the example spec."""
+    import contextlib
     import importlib
     import tempfile
 
@@ -2060,20 +2183,28 @@ def _run_doctor(args: argparse.Namespace) -> int:
 
     _style = importlib.import_module("mintfig.style")
 
-    out_dir = Path(args.out) if args.out is not None else Path(tempfile.mkdtemp(prefix="mintfig-doctor-"))
-    out_dir.mkdir(parents=True, exist_ok=True)
-    fig = explain_from_spec(EXAMPLE_SPEC)
-    try:
-        fig.save(out_dir / "example.png")
-        summary = fig.save(out_dir / "example.html")
-    finally:
-        plt.close(fig.fig)
-    theme = fig.theme
-    font = (
-        _style._resolve_font_tuple(theme.body_family)
-        if theme.body_family
-        else _style.resolved_font_name(fig.spec)
-    )
+    persist_sample = args.out is not None
+    with contextlib.ExitStack() as stack:
+        if persist_sample:
+            out_dir = Path(args.out)
+            out_dir.mkdir(parents=True, exist_ok=True)
+        else:
+            out_dir = Path(stack.enter_context(tempfile.TemporaryDirectory(prefix="mintfig-doctor-")))
+
+        fig = explain_from_spec(EXAMPLE_SPEC)
+        try:
+            fig.save(out_dir / "example.png")
+            summary = fig.save(out_dir / "example.html")
+        finally:
+            plt.close(fig.fig)
+        theme = fig.theme
+        font = (
+            _style._resolve_font_tuple(theme.body_family)
+            if theme.body_family
+            else _style.resolved_font_name(fig.spec)
+        )
+        resolved_out_dir = str(out_dir.resolve()) if persist_sample else None
+
     protocol = detect_graphics_protocol()
     tty = sys.stdout.isatty()
     notebook = in_notebook()
@@ -2091,7 +2222,7 @@ def _run_doctor(args: argparse.Namespace) -> int:
         "active": bool(in_tmux and protocol in {"kitty", "iterm2"}),
     }
     truecolor = bool(surface_info.get("truecolor", False))
-    braille = _stdout_supports_braille()
+    matrix_ok = _stdout_supports_matrix()
 
     mc_mod = import_mintchip()
     mintchip_info = {
@@ -2099,6 +2230,8 @@ def _run_doctor(args: argparse.Namespace) -> int:
         "version": getattr(mc_mod, "__version__", None) if mc_mod is not None else None,
     }
     mcp_info = _doctor_mcp_status()
+    skills_info = _doctor_skills_status()
+    hooks_info = _doctor_hooks_status()
 
     if surfaces["notebook"]:
         show_uses = "notebook display"
@@ -2113,12 +2246,14 @@ def _run_doctor(args: argparse.Namespace) -> int:
         "graphics_protocol": surface_info.get("protocol", protocol),
         "tmux_passthrough": tmux_passthrough,
         "truecolor": truecolor,
-        "braille": braille,
+        "matrix": matrix_ok,
         "mintchip": mintchip_info,
         "mcp": mcp_info,
+        "skills": skills_info,
+        "hooks": hooks_info,
         "surfaces": surfaces,
         "show_uses": show_uses,
-        "out_dir": str(out_dir.resolve()),
+        "out_dir": resolved_out_dir,
         "deliver": summary["deliver"],
     }
     if args.as_json:
@@ -2137,12 +2272,13 @@ def _run_doctor(args: argparse.Namespace) -> int:
     )
     print(f"  tmux passthrough:      {tmux_state}")
     print(f"  truecolor:             {yes_no[truecolor]}")
-    print(f"  braille support:       {yes_no[braille]}")
-    mc_str = (
-        f"yes ({mintchip_info['version']})"
-        if mintchip_info["available"] and mintchip_info["version"]
-        else yes_no[mintchip_info["available"]]
-    )
+    print(f"  dot-matrix support:    {yes_no[matrix_ok]}")
+    if mintchip_info["available"] and mintchip_info["version"]:
+        mc_str = f"yes ({mintchip_info['version']})"
+    elif mintchip_info["available"]:
+        mc_str = "yes"
+    else:
+        mc_str = 'no (install with `pip install "mintfig[chip]"`)'
     print(f"  mintchip:              {mc_str}")
     if isinstance(mcp_info, dict) and mcp_info:
         hosts_map = mcp_info.get("hosts") if isinstance(mcp_info.get("hosts"), dict) else mcp_info
@@ -2161,12 +2297,26 @@ def _run_doctor(args: argparse.Namespace) -> int:
     else:
         mcp_str = "not configured (run `mintfig mcp --install`)"
     print(f"  mcp hosts:             {mcp_str}")
+    skills_str = (
+        f"installed ({', '.join(skills_info['installed'])})"
+        if skills_info["installed"]
+        else "none (run `mintfig skill --install --global`)"
+    )
+    print(f"  agent skills:          {skills_str}")
+    hooks_str = (
+        f"installed ({', '.join(hooks_info['installed'])})"
+        if hooks_info["installed"]
+        else "none (run `mintfig hook --install --global`)"
+    )
+    print(f"  audit hooks:           {hooks_str}")
     print(f"  body font:             {font}")
     print(f"  stdout is a terminal:  {yes_no[tty]}")
     print(f"  notebook:              {yes_no[surfaces['notebook']]}")
     print(f"  fig.show() uses:       {show_uses}")
-    kept = "" if args.out is not None else " (temporary folder, kept; delete it when done)"
-    print(f"  sample written to:     {out_dir.resolve()}{kept}")
+    if resolved_out_dir is not None:
+        print(f"  sample written to:     {resolved_out_dir}")
+    else:
+        print("  sample check:          passed (ephemeral; pass --out DIR to keep files)")
     deliver = summary["deliver"]
     print()
     print("deliver:")
@@ -2544,6 +2694,15 @@ def _build_watch_panel(args: argparse.Namespace) -> tuple[Any, list[dict[str, An
         if args.value:
             kw["value"] = args.value
         return fm_exp.flow(rows, **kw), rows
+    if kind == "forest":
+        from .mcp_server import _build_forest_panel_from_rows
+
+        return _build_forest_panel_from_rows(
+            rows,
+            name_col=args.name,
+            val_col=args.value,
+            kw=common,
+        ), rows
 
     panel = auto_panel(
         args.data_path,
@@ -2557,7 +2716,7 @@ def _build_watch_panel(args: argparse.Namespace) -> tuple[Any, list[dict[str, An
 
 
 def _run_watch(args: argparse.Namespace) -> int:
-    """Live-tail a data file and render Braille ANSI charts whenever it updates."""
+    """Live-tail a data file and render 2×4 dot-matrix ANSI charts whenever it updates."""
     import time
 
     import matplotlib.pyplot as plt
@@ -2588,7 +2747,7 @@ def _run_watch(args: argparse.Namespace) -> int:
                 strict=False,
             )
         try:
-            mode = "ascii" if args.ascii else "braille"
+            mode = "ascii" if args.ascii else "matrix"
             use_color = False if args.ascii else _resolve_term_color(args.no_color)
             term_w = _resolve_term_width(args.width, 78)
             return exp.to_text(width=term_w, color=use_color, mode=mode)

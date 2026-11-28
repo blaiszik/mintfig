@@ -2437,7 +2437,7 @@ def cli_card(argv: Sequence[str] | None = None) -> int:
     parser.add_argument(
         "--terminal",
         action="store_true",
-        help="Print a box-drawn Unicode KPI summary card with Braille sparklines to stdout.",
+        help="Print a box-drawn Unicode KPI summary card with inline sparklines to stdout.",
     )
     parser.add_argument(
         "--no-color",

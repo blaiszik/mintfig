@@ -44,8 +44,8 @@ Each extra full-width row adds its own height minus about 15 mm. Side-by-side pa
 
 A name keeps one colour across every panel of a figure, so `"no retrieval"` stays red in a dot plot, a curve and a `mint.table` highlight. `highlight=` assigns red, blue, green and amber in that order unless a colour is pinned. Everything else turns grey, and `baseline=` is drawn in ink. To keep colours across figures in one conversation, pass `colors=summary["colors"]` (or `colors={"no retrieval": "red"}`) to the next `mint.explain`, or use `mint.Session`, which also matches name variants by prefix (see `recipes.md`).
 
-- **Styles** (`style=`): `mintfig`, `bold`, `editorial`, `paper`, `dark`, `mono`, and `sketch`. `sketch` is for illustrations only and warns unless `source=` or `note=` says the data is illustrative.
-- **Palettes** (`palette=`): `default`, `okabe_ito`, `tol`, `earth`, `ocean`, `berry`. Each is checked for colour-vision deficiency, independently of `style=`.
+- **Styles** (`style=`): 15 themes — five flagship curated editions (`prism`, `folio`, `nordic`, `obsidian`, `monograph`), plus `mintfig`, `mint`, `pine`, `botanical`, `editorial`, `paper`, `bold`, `dark`, `mono`, and `sketch`. `sketch` is for illustrations only and warns unless `source=` or `note=` says the data is illustrative.
+- **Palettes** (`palette=`): 11 CVD- and grayscale-verified palettes — five zero-yellow mint-inspired palettes (`mint`, `spearmint`, `matcha`, `glacier`, `mineral`) plus six classics (`default`, `okabe_ito`, `tol`, `earth`, `ocean`, `berry`), mixable independently of `style=`.
 
 ## Narrative levels
 

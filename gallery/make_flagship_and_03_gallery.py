@@ -107,13 +107,13 @@ def build_flagship_editorial_and_braille() -> None:
     # 2. Matching 2×4 Braille + 24-bit ANSI terminal figure from the exact same call (style="dark")
     #    style="dark" shares editorial's terracotta + steel-blue + neutral-ink color mapping.
     dark_exp = _make_flagship_explanation(style="dark")
-    ansi = dark_exp.to_text(mode="braille", color=True, width=72)
+    ansi = dark_exp.to_text(mode="matrix", color=True, width=72)
     br_path = README_OUT / "flagship_braille.png"
     render_ansi_to_png(
         ansi,
         br_path,
-        title="mintfig plot load_test.csv --braille --style dark",
-        badge="24-bit ANSI · 2×4 Braille",
+        title="mintfig plot load_test.csv --matrix --style dark",
+        badge="24-bit ANSI · 2×4 Matrix",
         font_size=21,
         supersample=2,
     )
@@ -227,11 +227,11 @@ def build_flagship_editorial_and_braille() -> None:
     draw.text((pill_x0 + 20, py), pill_text, font=tag_font, fill=(88, 214, 170, 255))
     y += bridge_h
 
-    # Bottom badge: Terminal Braille Surface
+    # Bottom badge: Terminal Matrix Surface
     _draw_pill_row(
         y,
-        "TERMINAL  ·  --braille --style dark",
-        "Zero image viewer needed · 2×4 Unicode Braille dots + 24-bit ANSI over SSH",
+        "TERMINAL  ·  --matrix --style dark",
+        "Zero image viewer needed · 2×4 Unicode dot-matrix + 24-bit ANSI over SSH",
         (15, 23, 21),
         (88, 214, 170),
     )

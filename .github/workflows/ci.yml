@@ -58,6 +58,20 @@ jobs:
       - run: uv python install 3.12
       - name: Build sdist and wheel
         run: uv build
+      - name: Check sdist size and contents
+        run: |
+          python3 -c '
+          import glob, os, tarfile
+          sdists = glob.glob("dist/*.tar.gz")
+          assert len(sdists) == 1, f"Expected 1 sdist, found {sdists}"
+          sdist = sdists[0]
+          size = os.path.getsize(sdist)
+          print(f"sdist: {sdist} ({size:,} bytes)")
+          assert size < 1_000_000, f"sdist too large: {size:,} bytes (limit 1,000,000)"
+          with tarfile.open(sdist, "r:gz") as tf:
+              leaks = [m.name for m in tf.getmembers() if "gallery/output" in m.name]
+          assert not leaks, f"sdist leaked gallery/output files: {leaks[:5]}"
+          '
       - name: Verify bundled skill assets and clean wheel install
         env:
           MPLCONFIGDIR: ${{ runner.temp }}/mpl-mintfig

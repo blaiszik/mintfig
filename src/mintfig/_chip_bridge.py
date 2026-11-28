@@ -22,6 +22,14 @@ _DARK_TOKENS = (
     "--mc-paper:#14181F;--mc-ink:#E6E9EE;"
     "--mc-accent:#5590E8;--mc-good:#31A05C;--mc-bad:#E85A48;--mc-warn:#C08000"
 )
+_MINT_TOKENS = (
+    "--mc-paper:#FFFFFF;--mc-ink:#1A1D21;"
+    "--mc-accent:#0D8366;--mc-good:#1E7D54;--mc-bad:#C83E4D;--mc-warn:#8A4B76"
+)
+_MINT_DARK_TOKENS = (
+    "--mc-paper:#0F1715;--mc-ink:#E6E9EE;"
+    "--mc-accent:#3DD6A8;--mc-good:#52D18A;--mc-bad:#F07178;--mc-warn:#D68FD6"
+)
 
 SCHEME_SYNC_CSS = (
     f":root{{{_LIGHT_TOKENS}}}\n"
@@ -30,6 +38,10 @@ SCHEME_SYNC_CSS = (
     f"{{{_LIGHT_TOKENS}}}\n"
     f':root[data-mc-scheme="dark"],:root[data-mf-scheme="dark"],:root[data-theme="dark"]'
     f"{{{_DARK_TOKENS}}}\n"
+    f':root[data-mc-scheme="mint"],:root[data-mf-scheme="mint"],:root[data-mf-scheme="prism"],:root[data-theme="mint"]'
+    f"{{{_MINT_TOKENS}}}\n"
+    f':root[data-mc-scheme="mint_dark"],:root[data-mf-scheme="pine"],:root[data-mf-scheme="obsidian"],:root[data-theme="mint_dark"]'
+    f"{{{_MINT_DARK_TOKENS}}}\n"
 )
 
 _PARAGRAPH_SPLIT = re.compile(r"\n\s*\n")

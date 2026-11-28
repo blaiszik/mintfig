@@ -111,7 +111,7 @@ def _detect_surface_dict() -> dict[str, Any]:
         if hasattr(info, "to_dict"):
             return dict(info.to_dict())
         return {
-            "surface": str(getattr(info, "surface", "terminal_braille")),
+            "surface": str(getattr(info, "surface", "terminal_matrix")),
             "harness": str(getattr(info, "harness", "terminal")),
             "protocol": str(getattr(info, "protocol", "unicode")),
             "color": bool(getattr(info, "color", True)),
@@ -141,7 +141,7 @@ def _detect_surface_dict() -> dict[str, Any]:
             surface = "terminal_image"
             harness = protocol
         elif tty or force_color:
-            surface = "terminal_braille"
+            surface = "terminal_matrix"
             harness = "terminal"
         else:
             surface = "ci_plain"
@@ -226,7 +226,7 @@ def _paint(text: str, *, fg_rgb: tuple[int, int, int] | None = None, bold: bool 
     return f"\x1b[{';'.join(codes)}m{text}\x1b[0m"
 
 
-def _build_ablation_explanation(*, style: str = "pine", kicker: str | None = None) -> Any:
+def _build_ablation_explanation(*, style: str = "obsidian", kicker: str | None = None) -> Any:
     """Build the shared 5-seed ablation training-curve ``Explanation``."""
     from .explainer import explain, trend
 
@@ -256,7 +256,7 @@ def _build_ablation_explanation(*, style: str = "pine", kicker: str | None = Non
     )
 
 
-def _build_ablation_card(*, style: str = "pine", include_panel: bool = False) -> Any:
+def _build_ablation_card(*, style: str = "obsidian", include_panel: bool = False) -> Any:
     """Build the shared PR / release KPI ``SummaryCard`` from the 5-seed dataset."""
     from .card import card
     from .explainer import compare
@@ -284,7 +284,7 @@ def _build_ablation_card(*, style: str = "pine", include_panel: bool = False) ->
 
 
 def _render_mintchip_section(*, width: int, color: bool, ascii_only: bool) -> str | None:
-    """Render a compact ``mintchip`` Braille table when ``mintchip`` is importable."""
+    """Render a compact ``mintchip`` dot-matrix table when ``mintchip`` is importable."""
     mc = import_mintchip()
     if mc is None:
         return None
@@ -296,27 +296,31 @@ def _render_mintchip_section(*, width: int, color: bool, ascii_only: bool) -> st
         {
             "variant": "Retrieval",
             "curve": ds["series"]["Retrieval"],
-            "ci95": (90.7, 92.1),
-            "vs_base": 16.3,
+            "ci95": (91.4, 90.7, 92.1),
+            "vs_base": (75.1, 91.4),
         },
         {
             "variant": "LoRA-only",
             "curve": ds["series"]["LoRA-only"],
-            "ci95": (82.9, 84.7),
-            "vs_base": 8.7,
+            "ci95": (83.8, 82.9, 84.7),
+            "vs_base": (75.1, 83.8),
         },
         {
             "variant": "Base",
             "curve": ds["series"]["Base"],
-            "ci95": (74.1, 76.1),
-            "vs_base": 0.0,
+            "ci95": (75.1, 74.1, 76.1),
+            "vs_base": None,
         },
     ]
     columns = {
         "variant": "text",
         "curve": {"chip": "spark", "header": "Steps 0-600"},
-        "ci95": {"chip": "ci", "header": "95% CI (%)"},
-        "vs_base": {"chip": "delta", "header": "vs Base", "unit": "pts"},
+        "ci95": {"chip": "ci", "header": "95% CI (%)", "level": 0.95, "reference": None},
+        "vs_base": {
+            "chip": "delta",
+            "header": "vs Base",
+            "higher_is_better": True,
+        },
     }
     try:
         tbl = table_fn(
@@ -324,13 +328,14 @@ def _render_mintchip_section(*, width: int, color: bool, ascii_only: bool) -> st
             columns,
             highlight=("Retrieval",),
             baseline="Base",
-            title="mintchip shared-scale Braille table (5 seeds)",
+            title="mintchip shared-scale dot-matrix table (5 seeds)",
         )
         rendered = tbl.text(
             width=width,
             color=color,
             ascii=ascii_only,
-            braille=not ascii_only,
+            matrix=not ascii_only,
+            theme="mint_dark",
         )
     except Exception:  # noqa: BLE001 - optional companion library fallback
         return None
@@ -416,7 +421,7 @@ def _ansi_to_html(text: str) -> str:
 
 def build_showcase_html(
     *,
-    terminal_braille: str | None = None,
+    terminal_matrix: str | None = None,
     surface_info: Mapping[str, Any] | None = None,
 ) -> str:
     """Build the zero-CDN, self-contained 'One Dataset, Six Surfaces' showcase HTML."""
@@ -427,14 +432,14 @@ def build_showcase_html(
 
     ds = DEMO_DATASET
 
-    # 1. Surface 1: 72-col 24-bit Braille ANSI (pine)
-    if terminal_braille is None:
-        exp_term = _build_ablation_explanation(style="pine")
+    # 1. Surface 1: 72-col 24-bit dot-matrix ANSI (obsidian)
+    if terminal_matrix is None:
+        exp_term = _build_ablation_explanation(style="obsidian")
         try:
-            terminal_braille = exp_term.to_text(width=72, color=True, mode="braille")
+            terminal_matrix = exp_term.to_text(width=72, color=True, mode="matrix")
         finally:
             plt.close(exp_term.fig)
-    term_html = _ansi_to_html(terminal_braille)
+    term_html = _ansi_to_html(terminal_matrix)
 
     # 2. Surface 2: Chat PNG (style="mint")
     exp_mint = _build_ablation_explanation(style="mint")
@@ -467,12 +472,12 @@ def build_showcase_html(
     finally:
         plt.close(exp_mint.fig)
 
-    # 3. Surface 3: Dark Mode PNG (style="pine")
-    exp_pine = _build_ablation_explanation(style="pine")
+    # 3. Surface 3: Dark Mode PNG (style="obsidian")
+    exp_dark = _build_ablation_explanation(style="obsidian")
     try:
-        pine_png_b64 = _figure_png_b64(exp_pine.fig, dpi=180, facecolor=exp_pine.theme.background)
+        dark_png_b64 = _figure_png_b64(exp_dark.fig, dpi=180, facecolor=exp_dark.theme.background)
     finally:
-        plt.close(exp_pine.fig)
+        plt.close(exp_dark.fig)
 
     # 4. Surface 4: PR / Release KPI Summary Card PNG
     kpi_card = _build_ablation_card(style="mint", include_panel=True)
@@ -490,7 +495,7 @@ def build_showcase_html(
 
     surf_label = ""
     if surface_info:
-        surf_label = f"{surface_info.get('surface', 'terminal_braille')} · {surface_info.get('harness', 'terminal')}"
+        surf_label = f"{surface_info.get('surface', 'terminal_matrix')} · {surface_info.get('harness', 'terminal')}"
 
     esc = html.escape
     pub_dims = (
@@ -830,21 +835,21 @@ html, body {
 
   <nav class="tabs" aria-label="Filter surfaces">
     <button type="button" class="tab-btn" data-target="all" aria-pressed="true">All 6 Surfaces</button>
-    <button type="button" class="tab-btn" data-target="terminal_braille" aria-pressed="false">1 · Terminal Braille</button>
+    <button type="button" class="tab-btn" data-target="terminal_matrix" aria-pressed="false">1 · Terminal Matrix</button>
     <button type="button" class="tab-btn" data-target="chat_png_mint" aria-pressed="false">2 · Chat PNG (Mint)</button>
-    <button type="button" class="tab-btn" data-target="dark_png_pine" aria-pressed="false">3 · Dark Mode (Pine)</button>
+    <button type="button" class="tab-btn" data-target="dark_png_obsidian" aria-pressed="false">3 · Dark Mode (Obsidian)</button>
     <button type="button" class="tab-btn" data-target="pr_card" aria-pressed="false">4 · PR KPI Card</button>
     <button type="button" class="tab-btn" data-target="interactive_html" aria-pressed="false">5 · Interactive HTML</button>
     <button type="button" class="tab-btn" data-target="nature_publication" aria-pressed="false">6 · Nature 89 mm</button>
   </nav>
 
   <section id="showcase-grid" class="grid" aria-label="Six surfaces">
-    <article class="card" data-surface="terminal_braille">
+    <article class="card" data-surface="terminal_matrix">
       <div class="card-head">
         <div>
           <div class="card-num">Surface 1 · CLI / Coding Agent</div>
-          <h2 class="card-title">Terminal 72-col Braille ANSI</h2>
-          <p class="card-sub">2×4 Unicode Braille sub-pixels with 24-bit pine truecolor inside 72 columns.</p>
+          <h2 class="card-title">Terminal 72-col Dot-Matrix ANSI</h2>
+          <p class="card-sub">2×4 Unicode dot-matrix sub-pixels with 24-bit obsidian truecolor inside 72 columns.</p>
         </div>
         <span class="badge">72 cols</span>
       </div>
@@ -854,7 +859,7 @@ html, body {
             <span class="dot dot-r"></span>
             <span class="dot dot-y"></span>
             <span class="dot dot-g"></span>
-            <span>mintfig demo --style pine --width 72</span>
+            <span>mintfig demo --style obsidian --width 72</span>
           </div>
           <pre class="term-pre">{term_html}</pre>
         </div>
@@ -877,18 +882,18 @@ html, body {
       </div>
     </article>
 
-    <article class="card" data-surface="dark_png_pine">
+    <article class="card" data-surface="dark_png_obsidian">
       <div class="card-head">
         <div>
           <div class="card-num">Surface 3 · Dark Mode / Slides</div>
-          <h2 class="card-title">Dark Mode (style=&quot;pine&quot;)</h2>
-          <p class="card-sub">Deep botanical pine canvas (#0F1715) with WCAG-checked luminous mint strokes.</p>
+          <h2 class="card-title">Dark Mode (style=&quot;obsidian&quot;)</h2>
+          <p class="card-sub">Deep obsidian canvas with WCAG-checked luminous emerald and azure strokes.</p>
         </div>
-        <span class="badge">style=&quot;pine&quot;</span>
+        <span class="badge">style=&quot;obsidian&quot;</span>
       </div>
       <div class="card-body">
         <div class="img-frame dark-frame">
-          <img src="data:image/png;base64,{pine_png_b64}" alt="{esc(ds['takeaway'])} (pine dark mode PNG)">
+          <img src="data:image/png;base64,{dark_png_b64}" alt="{esc(ds['takeaway'])} (obsidian dark mode PNG)">
         </div>
       </div>
     </article>
@@ -951,7 +956,7 @@ html, body {
   </section>
 
   <footer class="page-foot">
-    Generated by <code>mintfig demo --html</code> · Next: <code>mintfig mcp --install</code> · <code>mintfig plot data.csv --braille</code>
+    Generated by <code>mintfig demo --html</code> · Next: <code>mintfig mcp --install</code> · <code>mintfig plot data.csv --matrix</code>
   </footer>
 </main>
 <script>
@@ -966,7 +971,7 @@ def run_demo(
     *,
     width: int | str = 72,
     color: bool | None = None,
-    style: str = "pine",
+    style: str = "obsidian",
     ascii_only: bool = False,
     html_out: str | Path | None = None,
     stream: TextIO | None = None,
@@ -982,9 +987,9 @@ def run_demo(
         Enable 24-bit ANSI colors. ``None`` auto-resolves from ``NO_COLOR`` / ``FORCE_COLOR`` /
         detected surface capabilities. Forced ``False`` when ``ascii_only=True``.
     style:
-        Visual theme name for the terminal demo (default ``"pine"``).
+        Visual theme name for the terminal demo (default ``"obsidian"``).
     ascii_only:
-        Render pure ASCII graphics and box borders (no Unicode Braille or ANSI color).
+        Render pure ASCII graphics and box borders (no Unicode dot-matrix or ANSI color).
     html_out:
         Optional output path for the zero-CDN self-contained "One Dataset, Six Surfaces" HTML.
     stream:
@@ -1010,7 +1015,7 @@ def run_demo(
             use_color = bool(surface_info.get("color", True))
 
     # 1. Crisp 1-line detected harness/surface banner strictly fitting <= w cols
-    surf_name = str(surface_info.get("surface", "terminal_braille"))
+    surf_name = str(surface_info.get("surface", "terminal_matrix"))
     harness_name = str(surface_info.get("harness", "terminal"))
     proto_name = str(surface_info.get("protocol", "unicode"))
     banner_plain = _clip_plain(
@@ -1020,10 +1025,10 @@ def run_demo(
     )
     banner_line = _paint(banner_plain, fg_rgb=(56, 221, 169), bold=True, use_color=use_color)
 
-    # 2. 72-col 24-bit Braille training curve with 95% CI band + event + kicker
+    # 2. 72-col 24-bit dot-matrix training curve with 95% CI band + event + kicker
     exp = _build_ablation_explanation(style=style)
     try:
-        term_mode = "ascii" if ascii_only else "braille"
+        term_mode = "ascii" if ascii_only else "matrix"
         curve_text = exp.to_text(width=w, color=use_color, mode=term_mode)
     finally:
         plt.close(exp.fig)
@@ -1042,13 +1047,13 @@ def run_demo(
         plt.close(kpi_card.fig)
     card_text = "\n".join(_clamp_ansi_line(ln, w) for ln in card_text.splitlines())
 
-    # 4. Compact mintchip Braille table (when mintchip is importable; skipped gracefully otherwise)
+    # 4. Compact mintchip dot-matrix table (when mintchip is importable; skipped gracefully otherwise)
     chip_text = _render_mintchip_section(width=w, color=use_color, ascii_only=ascii_only)
 
     # 5. 2-line "Next steps" footer strictly <= w cols
     rule_ch = "-" if ascii_only else "─"
     footer_rule = _paint(rule_ch * w, dim=True, use_color=use_color)
-    next_line_1 = "Next: mintfig mcp --install  |  mintfig plot data.csv --braille"
+    next_line_1 = "Next: mintfig mcp --install  |  mintfig plot data.csv --matrix"
     next_line_2 = "      mintfig demo --html showcase.html"
     footer_lines: list[str] = [footer_rule]
     if len(next_line_1) <= w:
@@ -1073,17 +1078,17 @@ def run_demo(
     if html_out is not None:
         resolved_html_path = Path(html_out)
         resolved_html_path.parent.mkdir(parents=True, exist_ok=True)
-        # Always render a crisp color pine Braille curve for the HTML showcase terminal card
-        if not ascii_only and use_color and style == "pine" and w == 72:
+        # Always render a crisp color obsidian dot-matrix curve for the HTML showcase terminal card
+        if not ascii_only and use_color and style == "obsidian" and w == 72:
             showcase_term = curve_text
         else:
-            exp_show_term = _build_ablation_explanation(style="pine")
+            exp_show_term = _build_ablation_explanation(style="obsidian")
             try:
-                showcase_term = exp_show_term.to_text(width=72, color=True, mode="braille")
+                showcase_term = exp_show_term.to_text(width=72, color=True, mode="matrix")
             finally:
                 plt.close(exp_show_term.fig)
         showcase_html = build_showcase_html(
-            terminal_braille=showcase_term,
+            terminal_matrix=showcase_term,
             surface_info=surface_info,
         )
         resolved_html_path.write_text(showcase_html, encoding="utf-8")
@@ -1102,9 +1107,9 @@ def run_demo(
         "has_mintchip": bool(chip_text),
         "html_path": str(resolved_html_path.resolve()) if resolved_html_path is not None else None,
         "surfaces": [
-            "terminal_braille",
+            "terminal_matrix",
             "chat_png_mint",
-            "dark_png_pine",
+            "dark_png_obsidian",
             "pr_card",
             "interactive_html",
             "nature_publication",
