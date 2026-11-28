@@ -12,14 +12,25 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 from pathlib import Path
 
+import matplotlib
+
+matplotlib.use("Agg")
+
+import matplotlib.pyplot as plt
 import mintchip as mc
 
 import mintfig as mint
 from mintfig.interactive import render_html_fragment
 
 HERE = Path(__file__).parent
+GALLERY_DIR = HERE.parents[1] / "gallery"
+if str(GALLERY_DIR) not in sys.path:
+    sys.path.insert(0, str(GALLERY_DIR))
+
+from braille_terminal_gallery import render_ansi_to_png
 
 # The ablation from mintchip's README: four variants, five seeds, 8k steps.
 STEPS = list(range(9))
@@ -28,6 +39,24 @@ LOSS = {
     "reranker": [1.86, 1.41, 1.05, 0.83, 0.69, 0.6, 0.55, 0.52, 0.51],
     "warmup": [1.8, 1.52, 1.25, 1.04, 0.9, 0.81, 0.75, 0.72, 0.7],
     "baseline": [1.85, 1.6, 1.36, 1.15, 0.99, 0.89, 0.83, 0.8, 0.78],
+}
+LOSS_BAND = {
+    "retrieval": 0.05,
+    "reranker": 0.05,
+    "warmup": 0.06,
+    "baseline": 0.06,
+}
+ACC = {
+    "retrieval": 0.82,
+    "reranker": 0.79,
+    "warmup": 0.75,
+    "baseline": 0.74,
+}
+ACC_CI = {
+    "retrieval": (0.79, 0.85),
+    "reranker": (0.76, 0.82),
+    "warmup": (0.72, 0.78),
+    "baseline": (0.71, 0.77),
 }
 ROWS = [
     {"variant": "retrieval", "acc": 0.82, "lift": [0.08, 0.05, 0.11], "loss": LOSS["retrieval"]},
@@ -81,21 +110,45 @@ def chips() -> dict:
     }
 
 
-def figure() -> dict:
-    fig = mint.explain(
-        "Only retrieval gets validation loss under the 0.48 target, from step 6k",
+def _build_ablation_fig(*, style: str = "prism") -> mint.Explanation:
+    return mint.explain(
+        "Only retrieval gets validation loss under 0.48 (0.42) and lifts accuracy +8 pts",
+        mint.compare(
+            ACC,
+            error=ACC_CI,
+            error_label="95% CI, 5 seeds",
+            baseline="baseline",
+            highlight=["retrieval", "reranker"],
+            label="Test accuracy",
+            fmt=".2f",
+            title="Retrieval & reranker beat noise",
+        ),
         mint.trend(
             STEPS,
             LOSS,
+            band=LOSS_BAND,
+            band_label="± 1 s.d.",
+            baseline="baseline",
+            highlight=["retrieval", "reranker"],
             x_label="Training step (k)",
             label="Validation loss",
             reference=(0.48, "target 0.48"),
-            title="Validation loss, mean of 5 seeds",
+            title="Crosses 0.48 target by step 6k",
         ),
+        kicker="ABLATION STUDY · 5 SEEDS",
+        source="runs/ablation_8k · 5 seeds per variant",
+        style=style,
+        color_names=True,
+        density="compact",
     )
+
+
+def figure() -> dict:
+    fig = _build_ablation_fig(style="prism")
     summary = fig.save(HERE / "public" / "loss.png")
     assert summary["ship"], summary
     frag = render_html_fragment(fig)
+    plt.close(fig.fig)
     script = re.search(r"<script>.*?</script>", frag, flags=re.DOTALL)
     marks = json.loads(
         re.search(r"var M=(\{.*?\}),SPEC=", script.group(0), flags=re.DOTALL).group(1)
@@ -105,12 +158,29 @@ def figure() -> dict:
     rec = marks[key]
     # The page script's cite(): FILE · panel · "name @ x = value".
     cite = f"{file} · {rec['panel']} · {rec['name']} @ {rec['x']} = {rec['value']}"
+
+    # Color-aligned 2×4 dot-matrix terminal version (style="obsidian", mode="matrix")
+    matrix_fig = _build_ablation_fig(style="obsidian")
+    matrix_ansi = matrix_fig.to_text(mode="matrix", color=True, width=108)
+    matrix_png = HERE / "public" / "ablation_matrix.png"
+    render_ansi_to_png(
+        matrix_ansi,
+        matrix_png,
+        title="mintfig show ablation.png --matrix --style obsidian --width 108",
+        badge="108-col 2-Panel · 2×4 Dot-Matrix + CI Ribbons",
+        font_size=17,
+        supersample=2,
+    )
+    plain_text = matrix_fig.to_text(width=72)
+    plt.close(matrix_fig.fig)
+
     return {
         "fragment": frag.replace(script.group(0), ""),
         "hover_key": key,
         "cite": cite,
         "caption": summary["deliver"]["caption"],
-        "text": fig.to_text(width=72),
+        "text": plain_text,
+        "matrix_png": "ablation_matrix.png",
     }
 
 

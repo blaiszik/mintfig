@@ -32,9 +32,9 @@ claude mcp add mintfig -- uvx mintfig mcp
 gemini extensions install https://github.com/blaiszik/mintfig
 ```
 
-Watch an agent's wall of 32 numbers turn into inline [`mintchip`](https://github.com/blaiszik/mintchip) sparklines, a forest-plot table, and an interactive `mintfig` figure you can hover and click to cite back:
+Watch an agent's wall of 32 numbers turn into inline [`mintchip`](https://github.com/blaiszik/mintchip) sparklines, a forest-plot table, a 2-panel interactive `prism` figure you can hover and click to cite back, and its 1:1 color-aligned `--matrix` terminal chart:
 
-![Wall of 32 agent numbers transformed into mintchip inline chips, a forest-plot table, and an interactive mintfig figure](https://raw.githubusercontent.com/blaiszik/mintfig/main/gallery/output/readme_comparison/opener.gif)
+![Wall of 32 agent numbers transformed into mintchip inline chips, a forest-plot table, a 2-panel interactive mintfig prism figure, and a color-aligned --matrix obsidian terminal chart](https://raw.githubusercontent.com/blaiszik/mintfig/main/gallery/output/readme_comparison/opener.gif)
 
 <details>
 <summary>Compare text-only vs default Matplotlib vs mintfig on the same 5-seed ablation</summary>

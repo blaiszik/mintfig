@@ -119,12 +119,32 @@ def render_matplotlib_default(data: dict[str, object], out_path: Path) -> dict[s
 
 
 def render_mintfig_reply(data: dict[str, object], out_path: Path) -> dict[str, object]:
-    """Render the clean mint.explain figure on the exact same dataset."""
+    """Render the flagship 3-panel mint.explain figure on the exact same ablation dataset."""
     scores: dict[str, float] = data["scores"]  # type: ignore[assignment]
     errors: dict[str, tuple[float, float]] = data["errors"]  # type: ignore[assignment]
     steps: list[int] = data["steps"]  # type: ignore[assignment]
     curves: dict[str, list[float]] = data["curves"]  # type: ignore[assignment]
     bands: dict[str, float] = data["bands"]  # type: ignore[assignment]
+
+    full_acc = scores["full model"]
+    rng_spark = np.random.default_rng(19)
+    spark_curves: dict[str, list[float]] = dict(curves)
+    for name in ("no augmentation", "smaller encoder"):
+        final = scores[name]
+        mean = final * (1.0 - np.exp(-np.asarray(steps, dtype=float) / 315.0))
+        spark_curves[name] = (mean + rng_spark.normal(0.0, 0.003, len(steps))).round(3).tolist()
+
+    rows = [
+        {
+            "Variant": name,
+            "Test acc": round(scores[name] * 100.0, 1),
+            "lo": round(errors[name][0] * 100.0, 1),
+            "hi": round(errors[name][1] * 100.0, 1),
+            "Delta (pp)": round((scores[name] - full_acc) * 100.0, 1),
+            "Step 500": round(spark_curves[name][2] * 100.0, 1),
+        }
+        for name in scores
+    ]
 
     fig = mint.explain(
         "Removing retrieval costs 8 points of accuracy; removing fine-tuning costs 13",
@@ -132,23 +152,48 @@ def render_mintfig_reply(data: dict[str, object], out_path: Path) -> dict[str, o
             scores,
             error=errors,
             error_label="95% CI, 5 seeds",
+            baseline="full model",
             title="Both losses are outside seed noise",
             label="Test accuracy",
             highlight=["no retrieval", "no fine-tuning"],
+            show_delta="auto",
         ),
         mint.trend(
             steps,
             curves,
             band=bands,
             band_label="± 1 s.d.",
+            baseline="full model",
+            highlight=["no retrieval", "no fine-tuning"],
             title="The gap opens in the first 500 steps",
             label="Validation accuracy",
             x_label="Training step",
         ),
+        mint.table(
+            rows,
+            units={"Test acc": "%", "Delta (pp)": "pp", "Step 500": "%"},
+            baseline="full model",
+            highlight=["no retrieval", "no fine-tuning"],
+            bold_best={"Test acc": "max", "Step 500": "max"},
+            interval={"Test acc": ("lo", "hi")},
+            interval_label="95% CI, 5 seeds",
+            bars="Step 500",
+            spark={"2k-step curve": spark_curves},
+            fmt={"Test acc": ".1f", "Delta (pp)": "+.1f", "Step 500": ".1f"},
+            title="Full 5-variant ablation scorecard (95% CI, delta vs full model, and learning curve)",
+        ),
+        layout=[["a", "b"], ["c", "c"]],
+        kicker="5-SEED ABLATION",
+        subtitle="Test accuracy (95% CI), validation trajectory (± 1 s.d.), and per-variant scorecard",
         source=SOURCE,
+        style="prism",
+        color_names=True,
+        density="compact",
+        width="slide",
     )
     out_path.parent.mkdir(parents=True, exist_ok=True)
     summary = fig.save(out_path)
+    plt.close(fig.fig)
     return summary
 
 
@@ -447,6 +492,11 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="Optional extra directory to copy both PNGs into",
     )
+    parser.add_argument(
+        "--with-gif",
+        action="store_true",
+        help="Also generate the static 3-beat comparison opener.gif (Remotion make_readme_gifs.py is primary).",
+    )
     args = parser.parse_args(argv)
 
     data = build_ablation_data()
@@ -456,7 +506,9 @@ def main(argv: list[str] | None = None) -> int:
 
     mpl_report = render_matplotlib_default(data, mpl_path)
     mint_summary = render_mintfig_reply(data, mint_path)
-    render_opener_gif(mpl_path, mint_path, mpl_report, gif_path)
+    if args.with_gif:
+        render_opener_gif(mpl_path, mint_path, mpl_report, gif_path)
+        print(f"opener.gif: {gif_path.stat().st_size / 1024:.1f} KB")
 
     print(
         f"matplotlib_default.png: ship={mpl_report['ship']} "
@@ -468,7 +520,6 @@ def main(argv: list[str] | None = None) -> int:
         f"issues={mint_summary['issues']} "
         f"size_px={mint_summary['size_px']}"
     )
-    print(f"opener.gif: {gif_path.stat().st_size / 1024:.1f} KB")
 
     if mpl_report["ship"] is not False:
         raise RuntimeError("Expected matplotlib_default.png to fail mint.check!")
