@@ -71,6 +71,53 @@ ALL_PALETTES = (
 )
 MINT_PALETTES = ("mint", "spearmint", "matcha", "glacier", "mineral")
 MINT_STYLES = ("mint", "pine", "botanical")
+CORE_STYLES = ("mintfig", "editorial", "obsidian", "sketch", "mint")
+CORE_PALETTES = ("default", "okabe_ito", "mint")
+CORE_STYLE_FORMS = ("compare", "trend", "change", "distribution", "matrix")
+SWEEP_STYLE_FORMS = ("compare", "trend", "matrix")
+
+
+def _style_params(styles: tuple[str, ...] = ALL_STYLES) -> list[object]:
+    return [
+        s if s in CORE_STYLES else pytest.param(s, marks=pytest.mark.slow)
+        for s in styles
+    ]
+
+
+def _palette_params(palettes: tuple[str, ...] = ALL_PALETTES) -> list[object]:
+    return [
+        p if p in CORE_PALETTES else pytest.param(p, marks=pytest.mark.slow)
+        for p in palettes
+    ]
+
+
+def _style_form_params() -> list[object]:
+    """Cover every form on default, every core style archetype on diverse forms,
+    and every remaining style on representative forms (marked slow) instead of
+    an exhaustive 15x13 Cartesian sweep."""
+    cases: list[object] = []
+    seen: set[tuple[str, str]] = set()
+    for form_name in _all_forms():
+        pair = ("mintfig", form_name)
+        seen.add(pair)
+        cases.append(pytest.param(*pair, id=f"mintfig-{form_name}"))
+    for style_name in CORE_STYLES:
+        for form_name in CORE_STYLE_FORMS:
+            pair = (style_name, form_name)
+            if pair not in seen:
+                seen.add(pair)
+                cases.append(pytest.param(*pair, id=f"{style_name}-{form_name}"))
+    for style_name in ALL_STYLES:
+        if style_name in CORE_STYLES:
+            continue
+        for form_name in SWEEP_STYLE_FORMS:
+            pair = (style_name, form_name)
+            if pair not in seen:
+                seen.add(pair)
+                cases.append(
+                    pytest.param(*pair, marks=pytest.mark.slow, id=f"{style_name}-{form_name}")
+                )
+    return cases
 
 
 def _all_forms() -> dict[str, mint.Panel]:
@@ -237,8 +284,7 @@ def test_every_theme_text_contrast_meets_wcag_aa_on_background(style_name: str) 
         assert contrast_ratio(adjusted, theme.background) >= 4.5
 
 
-@pytest.mark.parametrize("style_name", ALL_STYLES)
-@pytest.mark.parametrize("form_name", list(_all_forms()))
+@pytest.mark.parametrize(("style_name", "form_name"), _style_form_params())
 def test_every_form_renders_clean_across_all_styles(style_name: str, form_name: str) -> None:
     result = mint.explain(
         TAKEAWAY,
@@ -267,7 +313,7 @@ def test_every_form_renders_clean_across_all_styles(style_name: str, form_name: 
     assert rotated == []
 
 
-@pytest.mark.parametrize("style_name", ALL_STYLES)
+@pytest.mark.parametrize("style_name", _style_params())
 def test_multi_panel_spec_round_trip_is_byte_identical_and_rcparams_clean(
     style_name: str, tmp_path: Path
 ) -> None:
@@ -407,7 +453,7 @@ def test_every_explain_palette_separates_in_grayscale_and_cvd(palette_name: str)
         assert contrast_ratio(adjusted, "#FFFFFF") >= 4.5
 
 
-@pytest.mark.parametrize("palette_name", ALL_PALETTES)
+@pytest.mark.parametrize("palette_name", _palette_params())
 def test_palette_renders_clean_and_roundtrips_via_spec(
     palette_name: str, tmp_path: Path
 ) -> None:

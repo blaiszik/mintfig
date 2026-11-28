@@ -37,6 +37,7 @@ all = [
 dev = [
     "pypdf>=4.0",
     "pytest>=8.0",
+    "pytest-xdist>=3.5",
     "ruff>=0.4",
 ]
 
@@ -60,6 +61,9 @@ artifacts = ["src/mintfig/assets/*.md", "src/mintfig/assets/references/*.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = [
+    "slow: exhaustive visual/style matrix sweeps (run on main and releases)",
+]
 
 [tool.ruff]
 line-length = 100

@@ -46,7 +46,7 @@ jobs:
         env:
           MPLCONFIGDIR: ${{ runner.temp }}/mpl-mintfig
           PYTHONHASHSEED: "0"
-        run: uv run pytest -q
+        run: uv run pytest -n auto -q
 
       - name: Build sdist and wheel
         run: uv build
