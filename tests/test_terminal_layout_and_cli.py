@@ -269,26 +269,26 @@ class TestExplanationTerminalErgonomics:
         assert asc.isascii()
         assert all(len(ln) <= 68 for ln in asc.splitlines())
 
-    def test_to_text_braille_ascii_auto_width_and_no_color(
+    def test_to_text_matrix_ascii_auto_width_and_no_color(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         exp = self._trend_exp()
         monkeypatch.delenv("NO_COLOR", raising=False)
 
-        braille = exp.to_text(mode="braille")
-        assert _BRAILLE_RE.search(braille)
-        assert "\x1b[" in braille
+        matrix_out = exp.to_text(mode="matrix")
+        assert _BRAILLE_RE.search(matrix_out)
+        assert "\x1b[" in matrix_out
 
-        braille_plain = exp.to_text(mode="braille", color=False)
-        assert _BRAILLE_RE.search(braille_plain)
-        assert "\x1b[" not in braille_plain
+        matrix_plain = exp.to_text(mode="matrix", color=False)
+        assert _BRAILLE_RE.search(matrix_plain)
+        assert "\x1b[" not in matrix_plain
 
         monkeypatch.setenv("NO_COLOR", "1")
-        braille_nocolor_env = exp.to_text(mode="braille")
-        assert _BRAILLE_RE.search(braille_nocolor_env)
-        assert "\x1b[" not in braille_nocolor_env
+        matrix_nocolor_env = exp.to_text(mode="matrix")
+        assert _BRAILLE_RE.search(matrix_nocolor_env)
+        assert "\x1b[" not in matrix_nocolor_env
         # Explicit color=True overrides NO_COLOR
-        assert "\x1b[" in exp.to_text(mode="braille", color=True)
+        assert "\x1b[" in exp.to_text(mode="matrix", color=True)
 
         asc = exp.to_text(mode="ascii")
         assert asc.isascii()
@@ -297,25 +297,27 @@ class TestExplanationTerminalErgonomics:
         monkeypatch.setattr(
             shutil, "get_terminal_size", lambda fallback=(80, 24): os.terminal_size((96, 24))
         )
-        auto_txt = exp.to_text(width="auto", mode="braille", color=False)
+        auto_txt = exp.to_text(width="auto", mode="matrix", color=False)
         assert _BRAILLE_RE.search(auto_txt)
         assert max(len(ln) for ln in auto_txt.splitlines()) <= 96
 
         with pytest.raises(ValueError, match="Unknown text mode"):
             exp.to_text(mode="bogus")
+        with pytest.raises(ValueError, match="Unknown text mode"):
+            exp.to_text(mode="braille")
 
-    def test_show_accepts_braille_and_ascii_modes(
+    def test_show_accepts_matrix_and_ascii_modes(
         self, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
     ) -> None:
         exp = self._trend_exp()
         monkeypatch.delenv("NO_COLOR", raising=False)
 
-        exp.show(mode="braille", width=78)
+        exp.show(mode="matrix", width=78)
         out = capsys.readouterr().out
         assert _BRAILLE_RE.search(out)
         assert "\x1b[" in out
 
-        exp.show(mode="braille", width=78, color=False)
+        exp.show(mode="matrix", width=78, color=False)
         out_plain = capsys.readouterr().out
         assert _BRAILLE_RE.search(out_plain)
         assert "\x1b[" not in out_plain
@@ -326,12 +328,12 @@ class TestExplanationTerminalErgonomics:
 
 
 # --------------------------------------------------------------------------- #
-# 3. One-flag --braille CLI shortcuts (plot, show, explain, diff)
+# 3. One-flag --matrix CLI shortcuts (plot, show, explain, diff)
 # --------------------------------------------------------------------------- #
 
 
-class TestCliBrailleShortcuts:
-    def test_cli_plot_braille_without_out_kind_or_takeaway(
+class TestCliMatrixShortcuts:
+    def test_cli_plot_matrix_without_out_kind_or_takeaway(
         self,
         tmp_path: Path,
         monkeypatch: pytest.MonkeyPatch,
@@ -352,21 +354,57 @@ class TestCliBrailleShortcuts:
             encoding="utf-8",
         )
 
-        rc = cli_main(["plot", str(csv_path), "--braille", "--style", "pine"])
+        rc = cli_main(["plot", str(csv_path), "--matrix", "--style", "obsidian"])
         out = capsys.readouterr().out
         assert rc == 0
         assert _BRAILLE_RE.search(out)
         assert "\x1b[" in out
         assert "Spearmint" in _strip_ansi(out)
 
-        # --no-color disables ANSI while keeping Braille
-        rc2 = cli_main(["plot", str(csv_path), "--braille", "--no-color"])
+        # --no-color disables ANSI while keeping dot-matrix
+        rc2 = cli_main(["plot", str(csv_path), "--matrix", "--no-color"])
         out2 = capsys.readouterr().out
         assert rc2 == 0
         assert _BRAILLE_RE.search(out2)
         assert "\x1b[" not in out2
 
-    def test_cli_show_braille_on_png_and_spec(
+        # --text, --markdown, and --takeaway auto derive takeaway automatically
+        rc_txt = cli_main(["plot", str(csv_path), "--text"])
+        assert rc_txt == 0 and "Spearmint" in capsys.readouterr().out
+
+        rc_md = cli_main(["plot", str(csv_path), "--markdown"])
+        assert rc_md == 0 and "| step |" in capsys.readouterr().out
+
+        auto_png = tmp_path / "auto.png"
+        rc_auto = cli_main(["plot", str(csv_path), "--takeaway", "auto", "--out", str(auto_png)])
+        _ = capsys.readouterr().out
+        assert rc_auto == 0 and auto_png.is_file()
+
+    def test_cli_plot_and_watch_forest_kind(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        monkeypatch.delenv("NO_COLOR", raising=False)
+        csv_path = tmp_path / "cohorts.csv"
+        csv_path.write_text(
+            "cohort,lift,ci_lo,ci_hi,n\n"
+            "US-West,2.6,1.5,3.7,18400\n"
+            "EU-Central,2.1,1.0,3.2,14200\n"
+            "APAC,1.8,0.4,3.2,9600\n",
+            encoding="utf-8",
+        )
+        rc = cli_main(["plot", str(csv_path), "--kind", "forest", "--matrix", "--no-color"])
+        out = capsys.readouterr().out
+        assert rc == 0
+        assert "US-West" in out and _BRAILLE_RE.search(out)
+
+        rc_w = cli_main(["watch", str(csv_path), "--kind", "forest", "--once", "--no-color"])
+        out_w = capsys.readouterr().out
+        assert rc_w == 0 and "US-West" in out_w
+
+    def test_cli_show_matrix_on_png_and_spec(
         self,
         tmp_path: Path,
         monkeypatch: pytest.MonkeyPatch,
@@ -386,20 +424,20 @@ class TestCliBrailleShortcuts:
         png_path = tmp_path / "fig.png"
         fig.save(png_path, write_spec=True)
 
-        rc_png = cli_main(["show", str(png_path), "--braille", "--style", "pine"])
+        rc_png = cli_main(["show", str(png_path), "--matrix", "--style", "obsidian"])
         out_png = capsys.readouterr().out
         assert rc_png == 0
         assert _BRAILLE_RE.search(out_png)
         assert "\x1b[" in out_png
         assert "Spearmint" in _strip_ansi(out_png)
 
-        rc_json = cli_main(["show", str(png_path.with_suffix(".json")), "--braille", "--no-color"])
+        rc_json = cli_main(["show", str(png_path.with_suffix(".json")), "--matrix", "--no-color"])
         out_json = capsys.readouterr().out
         assert rc_json == 0
         assert _BRAILLE_RE.search(out_json)
         assert "\x1b[" not in out_json
 
-    def test_cli_explain_braille_without_out(
+    def test_cli_explain_matrix_without_out(
         self,
         tmp_path: Path,
         monkeypatch: pytest.MonkeyPatch,
@@ -409,14 +447,14 @@ class TestCliBrailleShortcuts:
         spec_path = tmp_path / "spec.json"
         spec_path.write_text(json.dumps(EXAMPLE_SPEC), encoding="utf-8")
 
-        rc = cli_main(["explain", str(spec_path), "--braille", "--style", "pine"])
+        rc = cli_main(["explain", str(spec_path), "--matrix", "--style", "obsidian"])
         out = capsys.readouterr().out
         assert rc == 0
         assert _BRAILLE_RE.search(out)
         assert "\x1b[" in out
         assert "Checkout" in _strip_ansi(out)
 
-    def test_cli_diff_braille(
+    def test_cli_diff_matrix(
         self,
         tmp_path: Path,
         monkeypatch: pytest.MonkeyPatch,
@@ -446,20 +484,20 @@ class TestCliBrailleShortcuts:
             encoding="utf-8",
         )
 
-        rc = cli_main(["diff", str(base_path), str(head_path), "--braille", "--style", "pine"])
+        rc = cli_main(["diff", str(base_path), str(head_path), "--matrix", "--style", "obsidian"])
         out = capsys.readouterr().out
         assert rc == 0
         assert "\x1b[" in out
         plain = _strip_ansi(out)
         assert "parse" in plain and "route" in plain
 
-        # --fail-on-regression still enforces exit code 1 with --braille
+        # --fail-on-regression still enforces exit code 1 with --matrix
         rc_fail = cli_main(
             [
                 "diff",
                 str(base_path),
                 str(head_path),
-                "--braille",
+                "--matrix",
                 "--lower-is-better",
                 "--fail-on-regression",
                 "10",
@@ -493,9 +531,9 @@ class TestCliWatch:
                 "watch",
                 str(csv_path),
                 "--once",
-                "--braille",
+                "--matrix",
                 "--style",
-                "pine",
+                "obsidian",
                 "--width",
                 "80",
             ]
@@ -576,7 +614,7 @@ class TestCliWatch:
             raise KeyboardInterrupt
 
         monkeypatch.setattr(time, "sleep", _fake_sleep)
-        rc = cli_main(["watch", str(csv_path), "--braille", "--interval", "0.1", "--width", "76"])
+        rc = cli_main(["watch", str(csv_path), "--matrix", "--interval", "0.1", "--width", "76"])
         out = capsys.readouterr().out
 
         assert rc == 0

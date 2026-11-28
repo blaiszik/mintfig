@@ -32,6 +32,8 @@ Plot for 5+ numbers or any comparison, trend, spread, or relationship; use `mint
 | Part of whole | `mint.share(parts)` | `{name: num}`, rows |
 | Two categories | `mint.matrix(values, rows=, cols=)` | 2-D array, wide DF, rows (`rows=`, `cols=`, `value=`) |
 | Exact lookup | `mint.table(rows)` | `list[dict]`, DataFrame, `{col: [...]}`, 2-D + `columns=` |
+| Effect sizes / meta | `mint.forest(data, error=...)` | `{study: est}`, `error={study: (lo, hi)}`, `pooled=`, `n=` |
+| PR / release KPI card | `mint.card(takeaway, metrics, panel=...)` | KPI tiles + deltas + sparklines + optional panel |
 | Bridge to total | `mint.waterfall(steps)` | `{step: delta}`, rows |
 | Phase spans | `mint.timeline(spans)` | `{stage: (start, end)}`, rows |
 | Pipeline attrition | `mint.flow(stages)` | `{stage: n}`, `[(stage, n, reason)]` |
@@ -75,11 +77,11 @@ Zero-script CLI: `mintfig inspect data.csv` and `mintfig plot data.csv --kind au
 | :--- | :--- | :--- |
 | Image chat / sidebar | `width="chat"` (700 px) / `"narrow"` (450 px) | `deliver["markdown"]` |
 | Artifact / inline HTML | `fig.save("fig.html", compact=True)` | single-SVG HTML (`themechange`); never hand-write SVG |
-| Terminal (Ghostty/Kitty/SSH) | `fig.to_text(mode="braille", width="auto")` | 2×4 Braille + 24-bit ANSI (`NO_COLOR`-safe); `mode="ascii"` for 7-bit |
+| Terminal (Ghostty/Kitty/SSH) | `fig.to_text(mode="matrix", width="auto")` | 2×4 dot-matrix + 24-bit ANSI (`NO_COLOR`-safe); `mode="ascii"` for 7-bit |
 | PR / release KPI card | `mint.card(takeaway, metrics, panel=...)` | `.save_pair("pr")` or `.to_terminal()` |
 | Notebook / Slide | return `fig` / `width="slide"` (1280 px) | inline / PNG |
 
-Reply with takeaway, image, and caption — nothing more. Unsure of surface? Use `mintfig.surface.detect_surface()`, `fig.show()`, `mintfig doctor`, `mintfig mcp` (`ui://mintfig/figure`), or `mintfig demo`. One-flag terminal CLI (no `--out` needed): `mintfig plot|show|diff|watch ... --braille --style pine` and `mintfig card spec.json --terminal`.
+Reply with takeaway, image, and caption — nothing more. Unsure of surface? Use `mintfig.surface.detect_surface()`, `fig.show()`, `mintfig doctor`, `mintfig mcp` (`ui://mintfig/figure`), or `mintfig demo`. One-flag terminal CLI (no `--out` needed): `mintfig plot|show|diff|watch ... --matrix --style obsidian` and `mintfig card spec.json --terminal`.
 
 ### Already drawn with Matplotlib (`mint.check`)
 
@@ -91,7 +93,7 @@ Before sharing any Matplotlib figure, script, or notebook, run `mint.check(fig, 
 mint.explain(takeaway, *panels,
     kicker=None, subtitle=None, source=None, note=None,
     layout=None, colors=None, color_names=True, density="regular",
-    style="mintfig",        # mintfig|mint|pine(mint_dark)|botanical|bold|editorial|paper|dark|mono|sketch
+    style="mintfig",        # prism|folio|nordic|obsidian|monograph|mintfig|mint|pine|botanical|editorial|paper|bold|dark|mono|sketch
     palette=None,           # mint|spearmint|matcha|glacier|mineral|default|okabe_ito|tol|earth|ocean|berry
     accent=None, strict=True, width="chat")  # narrow|chat|slide
 

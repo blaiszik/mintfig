@@ -4,7 +4,7 @@ Every primary function, visual theme, color palette, and publication plate in `m
 
 | Section | Jump to |
 | :--- | :--- |
-| **Highlights** | [Editorial Masterpiece](#editorial-masterpiece-3-panel-briefing) · [Editorial × Terminal Braille](#editorial--24-braille-terminal) · [Terminal Braille & True-Color](#terminal-braille--true-color-gallery) |
+| **Highlights** | [Editorial Masterpiece](#editorial-masterpiece-3-panel-briefing) · [Editorial × Terminal Matrix](#editorial--24-dot-matrix-terminal) · [Terminal Matrix & True-Color](#terminal-matrix--true-color-gallery) |
 | **Conversation Forms (`mint.explain`)** | [`mint.explain`](#mintexplain--multi-panel-arguments) · [`mint.compare`](#mintcompare--size-and-intervals) · [`mint.trend`](#minttrend--change-over-time-dose-or-scale) · [`mint.change`](#mintchange--paired-before-and-after) · [`mint.distribution`](#mintdistribution--raw-observations-and-spread) · [`mint.histogram`](#minthistogram--binned-distributions) · [`mint.relate`](#mintrelate--two-continuous-measures) · [`mint.share`](#mintshare--part-of-a-whole) · [`mint.matrix`](#mintmatrix--two-categorical-dimensions) · [`mint.forest`](#mintforest--effect-sizes-and-meta-analysis) · [`mint.table`](#minttable--exact-lookups-and-scorecards) · [`mint.card`](#mintcard--pr-and-release-kpi-summary-cards) · [Agent Workflow Forms & Briefings](#agent-workflow-forms--multi-turn-briefings) · [Visual-Science & Harness Delivery](#visual-science--harness-adaptive-delivery) · [Table-Graphics & Words on Marks](#table-graphics-words-on-marks--compact-density) · [Model Release Hero Charts](#model-release-hero-charts) |
 | **Themes, Palettes & CLI** | [Themes (`style=`)](#themes-style) · [Color Palettes (`palette=`)](#color-palettes-palette) · [Editing & CLI (`mint.load`)](#editing-returned-figures-and-cli) |
 | **Publication Plates** | [Before vs. After](#before-vs-after-default-matplotlib) · [Journal Switch](#one-line-journal-switch-nature-183-mm-vs-science-184-mm) · [Multi-Panel Plates](#multi-panel-publication-plates) · [CVD Proof Sheet](#automated-cvd--grayscale-proof-sheet-platebundle) |
@@ -16,6 +16,27 @@ Every primary function, visual theme, color palette, and publication plate in `m
 One `mint.explain(..., style="prism", density="compact", width="slide")` call combining a log-scale ECDF with labeled `p50`/`p95` guides, a deterministic beeswarm with tabular medians, and a clean booktabs table-graphics scorecard (in-cell CI whiskers, shared-scale bars, and 7-day rollout sparklines):
 
 ![Three-panel checkout latency canary combining log-scale ECDF, beeswarm raw traces, and a table-graphics scorecard](output/readme_comparison/repo_header_hero.png)
+
+```python
+import mintfig as mint
+
+fig = mint.explain(
+    "v2 Cached cuts p95 latency 4.5× and keeps 100% of traffic under the 250 ms SLO",
+    mint.distribution(datasets, mode="ecdf", quantiles=(0.5, 0.95), log=True,
+                      baseline="v1 Baseline", highlight=["v2 Cached", "v2 Uncached"],
+                      reference=(250.0, "SLO 250 ms"), label="Request latency", unit="ms"),
+    mint.distribution(swarm_groups, mode="swarm", baseline="v1 Baseline",
+                      highlight=["v2 Cached", "v2 Uncached"], reference=(250.0, "SLO 250 ms"),
+                      label="Sampled request latency", unit="ms"),
+    mint.table(rows, units={"p50": "ms", "p95": "ms", "p99": "ms", "Under SLO": "%"},
+               baseline="v1 Baseline", highlight=["v2 Cached", "v2 Uncached"],
+               interval={"p95": ("lo", "hi")}, interval_label="95% CI, 5 runs",
+               bars="p99", spark={"7-day p95": spark_7d}),
+    layout=[["a", "b"], ["c", "c"]],
+    kicker="CHECKOUT LATENCY CANARY", style="prism", density="compact", width="slide",
+)
+fig.save("repo_header_hero.png")
+```
 
 ### Matching 116-Column 3-Panel 2×4 Dot-Matrix Counterpart (`--matrix`)
 
@@ -37,11 +58,11 @@ Same three-panel figure rendered with one-word built-in styles — zero custom `
 
 ---
 
-## Editorial × 2×4 Braille Terminal
+## Editorial × 2×4 Dot-Matrix Terminal
 
-One `mint.explain()` call renders as an editorial graphic (masthead accent bar, uppercase kicker, DP-balanced serif headline, inline above-gridline y-ticks) or as a color-aligned 2×4 Unicode Braille + 24-bit ANSI terminal view with zero image viewer needed:
+One `mint.explain()` call renders as an editorial graphic (masthead accent bar, uppercase kicker, DP-balanced serif headline, inline above-gridline y-ticks) or as a color-aligned 2×4 Unicode dot-matrix + 24-bit ANSI terminal view (`--matrix --style obsidian`) with zero image viewer needed:
 
-![Same mint.explain() call rendered in editorial style and 2x4 Braille dark terminal](output/readme_comparison/flagship_editorial_braille.png)
+![Same mint.explain() call rendered in editorial style and 2x4 dot-matrix dark terminal](output/readme_comparison/flagship_editorial_braille.png)
 
 *Generator: [`make_flagship_and_03_gallery.py`](make_flagship_and_03_gallery.py)*
 
@@ -54,6 +75,18 @@ Combine 2–4 panels when an argument has steps (*what*, *since when*, *how spre
 ### Two-panel scientific ablation (`mint.compare` + `mint.trend`)
 
 ![Ablation study with 95% CIs and training curves](output/explain_science/ablation.png)
+
+```python
+fig = mint.explain(
+    "Removing retrieval costs 8 points of accuracy; removing fine-tuning costs 13",
+    mint.compare(finals, error=cis, error_label="95% CI, 5 seeds",
+                 highlight=["no retrieval", "no fine-tuning"], label="Test accuracy"),
+    mint.trend(steps, curves, band=bands, band_label="± 1 s.d.",
+               label="Validation accuracy", x_label="Training step"),
+    source="synthetic example data",
+)
+fig.save("ablation.png")
+```
 
 *Generator: [`explain_science_examples.py`](explain_science_examples.py)*
 
@@ -427,13 +460,47 @@ Forms and workflows designed for recurring agent-to-human explanations: attribut
 
 ![Ablation attribution bridge from base model to shipped candidate](output/explain_workflows/01_ablation_waterfall.png)
 
+```python
+mint.explain(
+    "Retrieval adds +8.2 points while int4 quantization costs only 1.5 points",
+    mint.waterfall(
+        {"+Retrieval": 8.2, "+Reranker": 3.4, "+Chain-of-thought": 2.1, "int4 quantization": -1.5},
+        start=("Base model", 69.0), total_label="Shipped", highlight="+Retrieval",
+        reference=(80.0, "Release target"), label="Benchmark accuracy", unit="%",
+    ),
+)
+```
+
 ### Execution & milestone span timeline (`mint.timeline`)
 
 ![Grouped CI execution trace with parallel lanes, milestone diamond, and SLA reference line](output/explain_workflows/02_ci_timeline.png)
 
+```python
+mint.explain(
+    "Integration tests take 94 s (53% of the 178 s CI run) and push past the 150 s SLA",
+    mint.timeline(
+        [("checkout", 0, 8, "setup"), ("compile", 22, 68, "build"),
+         ("unit tests", 68, 102, "verify"), ("integration", 68, 162, "verify"),
+         ("canary gate", 162, 162, "release"), ("deploy", 162, 178, "release")],
+        reference=(150, "CI SLA"), x_label="Elapsed (s)", unit="s",
+    ),
+)
+```
+
 ### Sequential cohort / pipeline attrition funnel (`mint.flow`)
 
 ![Clinical cohort attrition funnel with step-down drop counts, percentages, and exclusion reasons](output/explain_workflows/03_cohort_flow.png)
+
+```python
+mint.explain(
+    "58% of screened patients complete follow-up; eligibility screening causes the largest drop (26%)",
+    mint.flow(
+        [("Screened", 1240), ("Eligible", 912, "missing baseline labs"),
+         ("Enrolled", 780, "declined consent"), ("Completed", 714, "lost to follow-up")],
+        highlight="Eligible", label="Cohort size", unit="patients",
+    ),
+)
+```
 
 ### Regression fits (`trend(fit=True)`) & lower-triangle correlation matrix (`triangle="lower", mask_diagonal=True`)
 
@@ -457,9 +524,32 @@ Grounded in empirical visual communication research (Kay & Hullman quantile dotp
 
 ![Quantile dotplot with 5% countable dots paired with nested 50%/95% CIs and inline deltas](output/explain_visual_science/uncertainty_quantile_nested_ci.png)
 
+```python
+mint.explain(
+    "Sparse routing cuts mean latency by 38 ms and keeps 95% of queries under 120 ms",
+    mint.distribution({"Dense baseline": dense, "Sparse v2": sparse, "Quantized 4-bit": quant},
+                      mode="quantile", quantiles=20, baseline="Dense baseline",
+                      highlight="Sparse v2", reference=(120.0, "SLO 120 ms"), unit="ms"),
+    mint.compare(means, error=ci95, inner_error=ci50, error_label="outer 95% CI, inner 50% CI",
+                 baseline="Dense baseline", highlight="Sparse v2", show_delta=True, unit="ms"),
+)
+```
+
 ### Shaded `regions=` and collision-checked leader-arrow `callouts=` across `trend` and `relate`
 
 ![Trend and scatter panels with shaded regions and direct leader-arrow callouts](output/explain_visual_science/narrative_callouts_regions.png)
+
+```python
+mint.explain(
+    "Throughput doubled after the Q2 kernel rewrite while staying on the Pareto frontier",
+    mint.trend(weeks, {"v2 kernel": v2, "v1 legacy": v1}, baseline="v1 legacy", highlight="v2 kernel",
+               regions=[(3.5, 5.5, "Kernel rollout")],
+               callouts=[(5, 96, "FP8 fusion enabled"), (8, 112, "Peak 112 req/s")], unit="req/s"),
+    mint.relate(throughput, accuracy, names=names, highlight=["v2-fast", "v2-pro"],
+                regions=[(70, 117, "Target zone")], callouts=[(95, 86.5, "Best balance")],
+                x_label="Throughput", y_label="Accuracy (%)", unit="%"),
+)
+```
 
 ### IDE sidebar preset (`width="narrow"`, 450 px auto-stacked)
 
@@ -478,6 +568,17 @@ Grounded in empirical visual communication research (Kay & Hullman quantile dotp
 | :---: | :---: |
 | ![Table-graphics scorecard with 95% CI whiskers, bars, and sparklines](output/explain_forms/table_graphics_scorecard.png) | ![Words on marks editorial figure with auto delta brackets and compact density](output/explain_forms/words_on_marks_compact.png) |
 
+```python
+mint.explain(
+    "Dropping retrieval halves latency (95 ms) while costing 8 points of accuracy",
+    mint.table(rows, units={"Accuracy": "%", "Latency": "ms"},
+               baseline="full model", highlight="no retrieval",
+               interval={"Accuracy": ("lo", "hi")}, interval_label="95% CI, 5 seeds",
+               bars="Latency", spark={"Training": curves}),
+    kicker="TABLE GRAPHICS", style="mint",
+)
+```
+
 *Generator: [`make_flagship_and_03_gallery.py`](make_flagship_and_03_gallery.py). Also see `summary["deliver"]`, adaptive `fig.save("fig.html")`, and `mint.brief(...)` in the [main README](../README.md).*
 
 ---
@@ -490,29 +591,53 @@ Combine grouped `mint.compare`, stacked `boost=` extensions, Pareto frontier `mi
 
 ![Warm paper model release hero with grouped benchmarks and stacked extended-thinking bars](output/explain_release/release_benchmarks_paper.png)
 
+```python
+mint.explain(
+    "Alpha-3 leads all 4 frontier benchmarks and gains +10.4 points from extended thinking",
+    mint.compare(scores, highlight="Alpha-3", baseline="Alpha-2", label="Accuracy", unit="%"),
+    mint.compare({"Alpha-3": 77.6, "Beta-Pro": 74.0, "Alpha-2": 57.8},
+                 boost={"Alpha-3": 10.4, "Beta-Pro": 8.0, "Alpha-2": 6.2},
+                 boost_label="Extended thinking", highlight="Alpha-3", baseline="Alpha-2", unit="%"),
+    style="paper", accent="#D97757", width="slide",
+)
+```
+
 ### Capability-vs-cost Pareto frontier + scorecard (`style="dark"`, `width="slide"`)
 
 ![Dark mode model release hero with Pareto frontier scatter and booktabs scorecard](output/explain_release/release_frontier_dark.png)
+
+```python
+mint.explain(
+    "The Alpha family pushes the capability-cost Pareto frontier across every price tier",
+    mint.relate("cost", "score", data=frontier_rows, names="model", groups="family",
+                highlight="Alpha", frontier=True, label_all=True, connect_groups=True,
+                log_x=True, x_label="Blended API cost ($/M tokens)", y_label="GPQA Diamond (%)", unit="%"),
+    mint.table(table_rows, units={"GPQA": "%", "SWE-bench": "%", "Cost": "$/M"},
+               bold_best={"GPQA": "max", "SWE-bench": "max", "Cost": "min"},
+               highlight="Alpha-3", baseline="Beta-Pro"),
+    style="dark", accent="#4F9CF9", width="slide",
+)
+```
 
 *Generator: [`explain_release_examples.py`](explain_release_examples.py)*
 
 ---
 
-## Terminal Braille & True-Color Gallery
+## Terminal Matrix & True-Color Gallery
 
-High-resolution **2×4 Unicode Braille** charts, **24-bit ANSI true-color** heatmaps, side-by-side 2-panel layouts (`width >= 104`), rounded terminal KPI summary cards (`mint.card(...).to_terminal()`), and `mintchip --braille --theme mint_dark` tables — rendered directly from live terminal outputs. **[Full guide with runnable Python & CLI snippets →](../docs/terminal-braille.md)**
+High-resolution **2×4 Unicode dot-matrix** charts (`--matrix --style obsidian`), **24-bit ANSI true-color** heatmaps, side-by-side 2-panel layouts (`width >= 104`), rounded terminal KPI summary cards (`mint.card(...).to_terminal()`), and `mintchip --matrix --theme mint_dark` tables — rendered directly from live terminal outputs. **[Full guide with runnable Python & CLI snippets →](../docs/terminal-braille.md)**
 
-![Animated tour of mintfig 2x4 Braille terminal charts, 24-bit true-color matrices, PR KPI cards, and mintchip tables](output/terminal/braille_showcase.gif)
+![Animated tour of mintfig 2x4 dot-matrix terminal charts, 24-bit true-color matrices, PR KPI cards, and mintchip tables](output/terminal/braille_showcase.gif)
 
 | 1. Training curves with stippled 95% CI bands (`mint.trend`) | 2. Wide 116-col 2-panel ECDF + beeswarm (`layout=[["a", "b"]]`) |
 | :---: | :---: |
-| ![Braille training curves with stippled 95% CI bands](output/terminal/01_trend_ci_band.png) | ![Wide 116-column side-by-side Braille ECDF and beeswarm](output/terminal/02_wide_ecdf_and_swarm.png) |
+| ![Dot-matrix training curves with stippled 95% CI bands](output/terminal/01_trend_ci_band.png) | ![Wide 116-column side-by-side dot-matrix ECDF and beeswarm](output/terminal/02_wide_ecdf_and_swarm.png) |
 | **3. Grouped scatter + OLS fit + Pareto hull (`mint.relate`)** | **4. Paired before/after slopegraph (`mint.change`)** |
-| ![Braille scatter with OLS fit and Pareto frontier](output/terminal/03_relate_pareto_fit.png) | ![Paired Braille slopegraph with colored deltas](output/terminal/04_change_slopegraph.png) |
+| ![Dot-matrix scatter with OLS fit and Pareto frontier](output/terminal/03_relate_pareto_fit.png) | ![Paired dot-matrix slopegraph with colored deltas](output/terminal/04_change_slopegraph.png) |
 | **5. A/B rollout forest plot with pooled `◆` (`mint.forest`)** | **6. 24-bit ANSI true-color confusion matrix (`mint.matrix`)** |
-| ![Braille A/B rollout forest plot with pooled diamond](output/terminal/05_forest_ab_rollout.png) | ![24-bit ANSI true-color row-normalized confusion matrix](output/terminal/06_matrix_confusion_truecolor.png) |
-| **7. PR / Release KPI summary card (`mint.card`)** | **8. Shared-scale `mintchip` Braille table (`mint_dark`)** |
-| ![Terminal PR KPI summary card with Braille sparklines and trend panel](output/terminal/07_kpi_summary_card.png) | ![mintchip shared-scale Braille benchmark table in mint_dark](output/terminal/08_mintchip_braille_table.png) |
+| ![Dot-matrix A/B rollout forest plot with pooled diamond](output/terminal/05_forest_ab_rollout.png) | ![24-bit ANSI true-color row-normalized confusion matrix](output/terminal/06_matrix_confusion_truecolor.png) |
+| **7. PR / Release KPI summary card (`mint.card`)** | **8. Shared-scale `mintchip` dot-matrix table (`mint_dark`)** |
+| ![Terminal PR KPI summary card with dot-matrix sparklines and trend panel](output/terminal/07_kpi_summary_card.png) | ![mintchip shared-scale dot-matrix benchmark table in mint_dark](output/terminal/08_mintchip_braille_table.png) |
 
 *Generator: [`braille_terminal_gallery.py`](braille_terminal_gallery.py) (also saves raw ANSI captures `output/terminal/01_trend_ci_band.txt` … `08_mintchip_braille_table.txt`).*
 

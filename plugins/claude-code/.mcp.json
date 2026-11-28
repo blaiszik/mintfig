@@ -2,7 +2,7 @@
   "mcpServers": {
     "mintfig": {
       "command": "uvx",
-      "args": ["mintfig", "mcp"]
+      "args": ["--from", "mintfig[chip]", "mintfig", "mcp"]
     }
   }
 }

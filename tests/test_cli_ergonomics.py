@@ -84,3 +84,36 @@ def test_cli_version_subprocess() -> None:
         check=True,
     )
     assert proc.stdout.strip() == f"mintfig {mint.__version__}"
+
+
+def test_every_cli_subcommand_help_succeeds_without_braille(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    subcommands = [
+        [],
+        ["run"],
+        ["check"],
+        ["specs"],
+        ["explain"],
+        ["show"],
+        ["inspect"],
+        ["plot"],
+        ["diff"],
+        ["brief"],
+        ["edit"],
+        ["doctor"],
+        ["skill"],
+        ["hook"],
+        ["log"],
+        ["themes"],
+        ["card"],
+        ["mcp"],
+        ["demo"],
+        ["watch"],
+    ]
+    for cmd in subcommands:
+        with pytest.raises(SystemExit) as exc:
+            cli_main([*cmd, "--help"])
+        assert exc.value.code == 0, f"{cmd} --help exited {exc.value.code}"
+        out = capsys.readouterr().out
+        assert "--braille" not in out.lower(), f"stale --braille in {cmd} --help"

@@ -8,6 +8,11 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
+EXPECTED_MCP_ENTRY = {
+    "command": "uvx",
+    "args": ["--from", "mintfig[chip]", "mintfig", "mcp"],
+}
+
 
 def _pyproject_version() -> str:
     text = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
@@ -29,7 +34,7 @@ def test_gemini_extension_manifest_structure() -> None:
 
     mcp_servers = data["mcpServers"]
     assert isinstance(mcp_servers, dict)
-    assert mcp_servers["mintfig"] == {"command": "uvx", "args": ["mintfig", "mcp"]}
+    assert mcp_servers["mintfig"] == EXPECTED_MCP_ENTRY
 
 
 def test_gemini_md_context_instructions() -> None:
@@ -38,10 +43,28 @@ def test_gemini_md_context_instructions() -> None:
     text = gemini_md.read_text(encoding="utf-8")
     assert len(text.strip()) > 200
 
-    for tool_name in ("mint_explain", "mint_check", "mint_plot_file", "mint_card", "mint_chip"):
+    for tool_name in (
+        "mint_explain",
+        "mint_check",
+        "mint_plot_file",
+        "mint_card",
+        "mint_edit",
+        "mint_diff",
+        "mint_chip",
+    ):
         assert tool_name in text, f"Missing MCP tool {tool_name} in GEMINI.md"
-    for phrase in ("--braille", "mint.explain", "mintchip", "ui://mintfig/figure"):
+    for phrase in (
+        "--matrix",
+        "mint.explain",
+        "mintchip",
+        "ui://mintfig/figure",
+        'uvx --from "mintfig[chip]" mintfig mcp',
+        "`figure`",
+        "`base`, `head`",
+        "`fail_on_regression`",
+    ):
         assert phrase in text, f"Missing guidance for {phrase} in GEMINI.md"
+    assert "--braille" not in text, "Stale --braille flag found in GEMINI.md"
 
 
 def test_claude_code_plugin_mcp_config() -> None:
@@ -51,12 +74,12 @@ def test_claude_code_plugin_mcp_config() -> None:
 
     assert isinstance(data, dict)
     assert "mcpServers" in data
-    assert data["mcpServers"]["mintfig"] == {"command": "uvx", "args": ["mintfig", "mcp"]}
+    assert data["mcpServers"]["mintfig"] == EXPECTED_MCP_ENTRY
 
 
 def test_version_consistency_across_all_manifests() -> None:
     expected = _pyproject_version()
-    assert expected == "0.3.4"
+    assert expected == "0.3.5"
 
     gemini_ext = json.loads((REPO_ROOT / "gemini-extension.json").read_text(encoding="utf-8"))
     marketplace = json.loads(
@@ -77,22 +100,39 @@ def test_version_consistency_across_all_manifests() -> None:
 def test_skill_md_byte_identical_and_documents_new_interfaces() -> None:
     src_skill = REPO_ROOT / "src" / "mintfig" / "assets" / "SKILL.md"
     plugin_skill = REPO_ROOT / "plugins" / "claude-code" / "skills" / "mintfig" / "SKILL.md"
+    root_skill = REPO_ROOT / "skills" / "mintfig" / "SKILL.md"
 
     src_bytes = src_skill.read_bytes()
-    plugin_bytes = plugin_skill.read_bytes()
-    assert src_bytes == plugin_bytes, "Package SKILL.md and Claude Code plugin SKILL.md differ"
+    assert src_bytes == plugin_skill.read_bytes(), (
+        "Package SKILL.md and Claude Code plugin SKILL.md differ"
+    )
+    assert src_bytes == root_skill.read_bytes(), (
+        "Package SKILL.md and repo-root skills/mintfig/SKILL.md differ"
+    )
 
     text = src_bytes.decode("utf-8")
-    for token in ("mintfig mcp", "ui://mintfig/figure", "mintfig demo", "mintfig.surface.detect_surface()"):
+    for token in (
+        "mintfig mcp",
+        "ui://mintfig/figure",
+        "mintfig demo",
+        "mintfig.surface.detect_surface()",
+        "--matrix",
+        'mode="matrix"',
+        "mint.forest",
+        "mint.card",
+    ):
         assert token in text, f"Missing {token!r} in SKILL.md"
+    assert "--braille" not in text and 'mode="braille"' not in text
 
 
 def test_readme_documents_demo_mcp_and_extensions() -> None:
     readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
     for snippet in (
         "uvx mintfig demo",
-        "claude mcp add mintfig -- uvx mintfig mcp",
+        'claude mcp add mintfig -- uvx --from "mintfig[chip]" mintfig mcp',
         "gemini extensions install https://github.com/blaiszik/mintfig",
         "mintfig mcp --install",
+        "npx skills add blaiszik/mintfig",
+        "https://blaiszik.github.io/mintfig/",
     ):
         assert snippet in readme, f"Missing {snippet!r} in README.md"

@@ -2,33 +2,58 @@
 
 **Give your coding agent visual taste — and a fact-checker.**
 
-`mintfig` turns Claude Code, Codex, Cursor, Gemini CLI, and Antigravity into a verified visual briefing loop: publication-grade editorial graphics, high-res **2×4 dot-matrix terminal charts** (`--matrix`) for terminals and SSH, and automatic legibility + fact audits for any Matplotlib code an agent already writes.
+`mintfig` turns Claude Code, Codex, Cursor, Gemini CLI, and Antigravity into a verified visual briefing loop: message-first editorial graphics, high-resolution **2×4 dot-matrix terminal charts** (`--matrix`) for terminals and SSH, automatic legibility + fact audits for any Matplotlib code an agent already writes, and exact-millimetre publication plates.
 
-[Quickstart](#quickstart) · [Audit Matplotlib (`mint.check`)](#audit-existing-matplotlib-mintcheck) · [Terminal Matrix](#terminal-matrix--24-bit-true-color) · [Forms](#pick-the-form-by-the-question) · **[Benchmark](#measured-on-figure-bench-v01)** · [Themes](#themes--palettes) · [Publication Plates](#publication-figures) · **[Full Gallery →](https://github.com/blaiszik/mintfig/blob/main/gallery/README.md)**
+[Why `mintfig`?](#why-mintfig) · [Quickstart](#quickstart) · [Audit Matplotlib (`mint.check`)](#audit-existing-matplotlib-mintcheck) · [Explain (`mint.explain`)](#explain-a-result-mintexplain) · [Terminal Matrix](#terminal-matrix--24-bit-true-color) · [Forms](#pick-the-form-by-the-question) · **[Benchmark](#measured-on-figure-bench-v01)** · [For AI Agents](#for-ai-coding-agents) · **[Live Interactive Demo →](https://blaiszik.github.io/mintfig/)** · **[Full Gallery →](https://github.com/blaiszik/mintfig/blob/main/gallery/README.md)**
 
 ![Three-panel checkout latency canary combining log-scale ECDF, deterministic beeswarm raw traces, and a clean booktabs table-graphics scorecard](https://raw.githubusercontent.com/blaiszik/mintfig/main/gallery/output/readme_comparison/repo_header_hero.png)
 
-*Generated in one `mint.explain(..., style="prism", density="compact", width="slide")` call (`ship: true`, 0 issues): log-scale ECDF with labeled `p50`/`p95` guides, deterministic beeswarm with tabular medians, and a clean booktabs `mint.table` scorecard with CI whiskers, latency bars, and 7-day rollout sparklines ([generator](https://github.com/blaiszik/mintfig/blob/main/gallery/make_repo_header.py)).*
+*Generated in one `mint.explain(..., style="prism", density="compact", width="slide")` call (`ship: true`, 0 issues): log-scale ECDF with labeled `p50`/`p95` guides, deterministic beeswarm with tabular medians, and a clean booktabs `mint.table` scorecard with CI whiskers, latency bars, and 7-day rollout sparklines ([generator](https://github.com/blaiszik/mintfig/blob/main/gallery/make_repo_header.py) · [interactive 6-surface demo](https://blaiszik.github.io/mintfig/)).*
+
+---
+
+## Why `mintfig`?
+
+AI coding agents can already call `matplotlib.pyplot`, yet their figures routinely fail the moment a human tries to read them:
+
+- **The problem:** Agents either dump walls of 30+ raw decimals into chat or emit default Matplotlib scripts where **65%** fail basic reading-width checks on [`figure-bench v0.1`](https://github.com/blaiszik/mintfig/blob/main/docs/figure-bench.md) — text shrinks to 8 px inside a 700 px chat column, bar axes silently truncate away from zero, uncertainty bands go unnamed, rainbow colormaps invent false edges, and headlines state numbers that contradict the plotted data. Even thorough prompt coaching alone still leaves **44%** of plain Matplotlib plots with line-struck labels, overlapping text, or canvas clipping.
+- **The 3-layer solution:** Adopt `mintfig` progressively without rewriting your codebase:
+  1. **Audit (`mint.check` + hooks):** Drop a zero-rewrite fact & pixel-legibility gate onto any existing Matplotlib/Seaborn script or Jupyter notebook — lifting plain Matplotlib from **35% → 91%** clean figures automatically.
+  2. **Explain (`mint.explain`):** Build verified 1–4 panel message-first figures from Python, CLI, or MCP that ship at **100%** defect-free across retina PNG, adaptive hover-to-cite HTML, interactive MCP App views (`ui://mintfig/figure`), and **2×4 dot-matrix ANSI terminal charts** (`--matrix`).
+  3. **Publish (`mint.Plate`):** Lock exact journal millimetre geometry (*Nature*, *Science*, *Cell*, PNAS, NeurIPS), Type 42 vector PDFs, CMYK gamut checks, and automated CVD/grayscale proof sheets.
+
+### Choosing the right tool (Escalation Ladder)
+
+`mintfig` pairs natively with its zero-dependency companion [`mintchip`](https://github.com/blaiszik/mintchip). Pick the lightest surface that fits the data:
+
+| What you are showing | Use | Why |
+| :--- | :--- | :--- |
+| **1–3 bare scalars or routine code** (edits, tests, stack traces, configs) | **Plain prose** | Never plot a single number or clutter routine coding replies. |
+| **Inline prose sparklines, intervals, deltas, or compact zero-dep terminal/PR tables** | **[`mintchip`](https://github.com/blaiszik/mintchip)** (`mint_chip`) | Word-sized micro-graphics (`spark`, `ci`, `bullet`, `heat`, `status`) that flow inside Markdown, PR comments, and SSH with zero dependencies. |
+| **5+ numbers, 2D relationships, multi-panel arguments, Matplotlib audits, interactive MCP Apps, or journal plates** | **`mintfig`** | Full reading-width layout engine, computed `facts`, `mint.check` artist auditing, `--matrix` terminal plots, and exact-mm vector plates. |
 
 ---
 
 ## Quickstart
 
+### 1. Try it in 15 seconds
+
 ```bash
-pip install mintfig                    # core library + CLI + MCP server
-pip install "mintfig[chip]"            # + inline micro-graphics (mintchip)
+pip install "mintfig[chip]"            # core library + CLI + MCP server + mintchip companion
 uvx mintfig demo                       # 15-second zero-install terminal showcase
 uvx mintfig check plot.py              # audit any existing Matplotlib script (zero rewrite)
 ```
 
-Wire `mintfig` into your coding agent (skills, automatic Matplotlib audit hooks, and the zero-dep MCP server with interactive `ui://mintfig/figure` MCP App views):
+*(Need `mintfig` without `mintchip`? Run `pip install mintfig`; for PDF journal preflight add `pip install "mintfig[pub]"`.)*
+
+### 2. Wire into your coding agent
 
 ```bash
 mintfig skill --install --global       # Claude Code, Codex, Cursor, Gemini CLI, Antigravity, Copilot
-mintfig hook --install --global        # auto-audit Matplotlib scripts (Claude Code & Cursor)
-mintfig mcp --install                  # register stdio MCP server across detected harnesses
+mintfig hook --install --global        # AST-gated auto-audit for Matplotlib scripts (Claude Code & Cursor)
+mintfig mcp --install                  # register stdio MCP server + ui://mintfig/figure interactive App
 # Or wire directly via your harness CLI:
-claude mcp add mintfig -- uvx mintfig mcp
+claude mcp add mintfig -- uvx --from "mintfig[chip]" mintfig mcp
 gemini extensions install https://github.com/blaiszik/mintfig
 ```
 
@@ -50,7 +75,7 @@ Watch an agent's wall of 32 numbers turn into inline [`mintchip`](https://github
 
 ## Audit existing Matplotlib (`mint.check`)
 
-Without guardrails, only **35%** of agent-written Matplotlib charts pass legibility and layout checks on [figure-bench v0.1](https://github.com/blaiszik/mintfig/blob/main/docs/figure-bench.md). Adding `mint.check` lifts plain Matplotlib to **91%** with zero library rewrite.
+Without guardrails, only **35%** of agent-written Matplotlib charts pass legibility and layout checks on [`figure-bench v0.1`](https://github.com/blaiszik/mintfig/blob/main/docs/figure-bench.md). Adding `mint.check` lifts plain Matplotlib to **91%** with zero library rewrite.
 
 ![mintfig check auditing a broken Matplotlib figure, catching a wrong headline claim and unreadable text, and verifying the fix](https://raw.githubusercontent.com/blaiszik/mintfig/main/gallery/output/readme_comparison/mintcheck.gif)
 
@@ -62,30 +87,14 @@ print(report)  # ship: false -> flags "12 points" (data shows 8), truncated bar 
 ```
 
 - **Checks claims against drawn artists** (bars, lines, error bars, scatter, heatmaps, histograms, bands, boxplots) and measures true pixel legibility at `width="chat"` (700 px), `"narrow"` (450 px), or `"slide"` (1280 px).
-- **Zero-rewrite CLI & hooks:** run `mintfig check plot.py`, `mintfig check analysis.ipynb`, `%load_ext mintfig`, or `mintfig hook --install --global` (exit `0` ship · `1` fix · `2` error).
+- **Zero-rewrite CLI, notebooks, & hooks:** run `mintfig check plot.py`, `mintfig check analysis.ipynb`, `%load_ext mintfig`, or `mintfig hook --install --global` (exit `0` ship · `1` fix · `2` error).
 - **1-line upgrade:** wrap existing code in `with mint.style(width="chat"):` or pass any Matplotlib/Seaborn `Figure`/`Axes` into `mint.explain(takeaway, fig)`.
-
----
-
-## Terminal Matrix & 24-bit True-Color
-
-Over SSH, inside `tmux`, or in a text-only coding agent? Pass `--matrix` (or `mode="matrix"`; alias `--braille`) for high-resolution **2×4 Unicode dot-matrix** charts (using the 2×4 Braille dot-pattern block + **24-bit ANSI true-color**) with shaded CI ribbons, wide multi-panel views (`width >= 104`), true-color heatmaps, box-drawn PR KPI cards, and `mintchip` tables:
-
-![Animated Remotion showcase of mintfig 2x4 dot-matrix terminal charts, 24-bit true-color matrices, PR KPI cards, and mintchip tables](https://raw.githubusercontent.com/blaiszik/mintfig/main/gallery/output/terminal/braille_showcase.gif)
-
-```bash
-mintfig plot training_runs.csv --matrix --style obsidian    # 2×4 dot-matrix trend + shaded 95% CI ribbons
-mintfig watch train_metrics.csv --matrix --width auto       # live-reloading terminal chart on file change
-mintfig card pr418_card.json --terminal --style obsidian    # rounded KPI tiles + inline sparklines + panel
-```
-
-**[See all 8 Terminal Matrix & True-Color examples, snippets & raw ANSI captures →](https://github.com/blaiszik/mintfig/blob/main/docs/terminal-braille.md)** · **[Remotion Video Source](https://github.com/blaiszik/mintfig/tree/main/promo/demo-video)**
 
 ---
 
 ## Explain a result (`mint.explain`)
 
-State the conclusion first, pick each panel by the question it answers, and check `summary["ship"]` and `summary["panels"][i]["facts"]` before sending:
+State the conclusion first, pick each panel by the question it answers, and verify `summary["ship"]` and `summary["panels"][i]["facts"]` before sending:
 
 ```python
 import mintfig as mint
@@ -114,9 +123,25 @@ summary = fig.save("ablation.png")  # facts, ship verdict, alt_text, and deliver
 fig.save("ablation.html")           # adaptive light/dark SVG with hover values & click-to-cite
 ```
 
-- **Zero-script CLI:** `mintfig plot data.csv --kind auto --takeaway "..." --out fig.png` (supports CSV/TSV/JSON, `hyperfine`, `pytest-benchmark`, `go`/`cargo bench`, JUnit).
-- **Multi-surface delivery:** `fig.show()` auto-detects notebooks, Kitty/iTerm2/WezTerm/Ghostty (with `tmux` passthrough), or Braille/plain text (`mintfig doctor` inspects your environment).
+- **Zero-script CLI:** `mintfig plot data.csv --kind auto --takeaway auto --out fig.png` (supports CSV/TSV/JSON, `hyperfine`, `pytest-benchmark`, `go`/`cargo bench`, JUnit).
+- **Multi-surface delivery:** `fig.show()` auto-detects notebooks, Kitty/iTerm2/WezTerm/Ghostty (with `tmux` passthrough), or 2×4 dot-matrix/plain text (`mintfig doctor` inspects your environment).
 - **Briefings & round-tripping:** combine prose and figures with `mint.brief(...)`, pin hues across turns with `mint.Session`, and revise any saved PNG directly with `mint.edit("fig.png", ...)`.
+
+---
+
+## Terminal Matrix & 24-bit True-Color
+
+Over SSH, inside `tmux`, or in a text-only coding agent? Pass `--matrix` (or `mode="matrix"`) for high-resolution **2×4 Unicode dot-matrix** charts + **24-bit ANSI true-color** with rounded nice y-ticks, stippled CI ribbons, wide side-by-side 2-panel views (`width >= 104`), true-color heatmaps, box-drawn PR KPI cards, and `mintchip --matrix` tables:
+
+![Animated Remotion showcase of mintfig 2x4 dot-matrix terminal charts, 24-bit true-color matrices, PR KPI cards, and mintchip tables](https://raw.githubusercontent.com/blaiszik/mintfig/main/gallery/output/terminal/braille_showcase.gif)
+
+```bash
+mintfig plot training_runs.csv --matrix --style obsidian    # 2×4 dot-matrix trend + shaded 95% CI ribbons
+mintfig watch train_metrics.csv --matrix --width auto       # live-reloading terminal chart on file change
+mintfig card pr418_card.json --terminal --style obsidian    # rounded KPI tiles + inline sparklines + panel
+```
+
+**[See all 8 Terminal Matrix & True-Color examples, snippets & raw ANSI captures →](https://github.com/blaiszik/mintfig/blob/main/docs/terminal-braille.md)** · **[Remotion Video Source](https://github.com/blaiszik/mintfig/tree/main/promo/demo-video)**
 
 ---
 
@@ -148,7 +173,7 @@ Across 100 tasks (400 fresh Claude Sonnet 5.5 runs), `mintfig` ships **100%** de
 
 ![Across 100 tasks, mintfig ships 100% defect-free figures (98.0) in 11.7 s vs 54% coached and 35% default Matplotlib](https://raw.githubusercontent.com/blaiszik/mintfig/main/docs/assets/figure_bench/arms_overview.png)
 
-**[Full 4-arm report & failure anatomy →](https://github.com/blaiszik/mintfig/blob/main/docs/figure-bench.md)** · [Benchmark spec](https://github.com/blaiszik/mintfig/blob/main/evals/figure_bench/README.md) · [Wild-50 `mint.check` audit](https://github.com/blaiszik/mintfig/blob/main/evals/check_audit/README.md)
+**[Full 4-arm report & failure anatomy →](https://github.com/blaiszik/mintfig/blob/main/docs/figure-bench.md)** · **[Interactive Leaderboard](https://blaiszik.github.io/mintfig/bench/)** · [Benchmark spec](https://github.com/blaiszik/mintfig/blob/main/evals/figure_bench/README.md) · [Wild-50 `mint.check` audit](https://github.com/blaiszik/mintfig/blob/main/evals/check_bench/REPORT.md)
 
 ---
 
@@ -184,6 +209,20 @@ Lock exact journal millimetre widths (`nature`, `science`, `science_advances`, `
 
 ---
 
+## For AI Coding Agents
+
+`mintfig` ships native integrations for every major coding agent and CI pipeline:
+
+- **MCP Server + Interactive MCP App (`ui://mintfig/figure`):** Zero-dependency stdio JSON-RPC server wired via `uvx --from "mintfig[chip]" mintfig mcp` (or `mintfig mcp --install`). Exposes 7 tools — **`mint_explain`**, **`mint_check`** (with rendered PNG previews + `fix_hint`), **`mint_plot_file`**, **`mint_card`**, **`mint_edit`**, **`mint_diff`**, and **`mint_chip`** — returning verified PNGs, 72-column dot-matrix text, computed `facts`, `ship` verdicts, and an interactive hover-to-cite App panel.
+- **AST-gated safe `PostToolUse` hooks:** `mintfig hook --install --global` installs a silent guard for Claude Code and Cursor that inspects edited `.py`/`.ipynb` files via AST before running, stays completely quiet on non-plot edits and clean charts, and injects targeted `fix_hint`s when a Matplotlib figure has defects.
+- **Skills & `llms.txt`:** Install the concise `< 12 kB` agent skill globally with `mintfig skill --install --global` or via `npx skills add blaiszik/mintfig` ([`skills/mintfig/SKILL.md`](https://github.com/blaiszik/mintfig/blob/main/skills/mintfig/SKILL.md) · [`llms.txt`](https://github.com/blaiszik/mintfig/blob/main/llms.txt)).
+- **Native harness plugins:**
+  - **Claude Code plugin:** `claude plugin install https://github.com/blaiszik/mintfig --path plugins/claude-code` ([plugin guide](https://github.com/blaiszik/mintfig/blob/main/plugins/claude-code/README.md))
+  - **Gemini CLI / Antigravity extension:** `gemini extensions install https://github.com/blaiszik/mintfig` ([`GEMINI.md`](https://github.com/blaiszik/mintfig/blob/main/GEMINI.md))
+- **CI Pull Request Gate:** Drop in the reusable **[`mintfig-check` GitHub Action](https://github.com/blaiszik/mintfig/blob/main/.github/actions/mintfig-check/README.md)** to audit changed `.py` scripts, `.ipynb` notebooks, and journal `.pdf` plates on every PR.
+
+---
+
 ## CLI Cheat Sheet
 
 ```bash
@@ -193,7 +232,7 @@ mintfig check analysis.ipynb --json
 mintfig skill --install --global && mintfig hook --install --global
 
 # Plot, diff, watch & KPI cards (PNG, Markdown, or 2×4 dot-matrix terminal)
-mintfig plot data.csv --kind auto --takeaway "..." --out fig.png
+mintfig plot data.csv --kind auto --takeaway auto --out fig.png
 mintfig plot data.csv --matrix --style obsidian
 mintfig watch train.csv --matrix --style obsidian --width auto
 mintfig diff main_bench.json pr_bench.json --matrix
@@ -212,12 +251,13 @@ mintfig run plot.py --journal nature --bundle out/ --json
 
 - **Design rules enforced automatically:** assertion–evidence headlines (Alley & Neeley 2005), zero-baseline position/length encodings (Cleveland & McGill 1984), ≤4 series & small multiples (Cowan 2001; Tufte 1983), direct horizontal labels (Mayer), raw dots & named intervals (Weissgerber et al. 2015; Cumming et al. 2007), cross-panel entity colour consistency (Qu & Hullman 2018), CVD/grayscale/WCAG 4.5:1 checks (Machado et al. 2009), ≥11 px display floor, and table-graphics sparklines/whiskers (Tufte 2006; Few 2006).
 - **Upgrading from 0.2 → 0.3:** publication helpers moved to `mint.pub.*` (`mint.Plate` and `mint.figure` stay top-level); themes moved to `mint.themes`; audit helpers to `mint.audit`; skill helpers to `mint.skill`; `explain_from_spec` → `mint.load(spec)`; renderers → `fig.to_html()`, `fig.to_text()`, `fig.show()`; PDF checks use `pip install "mintfig[pub]"`.
-- **Full argument reference:** [`src/mintfig/assets/SKILL.md`](https://github.com/blaiszik/mintfig/blob/main/src/mintfig/assets/SKILL.md) (verified against the live API on every test run).
+- **Full argument reference:** [`skills/mintfig/SKILL.md`](https://github.com/blaiszik/mintfig/blob/main/skills/mintfig/SKILL.md) (verified against the live API on every test run).
 
 </details>
 
 ---
 
-## License
+## Stability & License
 
-MIT — see [LICENSE](https://github.com/blaiszik/mintfig/blob/main/LICENSE).
+- **API & Schema Contract:** See the **[Stability & Deprecation Policy](https://github.com/blaiszik/mintfig/blob/main/docs/STABILITY_POLICY.md)** (SemVer guarantees, exit codes `0`/`1`/`2`, additive-only JSON schemas, and embedded `mintfig:spec` PNG round-trip compatibility).
+- **License:** MIT — see [LICENSE](https://github.com/blaiszik/mintfig/blob/main/LICENSE).

@@ -1,6 +1,8 @@
 # Mintfig Skill Trigger Evaluation Report
 
-- **Mode:** `offline_rubric`
+> **Evaluation Scope (`offline_rubric`):** This report reflects the deterministic offline spec regression gate run in CI (`python evals/trigger_eval/eval_triggers.py`). It verifies that `SKILL.md` and `AGENTS_SNIPPET.md` declare all required positive trigger criteria and negative suppression rules against the 40-prompt suite. It is **not** a live LLM evaluation; run `python evals/trigger_eval/eval_triggers.py --live` to measure stochastic model triggering against a live agent CLI.
+
+- **Mode:** `offline_rubric` (deterministic CI spec regression gate)
 - **Exit Gate Verdict:** **PASS** (recall >= 85%, false-trigger rate <= 5%)
 - **Dataset:** 40 realistic prompts (20 positive, 20 negative; zero mentions of `mintfig`)
 

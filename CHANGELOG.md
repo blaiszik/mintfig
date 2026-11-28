@@ -4,11 +4,29 @@ All notable changes to `mintfig` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once 1.0 is reached.
 
+## [0.3.5] - 2026-11-28
+
+### Added
+- **Expanded MCP server (`mintfig mcp`):** added `mint_edit` (surgical edits on saved PNGs/specs) and `mint_diff` (noise-gated benchmark diffs) tools, attached base64 PNG previews to `mint_check` responses for multimodal agents, exposed `layout`, `density`, `color_names`, and `strict` on `mint_explain`, and added `--no-chip` to `mintfig mcp --install` / `--print-config`.
+- **Wilkinson/Heckbert nice rounded ticks in terminal dot-matrix charts (`terminal.py`):** `_nice_bounds()` snaps y/x axis bounds cleanly for `trend`, `relate`, `change`, and `distribution` charts while honoring `zero=True` and `log=True`.
+- **CLI `forest` & auto-takeaway parity (`cli.py`):** added `--kind forest` (with CI/error column auto-detection and `--error`/`--error-lo`/`--error-hi`) to `mintfig plot` and `mintfig watch`, plus `--takeaway auto` and automatic takeaway derivation for `--text`, `--markdown`, and `--matrix`.
+- **Actionable, zero-clutter `mintfig doctor`:** uses an ephemeral temporary directory by default (persisting samples only with `--out DIR`), reports installed agent skills and `PostToolUse` hooks, and prints `pip install "mintfig[chip]"` when `mintchip` is absent.
+- **`mint` / `mint_dark` CSS bridge sync (`_chip_bridge.py`):** synced `[data-mc-scheme="mint"]`/`[data-mf-scheme="mint"]`/`[data-mf-scheme="prism"]` and `[data-mc-scheme="mint_dark"]`/`[data-mf-scheme="pine"]`/`[data-mf-scheme="obsidian"]` custom properties with `mintchip`.
+
+### Changed
+- **Unified `--matrix` / `mode="matrix"` terminal dot-matrix interface:** removed `--braille` CLI flags and `mode="braille"` in favor of `--matrix` and `mode="matrix"`, renamed surface token `terminal_braille` → `terminal_matrix`, and switched `mintfig demo` and `mintfig watch` default dark theme to `obsidian`.
+- **Out-of-the-box `uvx` MCP registration:** updated `MCP_SERVER_ENTRY`, `gemini-extension.json`, and `plugins/claude-code/.mcp.json` to `uvx --from mintfig[chip] mintfig mcp` so `mint_chip` works automatically in isolated `uvx` environments.
+- **Launch readiness & packaging:** bumped PyPI classifier to `Development Status :: 4 - Beta`, refreshed package description and GitHub Pages documentation URL, removed internal planning scratch files from the repository root, and fixed changelog chronology.
+
+### Fixed
+- **MCP server schemas & `forest` plotting (`mcp_server.py`):** dynamically derive `style` and `palette` enums from `THEMES` and `EXPLAIN_PALETTES` (eliminating nonexistent `okabe`/`editorial`/`vibrant` palette names), added `mint`/`mint_dark` themes and `matrix` parameter to `mint_chip`, enriched `panels` JSON schema with `kind` enum and per-kind hints, and fixed `_build_panel_from_rows(..., kind="forest")` CI column handling.
+- **`mintfig demo` `mintchip` table (`demo.py`):** passed valid 3-tuple `(estimate, lo, hi)` CIs and `(before, after)` deltas (with `None` for the baseline row) using `matrix=` and `theme="mint_dark"`.
+
 ## [0.3.4] - 2026-11-28
 
 ### Added
 - **Five promoted flagship surface themes (`style=`):** `prism` (aliases `npg`, `npg_clean`), `folio` (alias `npg_editorial`), `nordic`, `obsidian` (alias `pine_obsidian`), and `monograph` (alias `ivory`) — promoted to the top of `THEMES` and verified for grayscale separation (`>= 0.05`), deuteranopia/protanopia CVD distance (`>= 0.12`), and WCAG AA contrast (`>= 4.5:1`).
-- **Intuitive `--matrix` CLI flag & `mode="matrix"` API alias:** Added `--matrix` across `explain`, `show`, `plot`, `diff`, and `watch`, plus `mode="matrix"` on `Explanation.to_text()`, `Explanation.show()`, and `show_in_terminal()` for 2×4 Unicode dot-matrix terminal charts while keeping `--braille` / `mode="braille"` as backwards-compatible aliases.
+- **Intuitive `--matrix` CLI flag & `mode="matrix"` API:** added `--matrix` across `explain`, `show`, `plot`, `diff`, and `watch`, plus `mode="matrix"` on `Explanation.to_text()`, `Explanation.show()`, and `show_in_terminal()` for 2×4 Unicode dot-matrix terminal charts.
 - **Flagship pure-white 3-panel hero, matching 116-column 3-panel dot-matrix counterpart, and Remotion showcase video/GIF (`gallery/make_repo_header.py`, `promo/demo-video/src/BrailleVideo.tsx`).**
 
 ### Changed
@@ -17,7 +35,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **Cleaner booktabs `mint.table` styling (`_table.py`):** Removed noisy full-row colored background washes in favor of slim left accent stripes and contrast-safe entity-colored row labels.
 - **ECDF guide-label fidelity (`_explain/distribution.py`):** Labeled horizontal `p50`/`p95` guides directly on the dashed lines, omitted crowded `p99` guides within 3% of `100%`, and replaced arbitrary-y right-margin labels with a compact `Curve (p95)` key.
 
-## [Unreleased]
+## [0.3.1–0.3.3] - 2026-11-27
 
 ### Added
 - **Wild Matplotlib & Seaborn artist extraction in `mint.check`:**

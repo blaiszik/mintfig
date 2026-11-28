@@ -1,20 +1,20 @@
-"""Render the 8-example Braille & 24-bit True-Color Terminal Showcase Gallery.
+"""Render the 8-example Dot-Matrix & 24-bit True-Color Terminal Showcase Gallery.
 
-Writes crisp, Ghostty/pine-styled PNG previews and raw ANSI ``.txt`` captures into
+Writes crisp, Ghostty/obsidian-styled PNG previews and raw ANSI ``.txt`` captures into
 ``gallery/output/terminal/`` using the live ``mintfig`` and ``mintchip`` terminal
 renderers:
 
 1. ``01_trend_ci_band`` — Training curves with stippled 95% CI ``band=``, ``reference=``, ``events=``
 2. ``02_wide_ecdf_and_swarm`` — Wide 2-panel side-by-side (``width=116``) ECDF + beeswarm briefing
 3. ``03_relate_pareto_fit`` — Grouped scatter + OLS ``fit=True`` + ``frontier=True`` Pareto hull
-4. ``04_change_slopegraph`` — Paired before/after Braille slopegraph with colored deltas
+4. ``04_change_slopegraph`` — Paired before/after dot-matrix slopegraph with colored deltas
 5. ``05_forest_ab_rollout`` — A/B rollout forest plot with null line, CI whiskers, and pooled ``◆``
 6. ``06_matrix_confusion_truecolor`` — 24-bit ANSI background row-normalized confusion matrix
 7. ``07_kpi_summary_card`` — PR / Release KPI Summary Card with rounded tiles, sparklines & panel
 8. ``08_mintchip_braille_table`` — ``mintchip`` shared-scale table (``spark``, ``hist``, ``bullet``, ``heat``, ``status``)
 
-Braille characters (``U+2800..U+28FF``) are rendered as crisp geometric 2×4 sub-pixel
-circles (never depending on ``DejaVu Sans Mono``, which lacks Braille glyphs), and
+2×4 dot-matrix characters (``U+2800..U+28FF``) are rendered as crisp geometric 2×4 sub-pixel
+circles (never depending on ``DejaVu Sans Mono``, which lacks those glyphs), and
 24-bit ANSI background spans (``\\x1b[48;2;r;g;bm``) are painted as solid cell
 rectangles behind foreground glyphs.
 """
@@ -193,7 +193,7 @@ def render_ansi_to_png(
     out_path: Path,
     *,
     title: str,
-    badge: str = "24-bit ANSI · 2×4 Braille",
+    badge: str = "24-bit ANSI · 2×4 Matrix",
     font_size: int = 20,
     supersample: int = 2,
 ) -> Path:
@@ -415,7 +415,7 @@ def example_01_trend_ci_band() -> tuple[str, str, str]:
         kicker="Training Telemetry",
         subtitle="Held-out benchmark suite · 5 seeds per run",
         source="runs/spearmint_v3_2026-11",
-        style="pine",
+        style="obsidian",
     )
     try:
         ansi = render_terminal(exp, width=84, color=True, high_res=True)
@@ -423,8 +423,8 @@ def example_01_trend_ci_band() -> tuple[str, str, str]:
         plt.close(exp.fig)
     return (
         ansi,
-        "mintfig plot training_runs.csv --braille --style pine",
-        "24-bit ANSI · 2×4 Braille",
+        "mintfig plot training_runs.csv --matrix --style obsidian",
+        "24-bit ANSI · 2×4 Matrix",
     )
 
 
@@ -459,7 +459,7 @@ def example_02_wide_ecdf_and_swarm() -> tuple[str, str, str]:
         kicker="Latency Briefing",
         subtitle="60 sampled checkout requests per cache tier · side-by-side 116-col view",
         source="prod-us-east · 1h window",
-        style="pine",
+        style="obsidian",
     )
     try:
         ansi = render_terminal(exp, width=116, color=True, high_res=True)
@@ -467,8 +467,8 @@ def example_02_wide_ecdf_and_swarm() -> tuple[str, str, str]:
         plt.close(exp.fig)
     return (
         ansi,
-        "mintfig show latency_briefing.png --braille --width 116 --style pine",
-        "116-col 2-Panel · Braille",
+        "mintfig show latency_briefing.png --matrix --width 116 --style obsidian",
+        "116-col 2-Panel · Matrix",
     )
 
 
@@ -499,7 +499,7 @@ def example_03_relate_pareto_fit() -> tuple[str, str, str]:
         kicker="Pareto Frontier",
         subtitle="12 evaluated serving configurations across Edge, Base, and Cloud tiers",
         source="eval/pareto_2026-11",
-        style="pine",
+        style="obsidian",
     )
     try:
         ansi = render_terminal(exp, width=86, color=True, high_res=True)
@@ -507,8 +507,8 @@ def example_03_relate_pareto_fit() -> tuple[str, str, str]:
         plt.close(exp.fig)
     return (
         ansi,
-        "mintfig plot models.csv --kind relate --braille --style pine",
-        "OLS Fit + Pareto · Braille",
+        "mintfig plot models.csv --kind relate --matrix --style obsidian",
+        "OLS Fit + Pareto · Matrix",
     )
 
 
@@ -527,7 +527,7 @@ def example_04_change_slopegraph() -> tuple[str, str, str]:
         kicker="Release Diff",
         subtitle="Production canary comparison · 24h post-deploy",
         source="telemetry/v2.3-canary",
-        style="pine",
+        style="obsidian",
     )
     try:
         ansi = render_terminal(exp, width=84, color=True, high_res=True)
@@ -535,8 +535,8 @@ def example_04_change_slopegraph() -> tuple[str, str, str]:
         plt.close(exp.fig)
     return (
         ansi,
-        "mintfig diff v2.2_bench.json v2.3_bench.json --braille --style pine",
-        "Slopegraph · 2×4 Braille",
+        "mintfig diff v2.2_bench.json v2.3_bench.json --matrix --style obsidian",
+        "Slopegraph · 2×4 Matrix",
     )
 
 
@@ -576,7 +576,7 @@ def example_05_forest_ab_rollout() -> tuple[str, str, str]:
         kicker="Experiment Rollout",
         subtitle="Fixed-effects A/B analysis · 14-day exposure window",
         source="ab/checkout_v3 (n = 54,600 sessions)",
-        style="pine",
+        style="obsidian",
     )
     try:
         ansi = render_terminal(exp, width=72, color=True, high_res=True)
@@ -584,8 +584,8 @@ def example_05_forest_ab_rollout() -> tuple[str, str, str]:
         plt.close(exp.fig)
     return (
         ansi,
-        "mintfig explain ab_rollout.json --braille --style pine",
-        "Forest Plot · 2×4 Braille",
+        "mintfig explain ab_rollout.json --matrix --style obsidian",
+        "Forest Plot · 2×4 Matrix",
     )
 
 
@@ -609,7 +609,7 @@ def example_06_matrix_confusion_truecolor() -> tuple[str, str, str]:
         kicker="Classifier Audit",
         subtitle="Held-out support routing set · n = 400 tickets",
         source="eval/router_v4_2026-11",
-        style="pine",
+        style="obsidian",
     )
     try:
         ansi = render_terminal(exp, width=84, color=True, high_res=True)
@@ -617,7 +617,7 @@ def example_06_matrix_confusion_truecolor() -> tuple[str, str, str]:
         plt.close(exp.fig)
     return (
         ansi,
-        "mintfig show confusion_matrix.png --braille --style pine",
+        "mintfig show confusion_matrix.png --matrix --style obsidian",
         "24-bit ANSI True-Color",
     )
 
@@ -675,13 +675,13 @@ def example_07_kpi_summary_card() -> tuple[str, str, str]:
         ),
         subtitle="checkout-service canary · 7-day window (n = 1.2M requests)",
         source="perf-canary 2026-11 · 5 clusters",
-        style="pine",
+        style="obsidian",
     )
-    ansi = card.to_terminal(width=72, color=True, style="pine")
+    ansi = card.to_terminal(width=72, color=True, style="obsidian")
     return (
         ansi,
-        "mintfig card pr418_card.json --terminal --width 72 --style pine",
-        "KPI Card · 2×4 Braille",
+        "mintfig card pr418_card.json --terminal --width 72 --style obsidian",
+        "KPI Card · 2×4 Matrix",
     )
 
 
@@ -699,7 +699,6 @@ def _import_mintchip() -> Any:
 
 def example_08_mintchip_braille_table() -> tuple[str, str, str]:
     mc = _import_mintchip()
-    from mintchip.render.text_base import ansi_theme
 
     rows = [
         {
@@ -746,16 +745,15 @@ def example_08_mintchip_braille_table() -> tuple[str, str, str]:
     tbl = mc.table(
         rows,
         cols,
-        title="Production services · shared-scale Braille micro-graphics (mint_dark)",
+        title="Production services · shared-scale dot-matrix micro-graphics (mint_dark)",
         highlight=["checkout"],
         baseline="worker",
     )
-    with ansi_theme("mint_dark"):
-        ansi = tbl.text(braille=True, color=True, width=124)
+    ansi = tbl.text(matrix=True, color=True, theme="mint_dark", width=124)
     return (
         ansi,
-        "mintchip table services.json --braille --theme mint_dark --format ansi",
-        "mintchip · 24-bit Braille",
+        "mintchip table services.json --matrix --theme mint_dark --format ansi",
+        "mintchip · 24-bit Matrix",
     )
 
 

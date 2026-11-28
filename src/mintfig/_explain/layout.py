@@ -1175,10 +1175,9 @@ class Explanation:
         """Render a terminal/text view of this figure.
 
         Defaults (``width=72, color=False, high_res=False``) emit plain, escape-free
-        text safe for Markdown code blocks. Pass ``mode="matrix"`` (alias ``"braille"``)
-        for high-resolution 2×4 Unicode dot-matrix charts with 24-bit ANSI colors
-        (respecting ``NO_COLOR``), ``mode="ascii"`` for pure ASCII, or ``width="auto"``
-        to match the active terminal.
+        text safe for Markdown code blocks. Pass ``mode="matrix"`` for high-resolution
+        2×4 Unicode dot-matrix charts with 24-bit ANSI colors (respecting ``NO_COLOR``),
+        ``mode="ascii"`` for pure ASCII, or ``width="auto"`` to match the active terminal.
         """
         import os
         import shutil
@@ -1197,11 +1196,11 @@ class Explanation:
 
         if mode is not None:
             mode_norm = mode.strip().lower()
-            if mode_norm not in {"matrix", "braille", "unicode", "ascii"}:
+            if mode_norm not in {"matrix", "unicode", "ascii"}:
                 raise ValueError(
-                    f"Unknown text mode {mode!r}. Choose one of: 'matrix', 'braille', 'unicode', 'ascii'."
+                    f"Unknown text mode {mode!r}. Choose one of: 'matrix', 'unicode', 'ascii'."
                 )
-            if mode_norm in {"matrix", "braille"}:
+            if mode_norm == "matrix":
                 use_high_res = True
                 use_ascii = False
                 if color is None:
@@ -1236,8 +1235,8 @@ class Explanation:
         high_res: bool | None = None,
     ) -> None:
         """Show the figure where it runs: rich display in a notebook, an inline PNG in a
-        terminal with an image protocol (Kitty, iTerm2, WezTerm, Ghostty), Braille/ANSI
-        (``mode="braille"``), or ``to_text()``."""
+        terminal with an image protocol (Kitty, iTerm2, WezTerm, Ghostty), 2×4 dot-matrix ANSI
+        (``mode="matrix"``), or ``to_text()``."""
         import os
         import shutil
         import sys

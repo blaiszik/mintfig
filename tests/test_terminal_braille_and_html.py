@@ -178,8 +178,8 @@ class TestHighResBrailleTerminalCharts:
             style="pine",
         )
         try:
-            # Explicit mode="braille"
-            explicit = show_in_terminal(exp, mode="braille", color=True)
+            # Explicit mode="matrix"
+            explicit = show_in_terminal(exp, mode="matrix", color=True)
             # Auto fallback on plain ANSI TTY without Kitty/iTerm2 -> automatic Braille!
             auto_ansi = show_in_terminal(exp, mode="auto", color=True, env={"TERM": "xterm-256color"})
             # Auto fallback with color=False stays non-Braille for Markdown/plain pipes

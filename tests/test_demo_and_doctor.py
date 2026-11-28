@@ -67,7 +67,7 @@ def test_demo_no_color_fits_72_cols_and_renders_all_sections(
     assert any(ch in out for ch in "▁▂▃▄▅▆▇█")
     # 2-line Next steps footer
     assert "mintfig mcp --install" in out
-    assert "mintfig plot data.csv --braille" in out
+    assert "mintfig plot data.csv --matrix" in out
     assert "mintfig demo --html showcase.html" in out
 
     max_len = max(len(line) for line in out.splitlines())
@@ -123,9 +123,9 @@ def test_demo_html_showcase_contains_all_six_surfaces(
 
     # All 6 surface cards present
     expected_surfaces = (
-        "terminal_braille",
+        "terminal_matrix",
         "chat_png_mint",
-        "dark_png_pine",
+        "dark_png_obsidian",
         "pr_card",
         "interactive_html",
         "nature_publication",
@@ -158,16 +158,46 @@ def test_demo_optional_mintchip_table_included_when_available(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     class _FakeTable:
-        def text(self, *, width: int = 72, color: bool = False, ascii: bool = False, braille: bool = True) -> str:
-            return "mintchip shared-scale Braille table (5 seeds)\nRetrieval  91.4%  +16.3 pts"
+        def text(
+            self,
+            *,
+            width: int = 72,
+            color: bool = False,
+            ascii: bool = False,
+            matrix: bool = True,
+            theme: str = "auto",
+        ) -> str:
+            return f"mintchip shared-scale dot-matrix table (5 seeds) [{theme}]\nRetrieval  91.4%  +16.3 pts"
 
     fake_mc = types.SimpleNamespace(table=lambda *a, **kw: _FakeTable())
     monkeypatch.setattr("mintfig.demo.import_mintchip", lambda: fake_mc)
 
     res = run_demo(width=72, color=False, quiet=True)
     assert res["has_mintchip"] is True
-    assert "mintchip shared-scale Braille table" in res["terminal"]
+    assert "mintchip shared-scale dot-matrix table" in res["terminal"]
+    assert "mint_dark" in res["terminal"]
     assert max(len(ln) for ln in res["terminal"].splitlines()) <= 72
+
+
+def test_demo_mintchip_section_real_integration(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Verify _render_mintchip_section() renders cleanly against real mintchip (sibling checkout or installed)."""
+    from mintfig.demo import _render_mintchip_section
+
+    sibling_src = Path(__file__).resolve().parents[2] / "mintchip" / "src"
+    if sibling_src.is_dir() and str(sibling_src) not in sys.path:
+        monkeypatch.syspath_prepend(str(sibling_src))
+    try:
+        import mintchip  # noqa: F401
+    except ImportError:
+        pytest.skip("mintchip not installed or available as sibling repo")
+
+    out = _render_mintchip_section(width=72, color=True, ascii_only=False)
+    assert out is not None and out.strip()
+    plain = _strip_ansi(out)
+    assert "Retrieval" in plain and "LoRA-only" in plain and "Base" in plain
+    assert "95% CI" in plain
+    assert _BRAILLE_RE.search(plain) is not None
+    assert max(len(ln) for ln in plain.splitlines()) <= 72
 
 
 def test_demo_skips_mintchip_gracefully_when_absent(
@@ -180,7 +210,7 @@ def test_demo_skips_mintchip_gracefully_when_absent(
 
 
 def test_doctor_json_and_text_report_upgraded_fields(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     rc = cli_main(["doctor", "--json", "--out", str(tmp_path)])
     assert rc == 0
@@ -194,7 +224,7 @@ def test_doctor_json_and_text_report_upgraded_fields(
         "notebook",
     }
 
-    # New upgraded fields
+    # Upgraded fields
     assert isinstance(report["surface"], str) and report["surface"]
     assert isinstance(report["harness"], str) and report["harness"]
     assert isinstance(report["surface_info"], dict)
@@ -202,13 +232,25 @@ def test_doctor_json_and_text_report_upgraded_fields(
     assert isinstance(report["tmux_passthrough"], dict)
     assert {"in_tmux", "supported", "active"} <= set(report["tmux_passthrough"])
     assert isinstance(report["truecolor"], bool)
-    assert isinstance(report["braille"], bool)
+    assert isinstance(report["matrix"], bool)
     assert isinstance(report["mintchip"], dict)
     assert "available" in report["mintchip"]
     assert isinstance(report["mcp"], dict)
+    assert isinstance(report["skills"], dict) and "installed" in report["skills"]
+    assert isinstance(report["hooks"], dict) and "installed" in report["hooks"]
+    assert report["out_dir"] == str(tmp_path.resolve())
+
+    # Ephemeral default (no --out) cleans up temp dir automatically and reports install hint when mintchip absent
+    import mintfig._chip_bridge as bridge
+
+    monkeypatch.setattr(bridge, "import_mintchip", lambda: None)
+    rc_eph = cli_main(["doctor", "--json"])
+    assert rc_eph == 0
+    eph_report = json.loads(capsys.readouterr().out)
+    assert eph_report["out_dir"] is None
 
     # Human-readable text output
-    rc_txt = cli_main(["doctor", "--out", str(tmp_path)])
+    rc_txt = cli_main(["doctor"])
     assert rc_txt == 0
     txt = capsys.readouterr().out
     for label in (
@@ -217,10 +259,14 @@ def test_doctor_json_and_text_report_upgraded_fields(
         "graphics protocol:",
         "tmux passthrough:",
         "truecolor:",
-        "braille support:",
+        "dot-matrix support:",
         "mintchip:",
+        'pip install "mintfig[chip]"',
         "mcp hosts:",
+        "agent skills:",
+        "audit hooks:",
         "inline image protocol:",
+        "ephemeral; pass --out DIR to keep files",
     ):
         assert label in txt
 

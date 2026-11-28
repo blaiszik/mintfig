@@ -23,6 +23,7 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--output", required=True, help="JSON output file path.")
     parser.add_argument("--width", default="chat", help="Display width preset or integer pixels.")
     parser.add_argument("--claim", default=None, help="Optional explicit claim text.")
+    parser.add_argument("--capture-dir", default=None, help="Optional directory for PNG previews.")
     parser.add_argument("--mintfig-root", default=None, help="Directory containing the mintfig package.")
     return parser.parse_args(argv)
 
@@ -47,9 +48,13 @@ def main(argv: list[str] | None = None) -> int:
         if width not in WIDTHS:
             width = int(str(width))
         if args.mode == "notebook":
-            reports = _run_notebook_in_process(args.target, claim=args.claim, width=width)
+            reports = _run_notebook_in_process(
+                args.target, claim=args.claim, width=width, capture_dir=args.capture_dir
+            )
         else:
-            reports = _run_script_in_process(args.target, claim=args.claim, width=width)
+            reports = _run_script_in_process(
+                args.target, claim=args.claim, width=width, capture_dir=args.capture_dir
+            )
         payload = {"ok": True, "reports": reports}
     except Exception as exc:  # noqa: BLE001 - propagate script/runner errors cleanly via JSON
         payload = {

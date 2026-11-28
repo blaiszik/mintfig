@@ -6,11 +6,11 @@ JSON spec to the optimal payload for that surface:
 
 * ``terminal_image`` — Kitty / Ghostty APC or iTerm2 / WezTerm OSC 1337 inline PNG
   (automatically wrapped in ``tmux`` DCS passthrough when ``TMUX`` is active).
-* ``terminal_braille`` — High-resolution 2×4 Unicode Braille with optional 24-bit
+* ``terminal_matrix`` — High-resolution 2×4 Unicode dot-matrix with optional 24-bit
   truecolor ANSI (respecting ``NO_COLOR`` / ``FORCE_COLOR``).
 * ``terminal_ascii`` — Clean 7-bit printable ASCII for dumb or non-UTF8 terminals.
 * ``notebook_html`` — Responsive interactive HTML fragment for Colab, Jupyter, and Marimo.
-* ``ide_chat`` — Self-contained interactive HTML + 72-col Markdown/Braille for IDE chats
+* ``ide_chat`` — Self-contained interactive HTML + 72-col Markdown/dot-matrix for IDE chats
   (Antigravity, Cursor).
 * ``github_pr`` — GitHub PR Markdown with image embeds and collapsible computed facts.
 * ``mcp`` — MCP-ready multi-modal payload (72-col text + interactive HTML + caption).
@@ -38,7 +38,7 @@ __all__ = [
 VALID_SURFACES: frozenset[str] = frozenset(
     {
         "terminal_image",
-        "terminal_braille",
+        "terminal_matrix",
         "terminal_ascii",
         "notebook_html",
         "ide_chat",
@@ -497,8 +497,8 @@ def detect_surface(
             surface = "terminal_ascii"
             reason = f"{label} with TERM=dumb falls back to clean 72-col ASCII"
         else:
-            surface = "terminal_braille"
-            reason = f"{label} CLI harness renders crisp 72-col Unicode Braille charts"
+            surface = "terminal_matrix"
+            reason = f"{label} CLI harness renders crisp 72-col 2x4 dot-matrix charts"
         supports_images = False
         supports_html = False
     elif harness == "github_actions":
@@ -531,10 +531,10 @@ def detect_surface(
             tmux_note = " via tmux passthrough" if in_tmux else ""
             reason = f"{label} terminal supports inline {protocol} graphics{tmux_note}"
         elif force_color_on:
-            surface = "terminal_braille"
+            surface = "terminal_matrix"
             supports_images = False
             supports_html = False
-            reason = f"{label} non-TTY stream with FORCE_COLOR falls back to Unicode Braille"
+            reason = f"{label} non-TTY stream with FORCE_COLOR falls back to 2x4 dot-matrix"
         else:
             surface = "terminal_ascii"
             supports_images = False
@@ -546,9 +546,9 @@ def detect_surface(
             surface = "terminal_ascii"
             reason = f"{label} with TERM=dumb uses clean printable ASCII"
         elif effective_tty or force_color_on:
-            surface = "terminal_braille"
+            surface = "terminal_matrix"
             tmux_note = " inside tmux" if in_tmux else ""
-            reason = f"{label}{tmux_note} supports 2x4 Unicode Braille terminal charts"
+            reason = f"{label}{tmux_note} supports 2x4 dot-matrix terminal charts"
         else:
             surface = "terminal_ascii"
             reason = f"{label} non-TTY stream falls back to clean ASCII"
@@ -755,8 +755,8 @@ def deliver_for_surface(
                     high_res=True,
                 )
             )
-        elif target_surface == "terminal_braille":
-            mode = "braille"
+        elif target_surface == "terminal_matrix":
+            mode = "matrix"
             text = render_terminal(
                 exp,
                 width=resolved_width,

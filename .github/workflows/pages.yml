@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
     paths:
+      - "src/mintfig/demo.py"
       - "evals/figure_bench/site/**"
       - "gallery/output/**"
       - ".github/workflows/pages.yml"
@@ -25,15 +26,61 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Stage Pages site
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install Python 3.12 & mintfig
+        run: |
+          uv python install 3.12
+          uv sync --python 3.12
+
+      - name: Build 6-Surface Interactive Showcase & Stage Pages site
+        env:
+          MPLCONFIGDIR: ${{ runner.temp }}/mpl-mintfig
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p _site/gallery
-          cp evals/figure_bench/site/index.html _site/index.html
+          mkdir -p _site/bench _site/gallery
+          uv run mintfig demo --html _site/index.html
+          cp evals/figure_bench/site/index.html _site/bench/index.html
           if [ -d gallery/output ]; then
             find gallery/output -maxdepth 2 -name '*.html' -exec cp {} _site/gallery/ \;
           fi
+          uv run python -c '
+          from pathlib import Path
+          import html
+
+          idx = Path("_site/index.html")
+          text = idx.read_text(encoding="utf-8")
+          nav = (
+              "<div style=\"display:flex;gap:14px;flex-wrap:wrap;align-items:center;"
+              "padding:10px 18px;border-bottom:1px solid rgba(127,127,127,.22);"
+              "font:500 13px/1.4 system-ui,-apple-system,sans-serif;\">"
+              "<strong>mintfig</strong>"
+              "<a href=\"./\">6-Surface Showcase</a>"
+              "<a href=\"./bench/\">figure-bench v0.1 Leaderboard</a>"
+              "<a href=\"./gallery/\">Interactive Gallery Exports</a>"
+              "<a href=\"https://github.com/blaiszik/mintfig\">GitHub</a>"
+              "</div>\n"
+          )
+          if "<body>" in text:
+              text = text.replace("<body>", "<body>\n" + nav, 1)
+          idx.write_text(text, encoding="utf-8")
+
+          gdir = Path("_site/gallery")
+          files = sorted(p.name for p in gdir.glob("*.html") if p.name != "index.html")
+          items = "\n".join(
+              f"<li><a href=\"{html.escape(f)}\">{html.escape(f)}</a></li>" for f in files
+          )
+          (gdir / "index.html").write_text(
+              "<!doctype html><meta charset=\"utf-8\"><title>mintfig Interactive Gallery</title>"
+              "<style>body{font:15px/1.6 system-ui,-apple-system,sans-serif;max-width:720px;margin:40px auto;padding:0 20px;}</style>"
+              "<h1>mintfig Interactive HTML Exports</h1>"
+              "<p><a href=\"../\">← Back to 6-Surface Showcase</a> · <a href=\"../bench/\">figure-bench v0.1 Leaderboard</a></p>"
+              f"<ul>{items}</ul>\n",
+              encoding="utf-8",
+          )
+          '
           touch _site/.nojekyll
 
       - name: Configure Pages

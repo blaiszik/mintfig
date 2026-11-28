@@ -105,3 +105,24 @@ def test_round_trip_shown_in_the_skill(tmp_path: Path) -> None:
     assert again.to_spec() == fig.to_spec()
     assert mint.load(again.to_spec()).to_spec() == fig.to_spec()
     assert os.path.getsize(path) > 0
+
+
+def test_every_theme_and_palette_documented_in_skill_and_science() -> None:
+    from mintfig.themes import EXPLAIN_PALETTES, THEMES
+
+    skill_text = SKILL.read_text(encoding="utf-8")
+    science_text = (SKILL.parent / "references" / "science.md").read_text(encoding="utf-8")
+
+    missing_themes_skill = [k for k in THEMES if not re.search(rf"\b{re.escape(k)}\b", skill_text)]
+    missing_palettes_skill = [
+        k for k in EXPLAIN_PALETTES if not re.search(rf"\b{re.escape(k)}\b", skill_text)
+    ]
+    missing_themes_sci = [k for k in THEMES if not re.search(rf"\b{re.escape(k)}\b", science_text)]
+    missing_palettes_sci = [
+        k for k in EXPLAIN_PALETTES if not re.search(rf"\b{re.escape(k)}\b", science_text)
+    ]
+
+    assert not missing_themes_skill, f"Themes missing from SKILL.md: {missing_themes_skill}"
+    assert not missing_palettes_skill, f"Palettes missing from SKILL.md: {missing_palettes_skill}"
+    assert not missing_themes_sci, f"Themes missing from science.md: {missing_themes_sci}"
+    assert not missing_palettes_sci, f"Palettes missing from science.md: {missing_palettes_sci}"

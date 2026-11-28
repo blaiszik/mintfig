@@ -44,3 +44,4 @@ htmlcov/
 .serena/
 evals/figure_bench/.venv/
 evals/figure_bench/runs/*/*/
+promo/demo-video/.cache/

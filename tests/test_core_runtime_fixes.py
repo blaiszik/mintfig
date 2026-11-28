@@ -263,6 +263,13 @@ def test_mintfig_theme_cobalt_blue_accent_and_scheme_sync_css() -> None:
     assert MINTFIG_THEME.accent_colors == ("#1F5A9D", "#CD4324", "#0F9478")
     assert ":root{--mc-paper:#FFFFFF;" in SCHEME_SYNC_CSS
     assert "@media (prefers-color-scheme: dark){:root{--mc-paper:#14181F;" in SCHEME_SYNC_CSS
+    assert ':root[data-mc-scheme="mint"]' in SCHEME_SYNC_CSS
+    assert ':root[data-mf-scheme="prism"]' in SCHEME_SYNC_CSS
+    assert "--mc-accent:#0D8366" in SCHEME_SYNC_CSS
+    assert ':root[data-mc-scheme="mint_dark"]' in SCHEME_SYNC_CSS
+    assert ':root[data-mf-scheme="pine"]' in SCHEME_SYNC_CSS
+    assert ':root[data-mf-scheme="obsidian"]' in SCHEME_SYNC_CSS
+    assert "--mc-accent:#3DD6A8" in SCHEME_SYNC_CSS
     assert "turbo" in BANNED_COLORMAPS
 
 
