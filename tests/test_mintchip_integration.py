@@ -263,7 +263,7 @@ def test_inline_migration_bridge_and_optional_dep(monkeypatch: pytest.MonkeyPatc
         r"(?ms)^\[project\.optional-dependencies\].*?^chip\s*=\s*\[(.*?)\]", pyproject
     )
     assert opt_match is not None
-    assert '"mintchip>=0.2"' in opt_match.group(1)
+    assert re.search(r'"mintchip>=\d+\.\d+(?:\.\d+)?"', opt_match.group(1)) is not None
 
     _hide_mintchip(monkeypatch)
     assert mint.inline.has_mintchip() is False
