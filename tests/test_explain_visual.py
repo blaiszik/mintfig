@@ -73,7 +73,13 @@ def _six(style: str = "mintfig") -> mint.Explanation:
     )
 
 
-@pytest.mark.parametrize("style", list(THEMES))
+_CORE_STYLES = {"mintfig", "editorial", "obsidian", "sketch", "mint"}
+_STYLE_PARAMS = [
+    s if s in _CORE_STYLES else pytest.param(s, marks=pytest.mark.slow) for s in THEMES
+]
+
+
+@pytest.mark.parametrize("style", _STYLE_PARAMS)
 def test_an_entity_keeps_one_colour_in_every_panel(style: str) -> None:
     theme = THEMES[style]
     result = _six(style)
@@ -236,7 +242,7 @@ def _drawn(result: mint.Explanation) -> list[str]:
     return [t.get_text() for t in result.fig.findobj(Text) if t.get_text().strip()]
 
 
-@pytest.mark.parametrize("style", list(THEMES))
+@pytest.mark.parametrize("style", _STYLE_PARAMS)
 def test_scientific_symbols_render_without_missing_glyphs(
     style: str, recwarn: pytest.WarningsRecorder, tmp_path: object
 ) -> None:
@@ -593,7 +599,7 @@ def test_full_width_trend_row_is_capped_in_a_multi_row_figure() -> None:
     assert result.height_mm <= 150
 
 
-@pytest.mark.parametrize("style", list(THEMES))
+@pytest.mark.parametrize("style", _STYLE_PARAMS)
 def test_grey_context_lines_stay_inside_the_value_axis(style: str) -> None:
     x = list(range(1, 9))
     series = {
