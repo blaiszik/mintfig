@@ -16,6 +16,7 @@ import mintfig as mint
 from mintfig.terminal import (
     BrailleCanvas,
     _nice_bounds,
+    _term_hex,
     _visible_len,
     render_terminal,
     show_in_terminal,
@@ -365,7 +366,9 @@ class TestEditorialChromeSideBySideAndEnv:
         # Top accent flag bar on line 0 + uppercase kicker on line 1
         assert high_lines[0].startswith("━━━━") and "─" in high_lines[0]
         assert "MODEL EVALUATION" in high_lines[1]
-        assert _rgb_seq(exp.theme.top_flag_color or exp.theme.accent_colors[0]) in high_color.splitlines()[0]
+        flag = exp.theme.top_flag_color or exp.theme.accent_colors[0]
+        # A light theme's flag colour is moved to read on dark and white terminals alike.
+        assert _rgb_seq(_term_hex(flag)) in high_color.splitlines()[0]
         assert "Note: shaded bands" in high_plain
         assert "Source: internal eval harness" in high_plain
 

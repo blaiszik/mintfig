@@ -16,7 +16,9 @@ matplotlib.use("Agg")
 
 from mintfig.cli import main as cli_main
 from mintfig.hooks import (
+    HOOK_BASH_ENV,
     HOOK_COMMAND,
+    HOOK_MATCHER,
     HOOK_TARGETS,
     hook_status,
     install_hook,
@@ -267,7 +269,7 @@ class TestHookInstallManage:
         post_hooks = after1["hooks"]["PostToolUse"]
         assert len(post_hooks) == 2
         assert post_hooks[0] == pre_existing["hooks"]["PostToolUse"][0]
-        assert post_hooks[1]["matcher"] == "Bash|Write|Edit"
+        assert post_hooks[1]["matcher"] == HOOK_MATCHER == "Write|Edit|MultiEdit|NotebookEdit"
         assert post_hooks[1]["hooks"][0]["command"] == HOOK_COMMAND
 
         # Idempotent second install -> byte-identical
@@ -485,7 +487,9 @@ class TestHookRuntime:
             assert rc == 0
             assert out == ""
 
-    def test_defective_plot_write_edit_and_bash_return_fix_hints(self, tmp_path: Path) -> None:
+    def test_defective_plot_write_edit_and_bash_return_fix_hints(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
         script = _write_defective_plot(tmp_path / "bad_plot.py")
 
         # 1. Claude PostToolUse Write
@@ -514,12 +518,15 @@ class TestHookRuntime:
         parsed_e = json.loads(out_e)
         assert "fix_hint:" in parsed_e["hookSpecificOutput"]["additionalContext"]
 
-        # 3. Claude PostToolUse Bash running the script
+        # 3. Claude PostToolUse Bash running the script: silent by default, audited on opt-in
         payload_bash = {
             "tool_name": "Bash",
             "tool_input": {"command": "MPLCONFIGDIR=/tmp/mpl python3 bad_plot.py --fast"},
             "cwd": str(tmp_path),
         }
+        monkeypatch.delenv(HOOK_BASH_ENV, raising=False)
+        assert run_hook(json.dumps(payload_bash)) == (0, "")
+        monkeypatch.setenv(HOOK_BASH_ENV, "1")
         rc_b, out_b = run_hook(json.dumps(payload_bash))
         assert rc_b == 0
         parsed_b = json.loads(out_b)
@@ -531,7 +538,10 @@ class TestHookRuntime:
         assert not out_g.startswith("{")
         assert "fix_hint:" in out_g
 
-    def test_bash_skips_test_runners_and_mintfig_commands(self, tmp_path: Path) -> None:
+    def test_bash_skips_test_runners_and_mintfig_commands(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setenv(HOOK_BASH_ENV, "1")
         script = _write_defective_plot(tmp_path / "bad_plot.py")
         for cmd in (
             f"pytest {script.name}",
@@ -672,7 +682,8 @@ class TestClaudeCodePluginPackage:
         hooks_cfg = json.loads(hooks_path.read_text(encoding="utf-8"))
         post_entries = hooks_cfg["hooks"]["PostToolUse"]
         assert len(post_entries) == 1
-        assert post_entries[0]["matcher"] == "Bash|Write|Edit"
+        assert post_entries[0]["matcher"] == HOOK_MATCHER
+        assert "Bash" not in post_entries[0]["matcher"]
         assert post_entries[0]["hooks"][0]["command"] == HOOK_COMMAND
 
         marketplace_path = REPO_ROOT / ".claude-plugin" / "marketplace.json"

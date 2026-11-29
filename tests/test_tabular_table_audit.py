@@ -289,7 +289,8 @@ class TestTidyTabularInputs:
         p_mat = mint.matrix(mat_rows, rows="model", cols="bench", value="score", title="Scores", label="Accuracy", unit="%")
 
         for panel in (p_chg, p_dist, p_hist, p_rel, p_mat):
-            fig = mint.explain("Synthetic check with value 84", panel, source="synthetic")
+            # a stock headline for five different panels must not state a number only one holds
+            fig = mint.explain("Synthetic check of a tidy-data panel", panel, source="synthetic")
             s = fig.summary()
             assert s["ok"] is True
             assert s["ship"] is True

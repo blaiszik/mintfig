@@ -152,6 +152,46 @@ def _figure_to_png_b64(fig: Any, *, facecolor: str = "#FFFFFF", dpi: int = 150) 
     return base64.b64encode(buf.getvalue()).decode("ascii")
 
 
+def _themed_png_b64(obj: Any) -> str:
+    """Render an Explanation or SummaryCard to base64 PNG inside its own theme context.
+
+    The figure was laid out under ``obj.theme.rc_context(obj.spec)`` (fonts, sizes); drawing
+    it outside that context swaps the font and pushes text past the canvas edge. This is
+    the same context ``Explanation._repr_png_`` and ``save()`` render in.
+    """
+    from ._explain.core import _GlyphCapture
+
+    with obj.theme.rc_context(obj.spec), _GlyphCapture():
+        return _figure_to_png_b64(
+            obj.fig,
+            facecolor=obj.theme.background,
+            dpi=int(getattr(obj.spec, "dpi_combo", 150) or 150),
+        )
+
+
+class ToolInputError(ValueError):
+    """A rejected tool call: carries a ``fix_hint`` and a ``rule`` for the error payload."""
+
+    def __init__(self, message: str, *, fix_hint: str, rule: str) -> None:
+        super().__init__(message)
+        self.fix_hint = fix_hint
+        self.rule = rule
+
+
+#: Seconds a ``mint_check`` script may run (in its own subprocess) before it is stopped.
+_CHECK_TIMEOUT_ENV = "MINTFIG_MCP_CHECK_TIMEOUT"
+_CHECK_TIMEOUT_DEFAULT_S = 60.0
+
+
+def _check_timeout_s() -> float:
+    raw = os.environ.get(_CHECK_TIMEOUT_ENV, "").strip()
+    try:
+        value = float(raw) if raw else _CHECK_TIMEOUT_DEFAULT_S
+    except ValueError:
+        value = _CHECK_TIMEOUT_DEFAULT_S
+    return value if value > 0 else _CHECK_TIMEOUT_DEFAULT_S
+
+
 def _safe_json_for_script(obj: Any) -> str:
     """Serialize JSON safely for embedding inside an HTML ``<script>`` block."""
     raw = json.dumps(obj, ensure_ascii=False, separators=(",", ":"), default=str)
@@ -940,7 +980,7 @@ def _tool_definitions() -> list[dict[str, Any]]:
         "description": palette_desc,
     }
 
-    return [
+    tools: list[dict[str, Any]] = [
         {
             "name": "mint_explain",
             "title": "Explain Data with mintfig",
@@ -1058,6 +1098,14 @@ def _tool_definitions() -> list[dict[str, Any]]:
                         "oneOf": [{"type": "string"}, {"type": "integer"}],
                         "description": "Target display width ('narrow', 'chat', 'slide', or CSS px).",
                         "default": "chat",
+                    },
+                    "python": {
+                        "type": "string",
+                        "description": (
+                            "Optional path to the project's Python interpreter (e.g. "
+                            "/path/to/project/.venv/bin/python). Use it when the script imports "
+                            "packages (pandas, seaborn, ...) that are not installed where mintfig runs."
+                        ),
                     },
                 },
                 "required": ["path"],
@@ -1334,6 +1382,27 @@ def _tool_definitions() -> list[dict[str, Any]]:
             },
         },
     ]
+    # Unknown top-level arguments are rejected (see MCPServer._check_arguments), not ignored.
+    for tool in tools:
+        tool["inputSchema"]["additionalProperties"] = False
+    return tools
+
+
+def _unknown_argument_error(tool: str, unknown: Sequence[str], valid: Sequence[str]) -> ToolInputError:
+    """Name the unknown argument(s), a did-you-mean, and the valid list (Python API style)."""
+    import difflib
+
+    hints: list[str] = []
+    for name in unknown:
+        close = difflib.get_close_matches(name, list(valid), n=1, cutoff=0.6)
+        hints.append(f"Did you mean {close[0]!r}?" if close else f"{tool} has no {name!r} argument.")
+    names = ", ".join(repr(n) for n in unknown)
+    plural = "arguments" if len(unknown) > 1 else "argument"
+    return ToolInputError(
+        f"{tool} got unexpected {plural} {names}.",
+        fix_hint=f"{' '.join(hints)} Valid arguments of {tool}: {', '.join(valid)}.",
+        rule="unknown_argument",
+    )
 
 
 # --------------------------------------------------------------------------- #
@@ -1543,12 +1612,16 @@ class MCPServer:
             "mint_chip": self._tool_mint_chip,
         }
         handler = dispatch[name]
-        # Isolate stdout so no Matplotlib or user-script print corrupts JSON-RPC framing.
+        # Isolate stdout so no Matplotlib print corrupts JSON-RPC framing (user scripts run
+        # in their own subprocess; see _tool_mint_check).
         capture_buf = io.StringIO()
         try:
+            self._check_arguments(name, arguments)
             with contextlib.redirect_stdout(capture_buf):
                 tool_result = handler(arguments)
-        except Exception as exc:  # noqa: BLE001 - surface clean tool error payload
+        except KeyboardInterrupt:
+            raise
+        except BaseException as exc:  # noqa: BLE001 - one bad call (even SystemExit) never ends the session
             hint = getattr(exc, "fix_hint", None)
             err_payload: dict[str, Any] = {
                 "ok": False,
@@ -1556,6 +1629,9 @@ class MCPServer:
                 "error": str(exc),
                 "error_type": type(exc).__name__,
             }
+            rule = getattr(exc, "rule", None)
+            if isinstance(rule, str) and rule:
+                err_payload["rule"] = rule
             if hint:
                 err_payload["fix_hint"] = str(hint)
             return self._result(
@@ -1573,6 +1649,14 @@ class MCPServer:
             )
         return self._result(msg_id, tool_result)
 
+    def _check_arguments(self, name: str, arguments: Mapping[str, Any]) -> None:
+        """Reject top-level argument keys the tool's input schema does not declare."""
+        schema = next(t["inputSchema"] for t in self._tools if t["name"] == name)
+        valid = list(schema.get("properties", {}))
+        unknown = [str(k) for k in arguments if k not in schema.get("properties", {})]
+        if unknown:
+            raise _unknown_argument_error(name, unknown, valid)
+
     # -- Tool implementations -------------------------------------------------
 
     def _render_explanation_result(
@@ -1587,11 +1671,7 @@ class MCPServer:
 
         braille_text = exp.to_terminal(width=72, color=False)
         facts = [fact for panel in exp.panels.values() for fact in panel.facts]
-        png_b64 = _figure_to_png_b64(
-            exp.fig,
-            facecolor=exp.theme.background,
-            dpi=int(getattr(exp.spec, "dpi_combo", 150) or 150),
-        )
+        png_b64 = _themed_png_b64(exp)
         html_fragment = render_html_fragment(exp, interactive=True, responsive=False)
 
         meta_block: dict[str, Any] = {
@@ -1690,17 +1770,39 @@ class MCPServer:
         if not isinstance(raw_path, str) or not raw_path.strip():
             raise ValueError("mint_check requires a 'path' to a .py script or .ipynb notebook.")
         target = Path(raw_path).expanduser()
+        suffix = target.suffix.lower()
+        if suffix not in {".py", ".ipynb"}:
+            raise ToolInputError(
+                f"mint_check runs only .py scripts and .ipynb notebooks, not {target.name!r}.",
+                fix_hint=(
+                    "Pass the plotting script or notebook that draws the figure. To plot a data "
+                    "file (CSV, TSV, JSON, benchmark output) use mint_plot_file; to preflight a "
+                    "PDF figure run `mintfig check figure.pdf` in a shell."
+                ),
+                rule="unsupported_file_type",
+            )
         if not target.exists():
             raise FileNotFoundError(f"Target file does not exist: {target}")
 
         claim = args.get("claim")
         width = args.get("width", "chat")
+        python = args.get("python")
+        if python is not None and (not isinstance(python, str) or not python.strip()):
+            raise ValueError("mint_check 'python' must be a path to a Python interpreter.")
+        runner = check_notebook if suffix == ".ipynb" else check_script
         preview_images: list[str] = []
         with tempfile.TemporaryDirectory(prefix="mintfig-mcp-check-") as cap_dir:
-            if target.suffix.lower() == ".ipynb":
-                reports = check_notebook(target, claim=claim, width=width, capture_dir=cap_dir)
-            else:
-                reports = check_script(target, claim=claim, width=width, capture_dir=cap_dir)
+            # Always a subprocess with stdin closed and a timeout: a script's sys.exit(),
+            # os.write(1, ...), input() or endless loop must not reach this server.
+            reports = runner(
+                target,
+                claim=claim,
+                width=width,
+                python=python,
+                capture_dir=cap_dir,
+                isolated=True,
+                timeout=_check_timeout_s(),
+            )
             cap_path = Path(cap_dir)
             for idx in range(min(len(reports), 4)):
                 png_file = cap_path / f"figure_{idx}.png"
@@ -1870,11 +1972,7 @@ class MCPServer:
 
             card_summary = summary_card.summary()
             term_text = summary_card.to_terminal(width=72, color=False)
-            png_b64 = _figure_to_png_b64(
-                summary_card.fig,
-                facecolor=summary_card.theme.background,
-                dpi=int(getattr(summary_card.spec, "dpi_combo", 150) or 150),
-            )
+            png_b64 = _themed_png_b64(summary_card)
             html_fragment = _extract_card_fragment(summary_card.to_html())
 
             facts: list[str] = []

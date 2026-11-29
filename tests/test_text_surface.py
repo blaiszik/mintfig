@@ -50,7 +50,7 @@ def _interval_fig() -> mint.Explanation:
 
 def _trend_fig() -> mint.Explanation:
     return mint.explain(
-        "The full model ends 13 points above the others",
+        "The full model ends 8 points above no retrieval",
         mint.trend(
             [0, 500, 1000, 1500, 2000],
             {"full model": [0.02, 0.61, 0.76, 0.80, 0.82],

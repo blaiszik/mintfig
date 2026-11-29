@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import math
 from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
@@ -29,6 +28,7 @@ from .core import (
     Panel,
     _base_spec,
     _baseline_name,
+    _bracket_candidates,
     _cover_with_ticks,
     _Ctx,
     _diff_with_unit,
@@ -255,22 +255,10 @@ def _bracket_swarm_xlim(
     renderer = fig.canvas.get_renderer()
     size = max((t.label1.get_fontsize() for t in axis.get_major_ticks()[:1]), default=8.0)
     gap = 0.55 * size * fig.dpi / 72.0
-    base = 10.0 ** math.floor(math.log10(span / max_ticks))
-    steps = [m * base * 10**k for k in (-1, 0, 1, 2) for m in (1, 2, 2.5, 5)]
     old_lim = axis.get_view_interval()
     old_locator, old_formatter = axis.get_major_locator(), axis.get_major_formatter()
-    for step in sorted(steps):
-        k0 = math.floor(lo / step + 1e-9)
-        k1 = math.ceil(hi / step - 1e-9)
-        if k1 - k0 + 1 > max_ticks:
-            continue
-        while k1 - k0 + 1 < 3:
-            if (lo - k0 * step) <= (k1 * step - hi) or (k0 - 1) * step < 0 <= lo:
-                k1 += 1
-            else:
-                k0 -= 1
-        count = k1 - k0 + 1
-        ticks = [float(f"{k * step:.12g}") for k in range(k0, k1 + 1)]
+    for ticks in _bracket_candidates(lo, hi, max_ticks):
+        count = len(ticks)
         axis.set_major_locator(FixedLocator(ticks))
         axis.set_major_formatter(
             FuncFormatter(lambda v, _p, m=minus, a=axis: _tick_label(v, m, a))

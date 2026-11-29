@@ -61,7 +61,8 @@ def test_low_density_warns_on_a_tall_sparse_figure_without_blocking_ship() -> No
     assert len(low) == 1 and low[0]["severity"] == "warning"
     assert 'density="compact"' in low[0]["fix_hint"] and "mint.table" in low[0]["fix_hint"]
     assert sparse.ship
-    assert sparse.summary()["advisories"] == low
+    # the summary adds blocks_ship to each entry; an advisory never blocks
+    assert sparse.summary()["advisories"] == [{**a, "blocks_ship": False} for a in low]
     # a distribution's observations count one by one
     many = mint.explain(
         "After the change most runs finish within the 40 ms SLO",

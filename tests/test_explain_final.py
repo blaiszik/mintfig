@@ -749,7 +749,13 @@ def test_sign_hyphens_in_caller_text_are_drawn_as_minus_signs() -> None:
         note="Ranges 43-53 nm; dates 2026-01-31",
         source="lab",
     )
-    texts = [explainer._reader_text(t.get_text()) for t in result.fig.texts]
+    from mintfig.figcheck import _chained, _run_chain
+
+    # The named "-40 °C" bar is the emphasis, so headline and title are drawn in coloured
+    # runs: read each line whole.
+    assert result.summary()["emphasis_inferred"]["a"]["highlight"] == ["-40 °C"]
+    lines = [_run_chain(t, result.fig.texts) for t in result.fig.texts if not _chained(t)]
+    texts = [explainer._reader_text(line) for line in lines]
     texts += _texts(result) + [t.get_text() for t in result["a"].get_yticklabels()]
     assert any(f"{MINUS}40 °C halves" in t for t in texts)
     assert any(f"At {MINUS}40 °C" in t for t in texts)
@@ -831,13 +837,19 @@ def test_compare_value_label_is_moved_off_a_reference_line() -> None:
             and t.get_window_extent(renderer).x0 - 1 <= line_x <= t.get_window_extent(renderer).x1 + 1
         ]
 
-    room = mint.explain(T, mint.compare({"a": 100, "b": 48, "c": 10}, reference=(50, "target"), unit="%", label="v"))
+    # T's "about 100x" is false for these values; a headline true of the data keeps the check honest
+    headline = "Only item a gets anywhere near the 50% target line"
+    room = mint.explain(
+        headline, mint.compare({"a": 100, "b": 48, "c": 10}, reference=(50, "target"), unit="%", label="v")
+    )
     assert not _crossed(room)
-    tight = mint.explain(T, mint.compare({"a": 48, "b": 30, "c": 10}, reference=(50, "target"), unit="%", label="v"))
+    tight = mint.explain(
+        headline, mint.compare({"a": 48, "b": 30, "c": 10}, reference=(50, "target"), unit="%", label="v")
+    )
     assert not _crossed(tight)  # no room past the line: the value goes inside its bar
     assert tight.summary()["issues"] == []
     dots = mint.explain(
-        T, mint.compare({"a": 48, "b": 30, "c": 10}, zero=False, reference=(50, "t"), unit="%", label="v")
+        headline, mint.compare({"a": 48, "b": 30, "c": 10}, zero=False, reference=(50, "t"), unit="%", label="v")
     )
     assert not _crossed(dots)
     assert dots.summary()["issues"] == []
@@ -1254,7 +1266,7 @@ def test_compare_n_is_drawn_under_names_in_the_facts_and_in_the_spec() -> None:
     panel = mint.compare(values, n=counts, unit="%", highlight="Support")
     assert "highest: Legal 72% (n=61)" in panel.facts
     assert any(f.startswith("Support: 42% (n=84; rank 3 of 3") for f in panel.facts)
-    result = mint.explain(T, panel)
+    result = mint.explain("Legal leads at 72% while Support trails at 42%", panel)
     assert {"n=84", "n=61", "n=146"} <= set(_texts(result))
     assert not result.issues
     spec = result.to_spec()["panels"][0]

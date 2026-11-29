@@ -11,6 +11,7 @@ Supports:
 from __future__ import annotations
 
 import base64
+import colorsys
 import dataclasses
 import io
 import json
@@ -33,6 +34,7 @@ from ._explain.core import (
     ExplainError,
     Panel,
     _ascii_sci,
+    _clean_sign,
     _diff_with_unit,
     _formatter,
     _GlyphCapture,
@@ -44,7 +46,7 @@ from ._explain.core import (
     _with_unit,
 )
 from ._explain.layout import COLOR_SLOTS, Explanation, explain_from_spec, read_png_text
-from .themes import Theme, contrast_ratio
+from .themes import Theme, contrast_ratio, relative_luminance
 
 __all__ = [
     "BrailleCanvas",
@@ -144,7 +146,71 @@ def _fmt_num(val: Any, *, ascii_only: bool = False) -> str:
     return _to_ascii(text) if ascii_only else text
 
 
+#: Colour token for the terminal's own foreground (SGR 39): readable on any background.
+_FG = "default"
+#: Reference terminal grounds for light-theme colours: a dark and a white terminal.
+_TERM_DARK_BG = "#111418"
+_TERM_LIGHT_BG = "#FFFFFF"
+_TERM_MIN_ON_DARK = 4.5
+_TERM_MIN_ON_LIGHT = 3.0
+#: Per-series marks that survive monochrome: legend and end glyphs, then line textures.
+_SERIES_GLYPHS = ("●", "■", "▲", "◆", "▼", "★", "○", "□", "△", "◇")
+_SERIES_DASHES: tuple[tuple[int, int] | None, ...] = (None, (4, 3), (1, 2), (8, 2))
+
+
+def _series_glyph(idx: int) -> str:
+    """Glyph ``idx``; past the list they repeat, and the direct labels tell series apart."""
+    return _SERIES_GLYPHS[idx % len(_SERIES_GLYPHS)]
+
+
+def _series_dash(idx: int) -> tuple[int, int] | None:
+    """Line texture ``idx``: solid, dashed, dotted, long-dashed, then repeating."""
+    return _SERIES_DASHES[idx % len(_SERIES_DASHES)]
+
+
+def _is_dark_theme(theme: Theme) -> bool:
+    return relative_luminance(theme.background) < 0.2
+
+
+def _term_hex(hex_color: str) -> str:
+    """The same hue at a lightness that reads on a dark (#111418) and a white terminal.
+
+    The terminal's ground is unknown, so a light theme's colour moves (HLS lightness only)
+    until it has at least 4.5:1 against #111418 and 3:1 against white. Colours that
+    already pass come back unchanged.
+    """
+    if hex_color == _FG:
+        return hex_color
+
+    def _ok_dark(c: str) -> bool:
+        return contrast_ratio(c, _TERM_DARK_BG) >= _TERM_MIN_ON_DARK
+
+    def _ok_light(c: str) -> bool:
+        return contrast_ratio(c, _TERM_LIGHT_BG) >= _TERM_MIN_ON_LIGHT
+
+    if _ok_dark(hex_color) and _ok_light(hex_color):
+        return hex_color
+    hue, light, sat = colorsys.rgb_to_hls(*to_rgb(hex_color))
+
+    def _at(lv: float) -> str:
+        r, g, b = colorsys.hls_to_rgb(hue, lv, sat)
+        return f"#{round(r * 255):02X}{round(g * 255):02X}{round(b * 255):02X}"
+
+    lighten = not _ok_dark(hex_color)
+    lo, hi = (light, 1.0) if lighten else (0.0, light)
+    for _ in range(40):
+        mid = 0.5 * (lo + hi)
+        good = _ok_dark(_at(mid)) if lighten else _ok_light(_at(mid))
+        if good == lighten:
+            hi = mid
+        else:
+            lo = mid
+    return _at(hi if lighten else lo)
+
+
 def _ansi_rgb(hex_color: str, *, bold: bool = False) -> str:
+    if hex_color == _FG:
+        return "\x1b[1;39m" if bold else "\x1b[39m"
     r, g, b = (round(c * 255) for c in to_rgb(hex_color))
     prefix = "1;" if bold else ""
     return f"\x1b[{prefix}38;2;{r};{g};{b}m"
@@ -184,6 +250,27 @@ def _wcag_fg(bg_hex: str) -> str:
     dark_cr = contrast_ratio("#111111", bg_hex)
     light_cr = contrast_ratio("#F8FAFC", bg_hex)
     return "#111111" if dark_cr >= light_cr else "#F8FAFC"
+
+
+def _terminal_theme(theme: Theme) -> Theme:
+    """A light theme's colours moved so they read on a dark or a light terminal.
+
+    Dark themes (obsidian, pine, dark) keep their own colours. Matrix ramps keep theirs:
+    their cells carry their own background and a contrast-picked foreground.
+    """
+    if _is_dark_theme(theme):
+        return theme
+    flag = theme.top_flag_color
+    tag = theme.panel_tag_color
+    return dataclasses.replace(
+        theme,
+        series_colors=tuple(_term_hex(c) for c in theme.series_colors),
+        accent_colors=tuple(_term_hex(c) for c in theme.accent_colors),
+        muted=_term_hex(theme.muted),
+        context_line=_term_hex(theme.context_line),
+        top_flag_color=_term_hex(flag) if flag else flag,
+        panel_tag_color=_term_hex(tag) if tag else tag,
+    )
 
 
 def _visible_len(text: str) -> int:
@@ -448,6 +535,13 @@ class BrailleCanvas:
             [None] * self.width_chars for _ in range(self.height_chars)
         ]
         self._prio: list[list[int]] = [[-1] * self.width_chars for _ in range(self.height_chars)]
+        self._glyphs: dict[tuple[int, int], tuple[str, str | None]] = {}
+
+    def put_glyph(self, x: float, y: float, glyph: str, *, color: str | None = None) -> None:
+        """Print one text glyph (a series marker) in the cell holding sub-pixel ``(x, y)``."""
+        ix, iy = round(x), round(y)
+        if 0 <= ix < self.px_width and 0 <= iy < self.px_height:
+            self._glyphs[(iy // 4, ix // 2)] = (glyph, color)
 
     def set_pixel(
         self,
@@ -507,8 +601,13 @@ class BrailleCanvas:
         dash_on: int = 3,
         dash_off: int = 2,
         priority: int = 1,
-    ) -> None:
-        """Draw a crisp integer Bresenham line between two sub-pixel coordinates."""
+        phase: int = 0,
+    ) -> int:
+        """Draw a crisp integer Bresenham line between two sub-pixel coordinates.
+
+        Returns the dash phase at the end point: pass it as ``phase`` to the next
+        segment of a polyline so its dashes run on unbroken.
+        """
         ix0, iy0 = round(x0), round(y0)
         ix1, iy1 = round(x1), round(y1)
         dx = abs(ix1 - ix0)
@@ -517,12 +616,12 @@ class BrailleCanvas:
         sy = 1 if iy0 < iy1 else -1
         err = dx + dy
         period = max(1, dash_on + dash_off)
-        step = 0
+        step = phase
         while True:
             if not dashed or (step % period) < dash_on:
                 self.set_pixel(ix0, iy0, color=color, priority=priority)
             if ix0 == ix1 and iy0 == iy1:
-                break
+                return step
             e2 = 2 * err
             if e2 >= dy:
                 err += dy
@@ -738,17 +837,22 @@ class BrailleCanvas:
             cell_bg_row = self._cell_bg[cy]
             if not color:
                 chars: list[str] = []
-                for fb, bb, sb in zip(fg_row, bg_row, band_row, strict=True):
+                for cx, (fb, bb, sb) in enumerate(zip(fg_row, bg_row, band_row, strict=True)):
                     b = fb if fb else (bb if bb else sb)
-                    chars.append(chr(_BRAILLE_BASE | b) if b else empty_ch)
+                    glyph = self._glyphs.get((cy, cx))
+                    chars.append(glyph[0] if glyph else (chr(_BRAILLE_BASE | b) if b else empty_ch))
                 rows.append("".join(chars))
                 continue
             buf: list[str] = []
             active_style: tuple[str | None, str | None] = (None, None)
-            for fb, bb, fc, bc, cbg in zip(
-                fg_row, bg_row, fg_col_row, bg_col_row, cell_bg_row, strict=True
+            for cx, (fb, bb, fc, bc, cbg) in enumerate(
+                zip(fg_row, bg_row, fg_col_row, bg_col_row, cell_bg_row, strict=True)
             ):
-                if fb:
+                glyph = self._glyphs.get((cy, cx))
+                if glyph:
+                    ch = glyph[0]
+                    eff_fg = glyph[1] or default_color
+                elif fb:
                     ch = chr(_BRAILLE_BASE | fb)
                     eff_fg = fc or default_color
                 elif bb:
@@ -1193,6 +1297,8 @@ def _render_bars_panel(
 
     hl_raw = spec.get("highlight") or []
     hl_set = {str(h) for h in ([hl_raw] if isinstance(hl_raw, str) else hl_raw)}
+    base_raw = spec.get("baseline")
+    base_name = str(base_raw) if base_raw is not None else None
     total = sum(v for _, v in items) if is_share else 0.0
     unit = None if is_share else panel.unit
     # compare(boost=): the base bar plus a shaded extension, as the figure stacks them.
@@ -1229,12 +1335,22 @@ def _render_bars_panel(
             bar += ("=" if ascii_only else "░") * max(1, ends - len(bar))
         marker = marker_on if is_hl else " "
         hex_c = (colors or {}).get(name)
+        is_base = base_name is not None and name == base_name and not is_hl
+        if is_base and not ascii_only:
+            # The baseline is a reference, not an emphasis: its own lighter fill, so it
+            # stays apart in monochrome and never outweighs the focal bar in colour.
+            bar = "▒" * max(1, round(abs(val) / max_abs * bar_w)) + bar[len(bar.rstrip("░")):]
         if is_hl and hex_c:
             line = f"  {style.color(marker, hex_c)} {style.bold(padded_lbl)}  {style.color(bar, hex_c, bold=True)} {style.bold(val_str)}"
         elif is_hl:
             line = f"  {style.accent(marker)} {style.bold(padded_lbl)}  {style.accent(bar)} {style.bold(val_str)}"
+        elif is_base:
+            # As the figure: the baseline in ink (the terminal's own foreground).
+            line = f"  {marker} {padded_lbl}  {style.color(bar, hex_c or _FG)} {val_str}"
         else:
-            line = f"  {marker} {padded_lbl}  {style.primary(bar)} {val_str}"
+            # With a highlight the other bars recede, as the figure greys them.
+            body = style.dim(bar) if hl_set else style.primary(bar)
+            line = f"  {marker} {padded_lbl}  {body} {val_str}"
         lines.append(line)
     if boost:
         label = spec.get("boost_label") or "boost (unlabelled)"
@@ -1260,7 +1376,10 @@ def _render_box_table(
     ascii_only: bool,
     highlight_rows: set[str] | None = None,
     row_colors: Mapping[str, str] | None = None,
+    cell_style: Any = None,
 ) -> list[str]:
+    """Box-drawn table. ``cell_style(r, c, padded)`` may restyle a padded body cell
+    (ANSI only: it must keep the visible text)."""
     if not headers:
         return []
     n_cols = len(headers)
@@ -1312,14 +1431,16 @@ def _render_box_table(
     lines.append(mid)
     hl = highlight_rows or set()
     rc = row_colors or {}
-    for row in rows:
+    for r_idx, row in enumerate(rows):
         row_key = row[0] if row else ""
         is_hl = row_key in hl
         cells = []
         for c in range(n_cols):
             val = row[c] if c < len(row) else ""
             padded = _pad(val, col_w[c], aligns[c])
-            if is_hl and c == 0:
+            if cell_style is not None and not (is_hl and c == 0):
+                cells.append(cell_style(r_idx, c, padded))
+            elif is_hl and c == 0:
                 cells.append(
                     style.color(padded, rc[row_key], bold=True)
                     if row_key in rc
@@ -1453,8 +1574,13 @@ def _render_table_graphics(
     style: _Style,
     ascii_only: bool,
     colors: Mapping[str, str] | None = None,
+    best: set[tuple[int, int]] | None = None,
+    baseline: str | None = None,
 ) -> list[str]:
-    """The box table with in-cell bars, whiskers and sparklines on one scale per column."""
+    """The box table with in-cell bars, whiskers and sparklines on one scale per column.
+
+    With colour, ``bold_best`` winners print bold and the graphics take the theme's
+    colours, as in the figure."""
     headers, g_ws, text_w = _table_text_layout(view, width)
     graphics = view["graphics"]
     rows: list[list[str]] = []
@@ -1481,6 +1607,34 @@ def _render_table_graphics(
             row.append(f"{num} {art}" if g["lead"] else f"{art} {num}")
         rows.append(row)
     aligns = ["left" if c in graphics else al for c, al in enumerate(view["aligns"])]
+    hl = set(view["highlight"])
+    keys = list(view["row_keys"])
+    win = best or set()
+
+    def _paint(r: int, art: str) -> str:
+        # As the figure: a highlighted row's graphic in its colour (the others recede),
+        # the baseline's in ink, and otherwise the theme's series colour.
+        rk = keys[r] if r < len(keys) else None
+        if rk in hl:
+            hex_c = (colors or {}).get(str(rk))
+            return style.color(art, hex_c) if hex_c else style.primary(art)
+        if baseline is not None and rk == baseline:
+            return style.color(art, _FG)
+        return style.dim(art) if hl else style.primary(art)
+
+    def _cell_style(r: int, c: int, padded: str) -> str:
+        g = graphics.get(c)
+        if g is None:
+            return style.bold(padded) if (r, c) in win else padded
+        tw, gw = text_w[c], g_ws[c]
+        if g["lead"]:
+            num, gap, art, rest = padded[:tw], padded[tw : tw + 1], padded[tw + 1 : tw + 1 + gw], padded[tw + 1 + gw :]
+        else:
+            art, gap, num, rest = padded[:gw], padded[gw : gw + 1], padded[gw + 1 : gw + 1 + tw], padded[gw + 1 + tw :]
+        num_s = style.bold(num) if (r, c) in win else num
+        art_s = _paint(r, art) if art.strip() else art
+        return f"{num_s}{gap}{art_s}{rest}" if g["lead"] else f"{art_s}{gap}{num_s}{rest}"
+
     lines = _render_box_table(
         headers,
         rows,
@@ -1488,14 +1642,63 @@ def _render_table_graphics(
         width=width,
         style=style,
         ascii_only=ascii_only,
-        highlight_rows=set(view["highlight"]),
+        highlight_rows=hl,
         row_colors=colors,
+        cell_style=_cell_style if style.enabled else None,
     )
     if any(g["kind"] == "interval" for g in graphics.values()):
         label = view.get("interval_label") or "unlabelled"
         whisker = "|-o-|" if ascii_only else "├─●─┤"
         lines.append(style.dim(f"  {whisker} intervals: {label}"))
     return lines
+
+
+def _table_best_cells(spec: Mapping[str, Any]) -> set[tuple[int, int]]:
+    """``(row, shown column)`` of each ``bold_best`` winner, as the figure bolds them."""
+    from ._table import _as_float_or_none, _is_missing
+
+    bold_best = spec.get("bold_best")
+    columns = [str(c) for c in (spec.get("columns") or [])]
+    rows = [r for r in (spec.get("rows") or []) if isinstance(r, Sequence)]
+    if not bold_best or not columns or not rows:
+        return set()
+    interval = spec.get("interval")
+    hidden = {
+        str(nm)
+        for v in (interval.values() if isinstance(interval, Mapping) else [])
+        if isinstance(v, Sequence) and not isinstance(v, str)
+        for nm in v
+    }
+    shown = [c for c in columns if c not in hidden]
+    floats = {
+        name: [_as_float_or_none(r[i]) if i < len(r) else None for r in rows]
+        for i, name in enumerate(columns)
+    }
+
+    def _numeric(c: int) -> bool:
+        vals = [r[columns.index(shown[c])] for r in rows if columns.index(shown[c]) < len(r)]
+        present = [v for v in vals if not _is_missing(v)]
+        return (
+            bool(present)
+            and all(_as_float_or_none(v) is not None for v in present)
+            and (c > 0 or len(shown) == 1)
+        )
+
+    if isinstance(bold_best, Mapping):
+        wanted = {shown.index(str(k)): str(v).lower() for k, v in bold_best.items() if str(k) in shown}
+    else:
+        way = "min" if bold_best == "min" else "max"
+        wanted = {c: way for c in range(len(shown)) if _numeric(c)}
+    best: set[tuple[int, int]] = set()
+    for c, way in wanted.items():
+        vals = [(r, v) for r, v in enumerate(floats[shown[c]]) if v is not None]
+        if not vals:
+            continue
+        target = (max if way == "max" else min)(v for _, v in vals)
+        best.update(
+            (r, c) for r, v in vals if math.isclose(v, target, rel_tol=1e-9, abs_tol=1e-12)
+        )
+    return best
 
 
 def _render_table_panel(
@@ -1507,11 +1710,14 @@ def _render_table_panel(
     colors: Mapping[str, str] | None = None,
 ) -> list[str]:
     view = _table_view(panel)
-    if view is not None:
-        return _render_table_graphics(
-            view, width=width, style=style, ascii_only=ascii_only, colors=colors
-        )
     spec = panel.spec
+    best = _table_best_cells(spec) if style.enabled else set()
+    if view is not None:
+        base = spec.get("baseline")
+        return _render_table_graphics(
+            view, width=width, style=style, ascii_only=ascii_only, colors=colors,
+            best=best, baseline=str(base) if base is not None else None,
+        )
     headers = [str(c) for c in (spec.get("columns") or [])]
     raw_rows = spec.get("rows") or []
     if not headers or not isinstance(raw_rows, Sequence):
@@ -1543,6 +1749,9 @@ def _render_table_panel(
         ascii_only=ascii_only,
         highlight_rows=hl_set,
         row_colors=colors,
+        cell_style=(lambda r, c, padded: style.bold(padded) if (r, c) in best else padded)
+        if best
+        else None,
     )
 
 
@@ -1718,11 +1927,11 @@ def _render_trend_panel(
         ev_str = ", ".join(f"{k}: {v}" for k, v in events.items())
         meta_bits.append(f"Events: {ev_str}")
     if meta_bits:
-        for wline in textwrap.wrap(" | ".join(meta_bits), width=max(20, width - 2)):
+        for wline in _wrap(" | ".join(meta_bits), max(20, width - 2)):
             lines.append("  " + style.dim(wline))
     band_note = _band_note(panel, series_map)
     if band_note:
-        for wline in textwrap.wrap(band_note, width=max(20, width - 2)):
+        for wline in _wrap(band_note, max(20, width - 2)):
             lines.append("  " + style.dim(wline))
     return lines
 
@@ -2088,7 +2297,7 @@ def _render_facts_panel(
 
     if panel.facts:
         for fact in panel.facts[:_TOP_FACTS]:
-            wrapped = textwrap.wrap(fact, width=max(30, width - 4))
+            wrapped = _wrap(fact, max(30, width - 4))
             for idx, wline in enumerate(wrapped):
                 prefix = f"  {bullet} " if idx == 0 else "    "
                 lines.append(prefix + wline)
@@ -2097,10 +2306,25 @@ def _render_facts_panel(
     return lines
 
 
+def _wrap(text: str, width: int) -> list[str]:
+    """``textwrap.wrap`` that never leaves one short token alone on the last line.
+
+    "… peak 91.4% at" / "600" becomes "… peak 91.4%" / "at 600": the previous line
+    hands down its last word when the pair fits.
+    """
+    lines = textwrap.wrap(text, width=width)
+    if len(lines) < 2 or " " in lines[-1] or len(lines[-1]) > width // 3:
+        return lines
+    head, _, word = lines[-2].rpartition(" ")
+    if head and len(word) + 1 + len(lines[-1]) <= width:
+        lines[-2:] = [head, f"{word} {lines[-1]}"]
+    return lines
+
+
 def _bullets(facts: Sequence[str], *, width: int, bullet: str) -> list[str]:
     lines: list[str] = []
     for fact in facts:
-        for idx, wline in enumerate(textwrap.wrap(fact, width=max(30, width - 4))):
+        for idx, wline in enumerate(_wrap(fact, max(30, width - 4))):
             lines.append((f"  {bullet} " if idx == 0 else "    ") + wline)
     return lines
 
@@ -2178,6 +2402,35 @@ def _clean_float(val: float, step: float) -> float:
     prec = max(0, -exp + 2)
     out = round(val, prec)
     return 0.0 if out == 0.0 else out
+
+
+def _tick_texts(
+    ticks: Sequence[float],
+    fmt_fn: Any,
+    *,
+    fmt: Any = None,
+    log: bool = False,
+) -> list[str]:
+    """Axis tick labels: integers when every tick is whole ("95", not "95.0"), otherwise the
+    fewest decimals that keep the ticks distinct and exact ("0.5", "1.0").
+
+    An explicit ``fmt=``, log axes, and scientific or "M"/"B" labels keep ``fmt_fn``.
+    """
+    base = [fmt_fn(t) for t in ticks]
+    if fmt or log or not ticks or not all(math.isfinite(t) for t in ticks):
+        return base
+    if any("\N{MULTIPLICATION SIGN}" in s or s[-1:] in {"M", "B"} for s in base):
+        return base
+    scale = max(abs(t) for t in ticks) or 1.0
+    for decimals in range(7):
+        texts = [f"{t:,.{decimals}f}" for t in ticks]
+        exact = all(
+            abs(float(s.replace(",", "")) - t) <= 1e-9 * scale
+            for s, t in zip(texts, ticks, strict=True)
+        )
+        if exact and len(set(texts)) == len(texts):
+            return [_clean_sign(s) for s in texts]
+    return base
 
 
 def _nice_bounds(
@@ -2409,9 +2662,9 @@ def _render_trend_braille(
     y_hi_raw = 10**y_hi if log_y else y_hi
     y_mid_raw = 10**y_mid if log_y else y_mid
     y_lo_raw = 10**y_lo if log_y else y_lo
-    y_hi_lbl = fmt_fn(y_hi_raw)
-    y_mid_lbl = fmt_fn(y_mid_raw)
-    y_lo_lbl = fmt_fn(y_lo_raw)
+    y_hi_lbl, y_mid_lbl, y_lo_lbl = _tick_texts(
+        [y_hi_raw, y_mid_raw, y_lo_raw], fmt_fn, fmt=spec.get("fmt"), log=log_y
+    )
     y_w = max(4, len(y_hi_lbl), len(y_mid_lbl), len(y_lo_lbl))
 
     # Layout canvas dimensions inside width
@@ -2476,35 +2729,53 @@ def _render_trend_braille(
                 b_lo.append(float("nan"))
                 b_hi.append(float("nan"))
         if any(math.isfinite(v) for v in b_xs):
-            band_hex = _blend_hex(series_hex[nm], bg_hex, 0.18)
+            band_src = muted_hex if series_hex[nm] == _FG else series_hex[nm]
+            band_hex = _blend_hex(band_src, bg_hex, 0.18)
             canvas.draw_band(b_xs, b_lo, b_hi, color=band_hex, priority=0)
             drew_band = True
 
-    # Draw context series first, then highlighted/foreground series on top
+    # Draw context series first, then highlighted/foreground series on top. Each series
+    # also gets its own glyph (end marker and label) and, without colour, its own line
+    # texture, so the lines stay apart in monochrome.
+    series_idx = {nm: i for i, nm in enumerate(series_map)}
     label_targets: list[tuple[int, str]] = []
+    label_ends: dict[str, tuple[float, float, int, str, str]] = {}
     for nm in draw_order:
         vals = scaled[nm]
         hex_c = series_hex[nm]
         is_hl = nm in hl_set
         prio = 3 if is_hl else (1 if hl_set else 2)
+        glyph = _series_glyph(series_idx[nm])
+        dash = None if style.enabled else _series_dash(series_idx[nm])
         pts: list[tuple[float, float]] = []
         for idx, yv in enumerate(vals):
             if yv is not None and idx < len(xs_coord):
                 pts.append((_px(xs_coord[idx]), _py(yv)))
+        phase = 0
         for i in range(len(pts) - 1):
-            canvas.draw_line(
-                pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], color=hex_c, priority=prio
+            phase = canvas.draw_line(
+                pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], color=hex_c, priority=prio,
+                dashed=dash is not None,
+                dash_on=dash[0] if dash else 3,
+                dash_off=dash[1] if dash else 2,
+                phase=phase,
             )
         if pts:
             ex, ey = pts[-1]
             canvas.draw_point(ex, ey, color=hex_c, radius=1 if (is_hl or not hl_set) else 0, priority=prio + 1)
-            row_idx = max(0, min(height_chars - 1, int(ey // 4)))
+            row_idx = max(0, min(height_chars - 1, round(ey) // 4))
             short_nm = _clip_label(nm, max_lbl_name, ascii_only=False)
-            dot = style.color("●", hex_c, bold=True)
+            dot = style.color(glyph, hex_c, bold=True)
             lbl_txt = style.color(f"{short_nm} {end_val_strs[nm]}", hex_c, bold=is_hl)
             label_targets.append((row_idx, f"{dot} {lbl_txt}"))
+            label_ends[f"{dot} {lbl_txt}"] = (ex, ey, row_idx, glyph, hex_c)
 
     right_labels = _deoverlap_label_rows(label_targets, height_chars)
+    # A label moved off its line's end row: mark the end with the label's glyph too.
+    for row, lbl in right_labels.items():
+        ex, ey, row_idx, glyph, hex_c = label_ends[lbl]
+        if row != row_idx and len(series_map) > 1:
+            canvas.put_glyph(ex, ey, glyph, color=hex_c)
     y_ticks = {0: y_hi_lbl, height_chars // 2: y_mid_lbl, height_chars - 1: y_lo_lbl}
     lines = _braille_frame(
         canvas,
@@ -2532,12 +2803,12 @@ def _render_trend_braille(
     if isinstance(events, Mapping) and events:
         meta_bits.append("Events: " + ", ".join(f"{k}: {v}" for k, v in events.items()))
     if meta_bits:
-        for wline in textwrap.wrap(" | ".join(meta_bits), width=max(20, width - 2)):
+        for wline in _wrap(" | ".join(meta_bits), max(20, width - 2)):
             lines.append("  " + style.dim(wline))
     if not drew_band:
         band_note = _band_note(panel, series_map)
         if band_note:
-            for wline in textwrap.wrap(band_note, width=max(20, width - 2)):
+            for wline in _wrap(band_note, max(20, width - 2)):
                 lines.append("  " + style.dim(wline))
     return lines
 
@@ -2641,12 +2912,29 @@ def _render_ecdf_braille(
         if (n - 1) % step != 0:
             xs_px.append(_px(arr[-1]))
             ys_px.append(_py(1.0))
-        canvas.draw_step(xs_px, ys_px, color=hex_c, where="post", priority=prio)
-        # Mark p50 on the curve
+        dash = None if style.enabled or len(parsed) < 2 else _series_dash(idx)
+        if dash is None:
+            canvas.draw_step(xs_px, ys_px, color=hex_c, where="post", priority=prio)
+        else:
+            phase = 0
+            for i in range(len(xs_px) - 1):
+                for xa, ya, xb, yb in (
+                    (xs_px[i], ys_px[i], xs_px[i + 1], ys_px[i]),
+                    (xs_px[i + 1], ys_px[i], xs_px[i + 1], ys_px[i + 1]),
+                ):
+                    phase = canvas.draw_line(
+                        xa, ya, xb, yb, color=hex_c, priority=prio, dashed=True,
+                        dash_on=dash[0], dash_off=dash[1], phase=phase,
+                    )
+        # Mark p50 on the curve (with the group's own glyph when groups share the plot)
         p50_v = _q(arr, 0.50)
-        canvas.draw_point(_px(p50_v), p50_y, color=hex_c, radius=1, priority=prio + 1)
+        glyph = _series_glyph(idx) if len(parsed) > 1 else "●"
+        if len(parsed) > 1:
+            canvas.put_glyph(_px(p50_v), p50_y, glyph, color=hex_c)
+        else:
+            canvas.draw_point(_px(p50_v), p50_y, color=hex_c, radius=1, priority=prio + 1)
         desired_row = min(height_chars - 1, idx * 2)
-        dot = style.color("●", hex_c, bold=True)
+        dot = style.color(glyph, hex_c, bold=True)
         txt = style.color(rhs_plain[nm][2:], hex_c, bold=is_hl)
         label_targets.append((desired_row, f"{dot} {txt}"))
 
@@ -2659,8 +2947,14 @@ def _render_ecdf_braille(
     else:
         y_ticks[0] = "100%"
 
-    x_left_lbl = _with_unit(fmt_fn(10**x_lo if log_x else x_lo), u)
-    x_right_lbl = _with_unit(fmt_fn(10**x_hi if log_x else x_hi), u)
+    x_left_txt, x_right_txt = _tick_texts(
+        [10**x_lo if log_x else x_lo, 10**x_hi if log_x else x_hi],
+        fmt_fn,
+        fmt=panel.spec.get("fmt"),
+        log=log_x,
+    )
+    x_left_lbl = _with_unit(x_left_txt, u)
+    x_right_lbl = _with_unit(x_right_txt, u)
     right_labels = _deoverlap_label_rows(label_targets, height_chars)
     lines = _braille_frame(
         canvas,
@@ -2798,9 +3092,11 @@ def _render_relate_braille(
 
     fmt_y = _formatter([y for _, y, _, _ in pts], None, unit=panel.unit, log=log_y)
     fmt_x = _formatter([x for x, _, _, _ in pts], None, unit=spec.get("x_unit"), log=log_x)
-    y_hi_lbl = fmt_y(10**y_hi if log_y else y_hi)
-    y_mid_lbl = fmt_y(10**y_mid if log_y else y_mid)
-    y_lo_lbl = fmt_y(10**y_lo if log_y else y_lo)
+    y_hi_lbl, y_mid_lbl, y_lo_lbl = _tick_texts(
+        [10**y_hi if log_y else y_hi, 10**y_mid if log_y else y_mid, 10**y_lo if log_y else y_lo],
+        fmt_y,
+        log=log_y,
+    )
     y_w = max(4, len(y_hi_lbl), len(y_mid_lbl), len(y_lo_lbl))
 
     rhs_w = min(14 if width < 60 else 18, max((len(g) + 3 for g in group_order), default=0))
@@ -2871,23 +3167,34 @@ def _render_relate_braille(
         for i in frontier_idx:
             canvas.draw_point(_px(tx[i]), _py(ty[i]), color=accent_hex, radius=1, priority=3)
 
-    # Plot scatter points
+    # Plot scatter points. Without colour, groups print as their own glyphs.
     pt_radius = 1 if len(pts) <= 25 else 0
     frontier_set = set(frontier_idx)
+    glyph_points = not style.enabled and len(group_order) > 1
+    group_glyph = {
+        g: (_series_glyph(i) if glyph_points else "●") for i, g in enumerate(group_order)
+    }
     for idx_p, (fx, fy, g) in enumerate(zip(tx, ty, (p[2] for p in pts), strict=True)):
         c_hex = group_hex[g] if g is not None else base_hex
         prio_p = 3 if idx_p in frontier_set else 2
         rad_p = 1 if idx_p in frontier_set else pt_radius
-        canvas.draw_point(_px(fx), _py(fy), color=c_hex, radius=rad_p, priority=prio_p)
+        if glyph_points and g is not None:
+            canvas.put_glyph(_px(fx), _py(fy), group_glyph[g], color=c_hex)
+        else:
+            canvas.draw_point(_px(fx), _py(fy), color=c_hex, radius=rad_p, priority=prio_p)
 
     right_labels: dict[int, str] = {}
     for idx, g in enumerate(group_order[:height_chars]):
         short_g = _clip_label(g, max(6, rhs_w - 2), ascii_only=False)
-        right_labels[idx] = f"{style.color('●', group_hex[g], bold=True)} {style.color(short_g, group_hex[g])}"
+        mark = style.color(group_glyph[g], group_hex[g], bold=True)
+        right_labels[idx] = f"{mark} {style.color(short_g, group_hex[g])}"
 
     y_ticks = {0: y_hi_lbl, height_chars // 2: y_mid_lbl, height_chars - 1: y_lo_lbl}
-    x_left_lbl = _with_unit(fmt_x(10**x_lo if log_x else x_lo), spec.get("x_unit"))
-    x_right_lbl = _with_unit(fmt_x(10**x_hi if log_x else x_hi), spec.get("x_unit"))
+    x_left_txt, x_right_txt = _tick_texts(
+        [10**x_lo if log_x else x_lo, 10**x_hi if log_x else x_hi], fmt_x, log=log_x
+    )
+    x_left_lbl = _with_unit(x_left_txt, spec.get("x_unit"))
+    x_right_lbl = _with_unit(x_right_txt, spec.get("x_unit"))
     lines = _braille_frame(
         canvas,
         y_ticks=y_ticks,
@@ -2913,7 +3220,7 @@ def _render_relate_braille(
     if ref_v is not None:
         ref_lbl = ref[1] if len(ref) > 1 and ref[1] else "reference"  # type: ignore[arg-type,index]
         meta.append(f"┄ {ref_lbl}: {_with_unit(fmt_y(ref_v), panel.unit)}")
-    for wline in textwrap.wrap(" | ".join(meta), width=max(20, width - 2)):
+    for wline in _wrap(" | ".join(meta), max(20, width - 2)):
         lines.append("  " + style.dim(wline))
     return lines
 
@@ -3012,16 +3319,34 @@ def _render_histogram_braille(
                 for py in range(y_top, canvas.px_height):
                     canvas.set_pixel(px, py, color=hex_c, priority=2)
     else:
-        for nm, bins, med in counts_by_group:
+        mono = not style.enabled
+        for g_idx, (nm, bins, med) in enumerate(counts_by_group):
             hex_c = group_hex[nm]
-            canvas.draw_vline(_px_x(med), color=hex_c, dashed=True, priority=0)
+            if not mono:
+                canvas.draw_vline(_px_x(med), color=hex_c, dashed=True, priority=0)
             xs_step: list[float] = []
             ys_step: list[float] = []
             for b_idx, cnt in enumerate(bins):
                 bx = (b_idx + 0.5) / n_bins * (canvas.px_width - 1)
                 xs_step.append(bx)
                 ys_step.append(_py_c(cnt))
-            canvas.draw_step(xs_step, ys_step, color=hex_c, where="post", priority=2)
+            dash = _series_dash(g_idx) if mono else None
+            if dash is None:
+                canvas.draw_step(xs_step, ys_step, color=hex_c, where="post", priority=2)
+            else:
+                phase = 0
+                for i in range(len(xs_step) - 1):
+                    for xa, ya, xb, yb in (
+                        (xs_step[i], ys_step[i], xs_step[i + 1], ys_step[i]),
+                        (xs_step[i + 1], ys_step[i], xs_step[i + 1], ys_step[i + 1]),
+                    ):
+                        phase = canvas.draw_line(
+                            xa, ya, xb, yb, color=hex_c, priority=2, dashed=True,
+                            dash_on=dash[0], dash_off=dash[1], phase=phase,
+                        )
+            if mono:
+                peak = max(range(len(bins)), key=lambda i, b=bins: b[i])
+                canvas.put_glyph(xs_step[peak], ys_step[peak], _series_glyph(g_idx))
 
     fmt_x = _formatter(all_vals, spec.get("fmt"), unit=panel.unit)
     u = panel.unit
@@ -3030,7 +3355,10 @@ def _render_histogram_braille(
     if len(counts_by_group) > 1:
         for idx, (nm, _, _) in enumerate(counts_by_group[:height_chars]):
             short_nm = _clip_label(nm, max(6, rhs_w - 2), ascii_only=False)
-            right_labels[idx] = f"{style.color('●', group_hex[nm], bold=True)} {style.color(short_nm, group_hex[nm])}"
+            mark = style.color(
+                "●" if style.enabled else _series_glyph(idx), group_hex[nm], bold=True
+            )
+            right_labels[idx] = f"{mark} {style.color(short_nm, group_hex[nm])}"
 
     lines = _braille_frame(
         canvas,
@@ -3206,13 +3534,16 @@ def _render_swarm_braille(
                 py = max(y_top_lane, min(y_top_lane + lane_px - 1, cy_i + sign_first * max_dy))
                 canvas.set_pixel(x_px, py, color=hex_c, priority=1)
 
-        # Horizontal IQR / ±1 SD whisker + vertical end ticks
+        # Horizontal IQR / ±1 SD whisker; its end ticks (and the median bar below) in ink,
+        # which for a light theme is the terminal's own foreground, so they show on any
+        # ground. A whole whisker in ink would repaint the lane's middle cells.
         whisker_c = ink_hex if is_hl else hex_c
+        tick_c = ink_hex if style.enabled else hex_c
         x_lo_s = _px(lo_s)
         x_hi_s = _px(hi_s)
         canvas.draw_line(x_lo_s, cy_i, x_hi_s, cy_i, color=whisker_c, priority=2)
-        canvas.draw_line(x_lo_s, cy_i - 1, x_lo_s, cy_i + 1, color=whisker_c, priority=2)
-        canvas.draw_line(x_hi_s, cy_i - 1, x_hi_s, cy_i + 1, color=whisker_c, priority=2)
+        canvas.draw_line(x_lo_s, cy_i - 1, x_lo_s, cy_i + 1, color=tick_c, priority=2)
+        canvas.draw_line(x_hi_s, cy_i - 1, x_hi_s, cy_i + 1, color=tick_c, priority=2)
 
         # Bold vertical median / mean summary bar
         med_x = _px(center_v)
@@ -3243,8 +3574,11 @@ def _render_swarm_braille(
     # Bottom x-axis rule & ticks
     rule = "└" + "─" * plot_w
     lines.append(f"  {' ' * lbl_w}{style.dim(rule)}")
-    x_left_lbl = _with_unit(fmt_x(10**x_lo if log else x_lo), u)
-    x_right_lbl = _with_unit(fmt_x(10**x_hi if log else x_hi), u)
+    x_left_txt, x_right_txt = _tick_texts(
+        [10**x_lo if log else x_lo, 10**x_hi if log else x_hi], fmt_x, fmt=spec.get("fmt"), log=log
+    )
+    x_left_lbl = _with_unit(x_left_txt, u)
+    x_right_lbl = _with_unit(x_right_txt, u)
     xl = x_left_lbl[: max(1, plot_w // 2)]
     xr = x_right_lbl[: max(1, plot_w // 2)]
     gap = plot_w - len(xl) - len(xr)
@@ -3866,7 +4200,7 @@ def _panel_block(
             _colorize_entity_names(line, colors, style, base_bold=True)
             if color_names
             else style.bold(line)
-            for line in textwrap.wrap(header, width=width)
+            for line in _wrap(header, width)
         ]
 
     use_braille = high_res and not ascii_only
@@ -3877,7 +4211,11 @@ def _panel_block(
         return out + facts
 
     bg_hex = theme.background if theme is not None else "#0F1715"
-    ink_hex = theme.ink if theme is not None else "#E8F1EE"
+    # A light theme's near-black ink vanishes on a dark terminal: use the terminal's own.
+    if theme is None:
+        ink_hex = "#E8F1EE"
+    else:
+        ink_hex = theme.ink if _is_dark_theme(theme) else _FG
     first_fact = [style.dim(line) for line in _bullets(panel.facts[:1], width=width, bullet=bullet)]
     if panel.kind in {"compare", "share"}:
         out.extend(
@@ -4075,16 +4413,20 @@ def render_terminal(
     exp = _ensure_explanation(exp_or_spec)
     w = _resolve_width(width)
     use_color = _resolve_color(color)
-    accent = exp.theme.accent_colors[0] if exp.theme.accent_colors else "#CD4324"
-    primary = exp.theme.series_colors[0] if exp.theme.series_colors else "#1F5A9D"
+    theme = _terminal_theme(exp.theme)
+    tint = (lambda c: c) if _is_dark_theme(exp.theme) else _term_hex
+    accent = theme.accent_colors[0] if theme.accent_colors else "#CD4324"
+    primary = theme.series_colors[0] if theme.series_colors else "#1F5A9D"
     style = _Style(enabled=use_color, accent=accent, primary=primary)
     rule = ("-" if ascii_only else "─") * w
-    colors = _entity_hex(exp)
-    name_colors = _all_entity_hex(exp) if (use_color and color_names) else {}
+    colors = {k: tint(v) for k, v in _entity_hex(exp).items()}
+    name_colors = (
+        {k: tint(v) for k, v in _all_entity_hex(exp).items()} if (use_color and color_names) else {}
+    )
 
     out: list[str] = []
     if high_res:
-        flag_hex = exp.theme.top_flag_color or exp.theme.panel_tag_color or accent
+        flag_hex = theme.top_flag_color or theme.panel_tag_color or accent
         flag_w = max(4, min(10, w // 9))
         if ascii_only:
             out.append("=" * flag_w + "-" * max(0, w - flag_w))
@@ -4096,16 +4438,16 @@ def render_terminal(
         kicker_raw = getattr(exp, "kicker", None)
         if kicker_raw and str(kicker_raw).strip():
             kicker_txt = " ".join(str(kicker_raw).split()).upper()
-            for kline in textwrap.wrap(kicker_txt, width=w):
+            for kline in _wrap(kicker_txt, w):
                 out.append(style.color(kline, flag_hex, bold=True))
 
-    for line in textwrap.wrap(exp.takeaway, width=w):
+    for line in _wrap(exp.takeaway, w):
         if use_color and color_names and name_colors:
             out.append(_colorize_entity_names(line, name_colors, style, base_bold=True))
         else:
             out.append(style.bold(line))
     if exp.subtitle:
-        for line in textwrap.wrap(exp.subtitle, width=w):
+        for line in _wrap(exp.subtitle, w):
             out.append(style.dim(line))
     out.append(style.dim(rule))
 
@@ -4121,13 +4463,13 @@ def render_terminal(
             style=style,
             ascii_only=ascii_only,
             colors=panel_colors,
-            palette=exp.theme.series_colors,
+            palette=theme.series_colors,
             high_res=high_res,
             color_names=bool(use_color and color_names),
-            muted_hex=exp.theme.muted,
-            context_hex=exp.theme.context_line,
+            muted_hex=theme.muted,
+            context_hex=theme.context_line,
             accent_hex=accent,
-            theme=exp.theme,
+            theme=theme,
         )
 
     layout_rows = getattr(exp, "layout", None)
@@ -4169,9 +4511,9 @@ def render_terminal(
 
     footer_lines: list[str] = []
     if exp.note:
-        footer_lines.extend(textwrap.wrap(f"Note: {exp.note}", width=w))
+        footer_lines.extend(_wrap(f"Note: {exp.note}", w))
     if exp.source:
-        footer_lines.extend(textwrap.wrap(f"Source: {exp.source}", width=w))
+        footer_lines.extend(_wrap(f"Source: {exp.source}", w))
     if footer_lines:
         out.append(style.dim(rule))
         for fl in footer_lines:

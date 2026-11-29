@@ -13,15 +13,16 @@ Every primary function, visual theme, color palette, and publication plate in `m
 
 ## Editorial Masterpiece (3-Panel Briefing)
 
-One `mint.explain(..., style="prism", density="compact", width="slide")` call combining a log-scale ECDF with labeled `p50`/`p95` guides, a deterministic beeswarm with tabular medians, and a clean booktabs table-graphics scorecard (in-cell CI whiskers, shared-scale bars, and 7-day rollout sparklines):
+One `mint.explain(..., style="prism", density="compact", width="slide")` call combining a log-scale ECDF with labeled `p50`/`p95` guides, a deterministic beeswarm with tabular medians, and a clean booktabs table-graphics scorecard (in-cell CI whiskers, shared-scale bars, and sparklines). The data are synthetic (seeded lognormal draws); the p95 whiskers are bootstrap 95% CIs and the sparklines are daily p95s, all computed from those draws by the generator:
 
-![Three-panel checkout latency canary combining log-scale ECDF, beeswarm raw traces, and a table-graphics scorecard](output/readme_comparison/repo_header_hero.png)
+![Three-panel synthetic checkout-latency example combining log-scale ECDF, beeswarm raw traces, and a table-graphics scorecard](output/readme_comparison/repo_header_hero.png)
 
 ```python
 import mintfig as mint
 
+# datasets, swarm_groups, rows and spark_daily are computed in make_repo_header.py
 fig = mint.explain(
-    "v2 Cached cuts p95 latency 4.5× and keeps 100% of traffic under the 250 ms SLO",
+    "v2 Cached cuts p95 latency 5.3× and keeps 100% of traffic under the 250 ms SLO",
     mint.distribution(datasets, mode="ecdf", quantiles=(0.5, 0.95), log=True,
                       baseline="v1 Baseline", highlight=["v2 Cached", "v2 Uncached"],
                       reference=(250.0, "SLO 250 ms"), label="Request latency", unit="ms"),
@@ -30,10 +31,10 @@ fig = mint.explain(
                       label="Sampled request latency", unit="ms"),
     mint.table(rows, units={"p50": "ms", "p95": "ms", "p99": "ms", "Under SLO": "%"},
                baseline="v1 Baseline", highlight=["v2 Cached", "v2 Uncached"],
-               interval={"p95": ("lo", "hi")}, interval_label="95% CI, 5 runs",
-               bars="p99", spark={"7-day p95": spark_7d}),
+               interval={"p95": ("lo", "hi")}, interval_label="95% bootstrap CI, 2,000 resamples",
+               bars="p99", spark={"Daily p95 (7 d)": spark_daily}),
     layout=[["a", "b"], ["c", "c"]],
-    kicker="CHECKOUT LATENCY CANARY", style="prism", density="compact", width="slide",
+    kicker="SYNTHETIC EXAMPLE · CHECKOUT LATENCY", style="prism", density="compact", width="slide",
 )
 fig.save("repo_header_hero.png")
 ```
@@ -42,7 +43,7 @@ fig.save("repo_header_hero.png")
 
 The exact same three panels rendered in high-resolution 2×4 Unicode dot-matrix + 24-bit ANSI (`style="obsidian"`, `mode="matrix"`) with 1:1 color alignment (`v2 Cached` mint, `v2 Uncached` arctic sky, `v1 Baseline` off-white):
 
-![116-column 3-panel 2x4 dot-matrix terminal counterpart of the checkout latency canary](output/readme_comparison/repo_header_braille.png)
+![116-column 3-panel 2x4 dot-matrix terminal counterpart of the synthetic checkout-latency example](output/readme_comparison/repo_header_braille.png)
 
 ### Promoted Curated Surface Themes (`style=`)
 
@@ -721,7 +722,7 @@ mintfig explain latency.png --style dark --palette ocean --out latency_dark.png
 
 ## Publication Figures (`mint.figure`, `mint.Plate`, `mintfig run`)
 
-Exact physical millimetre geometry, uniform sans-serif typography and math, Type 42 vector PDFs, automated CVD + grayscale proof sheets, and reproducible manuscript bundles. See [`benchmark_comparison.md`](benchmark_comparison.md) for the quantitative PDF/preflight audit.
+Exact physical millimetre geometry, uniform sans-serif typography and math, Type 42 vector PDFs, automated CVD + grayscale proof sheets, and reproducible manuscript bundles (PDF preflight and bundles need `pip install "mintfig[pub]"`). See [`benchmark_comparison.md`](benchmark_comparison.md) for the quantitative PDF/preflight audit.
 
 ### Before vs. After default Matplotlib
 

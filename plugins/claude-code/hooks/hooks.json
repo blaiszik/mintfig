@@ -1,9 +1,9 @@
 {
-  "description": "Automatically audit Matplotlib and Seaborn plotting scripts with mintfig check after Bash, Write, or Edit tool calls.",
+  "description": "Automatically audit Matplotlib and Seaborn plotting scripts and notebooks with mintfig check after Write, Edit, MultiEdit, or NotebookEdit tool calls. Only small standalone plotting files that pass mintfig's AST safety gate are run; Bash commands never trigger the hook.",
   "hooks": {
     "PostToolUse": [
       {
-        "matcher": "Bash|Write|Edit",
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit",
         "hooks": [
           {
             "type": "command",

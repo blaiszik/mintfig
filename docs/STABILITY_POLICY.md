@@ -39,7 +39,7 @@ Exit codes are part of the contract for CI, hooks, and scripts:
 | :--- | :--- |
 | `0` | Success: every figure/PDF passed (`ship: true` / `passed: true`). |
 | `1` | Action required: one or more figures returned `FIX FIRST` / preflight failure (or warnings under `--strict`). |
-| `2` | Usage, spec, or execution error: invalid CLI arguments, rejected spec, missing file, or unhandled exception in a checked script/notebook. |
+| `2` | Usage, spec, or execution error: invalid CLI arguments, rejected spec, missing file, unsupported file type, missing optional dependency (e.g. `pypdf` for PDF checks, from `mintfig[pub]`), or unhandled exception in a checked script/notebook. `mintfig check` prints `Error:` and `Fix hint:` lines, or `{"ok": false, "error", "fix_hint"}` under `--json`. |
 
 ### 3. JSON Output & `schema_version` (Additive-Only Rule)
 

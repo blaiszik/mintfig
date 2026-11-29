@@ -21,19 +21,31 @@ HOOK_COMMAND: str = (
     "sh -c 'if command -v mintfig >/dev/null 2>&1; then exec mintfig hook run; "
     "elif command -v uvx >/dev/null 2>&1; then exec uvx mintfig hook run; fi'"
 )
-HOOK_MATCHER: str = "Bash|Write|Edit"
+# The default install never spawns the hook for Bash: it audits only files the agent
+# just wrote or edited. Auditing after ``python plot.py`` is opt-in: install with
+# ``bash_events=True`` (adds Bash to the matcher) *and* set ``MINTFIG_HOOK_BASH=1``.
+HOOK_MATCHER: str = "Write|Edit|MultiEdit|NotebookEdit"
+HOOK_MATCHER_WITH_BASH: str = f"Bash|{HOOK_MATCHER}"
+HOOK_BASH_ENV: str = "MINTFIG_HOOK_BASH"
 
-_WRITE_TOOLS = frozenset({"write", "edit", "multiedit", "write_file", "edit_file"})
+_WRITE_TOOLS = frozenset(
+    {"write", "edit", "multiedit", "notebookedit", "write_file", "edit_file"}
+)
 _WRITE_EVENTS = frozenset({"afterfileedit", "after_file_edit"})
 _BASH_TOOLS = frozenset({"bash", "shell", "run_command", "terminal"})
-_SKIP_RUNNERS = frozenset(
-    {"pytest", "py.test", "ruff", "mypy", "flake8", "black", "isort", "mintfig", "pylint"}
-)
+_AUDIT_SUFFIXES = (".py", ".ipynb")
+_PATH_KEYS = ("file_path", "notebook_path", "path", "Path", "target_file")
+# Command heads that execute a Python file given as their first non-option argument.
+_PY_RUNNER_RE = re.compile(r"^(?:python(?:\d+(?:\.\d+)*)?w?|py|pypy\d*)(?:\.exe)?$")
+# Wrappers whose next word is the command they run (`uv run python x.py`, `poetry run ...`).
+_RUN_WRAPPERS = frozenset({"uv", "poetry", "pipenv", "pdm", "hatch", "rye", "conda", "mamba", "pixi"})
+_PREFIX_COMMANDS = frozenset({"env", "time", "nohup", "command", "exec"})
+# Interpreter options that consume the following token.
+_PY_OPTS_WITH_ARG = frozenset({"-W", "-X", "--check-hash-based-pycs"})
 _EXPLAIN_CALL_RE = re.compile(r"\b(?:mint|mintfig)\.explain\s*\(")
 _PLAIN_EXPLAIN_CALL_RE = re.compile(r"\bexplain\s*\(")
 _MINTFIG_IMPORT_RE = re.compile(r"\b(?:import\s+mintfig|from\s+mintfig(?:\.\w+)*\s+import)\b")
-_SHELL_SPLIT_RE = re.compile(r"(?:&&|\|\||;|\||\n)")
-_PY_TOKEN_RE = re.compile(r"""(?:"([^"\n]+\.py)"|'([^'\n]+\.py)'|(\S+\.py))""", re.IGNORECASE)
+_SHELL_SPLIT_RE = re.compile(r"(?:&&|\|\||;|\||&|\n)")
 
 _MAX_WRITE_EXEC_BYTES = 30_000
 _MAX_WRITE_EXEC_LINES = 400
@@ -119,9 +131,9 @@ _UNSAFE_WRITE_CALLS = frozenset(
 )
 
 
-def _claude_hook_entry() -> dict[str, Any]:
+def _claude_hook_entry(matcher: str = HOOK_MATCHER) -> dict[str, Any]:
     return {
-        "matcher": HOOK_MATCHER,
+        "matcher": matcher,
         "hooks": [
             {
                 "type": "command",
@@ -233,7 +245,7 @@ def _write_json_object(path: Path, data: dict[str, Any]) -> None:
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
-def _install_claude_hook(base: Path) -> Path:
+def _install_claude_hook(base: Path, matcher: str = HOOK_MATCHER) -> Path:
     settings_path = _claude_settings_path(base)
     data = _load_json_object(settings_path)
 
@@ -251,7 +263,7 @@ def _install_claude_hook(base: Path) -> Path:
     elif not isinstance(post_tool, list):
         raise ValueError(f"Expected 'hooks.PostToolUse' to be a list in {settings_path}")
 
-    canonical = _claude_hook_entry()
+    canonical = _claude_hook_entry(matcher)
     new_entries: list[Any] = []
     inserted = False
     for entry in post_tool:
@@ -296,21 +308,38 @@ def _uninstall_claude_hook(base: Path) -> bool:
     return True
 
 
-def _claude_hook_installed(base: Path) -> bool:
+def _claude_hook_matcher(base: Path) -> str | None:
+    """The matcher of the installed mintfig PostToolUse entry ("" if it has none), or None."""
     settings_path = _claude_settings_path(base)
     if not settings_path.exists():
-        return False
+        return None
     try:
         data = _load_json_object(settings_path)
     except ValueError:
-        return False
+        return None
     hooks = data.get("hooks")
     if not isinstance(hooks, dict):
-        return False
+        return None
     post_tool = hooks.get("PostToolUse")
     if not isinstance(post_tool, list):
+        return None
+    for entry in post_tool:
+        if _is_mintfig_claude_entry(entry):
+            matcher = entry.get("matcher")
+            return matcher if isinstance(matcher, str) else ""
+    return None
+
+
+def _claude_hook_installed(base: Path) -> bool:
+    return _claude_hook_matcher(base) is not None
+
+
+def _matcher_has_bash(matcher: str | None) -> bool:
+    if matcher is None:
         return False
-    return any(_is_mintfig_claude_entry(entry) for entry in post_tool)
+    if matcher in ("", "*"):
+        return True  # an empty / wildcard matcher fires on every tool
+    return any(part.strip().lower() == "bash" for part in matcher.split("|"))
 
 
 def _install_cursor_hook(base: Path) -> Path:
@@ -393,13 +422,13 @@ def _cursor_hook_installed(base: Path) -> bool:
     return any(_is_mintfig_cursor_entry(entry) for entry in after_edit)
 
 
-def _install_sidecar_hook(base: Path, target: str) -> Path:
+def _install_sidecar_hook(base: Path, target: str, matcher: str = HOOK_MATCHER) -> Path:
     manifest_path, script_path = _sidecar_hook_paths(base, target)
     manifest_path.parent.mkdir(parents=True, exist_ok=True)
     manifest = {
         "managed_by": "mintfig",
         "event": "PostToolUse",
-        "matcher": HOOK_MATCHER,
+        "matcher": matcher,
         "command": HOOK_COMMAND,
         "script": script_path.name,
     }
@@ -441,20 +470,27 @@ def install_hook(
     targets: Sequence[str] | None = ("claude",),
     global_install: bool = False,
     home: str | Path | None = None,
+    bash_events: bool = False,
 ) -> list[Path]:
-    """Install mintfig PostToolUse hook(s) idempotently without clobbering user config."""
+    """Install mintfig PostToolUse hook(s) idempotently without clobbering user config.
+
+    The default matcher (``Write|Edit|MultiEdit|NotebookEdit``) never spawns the hook for
+    Bash. ``bash_events=True`` adds Bash to the matcher; the hook then audits a script
+    after ``python plot.py`` only when ``MINTFIG_HOOK_BASH=1`` is also set.
+    """
     home_path = Path(home).expanduser() if home is not None else Path.home()
     normalized = _normalize_hook_targets(targets, global_install=global_install, home_path=home_path)
     base = _hook_base_dir(Path(root), home_path, global_install=global_install)
+    matcher = HOOK_MATCHER_WITH_BASH if bash_events else HOOK_MATCHER
 
     written: list[Path] = []
     for target in normalized:
         if target == "claude":
-            written.append(_install_claude_hook(base))
+            written.append(_install_claude_hook(base, matcher))
         elif target == "cursor":
             written.append(_install_cursor_hook(base))
         else:
-            written.append(_install_sidecar_hook(base, target))
+            written.append(_install_sidecar_hook(base, target, matcher))
     return written
 
 
@@ -505,21 +541,36 @@ def hook_status(
 
     status: dict[str, dict[str, Any]] = {}
     for target in normalized:
+        matcher: str | None
         if target == "claude":
             cfg_path = _claude_settings_path(base)
-            installed = _claude_hook_installed(base)
+            matcher = _claude_hook_matcher(base)
+            installed = matcher is not None
         elif target == "cursor":
             cfg_path = _cursor_hooks_path(base)
             installed = _cursor_hook_installed(base)
+            matcher = "afterFileEdit" if installed else None
         else:
             cfg_path, _ = _sidecar_hook_paths(base, target)
             installed = _sidecar_hook_installed(base, target)
+            matcher = None
+            if installed:
+                with contextlib.suppress(ValueError, OSError):
+                    raw = _load_json_object(cfg_path).get("matcher")
+                    matcher = raw if isinstance(raw, str) else None
+        # Bash-triggered audits need both a Bash matcher and the opt-in env var
+        # (read from this process; the agent's own environment is what counts at run time).
         status[target] = {
             "target": target,
             "scope": scope,
             "installed": installed,
             "path": str(cfg_path),
             "command": HOOK_COMMAND,
+            "matcher": matcher,
+            "bash_events": installed and _matcher_has_bash(matcher) and _bash_events_enabled(),
+            "current": (not installed)
+            or target == "cursor"
+            or matcher in (HOOK_MATCHER, HOOK_MATCHER_WITH_BASH),
         }
     return status
 
@@ -527,8 +578,65 @@ def hook_status(
 # --------------------------------------------------------------------------- hook runtime
 
 
+def _python_script_run_by(tokens: Sequence[str]) -> str | None:
+    """Return the ``.py`` file a single shell command executes, or ``None``.
+
+    Only a Python runner at the command head counts (``python x.py``, ``python3 -u x.py``,
+    ``uv run [python] x.py``, ``poetry run python x.py``, ``./x.py``). Commands that merely
+    mention a script (``cat``, ``grep``, ``git diff``, ``cp``) and ``-m`` / ``-c`` runs
+    return ``None``.
+    """
+    idx = 0
+    while idx < len(tokens):
+        tok = tokens[idx]
+        key, eq, _ = tok.partition("=")
+        if eq and key.isidentifier():
+            idx += 1  # leading VAR=value assignment
+        elif Path(tok).name in _PREFIX_COMMANDS:
+            idx += 1
+        else:
+            break
+    cmd = list(tokens[idx:])
+    if not cmd:
+        return None
+
+    head = Path(cmd[0]).name.lower()
+    if head in _RUN_WRAPPERS:
+        # `uv run [--opts] python x.py` / `uv run x.py` / `conda run -n env python x.py`
+        if len(cmd) < 2 or cmd[1] != "run":
+            return None
+        rest = cmd[2:]
+        j = 0
+        while j < len(rest) and rest[j].startswith("-"):
+            # Options such as `-n env` / `--with pkg` take a value unless written `--opt=value`.
+            j += 1 if "=" in rest[j] else 2
+        cmd = rest[j:]
+        if not cmd:
+            return None
+        head = Path(cmd[0]).name.lower()
+
+    if head.endswith(".py"):
+        return cmd[0]  # `./plot.py` executed directly
+    if not _PY_RUNNER_RE.match(head):
+        return None
+
+    j = 1
+    while j < len(cmd):
+        tok = cmd[j]
+        if tok.startswith(("-m", "-c")):
+            return None  # module or inline-code run, not a script file
+        if tok in _PY_OPTS_WITH_ARG:
+            j += 2
+            continue
+        if tok.startswith("-"):
+            j += 1
+            continue
+        return tok if tok.lower().endswith(".py") else None
+    return None
+
+
 def _extract_py_paths_from_bash(command: str) -> list[str]:
-    """Extract Python script paths executed by a shell command string."""
+    """Extract the Python scripts a shell command string executes (see :func:`_python_script_run_by`)."""
     paths: list[str] = []
     for segment in _SHELL_SPLIT_RE.split(command):
         seg = segment.strip()
@@ -538,57 +646,23 @@ def _extract_py_paths_from_bash(command: str) -> list[str]:
             tokens = shlex.split(seg)
         except ValueError:
             tokens = seg.split()
-        if not tokens:
-            continue
-
-        # Strip leading VAR=val assignments
-        idx = 0
-        while idx < len(tokens) and "=" in tokens[idx] and not tokens[idx].startswith("-"):
-            key, _, _ = tokens[idx].partition("=")
-            if key.isidentifier():
-                idx += 1
-            else:
-                break
-        cmd_tokens = tokens[idx:]
-        if not cmd_tokens:
-            continue
-
-        head = Path(cmd_tokens[0]).name.lower()
-        if head in _SKIP_RUNNERS:
-            continue
-        # Skip `uv run pytest ...`, `uvx mintfig ...`, `python -m pytest ...`, `python -c ...`
-        if any(Path(tok).name.lower() in _SKIP_RUNNERS for tok in cmd_tokens[:4]):
-            continue
-        if "-c" in cmd_tokens[:4] or "-m" in cmd_tokens[:3]:
-            continue
-
-        found_in_seg: list[str] = []
-        for tok in cmd_tokens:
-            if tok.startswith("-"):
-                continue
-            if tok.lower().endswith(".py"):
-                found_in_seg.append(tok)
-                break  # Only audit the executed script, not trailing .py arguments
-        if not found_in_seg:
-            for m in _PY_TOKEN_RE.finditer(seg):
-                cand = m.group(1) or m.group(2) or m.group(3)
-                if cand:
-                    found_in_seg.append(cand)
-                    break
-        paths.extend(found_in_seg)
+        script = _python_script_run_by(tokens)
+        if script is not None:
+            paths.append(script)
     return paths
 
 
-def _is_write_or_edit_event(payload: Mapping[str, Any]) -> bool:
-    tool_name = str(payload.get("tool_name") or "").strip().lower()
-    if tool_name in _WRITE_TOOLS:
-        return True
-    event_name = str(payload.get("hook_event_name") or "").strip().lower()
-    return event_name in _WRITE_EVENTS
+def _bash_events_enabled() -> bool:
+    return os.environ.get(HOOK_BASH_ENV, "").strip().lower() in {"1", "true", "yes"}
 
 
 def _extract_candidate_scripts(payload: Mapping[str, Any]) -> list[Path]:
-    """Return candidate ``.py`` script paths referenced by a PostToolUse payload."""
+    """Return candidate ``.py`` / ``.ipynb`` paths referenced by a PostToolUse payload.
+
+    Write/Edit/MultiEdit/NotebookEdit and Cursor ``afterFileEdit`` payloads yield the
+    edited file. Bash payloads yield nothing unless ``MINTFIG_HOOK_BASH=1``, and then only
+    scripts run by a Python runner at the command head.
+    """
     tool_name = str(payload.get("tool_name") or "").strip().lower()
     tool_input = payload.get("tool_input")
     input_map: Mapping[str, Any] = tool_input if isinstance(tool_input, Mapping) else {}
@@ -598,12 +672,14 @@ def _extract_candidate_scripts(payload: Mapping[str, Any]) -> list[Path]:
 
     raw_paths: list[str] = []
     if tool_name in _WRITE_TOOLS:
-        for key in ("file_path", "path", "Path", "target_file"):
+        for key in _PATH_KEYS:
             val = input_map.get(key)
-            if isinstance(val, str) and val.strip().lower().endswith(".py"):
+            if isinstance(val, str) and val.strip().lower().endswith(_AUDIT_SUFFIXES):
                 raw_paths.append(val.strip())
                 break
     elif tool_name in _BASH_TOOLS:
+        if not _bash_events_enabled():
+            return []
         for key in ("command", "cmd", "CommandLine"):
             val = input_map.get(key)
             if isinstance(val, str) and val.strip():
@@ -613,7 +689,7 @@ def _extract_candidate_scripts(payload: Mapping[str, Any]) -> list[Path]:
         # Generic / Cursor afterFileEdit fallback payload
         for key in ("script", "file_path", "path"):
             val = payload.get(key) or input_map.get(key)
-            if isinstance(val, str) and val.strip().lower().endswith(".py"):
+            if isinstance(val, str) and val.strip().lower().endswith(_AUDIT_SUFFIXES):
                 raw_paths.append(val.strip())
                 break
 
@@ -632,9 +708,8 @@ def _extract_candidate_scripts(payload: Mapping[str, Any]) -> list[Path]:
 def _is_safe_standalone_plot_script(src: str) -> bool:
     """Return True only for small, side-effect-safe standalone plotting scripts.
 
-    Used to gate automatic execution on ``Write``/``Edit``/``afterFileEdit`` events so
-    editing training scripts, ML pipelines, web/DB clients, or CLI tools never executes
-    arbitrary code on save.
+    Gates every automatic execution (edit events and opt-in Bash events alike) so
+    training scripts, ML pipelines, web/DB clients, or CLI tools never run on their own.
     """
     if len(src) > _MAX_WRITE_EXEC_BYTES or len(src.splitlines()) > _MAX_WRITE_EXEC_LINES:
         return False
@@ -666,14 +741,40 @@ def _is_safe_standalone_plot_script(src: str) -> bool:
     return True
 
 
-def _should_audit_script(script_path: Path, *, write_event: bool = False) -> bool:
-    """Fast pre-filter: only audit existing matplotlib/seaborn scripts that don't self-audit."""
+def _notebook_code(path: Path) -> str | None:
+    """The Python ``check_notebook`` would execute for ``path`` (magics stripped), or None."""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8", errors="ignore"))
+    except (OSError, ValueError):
+        return None
+    cells = data.get("cells") if isinstance(data, dict) else None
+    if not isinstance(cells, list):
+        return None
+    from .figcheck import _strip_ipython_magics  # same stripping check_notebook applies
+
+    chunks: list[str] = []
+    for cell in cells:
+        if isinstance(cell, dict) and cell.get("cell_type") == "code":
+            raw = cell.get("source", "")
+            src = "".join(raw) if isinstance(raw, list) else str(raw)
+            chunks.append(_strip_ipython_magics(src))
+    return "\n".join(chunks)
+
+
+def _should_audit_script(script_path: Path) -> bool:
+    """Pre-filter: only audit existing Matplotlib/Seaborn scripts or notebooks that don't
+    self-audit and pass the AST safety gate (:func:`_is_safe_standalone_plot_script`)."""
     if not script_path.is_file():
         return False
-    try:
-        src = script_path.read_text(encoding="utf-8", errors="ignore")
-    except OSError:
-        return False
+    if script_path.suffix.lower() == ".ipynb":
+        src = _notebook_code(script_path)
+        if src is None:
+            return False
+    else:
+        try:
+            src = script_path.read_text(encoding="utf-8", errors="ignore")
+        except OSError:
+            return False
 
     if "matplotlib" not in src and "seaborn" not in src:
         return False
@@ -681,7 +782,7 @@ def _should_audit_script(script_path: Path, *, write_event: bool = False) -> boo
         return False
     if _MINTFIG_IMPORT_RE.search(src) and _PLAIN_EXPLAIN_CALL_RE.search(src):
         return False
-    return not (write_event and not _is_safe_standalone_plot_script(src))
+    return _is_safe_standalone_plot_script(src)
 
 
 def _blocking_issues(report: Mapping[str, Any]) -> list[dict[str, Any]]:
@@ -728,8 +829,11 @@ def run_hook(stdin_text: str | None = None) -> tuple[int, str]:
     """Execute the PostToolUse figure-audit hook.
 
     Reads a PostToolUse JSON payload from ``stdin_text`` (or ``sys.stdin`` when
-    ``None``), pre-filters to plain Matplotlib/Seaborn Python scripts, and runs
-    :func:`mintfig.figcheck.check_script`.
+    ``None``), pre-filters to plain Matplotlib/Seaborn scripts or notebooks the agent just
+    wrote or edited, and runs :func:`mintfig.figcheck.check_script` /
+    :func:`~mintfig.figcheck.check_notebook` only on files that pass the AST safety gate.
+    Bash events are ignored unless ``MINTFIG_HOOK_BASH=1``; then only a script run by a
+    Python runner at the command head (``python plot.py``) is considered, behind the same gate.
 
     Never raises or returns a non-zero exit code on malformed stdin or script
     failures so an agent session is never disrupted.
@@ -766,21 +870,21 @@ def run_hook(stdin_text: str | None = None) -> tuple[int, str]:
     if not candidates:
         return 0, ""
 
-    write_event = _is_write_or_edit_event(payload)
-    to_audit = [p for p in candidates if _should_audit_script(p, write_event=write_event)]
+    to_audit = [p for p in candidates if _should_audit_script(p)]
     if not to_audit:
         return 0, ""
 
-    from .figcheck import check_script
+    from .figcheck import check_notebook, check_script
 
     feedback_blocks: list[str] = []
     for script_path in to_audit:
+        runner = check_notebook if script_path.suffix.lower() == ".ipynb" else check_script
         try:
             with (
                 contextlib.redirect_stdout(io.StringIO()),
                 contextlib.redirect_stderr(io.StringIO()),
             ):
-                reports = check_script(script_path)
+                reports = runner(script_path)
         except (Exception, SystemExit):  # noqa: BLE001, S112 - hooks must never crash an agent session
             continue
         failing = [r for r in reports if not r.get("ship", True)]
@@ -807,7 +911,14 @@ def format_hook_status(status: Mapping[str, Mapping[str, Any]]) -> str:
     lines: list[str] = []
     for target, info in status.items():
         state = "installed" if info["installed"] else "not installed"
-        lines.append(f"{target} ({info['scope']}): {state} — {info['path']}")
+        line = f"{target} ({info['scope']}): {state} — {info['path']}"
+        if info["installed"]:
+            matcher = info.get("matcher")
+            bash = "on" if info.get("bash_events") else "off"
+            line += f" (fires on: {matcher or 'every tool'}; audits after `python x.py`: {bash})"
+            if not info.get("current", True):
+                line += " — outdated matcher, re-run `mintfig hook --install` to update"
+        lines.append(line)
     return "\n".join(lines)
 
 

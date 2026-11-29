@@ -1,14 +1,14 @@
 # mintfig
 
-**Give your coding agent visual taste — and a fact-checker.**
+**Give your coding agent visual taste — and a check that the numbers in its takeaway match the plotted data.**
 
-`mintfig` turns Claude Code, Codex, Cursor, Gemini CLI, and Antigravity into a verified visual briefing loop: message-first editorial graphics, high-resolution **2×4 dot-matrix terminal charts** (`--matrix`) for terminals and SSH, automatic legibility + fact audits for any Matplotlib code an agent already writes, and exact-millimetre publication plates.
+`mintfig` turns Claude Code, Codex, Cursor, Gemini CLI, and Antigravity into a verified visual briefing loop: message-first editorial graphics, high-resolution **2×4 dot-matrix terminal charts** (`--matrix`) for terminals and SSH, legibility checks plus a check of the takeaway's numbers against the plotted data for any Matplotlib code an agent already writes, and exact-millimetre publication plates.
 
 [Why `mintfig`?](#why-mintfig) · [Quickstart](#quickstart) · [Audit Matplotlib (`mint.check`)](#audit-existing-matplotlib-mintcheck) · [Explain (`mint.explain`)](#explain-a-result-mintexplain) · [Terminal Matrix](#terminal-matrix--24-bit-true-color) · [Forms](#pick-the-form-by-the-question) · **[Benchmark](#measured-on-figure-bench-v01)** · [For AI Agents](#for-ai-coding-agents) · **[Live Interactive Demo →](https://blaiszik.github.io/mintfig/)** · **[Full Gallery →](https://github.com/blaiszik/mintfig/blob/main/gallery/README.md)**
 
-![Three-panel checkout latency canary combining log-scale ECDF, deterministic beeswarm raw traces, and a clean booktabs table-graphics scorecard](https://raw.githubusercontent.com/blaiszik/mintfig/main/gallery/output/readme_comparison/repo_header_hero.png)
+![Three-panel example on synthetic checkout-latency data: log-scale ECDF, deterministic beeswarm of sampled requests, and a booktabs scorecard with bootstrap CIs on p95 and daily p95 sparklines](https://raw.githubusercontent.com/blaiszik/mintfig/main/gallery/output/readme_comparison/repo_header_hero.png)
 
-*Generated in one `mint.explain(..., style="prism", density="compact", width="slide")` call (`ship: true`, 0 issues): log-scale ECDF with labeled `p50`/`p95` guides, deterministic beeswarm with tabular medians, and a clean booktabs `mint.table` scorecard with CI whiskers, latency bars, and 7-day rollout sparklines ([generator](https://github.com/blaiszik/mintfig/blob/main/gallery/make_repo_header.py) · [interactive 6-surface demo](https://blaiszik.github.io/mintfig/)).*
+*Synthetic example data (seeded lognormal draws, 161 requests per deployment), drawn in one `mint.explain(..., style="prism", density="compact", width="slide")` call (`ship: true`, 0 issues): log-scale ECDF with labeled `p50`/`p95` guides, deterministic beeswarm with tabular medians, and a booktabs `mint.table` scorecard whose p95 whiskers are bootstrap 95% CIs and whose sparklines are daily p95s, all computed from the same draws ([generator](https://github.com/blaiszik/mintfig/blob/main/gallery/make_repo_header.py) · [interactive 6-surface demo](https://blaiszik.github.io/mintfig/)).*
 
 ---
 
@@ -16,11 +16,11 @@
 
 AI coding agents can already call `matplotlib.pyplot`, yet their figures routinely fail the moment a human tries to read them:
 
-- **The problem:** Agents either dump walls of 30+ raw decimals into chat or emit default Matplotlib scripts where **65%** fail basic reading-width checks on [`figure-bench v0.1`](https://github.com/blaiszik/mintfig/blob/main/docs/figure-bench.md) — text shrinks to 8 px inside a 700 px chat column, bar axes silently truncate away from zero, uncertainty bands go unnamed, rainbow colormaps invent false edges, and headlines state numbers that contradict the plotted data. Even thorough prompt coaching alone still leaves **44%** of plain Matplotlib plots with line-struck labels, overlapping text, or canvas clipping.
+- **The problem:** Agents either dump walls of 30+ raw decimals into chat or emit default Matplotlib scripts where **65%** fail basic reading-width layout checks on [`figure-bench v0.1`](https://github.com/blaiszik/mintfig/blob/main/docs/figure-bench.md) — text shrinks to 8 px inside a 700 px chat column, bar axes silently truncate away from zero, uncertainty bands go unnamed, rainbow colormaps invent false edges, and headlines state numbers that contradict the plotted data. Even thorough prompt coaching alone still leaves **44%** of plain Matplotlib plots with line-struck labels, overlapping text, or canvas clipping.
 - **The 3-layer solution:** Adopt `mintfig` progressively without rewriting your codebase:
-  1. **Audit (`mint.check` + hooks):** Drop a zero-rewrite fact & pixel-legibility gate onto any existing Matplotlib/Seaborn script or Jupyter notebook — lifting plain Matplotlib from **35% → 91%** clean figures automatically.
-  2. **Explain (`mint.explain`):** Build verified 1–4 panel message-first figures from Python, CLI, or MCP that ship at **100%** defect-free across retina PNG, adaptive hover-to-cite HTML, interactive MCP App views (`ui://mintfig/figure`), and **2×4 dot-matrix ANSI terminal charts** (`--matrix`).
-  3. **Publish (`mint.Plate`):** Lock exact journal millimetre geometry (*Nature*, *Science*, *Cell*, PNAS, NeurIPS), Type 42 vector PDFs, CMYK gamut checks, and automated CVD/grayscale proof sheets.
+  1. **Audit (`mint.check` + hooks):** Drop a zero-rewrite gate onto any existing Matplotlib/Seaborn script or Jupyter notebook: it measures text legibility at reading width, flags layout defects, and checks the numbers in your takeaway against the plotted data ([benchmark results and caveats](#measured-on-figure-bench-v01)).
+  2. **Explain (`mint.explain`):** Build 1–4 panel message-first figures from Python, CLI, or MCP, laid out to pass those checks, and deliver them as retina PNG, adaptive hover-to-cite HTML, interactive MCP App views (`ui://mintfig/figure`), and **2×4 dot-matrix ANSI terminal charts** (`--matrix`).
+  3. **Publish (`mint.Plate`, needs `pip install "mintfig[pub]"`):** Lock exact journal millimetre geometry (*Nature*, *Science*, *Cell*, PNAS, NeurIPS), Type 42 vector PDFs, CMYK gamut checks, and automated CVD/grayscale proof sheets.
 
 ### Choosing the right tool (Escalation Ladder)
 
@@ -50,11 +50,10 @@ uvx mintfig check plot.py              # audit any existing Matplotlib script (z
 
 ```bash
 mintfig skill --install --global       # Claude Code, Codex, Cursor, Gemini CLI, Antigravity, Copilot
-mintfig hook --install --global        # AST-gated auto-audit for Matplotlib scripts (Claude Code & Cursor)
+mintfig hook --install --global        # audit plotting scripts/notebooks the agent writes or edits (Claude Code & Cursor)
 mintfig mcp --install                  # register stdio MCP server + ui://mintfig/figure interactive App
 # Or wire directly via your harness CLI:
 claude mcp add mintfig -- uvx --from "mintfig[chip]" mintfig mcp
-gemini extensions install https://github.com/blaiszik/mintfig
 ```
 
 Watch an agent's wall of 32 numbers turn into inline [`mintchip`](https://github.com/blaiszik/mintchip) sparklines, a forest-plot table, a 2-panel interactive `prism` figure you can hover and click to cite back, and its 1:1 color-aligned `--matrix` terminal chart:
@@ -75,18 +74,24 @@ Watch an agent's wall of 32 numbers turn into inline [`mintchip`](https://github
 
 ## Audit existing Matplotlib (`mint.check`)
 
-Without guardrails, only **35%** of agent-written Matplotlib charts pass legibility and layout checks on [`figure-bench v0.1`](https://github.com/blaiszik/mintfig/blob/main/docs/figure-bench.md). Adding `mint.check` lifts plain Matplotlib to **91%** with zero library rewrite.
+On [`figure-bench v0.1`](https://github.com/blaiszik/mintfig/blob/main/docs/figure-bench.md), **31%** of default agent-written Matplotlib figures were free of layout defects on the first submit; with the `mint.check` hook, **57%** were, rising to **91%** after check feedback and retries (the default arm gets no feedback, so compare first submits). See [the caveats](#measured-on-figure-bench-v01).
 
 ![mintfig check auditing a broken Matplotlib figure, catching a wrong headline claim and unreadable text, and verifying the fix](https://raw.githubusercontent.com/blaiszik/mintfig/main/gallery/output/readme_comparison/mintcheck.gif)
 
 ```python
+import matplotlib.pyplot as plt
 import mintfig as mint
 
+fig, ax = plt.subplots(figsize=(12, 4.8))
+ax.bar(["full model", "no retrieval", "no fine-tuning"], [0.82, 0.74, 0.69], yerr=0.03)
+ax.set_ylim(0.55, 0.88)
+ax.set_title("Ablation Results")
+
 report = mint.check(fig, "Removing retrieval costs 12 points of accuracy", dpi=150)
-print(report)  # ship: false -> flags "12 points" (data shows 8), truncated bar axis, 8.1 px text + fix_hint
+print(report)  # ship: false; "12 points" not found (closest: 0.82 − 0.74 = 8 points), truncated bar axis, 8.1 px text
 ```
 
-- **Checks claims against drawn artists** (bars, lines, error bars, scatter, heatmaps, histograms, bands, boxplots) and measures true pixel legibility at `width="chat"` (700 px), `"narrow"` (450 px), or `"slide"` (1280 px).
+- **Checks the numbers in your claim against drawn artists** (bars, lines, error bars, scatter, heatmaps, histograms, bands, boxplots) and measures true pixel legibility at `width="chat"` (700 px), `"narrow"` (450 px), or `"slide"` (1280 px).
 - **Zero-rewrite CLI, notebooks, & hooks:** run `mintfig check plot.py`, `mintfig check analysis.ipynb`, `%load_ext mintfig`, or `mintfig hook --install --global` (exit `0` ship · `1` fix · `2` error).
 - **1-line upgrade:** wrap existing code in `with mint.style(width="chat"):` or pass any Matplotlib/Seaborn `Figure`/`Axes` into `mint.explain(takeaway, fig)`.
 
@@ -169,9 +174,13 @@ Every form enforces zero baselines, direct labels, horizontal text, named uncert
 
 ## Measured on `figure-bench v0.1`
 
-Across 100 tasks (400 fresh Claude Sonnet 5.5 runs), `mintfig` ships **100%** defect-free figures (**98.0** composite) in **11.7 s** median — vs **91%** for plain Matplotlib + `mint.check`, **54%** for prompt-coached Matplotlib, and **35%** for default Matplotlib.
+Across 100 tasks (400 Claude Sonnet 5.5 runs, one per task and arm), the share of figures free of layout defects **on the first submit**, graded by the same neutral checks in every arm, was **87%** with `mintfig`, **57%** for plain Matplotlib + the `mint.check` hook, **46%** for prompt-coached Matplotlib, and **31%** for default Matplotlib. After check feedback and retries, the two arms that see check results reached **100%** (`mintfig`) and **91%** (hook). The coached and default arms get no defect feedback and stop at their first successful submit (**54%** and **35%** final), so their final rates are not comparable with the retry arms'.
 
-![Across 100 tasks, mintfig ships 100% defect-free figures (98.0) in 11.7 s vs 54% coached and 35% default Matplotlib](https://raw.githubusercontent.com/blaiszik/mintfig/main/docs/assets/figure_bench/arms_overview.png)
+**Caveats.** "Layout-defect-free" means five text-layout checks pass: legible size at reading width, no overlap, not struck by lines, well-formed, not clipped. It does not measure claim accuracy, which the rubric scores separately. On the 25 held-out tasks the composite score is 96.1 for `mintfig` vs 95.9 for coached Matplotlib, and coached Matplotlib leads on the `multi_surface` and `byo_repair` tracks. The tasks are synthetic, one model was tested, and this project wrote both the library and the grader.
+
+![figure-bench v0.1 chart for four arms: zero-defect (final) 100/91/54/35, first-submit clean 87/57/46/31, right headline number, uncertainty named, composite score, and task time](https://raw.githubusercontent.com/blaiszik/mintfig/main/docs/assets/figure_bench/arms_overview.png)
+
+*The chart's title compares final rates of the retry arms with the no-feedback arms; read the first-submit row for the like-for-like comparison. (Chart pending regeneration.)*
 
 **[Full 4-arm report & failure anatomy →](https://github.com/blaiszik/mintfig/blob/main/docs/figure-bench.md)** · **[Interactive Leaderboard](https://blaiszik.github.io/mintfig/bench/)** · [Benchmark spec](https://github.com/blaiszik/mintfig/blob/main/evals/figure_bench/README.md) · [Wild-50 `mint.check` audit](https://github.com/blaiszik/mintfig/blob/main/evals/check_bench/REPORT.md)
 
@@ -213,12 +222,12 @@ Lock exact journal millimetre widths (`nature`, `science`, `science_advances`, `
 
 `mintfig` ships native integrations for every major coding agent and CI pipeline:
 
-- **MCP Server + Interactive MCP App (`ui://mintfig/figure`):** Zero-dependency stdio JSON-RPC server wired via `uvx --from "mintfig[chip]" mintfig mcp` (or `mintfig mcp --install`). Exposes 7 tools — **`mint_explain`**, **`mint_check`** (with rendered PNG previews + `fix_hint`), **`mint_plot_file`**, **`mint_card`**, **`mint_edit`**, **`mint_diff`**, and **`mint_chip`** — returning verified PNGs, 72-column dot-matrix text, computed `facts`, `ship` verdicts, and an interactive hover-to-cite App panel.
-- **AST-gated safe `PostToolUse` hooks:** `mintfig hook --install --global` installs a silent guard for Claude Code and Cursor that inspects edited `.py`/`.ipynb` files via AST before running, stays completely quiet on non-plot edits and clean charts, and injects targeted `fix_hint`s when a Matplotlib figure has defects.
-- **Skills & `llms.txt`:** Install the concise `< 12 kB` agent skill globally with `mintfig skill --install --global` or via `npx skills add blaiszik/mintfig` ([`skills/mintfig/SKILL.md`](https://github.com/blaiszik/mintfig/blob/main/skills/mintfig/SKILL.md) · [`llms.txt`](https://github.com/blaiszik/mintfig/blob/main/llms.txt)).
+- **MCP Server + Interactive MCP App (`ui://mintfig/figure`):** Zero-dependency stdio JSON-RPC server wired via `uvx --from "mintfig[chip]" mintfig mcp` (or `mintfig mcp --install`). Exposes 7 tools — **`mint_explain`**, **`mint_check`** (`.py`/`.ipynb` only; runs the script in a subprocess with a timeout, `MINTFIG_MCP_CHECK_TIMEOUT`, default 60 s; optional `python` argument to use your project's interpreter; returns rendered PNG previews + `fix_hint`), **`mint_plot_file`**, **`mint_card`**, **`mint_edit`**, **`mint_diff`**, and **`mint_chip`** — returning verified PNGs, 72-column dot-matrix text, computed `facts`, `ship` verdicts, and an interactive hover-to-cite App panel.
+- **`PostToolUse` hook:** `mintfig hook --install --global` installs a hook for Claude Code and Cursor that fires only after the agent writes or edits a file (Claude Code: Write, Edit, MultiEdit, NotebookEdit). It runs the edited `.py` or `.ipynb` only if it is a small standalone plotting script or notebook that passes an AST safety gate, stays quiet on non-plot edits and clean charts, and returns `fix_hint`s when a Matplotlib figure has defects. It never fires on Bash by default; to audit after `python plot.py`, install with `mintfig hook --install --global --bash` and set `MINTFIG_HOOK_BASH=1`.
+- **Skills & `llms.txt`:** Install the concise `< 12 kB` agent skill globally with `mintfig skill --install --global` ([`skills/mintfig/SKILL.md`](https://github.com/blaiszik/mintfig/blob/main/skills/mintfig/SKILL.md) · [`llms.txt`](https://github.com/blaiszik/mintfig/blob/main/llms.txt)).
 - **Native harness plugins:**
-  - **Claude Code plugin:** `claude plugin install https://github.com/blaiszik/mintfig --path plugins/claude-code` ([plugin guide](https://github.com/blaiszik/mintfig/blob/main/plugins/claude-code/README.md))
-  - **Gemini CLI / Antigravity extension:** `gemini extensions install https://github.com/blaiszik/mintfig` ([`GEMINI.md`](https://github.com/blaiszik/mintfig/blob/main/GEMINI.md))
+  - **Claude Code plugin:** `claude plugin install mintfig --marketplace https://github.com/blaiszik/mintfig.git`, or inside Claude Code run `/plugin marketplace add blaiszik/mintfig` then `/plugin install mintfig@mintfig` ([plugin guide](https://github.com/blaiszik/mintfig/blob/main/plugins/claude-code/README.md))
+  - **Gemini CLI / Antigravity extension:** the repo ships a `gemini-extension.json` manifest and [`GEMINI.md`](https://github.com/blaiszik/mintfig/blob/main/GEMINI.md); the `gemini extensions install https://github.com/blaiszik/mintfig` command has not been verified yet.
 - **CI Pull Request Gate:** Drop in the reusable **[`mintfig-check` GitHub Action](https://github.com/blaiszik/mintfig/blob/main/.github/actions/mintfig-check/README.md)** to audit changed `.py` scripts, `.ipynb` notebooks, and journal `.pdf` plates on every PR.
 
 ---
@@ -243,7 +252,7 @@ mintfig edit fig.png --style folio --out fig2.png
 uvx mintfig demo --html showcase.html
 mintfig doctor --json
 mintfig mcp --install
-mintfig run plot.py --journal nature --bundle out/ --json
+mintfig run plot.py --journal nature --bundle out/ --json   # needs pip install "mintfig[pub]"
 ```
 
 <details>

@@ -28,10 +28,17 @@ import math
 import os
 import re
 import struct
+import sys
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from .epistemic import _HEDGE_RE, claim_numbers, pair_derivations, stated_match, unit_scale_factor
+from .epistemic import (
+    _HEDGE_RE,
+    claim_close,
+    claim_numbers,
+    pair_derivations,
+    unit_scale_factor,
+)
 
 __all__ = [
     "MIN_TEXT_PX",
@@ -250,11 +257,34 @@ def _headline(fig: Any, renderer: Any) -> str | None:
     for ax in fig.axes:
         if ax.get_visible() and not _is_colorbar_axes(ax):
             cands += [ax.title, getattr(ax, "_left_title", None), getattr(ax, "_right_title", None)]
+    # A mintfig headline is drawn line by line, each line as runs (coloured names) chained
+    # to the previous run's right edge: read every line and every run, not the first word.
+    marked = [t for t in fig.texts if getattr(t, "_mintfig_headline", False) and t.get_visible()]
+    if marked:
+        lines = [_run_chain(t, marked) for t in marked if not _chained(t)]
+        return " ".join(line.strip() for line in lines if line.strip()) or None
     shown = [t for t in cands if t is not None and t.get_visible() and t.get_text().strip()]
     if not shown:
         return None
     best = max(shown, key=lambda t: (round(t.get_fontsize(), 1), t.get_window_extent(renderer).y1))
-    return best.get_text().strip()
+    return _run_chain(best, fig.texts).strip()
+
+
+def _chained(text: Any) -> bool:
+    """True for an annotation placed against another text (a run continuing a line)."""
+    from matplotlib.text import Text
+
+    return isinstance(getattr(text, "xycoords", None), Text)
+
+
+def _run_chain(first: Any, texts: Sequence[Any]) -> str:
+    """``first`` followed by the runs chained after it, in order, as one string."""
+    parts, last = [first.get_text()], first
+    for text in texts:
+        if _chained(text) and text.xycoords is last and text.get_visible():
+            parts.append(text.get_text())
+            last = text
+    return "".join(parts)
 
 
 # --------------------------------------------------------------------------- reading data back
@@ -1348,11 +1378,9 @@ def _derivations(cands: _Candidates, kind: str) -> list[tuple[str, float]]:
 
 
 def _close(claim: float, text: str, candidate: float) -> bool:
-    if not math.isfinite(candidate):
-        return False
-    if stated_match(claim, text, candidate):
-        return True
-    return candidate != 0 and abs(abs(candidate) - claim) / abs(candidate) <= 0.02
+    # One matching rule for mint.check and mint.explain: printed precision, plus 2%
+    # only for coarsely printed numbers (see epistemic.claim_close).
+    return claim_close(claim, text, candidate)
 
 
 def _units(fig: Any) -> list[str | None]:
@@ -1654,9 +1682,13 @@ def check(
 
     order = {"error": 0, "claim_number_mismatch": 1}
     issues.sort(key=lambda i: order.get(i["severity"], order.get(i["rule"], 2)))
-    ship = not any(i["severity"] == "error" for i in issues) and not any(
-        i["rule"] in BLOCKING for i in issues
-    )
+    # Each issue says whether it blocks ship, so an agent knows which ones to fix; ship is
+    # derived from those flags, so the two cannot disagree.
+    for i in issues:
+        i["blocks_ship"] = i["severity"] == "error" or i["rule"] in BLOCKING
+    for i in advisories:
+        i["blocks_ship"] = False
+    ship = not any(i["blocks_ship"] for i in issues)
     return FigureCheck(
         ship=ship,
         claim=claim_report,
@@ -2007,6 +2039,7 @@ def _run_via_subprocess(
             proc = subprocess.run(
                 cmd,
                 env=env,
+                stdin=subprocess.DEVNULL,  # never let a script read (or block on) our stdin
                 capture_output=True,
                 text=True,
                 check=False,
@@ -2014,9 +2047,14 @@ def _run_via_subprocess(
             )
         except subprocess.TimeoutExpired as exc:
             limit = timeout if timeout is not None else _SUBPROCESS_TIMEOUT_S
-            raise TimeoutError(
+            err = TimeoutError(
                 f"Subprocess check timed out after {limit:g}s for {Path(target_path).name}"
-            ) from exc
+            )
+            err.fix_hint = (  # type: ignore[attr-defined]
+                "The script did not finish in time: make sure it does not wait for input(), "
+                "loop forever, or do heavy work before plotting (load saved results instead)."
+            )
+            raise err from exc
         raw_out = out_path.read_text(encoding="utf-8") if out_path.is_file() else ""
         if raw_out.strip():
             payload = json.loads(raw_out)
@@ -2030,6 +2068,16 @@ def _run_via_subprocess(
                 raise ValueError(err_msg)
             raise RuntimeError(f"{err_type}: {err_msg}")
         stderr = (proc.stderr or proc.stdout or "").strip()
+        if not stderr:
+            err = RuntimeError(
+                f"{Path(target_path).name} exited (code {proc.returncode}) before mintfig could "
+                f"audit its figures"
+            )
+            err.fix_hint = (  # type: ignore[attr-defined]
+                "Remove sys.exit()/exit()/os._exit() calls so the script ends normally "
+                "after drawing its figures."
+            )
+            raise err
         raise RuntimeError(
             f"Subprocess check failed (exit {proc.returncode}) with {interpreter}: {stderr}"
         )
@@ -2143,6 +2191,118 @@ def _run_script_in_process(
     )
 
 
+_MISSING_MODULE_RE = re.compile(r"No module named ['\"]([\w.]+)['\"]")
+
+
+def _find_import_line(target: Any, module: str) -> tuple[str, int, str] | None:
+    """Locate the statement importing ``module`` in a script or notebook.
+
+    Returns ``(where, lineno, source_line)``; ``where`` is the file name, or
+    ``"<name>.ipynb cell N"`` for notebooks.
+    """
+    import ast
+    from pathlib import Path
+
+    path = Path(target)
+    root = module.split(".", 1)[0]
+    try:
+        if path.suffix.lower() == ".ipynb":
+            cells = json.loads(path.read_text(encoding="utf-8")).get("cells") or []
+            sources = []
+            for idx, cell in enumerate(cells):
+                if isinstance(cell, dict) and cell.get("cell_type") == "code":
+                    raw = cell.get("source", "")
+                    src = "".join(raw) if isinstance(raw, list) else str(raw)
+                    sources.append((f"{path.name} cell {idx}", _strip_ipython_magics(src)))
+        else:
+            sources = [(path.name, path.read_text(encoding="utf-8", errors="replace"))]
+    except (OSError, ValueError, AttributeError):
+        return None
+    for where, src in sources:
+        try:
+            tree = ast.parse(src)
+        except SyntaxError:
+            continue
+        for node in ast.walk(tree):
+            names: list[str] = []
+            if isinstance(node, ast.Import):
+                names = [a.name for a in node.names]
+            elif isinstance(node, ast.ImportFrom) and node.module and not node.level:
+                names = [node.module]
+            if any(n == module or n.split(".", 1)[0] == root for n in names):
+                line = src.splitlines()[node.lineno - 1].strip() if src else ""
+                return where, node.lineno, line
+    return None
+
+
+def _missing_module_hint(target: Any, exc: BaseException, interpreter: Any) -> str | None:
+    """A fix_hint for a script that failed on ``ModuleNotFoundError``, or None."""
+    from pathlib import Path
+
+    m = _MISSING_MODULE_RE.search(str(exc))
+    if m is None:
+        return None
+    module = m.group(1)
+    found = _find_import_line(target, module)
+    where = f"{found[0]} line {found[1]} (`{found[2]}`)" if found else Path(target).name
+    ran_with = os.fspath(interpreter) if interpreter is not None else sys.executable
+    name = Path(target).name
+    return (
+        f"{where} imports '{module}', which is not installed in the Python that ran the check "
+        f"({ran_with}). Re-run with the project's interpreter: MCP mint_check "
+        f'{{"path": ..., "python": "/path/to/project/.venv/bin/python"}}, or '
+        f"`mintfig check {name} --python /path/to/project/.venv/bin/python`."
+    )
+
+
+def _run_checked(
+    target: Any,
+    *,
+    mode: str,
+    in_process: Any,
+    claim: str | None,
+    width: str | int,
+    python: str | os.PathLike[str] | None,
+    capture_dir: str | os.PathLike[str] | None,
+    isolated: bool,
+    timeout: float | None,
+) -> list[FigureCheck]:
+    """Shared body of :func:`check_script` / :func:`check_notebook`.
+
+    ``isolated=True`` never executes user code in this process: it falls back to a
+    ``sys.executable`` subprocess (stdin closed, ``timeout``) instead of running in-process.
+    """
+    interp = _resolve_python(target, python)
+    if isolated and interp is None:
+        interp = sys.executable
+    run_kw: dict[str, Any] = {"mode": mode, "claim": claim, "width": width, "capture_dir": capture_dir}
+    if timeout is not None:
+        run_kw["timeout"] = timeout
+    try:
+        if interp is None:
+            return in_process(target, claim=claim, width=width, capture_dir=capture_dir)
+        try:
+            return _run_via_subprocess(interp, target, **run_kw)
+        except RuntimeError as exc:
+            fallback_ok = python is None and not _is_same_interpreter(interp)
+            if not (fallback_ok and _is_missing_matplotlib_error(exc)):
+                raise
+            _MPL_PROBE_CACHE[_interp_cache_key(interp)] = False
+            interp = sys.executable if isolated else None
+            if interp is None:
+                return in_process(target, claim=claim, width=width, capture_dir=capture_dir)
+            return _run_via_subprocess(interp, target, **run_kw)
+    except Exception as exc:
+        if getattr(exc, "fix_hint", None) is None:
+            hint = _missing_module_hint(target, exc, interp)
+            if hint is not None:
+                try:
+                    exc.fix_hint = hint  # type: ignore[attr-defined]
+                except (AttributeError, TypeError):
+                    pass
+        raise
+
+
 def check_script(
     path: str | os.PathLike[str],
     *,
@@ -2150,6 +2310,8 @@ def check_script(
     width: str | int = "chat",
     python: str | os.PathLike[str] | None = None,
     capture_dir: str | os.PathLike[str] | None = None,
+    isolated: bool = False,
+    timeout: float | None = None,
 ) -> list[FigureCheck]:
     """Run a plotting script and :func:`check` every figure it saves (or leaves open).
 
@@ -2157,31 +2319,24 @@ def check_script(
     as a no-op. Each figure is checked once, as it was saved (its ``dpi`` and
     ``bbox_inches``), preferring the PNG when it is saved in several formats. The
     report's ``path`` is the file it was saved to (``None`` if it was never saved).
-    Exceptions from the script propagate.
+    Exceptions from the script propagate; a ``ModuleNotFoundError`` carries a
+    ``fix_hint`` naming the failing import line and the ``--python`` option.
 
     When ``python`` is given (or a project virtualenv is auto-detected) and differs
     from ``sys.executable``, the script executes in that interpreter via a subprocess
     so scripts importing project-local packages (pandas, seaborn, scipy) work under ``uvx``.
+    ``isolated=True`` always uses a subprocess (stdin closed, ``timeout`` seconds) so the
+    script can never exit, hang, or write into the calling process (used by the MCP server).
     """
     from pathlib import Path
 
     script = Path(path).resolve()
     if not script.is_file():
         raise FileNotFoundError(f"No such script: {script}")
-    interp = _resolve_python(script, python)
-    if interp is not None:
-        try:
-            return _run_via_subprocess(
-                interp, script, mode="script", claim=claim, width=width, capture_dir=capture_dir
-            )
-        except RuntimeError as exc:
-            if python is None and _is_missing_matplotlib_error(exc):
-                _MPL_PROBE_CACHE[_interp_cache_key(interp)] = False
-                return _run_script_in_process(
-                    script, claim=claim, width=width, capture_dir=capture_dir
-                )
-            raise
-    return _run_script_in_process(script, claim=claim, width=width, capture_dir=capture_dir)
+    return _run_checked(
+        script, mode="script", in_process=_run_script_in_process, claim=claim, width=width,
+        python=python, capture_dir=capture_dir, isolated=isolated, timeout=timeout,
+    )
 
 
 _PYTHON_CELL_MAGICS = frozenset({"time", "capture", "prun"})
@@ -2257,32 +2412,25 @@ def check_notebook(
     width: str | int = "chat",
     python: str | os.PathLike[str] | None = None,
     capture_dir: str | os.PathLike[str] | None = None,
+    isolated: bool = False,
+    timeout: float | None = None,
 ) -> list[FigureCheck]:
     """Execute a Jupyter notebook's code cells in order and :func:`check` every figure.
 
     Zero extra dependencies: parses ``.ipynb`` JSON directly, strips IPython ``%``/``%%``
     magics and ``!`` shell escapes cleanly, and audits every saved or left-open figure
-    under the same Agg/``savefig`` hook as :func:`check_script`.
+    under the same Agg/``savefig`` hook as :func:`check_script`. ``python``,
+    ``isolated`` and ``timeout`` behave as in :func:`check_script`.
     """
     from pathlib import Path
 
     nb_path = Path(path).resolve()
     if not nb_path.is_file():
         raise FileNotFoundError(f"No such notebook: {nb_path}")
-    interp = _resolve_python(nb_path, python)
-    if interp is not None:
-        try:
-            return _run_via_subprocess(
-                interp, nb_path, mode="notebook", claim=claim, width=width, capture_dir=capture_dir
-            )
-        except RuntimeError as exc:
-            if python is None and _is_missing_matplotlib_error(exc):
-                _MPL_PROBE_CACHE[_interp_cache_key(interp)] = False
-                return _run_notebook_in_process(
-                    nb_path, claim=claim, width=width, capture_dir=capture_dir
-                )
-            raise
-    return _run_notebook_in_process(nb_path, claim=claim, width=width, capture_dir=capture_dir)
+    return _run_checked(
+        nb_path, mode="notebook", in_process=_run_notebook_in_process, claim=claim, width=width,
+        python=python, capture_dir=capture_dir, isolated=isolated, timeout=timeout,
+    )
 
 
 def format_report(report: Mapping[str, Any]) -> str:

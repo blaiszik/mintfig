@@ -76,6 +76,7 @@ from ._explain.layout import (
     panel_from_spec,
 )
 from .specs import JournalSpec, get_spec, mm_to_in
+from .style import pin_text_fonts
 from .themes import (
     EXPLAIN_PALETTES,
     THEME_ALIASES,
@@ -2271,6 +2272,9 @@ def card(
                 )
                 y_mm += _line_mm(foot_pt)
 
+        # Text draws in the font it was measured with, inside this context or not.
+        pin_text_fonts(fig)
+
         # 6. Visual & legibility self-audit
         result = SummaryCard(
             fig=fig,
@@ -2538,7 +2542,10 @@ def cli_card(argv: Sequence[str] | None = None) -> int:
                 preset_cols = {"narrow": 60, "chat": 76, "slide": 100}
                 low_w = args.width.strip().lower()
                 term_width = preset_cols[low_w] if low_w in preset_cols else int(float(args.width))
-            term_color = False if args.no_color else (not bool(os.environ.get("NO_COLOR")))
+            from .cli import _resolve_term_color
+
+            # Off for a pipe (agents read pipes), on for a TTY; --no-color/NO_COLOR win.
+            term_color = _resolve_term_color(args.no_color)
             if args.out is not None:
                 summary_card.save(args.out)
             if args.pair is not None:

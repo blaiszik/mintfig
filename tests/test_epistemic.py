@@ -266,8 +266,8 @@ class TestAuditEpistemicDetections:
         panel = mint.compare({"before": 100.0, "after": 92.0}, label="Latency", unit="ms")
         issues = audit_epistemic("Latency fell with a 50% drop after rollout", {"a": panel})
         assert [i["rule"] for i in issues] == ["claim_number_mismatch"]
-        assert issues[0]["severity"] == "warning"
-        assert "50%" in issues[0]["message"]
+        assert issues[0]["severity"] == "error" and issues[0]["blocks_ship"] is True
+        assert "50%" in issues[0]["message"] and "% change" in issues[0]["message"]
 
     def test_catches_blatant_percentage_mismatch_on_trend(self) -> None:
         panel = mint.trend(
@@ -279,14 +279,20 @@ class TestAuditEpistemicDetections:
         )
         issues = audit_epistemic("Latency saw a 50% drop from week 1 to week 4", {"a": panel})
         assert [i["rule"] for i in issues] == ["claim_number_mismatch"]
-        assert issues[0]["severity"] == "warning"
+        assert issues[0]["severity"] == "error" and issues[0]["blocks_ship"] is True
 
     def test_catches_blatant_fold_mismatch(self) -> None:
         panel = mint.compare({"checkout": 120.0, "search": 100.0}, label="Latency", unit="ms")
         issues = audit_epistemic("Checkout is 8x slower than search", {"a": panel})
         assert [i["rule"] for i in issues] == ["claim_number_mismatch"]
-        assert issues[0]["severity"] == "warning"
-        assert "8x" in issues[0]["message"]
+        assert issues[0]["severity"] == "error" and issues[0]["blocks_ship"] is True
+        assert "8x" in issues[0]["message"] and "1.2×" in issues[0]["message"]
+
+    def test_small_fold_on_equal_values_is_contradicted(self) -> None:
+        # Folds near 1 are checked like any other number: 1.1x is not 1.0x.
+        panel = mint.compare({"A": 10.0, "B": 10.0}, label="Speed")
+        issues = audit_epistemic("Model B is 1.1x faster than baseline", {"a": panel})
+        assert [(i["rule"], i["blocks_ship"]) for i in issues] == [("claim_number_mismatch", True)]
 
 
 # --------------------------------------------------------------------------- #
@@ -343,7 +349,52 @@ class TestAuditEpistemicZeroFalsePositives:
                 "BX-204 inhibits the kinase at 10 nM across replicates",
                 mint.compare({"BX-204": 0.01, "BX-101": 0.08}, label="IC50", unit="µM"),
             ),
-            # Hedged percentages and folds
+            # Hedged numbers within 25% of the data
+            (
+                "Checkout drops latency by ~8% across services",
+                mint.compare({"before": 100.0, "after": 92.0}, label="Latency", unit="ms"),
+            ),
+            (
+                "Compound is roughly 2.2x more potent than control",
+                mint.compare({"drug": 2.0, "ctrl": 1.0}, label="Potency"),
+            ),
+            (
+                "Over 50% of runs pass on the first try",
+                mint.compare({"pass": 70.0, "fail": 30.0}, label="Count"),
+            ),
+            # Confidence interval label ("95% CI") should not be checked as a data value
+            (
+                "Effect size is 0.4 with narrow 95% CI",
+                mint.compare({"A": 0.4, "B": 0.1}, label="Effect"),
+            ),
+            # Atomic percent ("2 at.%")
+            (
+                "Conductivity peaks at 2 at.% Li across all samples",
+                mint.compare({"0 at.%": 1e-5, "2 at.%": 1e-2}, label="Conductivity", unit="S/cm"),
+            ),
+            # Valid percentage change (8% drop on 100 -> 92)
+            (
+                "Latency fell by 8% after caching",
+                mint.compare({"before": 100.0, "after": 92.0}, label="Latency", unit="ms"),
+            ),
+            # Valid fraction-to-percent match (0.82 -> 82%)
+            (
+                "Full model reaches 82% accuracy",
+                mint.compare({"full": 0.82, "base": 0.74}, label="Accuracy"),
+            ),
+            # Valid fold ratio (1840 / 460 = 4x)
+            (
+                "Checkout p99 is 4x the next worst service",
+                mint.compare({"checkout": 1840, "search": 460}, label="p99", unit="ms"),
+            ),
+        ],
+    )
+    def test_benign_cases_emit_zero_warnings(self, takeaway: str, panel: mint.Panel) -> None:
+        assert audit_epistemic(takeaway, {"a": panel}) == []
+
+    @pytest.mark.parametrize(
+        ("takeaway", "panel"),
+        [
             (
                 "Checkout drops latency by ~20% across services",
                 mint.compare({"before": 100.0, "after": 92.0}, label="Latency", unit="ms"),
@@ -364,45 +415,18 @@ class TestAuditEpistemicZeroFalsePositives:
                 "Over 50% of runs pass on the first try",
                 mint.compare({"pass": 30.0, "fail": 70.0}, label="Count"),
             ),
-            # Confidence interval label ("95% CI") should not be checked as a data value
-            (
-                "Effect size is 0.4 with narrow 95% CI",
-                mint.compare({"A": 0.4, "B": 0.1}, label="Effect"),
-            ),
-            # Atomic percent ("2 at.%")
-            (
-                "Conductivity peaks at 2 at.% Li across all samples",
-                mint.compare({"0 at.%": 1e-5, "2 at.%": 1e-2}, label="Conductivity", unit="S/cm"),
-            ),
-            # Small fold <= 1.2x ignored
-            (
-                "Model B is 1.1x faster than baseline",
-                mint.compare({"A": 10.0, "B": 10.0}, label="Speed"),
-            ),
-            # Valid percentage change (8% drop on 100 -> 92)
-            (
-                "Latency fell by 8% after caching",
-                mint.compare({"before": 100.0, "after": 92.0}, label="Latency", unit="ms"),
-            ),
-            # Valid fraction-to-percent match (0.82 -> 82%)
-            (
-                "Full model reaches 82% accuracy",
-                mint.compare({"full": 0.82, "base": 0.74}, label="Accuracy"),
-            ),
-            # Valid fold ratio (1840 / 460 = 4x)
-            (
-                "Checkout p99 is 4x the next worst service",
-                mint.compare({"checkout": 1840, "search": 460}, label="p99", unit="ms"),
-            ),
-            # Custom panel skipped completely
-            (
-                "Custom diagram illustrates a 50% drop and 9x speedup",
-                mint.custom(lambda ax: ax.plot([0, 1], [100, 99]), title="Custom"),
-            ),
         ],
     )
-    def test_benign_cases_emit_zero_warnings(self, takeaway: str, panel: mint.Panel) -> None:
-        assert audit_epistemic(takeaway, {"a": panel}) == []
+    def test_hedged_misses_warn_without_blocking(self, takeaway: str, panel: mint.Panel) -> None:
+        issues = audit_epistemic(takeaway, {"a": panel})
+        assert [(i["rule"], i["severity"], i["blocks_ship"]) for i in issues] == [
+            ("claim_number_mismatch", "warning", False)
+        ]
+
+    def test_custom_panel_numbers_are_unverified(self) -> None:
+        panel = mint.custom(lambda ax: ax.plot([0, 1], [100, 99]), title="Custom")
+        issues = audit_epistemic("Custom diagram illustrates a 50% drop and 9x speedup", {"a": panel})
+        assert [(i["rule"], i["blocks_ship"]) for i in issues] == [("claim_number_unverified", False)]
 
     @pytest.mark.parametrize(("name", "builder"), _load_gallery_examples())
     def test_zero_false_positives_across_all_gallery_examples(

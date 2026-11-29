@@ -25,7 +25,7 @@ from matplotlib.ticker import (
 from matplotlib.transforms import Bbox
 
 from ..specs import JournalSpec, get_spec, mm_to_in
-from ..style import _installed_font_stack
+from ..style import _installed_font_stack, pin_text_fonts
 from ..themes import (
     EXPLAIN_PALETTES,
     MINTFIG_THEME,
@@ -59,6 +59,7 @@ from .core import (
     PT_TO_MM,
     ExplainError,
     Panel,
+    _bracket_candidates,
     _cover_with_ticks,
     _Ctx,
     _date_formatter,
@@ -276,29 +277,46 @@ _ORDINARY_WORDS = frozenset(
 )
 
 
+#: Two-letter English words: a group named "is" or "on" is never matched in a sentence.
+_TWO_LETTER_WORDS = frozenset(
+    {
+        "am", "an", "as", "at", "be", "by", "do", "go", "he", "hi", "if", "in", "is",
+        "it", "me", "my", "no", "of", "ok", "on", "or", "so", "to", "up", "us", "we",
+    }
+)
+
+
+def _nameable(name: str) -> bool:
+    """A name that can be told apart from the words around it in a sentence: three or
+    more characters, or two ("xl", "v3") that are not an English word; never one of
+    ``_ORDINARY_WORDS``."""
+    low = name.lower()
+    if low in _ORDINARY_WORDS or len(name) < 2:
+        return False
+    return len(name) >= 3 or low not in _TWO_LETTER_WORDS
+
+
+def _name_pattern(name: str) -> str:
+    """Regex for ``name`` as written or with its first letter's case changed."""
+    head = f"[{name[0].upper()}{name[0].lower()}]" if name[0].isalpha() else re.escape(name[0])
+    return head + re.escape(name[1:])
+
+
 def _name_runs(text: str, colours: Mapping[str, str]) -> list[tuple[str, str | None]]:
     """``text`` cut into runs: each whole-word entity name with its colour.
 
     A name matches as written or with its first letter's case changed ("Checkout" at
-    the start of a sentence); names under three characters ("a", "B2") and the names in
-    ``_ORDINARY_WORDS`` are left alone, since they are also ordinary words."""
+    the start of a sentence); one-letter names, two-letter English words ("is") and the
+    names in ``_ORDINARY_WORDS`` are left alone, since they are also ordinary words."""
 
     def _norm(word: str) -> str:
         return word[:1].lower() + word[1:]
 
-    names = sorted(
-        (k for k in colours if len(k) >= 3 and k.lower() not in _ORDINARY_WORDS),
-        key=len,
-        reverse=True,
-    )
+    names = sorted((k for k in colours if _nameable(k)), key=len, reverse=True)
     if not names:
         return [(text, None)]
     by_norm = {_norm(k): colours[k] for k in names}
-    alternatives = "|".join(
-        (f"[{k[0].upper()}{k[0].lower()}]" if k[0].isalpha() else re.escape(k[0]))
-        + re.escape(k[1:])
-        for k in names
-    )
+    alternatives = "|".join(_name_pattern(k) for k in names)
     runs: list[tuple[str, str | None]] = []
     pos = 0
     for m in re.finditer(rf"(?<!\w)(?:{alternatives})(?!\w)", text):
@@ -309,6 +327,97 @@ def _name_runs(text: str, colours: Mapping[str, str]) -> list[tuple[str, str | N
     if pos < len(text):
         runs.append((text[pos:], None))
     return runs or [(text, None)]
+
+
+#: Forms drawn in one colour unless told what to emphasise: explain() infers their
+#: emphasis from the takeaway (trend, relate and grouped compare colour every series
+#: already, so their names are coloured without inference).
+_INFER_EMPHASIS_KINDS = frozenset({"compare", "distribution", "forest", "matrix"})
+#: Names that are the reference wherever they appear in a takeaway ("+0.13 over baseline").
+_REFERENCE_NAMES = frozenset({"baseline", "control", "base", "reference", "incumbent"})
+#: A name right after one of these is the reference the subject is measured against.
+_AGAINST = re.compile(
+    r"(?:\bover|\bvs\.?|\bversus|\bthan|\bagainst|\brelative to|\bcompared (?:to|with)|\bfrom)"
+    r"\s+(?:the\s+)?$",
+    re.IGNORECASE,
+)
+#: Category names that are also everyday words in a takeaway ("a large gain", "the best
+#: run"): they count only when quoted, since the sentence may not mean the category.
+_COMMON_NAMES = _ORDINARY_WORDS | _REFERENCE_NAMES | frozenset(
+    {
+        "bad", "best", "big", "bottom", "current", "default", "down", "early", "fast",
+        "first", "full", "good", "half", "huge", "large", "last", "late", "least", "less",
+        "long", "main", "medium", "more", "most", "off", "only", "out", "short", "slow",
+        "small", "standard", "tiny", "top", "worst",
+    }
+)
+
+
+def _infer_emphasis(takeaway: str, panel: Panel) -> dict[str, Any] | None:
+    """``{"highlight": [...], "baseline": name}`` for a one-colour panel whose takeaway
+    names a strict subset of its categories as whole words; None otherwise.
+
+    A named category after "over", "vs", "than" (or called "baseline"/"control") is the
+    reference, given as ``baseline`` when the form takes one; the others are the subject
+    (``highlight``). Nothing is inferred when the caller passed ``highlight=`` or
+    ``baseline=``, when every category is named, or from a name that is also an
+    everyday word ("small", "new") unless the takeaway quotes it."""
+    if panel.kind not in _INFER_EMPHASIS_KINDS or panel.emphasis_given:
+        return None
+    if panel.kind == "matrix":
+        if panel.spec.get("highlight") is not None:
+            return None
+        rows = [str(r) for r in panel.spec.get("rows") or []]
+        cols = [str(c) for c in panel.spec.get("cols") or []]
+        categories = list(dict.fromkeys([*rows, *cols]))
+        takes_baseline = False
+    else:
+        if panel.color_mode != "uniform":
+            return None
+        categories = [str(n) for n in panel.color_items]
+        takes_baseline = True
+    subjects: list[str] = []
+    references: list[str] = []
+    mentioned = 0
+    for name in categories:
+        hits = list(re.finditer(rf"(?<!\w){_name_pattern(name)}(?!\w)", takeaway)) if name else []
+        mentioned += bool(hits)
+        if not hits or not _nameable(name):
+            continue
+        against = any(_AGAINST.search(takeaway[: m.start()]) for m in hits)
+        is_reference = takes_baseline and (name.lower() in _REFERENCE_NAMES or against)
+        quoted = any(
+            m.start() > 0 and takeaway[m.start() - 1] in "'\"`\N{LEFT SINGLE QUOTATION MARK}"
+            "\N{LEFT DOUBLE QUOTATION MARK}"
+            for m in hits
+        )
+        named_reference = is_reference and name.lower() in _REFERENCE_NAMES
+        if name.lower() in _COMMON_NAMES and not quoted and not named_reference:
+            continue
+        (references if is_reference else subjects).append(name)
+    if not (subjects or references) or mentioned >= len(categories):
+        return None  # nothing to go on, or every item named: no subset to emphasise
+    if panel.kind == "matrix":
+        row_hits = [r for r in rows if r in subjects]
+        col_hits = [c for c in cols if c in subjects]
+        cells = [[r, c] for r in row_hits for c in col_hits if r != c]
+        return {"highlight": cells or list(subjects), "baseline": None}
+    return {"highlight": subjects or None, "baseline": references[0] if references else None}
+
+
+def _with_inferred_emphasis(takeaway: str, panel: Panel) -> Panel:
+    """``panel`` rebuilt with the emphasis its takeaway implies (see ``_infer_emphasis``);
+    ``panel`` itself when nothing is inferred or the rebuilt form refuses it."""
+    inferred = _infer_emphasis(takeaway, panel)
+    if inferred is None:
+        return panel
+    spec = {**panel.to_spec(), **{k: v for k, v in inferred.items() if v is not None}}
+    try:
+        rebuilt = panel_from_spec(spec)
+    except ExplainError:
+        return panel
+    rebuilt.inferred_emphasis = {k: v for k, v in inferred.items() if v is not None}
+    return rebuilt
 
 
 def _text_line(
@@ -661,30 +770,18 @@ def _bracket_with_ticks(
     fig: Figure, axis: Any, lo: float, hi: float, max_ticks: int, minus: str
 ) -> bool:
     """Round ticks that bracket [lo, hi]: at least three, the lowest at or below every
-    observation and the highest at or above it, on the finest nice step whose labels
-    fit (so the axis is widened as little as possible). Returns False when no step
-    fits, leaving the caller's fallback in charge."""
+    observation and the highest at or above it, on the nice step that widens the axis
+    least among those whose labels fit (see ``_bracket_candidates``). Returns False when
+    no step fits, leaving the caller's fallback in charge."""
     span = (hi - lo) or abs(hi) or 1.0
     renderer = fig.canvas.get_renderer()
     size = max((t.label1.get_fontsize() for t in axis.get_major_ticks()[:1]), default=8.0)
     gap = 0.55 * size * fig.dpi / 72.0
-    base = 10.0 ** math.floor(math.log10(span / max_ticks))
-    steps = [m * base * 10**k for k in (-1, 0, 1, 2) for m in (1, 2, 2.5, 5)]
     set_lim = axis.axes.set_xlim if axis.axis_name == "x" else axis.axes.set_ylim
     old_lim = axis.get_view_interval()
     old_locator, old_formatter = axis.get_major_locator(), axis.get_major_formatter()
-    for step in sorted(steps):
-        k0 = math.floor(lo / step + 1e-9)
-        k1 = math.ceil(hi / step - 1e-9)
-        if k1 - k0 + 1 > max_ticks:
-            continue
-        while k1 - k0 + 1 < 3:  # one more round tick on the side with the less widening
-            if (lo - k0 * step) <= (k1 * step - hi) or (k0 - 1) * step < 0 <= lo:
-                k1 += 1
-            else:
-                k0 -= 1
-        count = k1 - k0 + 1
-        ticks = [float(f"{k * step:.12g}") for k in range(k0, k1 + 1)]
+    for ticks in _bracket_candidates(lo, hi, max_ticks):
+        count = len(ticks)
         axis.set_major_locator(FixedLocator(ticks))
         axis.set_major_formatter(
             FuncFormatter(lambda v, _p, m=minus, a=axis: _tick_label(v, m, a))
@@ -933,6 +1030,16 @@ SLIDE_DISPLAY_WIDTH_PX = 1280
 _BYO_DEFECT_RULES: frozenset[str] = frozenset({"text_too_small", "text_clipped"})
 
 
+def _blocks_ship(issue: Mapping[str, Any]) -> bool:
+    """The one rule ``ship`` applies: an error, or a visual/legibility defect, blocks it."""
+    rule = issue.get("rule")
+    return (
+        issue.get("severity") == "error"
+        or rule in _VISUAL_DEFECT_RULES
+        or rule in _BYO_DEFECT_RULES
+    )
+
+
 class Explanation:
     """A rendered message-first figure plus what an agent needs to hand it over."""
 
@@ -1021,10 +1128,7 @@ class Explanation:
         Advisory polish warnings (e.g. ``many_items``, ``too_tall``,
         ``fit_on_weak_relationship``) do not block ``ship``.
         """
-        return self.ok and not any(
-            issue["rule"] in _VISUAL_DEFECT_RULES or issue["rule"] in _BYO_DEFECT_RULES
-            for issue in self.issues
-        )
+        return not any(_blocks_ship(issue) for issue in self.issues)
 
     @property
     def min_text_px(self) -> float:
@@ -1132,15 +1236,27 @@ class Explanation:
             ),
             "alt_text": self.alt_text,
             "colors": dict(self.entity_colors),
-            "issues": self.issues,
+            # Each issue says whether it alone keeps ``ship`` false (the same rule).
+            "issues": [{**issue, "blocks_ship": _blocks_ship(issue)} for issue in self.issues],
             "rendered": self.saved_path is not None,
             "deliver": self._deliver(),
         }
+        inferred = {k: p.inferred_emphasis for k, p in self.panels.items() if p.inferred_emphasis}
+        if inferred:
+            # Emphasis read from the takeaway, not passed: say so, and how to change it.
+            out["emphasis_inferred"] = {
+                key: {
+                    **found,
+                    "fix_hint": "Pass highlight= (and baseline=) on the panel to choose the "
+                    "emphasis yourself; highlight=[] draws every item alike.",
+                }
+                for key, found in inferred.items()
+            }
         if not self.strict:
             out["strict"] = False
             out["adjustments"] = list(self.adjustments)
         if not self.strict or self.advisories:
-            out["advisories"] = list(self.advisories)
+            out["advisories"] = [{**issue, "blocks_ship": False} for issue in self.advisories]
         return Summary(out)
 
     def _deliver(self) -> dict[str, Any]:
@@ -1717,10 +1833,10 @@ def _plotted_values(panel: Panel) -> int | None:
     return None
 
 
-#: Rules that suggest a different form rather than flag a defect. They go to
-#: ``summary["advisories"]``, never ``issues``, so they block neither ``ok`` nor a
-#: no-warnings check.
-_ADVISORY_RULES: frozenset[str] = frozenset({"low_density"})
+#: Rules that suggest a different form, or note a takeaway number the audit could not
+#: check, rather than flag a defect. They go to ``summary["advisories"]``, never
+#: ``issues``, so they block neither ``ok`` nor a no-warnings check.
+_ADVISORY_RULES: frozenset[str] = frozenset({"low_density", "claim_number_unverified"})
 
 
 def _low_density_issue(result: Explanation) -> dict[str, Any] | None:
@@ -1936,7 +2052,12 @@ def explain(
         entries of that registry.
     color_names:
         Draw entity names in the takeaway and panel titles in their figure colour
-        (default); ``False`` keeps the words in ink.
+        (default); ``False`` keeps the words in ink. A one-colour ``compare``,
+        ``distribution``, ``forest`` or ``matrix`` panel given no ``highlight=`` or
+        ``baseline=`` takes its emphasis from the takeaway when it names some (not all)
+        of the items: those in the accent, a reference after "over"/"vs" (or named
+        "baseline"/"control") in ink. ``summary()["emphasis_inferred"]`` says what was
+        inferred; pass ``highlight=`` yourself (``highlight=[]`` for none) to override.
     density:
         ``"regular"`` (default) or ``"compact"``: thinner bars, tighter rows and smaller
         gaps at the same type sizes, for a sparse figure in a chat reply.
@@ -2122,13 +2243,27 @@ def _explain_impl(
                 rule="takeaway_missing",
             )
     takeaway = " ".join(takeaway.split())
-    kicker_clean = " ".join(str(kicker).split()) if (kicker is not None and str(kicker).strip()) else None
+    # Emphasis follows the headline: a one-colour panel whose takeaway names some of its
+    # items draws those in the accent (and a named reference in ink). Reported in
+    # summary()["emphasis_inferred"]; an explicit highlight=/baseline= always wins.
+    built = [_with_inferred_emphasis(takeaway, p) for p in built]
+    kicker_clean =" ".join(str(kicker).split()) if (kicker is not None and str(kicker).strip()) else None
 
     pinned = _pinned_colors(colors, theme)
     panel_colors, uniform_color, colour_issues = _colour_registry(built, theme, pinned)
     word_colours = _word_colours(panel_colors, theme) if color_names else {}
 
     spec = get_spec(target)
+    if spec.name == "screen" and isinstance(width, str):
+        known_widths = {k.lower() for k in spec.widths_mm}
+        if width.strip().lower() not in known_widths:
+            raise ExplainError(
+                f"explain(width={width!r}) is not a screen width.",
+                fix_hint=f'Use width="narrow" ({NARROW_DISPLAY_WIDTH_PX} px sidebar), "chat" '
+                f'({DISPLAY_WIDTH_PX} px, default), "slide" ({SLIDE_DISPLAY_WIDTH_PX} px), or a '
+                "number of millimetres (140 is the chat width).",
+                rule="bad_width",
+            )
     keys = [chr(ord("a") + i) for i in range(len(built))]
     panel_map = dict(zip(keys, built, strict=True))
     is_narrow = isinstance(width, str) and width.strip().lower() == "narrow"
@@ -2478,6 +2613,8 @@ def _explain_impl(
             if title_family is not None:
                 title_kw["fontfamily"] = list(title_family)
             for t_art in _text_line(fig, _fx(margin), _fy(cursor), line, theme, word_colours, **title_kw):
+                # mint.check reads the claim from these: every line and run, in order.
+                t_art._mintfig_headline = True  # type: ignore[attr-defined]
                 if theme.allow_serif_title:
                     t_art._mintfig_allow_serif = True  # type: ignore[attr-defined]
             cursor += _line_mm(sizes.title)
@@ -2711,6 +2848,8 @@ def _explain_impl(
                 ) from exc
         for tick_ax, which in tick_axes:
             _fit_ticks(fig, tick_ax, which)
+        # Text draws in the font it was measured with, inside this context or not.
+        pin_text_fonts(fig)
         for key, ctx, seen in contexts:  # warnings raised while finishing the layout
             issues.extend({**issue, "panel": key} for issue in ctx.issues[seen:])
 
@@ -2816,19 +2955,15 @@ def _explain_impl(
 
         from ..epistemic import audit_epistemic
 
+        # A takeaway number the data contradicts is an error (blocks ``ship``); one the
+        # audit cannot check is ``claim_number_unverified``, an advisory.
         issues.extend(audit_epistemic(takeaway, panel_map))
-        # Suggestions about the form, not defects: reported apart from ``issues`` in
-        # every mode, so a clean figure reads as clean.
+        # Suggestions about the form and unchecked numbers, not defects: reported apart
+        # from ``issues`` in every mode, so a clean figure reads as clean.
         result.advisories = [i for i in issues if i["rule"] in _ADVISORY_RULES]
         issues[:] = [i for i in issues if i["rule"] not in _ADVISORY_RULES]
         if not strict:
-            actionable = [
-                i
-                for i in issues
-                if i["severity"] == "error"
-                or i["rule"] in _VISUAL_DEFECT_RULES
-                or i["rule"] in _BYO_DEFECT_RULES
-            ]
+            actionable = [i for i in issues if _blocks_ship(i)]
             advisory = [i for i in issues if i not in actionable]
             result.issues = actionable
             result.advisories = [*result.advisories, *advisory]

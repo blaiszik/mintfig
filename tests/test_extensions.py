@@ -132,7 +132,6 @@ def test_readme_documents_demo_mcp_and_extensions() -> None:
         'claude mcp add mintfig -- uvx --from "mintfig[chip]" mintfig mcp',
         "gemini extensions install https://github.com/blaiszik/mintfig",
         "mintfig mcp --install",
-        "npx skills add blaiszik/mintfig",
         "https://blaiszik.github.io/mintfig/",
     ):
         assert snippet in readme, f"Missing {snippet!r} in README.md"
