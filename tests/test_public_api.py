@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import re
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -58,7 +60,10 @@ def test_top_level_all_is_the_frozen_list() -> None:
     assert set(mint.__all__) == TOP_LEVEL
     for name in mint.__all__:
         assert hasattr(mint, name), name
-    assert mint.__version__ == "0.3.5"
+    pyproject = (Path(__file__).resolve().parents[1] / "pyproject.toml").read_text(encoding="utf-8")
+    m = re.search(r'^version\s*=\s*"([^"]+)"', pyproject, re.MULTILINE)
+    assert m is not None
+    assert mint.__version__ == m.group(1)
 
 
 @pytest.mark.parametrize("name", sorted(MOVED))

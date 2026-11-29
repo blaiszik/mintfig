@@ -636,10 +636,12 @@ class TestClaudeCodePluginPackage:
         cmd_path = plugin_root / "commands" / "check.md"
         readme_path = plugin_root / "README.md"
 
+        import mintfig
+
         assert manifest_path.is_file()
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         assert manifest["name"] == "mintfig"
-        assert manifest["version"] == "0.3.5"
+        assert manifest["version"] == mintfig.__version__
         assert manifest["license"] == "MIT"
         assert manifest["repository"] == "https://github.com/blaiszik/mintfig"
         assert manifest["author"]["name"] == "Ben Blaiszik"
