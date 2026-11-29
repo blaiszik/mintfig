@@ -748,11 +748,11 @@ wheels = [
 
 [[package]]
 name = "mintchip"
-version = "0.2.3"
+version = "0.2.4"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/db/8f/ea674fec71b8523ff0e3ab65f4312e59054ab437d58b3bb5c7ecc4b50722/mintchip-0.2.3.tar.gz", hash = "sha256:b2bd54ac7a2f2a3fe98e32a0126cf5d07dbad9a4ac726c999ff8420dc2a5c774", size = 275430, upload-time = "2026-11-28T20:49:46.16Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/83/56/7eef94c281b9374ee261f58f61fd4fabcc51cfca93b7adad0faf9f3c1dc9/mintchip-0.2.4.tar.gz", hash = "sha256:baac57e7480b72837c9a3f3b6d326ebd21f0ddb5ac1e659d4c70145b90fc27f1", size = 285610, upload-time = "2026-11-29T03:33:55.896Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/07/be/71eed70a4f1251ae1d0f100cac179fdabea4ec476dc74ebb0405846de360/mintchip-0.2.3-py3-none-any.whl", hash = "sha256:64c3396e5af5f05bc45306d3d127fe9fbbf22d50171ac8bd517aee61abcccd81", size = 181983, upload-time = "2026-11-28T20:49:44.751Z" },
+    { url = "https://files.pythonhosted.org/packages/a2/f3/4604544faeb49dbebd0fc496fb5f5eedefb72d45c4fea18c51b25414955d/mintchip-0.2.4-py3-none-any.whl", hash = "sha256:30b7cb32f85838a2cd4db91ac4f81cad9b1281ef1177c77d8a545e1c579f6721", size = 185975, upload-time = "2026-11-29T03:33:54.322Z" },
 ]
 
 [[package]]
@@ -790,7 +790,7 @@ pub = [
 [package.metadata]
 requires-dist = [
     { name = "matplotlib", specifier = ">=3.8" },
-    { name = "mintchip", marker = "extra == 'chip'", specifier = ">=0.2.3" },
+    { name = "mintchip", marker = "extra == 'chip'", specifier = ">=0.2.4" },
     { name = "mintfig", extras = ["pub", "chip"], marker = "extra == 'all'" },
     { name = "numpy", specifier = ">=1.24" },
     { name = "pillow", specifier = ">=10.0" },

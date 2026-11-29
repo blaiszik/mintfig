@@ -2,7 +2,7 @@
 
 The full history is in the [changelog](https://github.com/blaiszik/mintfig/blob/main/CHANGELOG.md); compatibility rules are in the [stability policy](STABILITY_POLICY.md).
 
-## From 0.3.x to the next release
+## From 0.3.x to 0.4.0
 
 - In `mint.check` and `mint.explain`, the takeaway check now reports a contradicted number (`claim_number_mismatch`, with the closest true value) and numbers it could not check (`claim_number_unverified`); neither blocks `ship` by default; `strict_claims=True` / `MINTFIG_STRICT_CLAIMS=1` / `--strict-claims` make a contradiction block. Only a number tied to a named item whose quantity the figure plots can be a mismatch, and hedging does not hide one. Write the number the data gives, or drop it. Every issue now carries `blocks_ship`; [docs/claim-check.md](https://github.com/blaiszik/mintfig/blob/main/docs/claim-check.md) has the measured rates.
 - With no `highlight=` or `baseline=`, a one-colour panel takes its emphasis from the items the takeaway names, reported under `summary["emphasis_inferred"]`. Pass `highlight=` (or `highlight=[]`) to choose it yourself.
