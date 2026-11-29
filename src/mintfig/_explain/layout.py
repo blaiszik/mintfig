@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextvars
 import json
 import math
 import re
@@ -1690,13 +1691,14 @@ def load(
     *,
     out: str | Path | None = None,
     strict: bool = True,
+    strict_claims: bool | None = None,
 ) -> Explanation:
     """Rebuild an :class:`Explanation` from a mintfig PNG, a ``.json`` spec file, or a spec dict.
 
     ``out=`` saves the rebuilt figure; ``strict=False`` auto-adjusts soft limits.
     """
     if isinstance(path, Mapping):
-        return explain_from_spec(path, out=out, strict=strict)
+        return explain_from_spec(path, out=out, strict=strict, strict_claims=strict_claims)
     source = Path(path)
     if not source.exists():
         raise ExplainError(
@@ -1711,7 +1713,7 @@ def load(
                 f"{source} is not valid JSON ({exc}).",
                 fix_hint="Fix the JSON, or pass the PNG the figure was saved as.",
             ) from exc
-        return explain_from_spec(spec, out=out, strict=strict)
+        return explain_from_spec(spec, out=out, strict=strict, strict_claims=strict_claims)
     text = read_png_text(source)
     if "mintfig:spec" not in text:
         raise ExplainError(
@@ -1719,7 +1721,7 @@ def load(
             fix_hint="Only PNGs written by Explanation.save() (embed=True, the default) carry "
             "their spec; otherwise load the .json written with save(..., write_spec=True).",
         )
-    return explain_from_spec(json.loads(text["mintfig:spec"]), out=out, strict=strict)
+    return explain_from_spec(json.loads(text["mintfig:spec"]), out=out, strict=strict, strict_claims=strict_claims)
 
 
 _LATEX_DOLLAR = re.compile(r"\$[^$\n]*(?:\\[A-Za-z]+|[\^_])[^$\n]*\$")
@@ -1995,6 +1997,10 @@ def _too_tall_issue(
     return _issue("too_tall", "warning", message, hint[0].upper() + hint[1:] + ".")
 
 
+#: ``strict_claims=`` of the :func:`explain` call being built (``None``: the environment).
+_STRICT_CLAIMS: contextvars.ContextVar[bool | None] = contextvars.ContextVar("mintfig_strict_claims", default=None)
+
+
 @_guarded("explain")
 def explain(
     takeaway: str,
@@ -2014,6 +2020,7 @@ def explain(
     density: str = "regular",
     strict: bool = True,
     out: str | Path | None = None,
+    strict_claims: bool | None = None,
 ) -> Explanation:
     """Build a message-first figure: one takeaway sentence and the panels that prove it.
 
@@ -2063,6 +2070,10 @@ def explain(
         gaps at the same type sizes, for a sparse figure in a chat reply.
     out:
         If given, the figure is saved there immediately.
+    strict_claims:
+        ``True`` makes a takeaway number the data contradicts an error that blocks
+        ``ship``; by default it is a warning in ``issues``. ``None`` reads the
+        ``MINTFIG_STRICT_CLAIMS`` environment variable.
     """
     if style is None or palette is None:
         from ..themes import resolve_default_palette, resolve_default_style
@@ -2072,55 +2083,59 @@ def explain(
         if palette is None:
             palette = resolve_default_palette()
 
-    effective_strict = bool(strict) and _is_strict()
-    local_adjustments: list[str] = list(_ADJUSTMENTS.get() or [])
-    if not effective_strict:
-        tok_s = _STRICT.set(False)
-        tok_a = _ADJUSTMENTS.set(local_adjustments)
-        try:
-            return _explain_impl(
-                takeaway,
-                *panels,
-                kicker=kicker,
-                subtitle=subtitle,
-                source=source,
-                note=note,
-                layout=layout,
-                target=target,
-                width=width,
-                style=style,
-                palette=palette,
-                accent=accent,
-                colors=colors,
-                color_names=color_names,
-                density=density,
-                strict=False,
-                adjustments=local_adjustments,
-                out=out,
-            )
-        finally:
-            _STRICT.reset(tok_s)
-            _ADJUSTMENTS.reset(tok_a)
-    return _explain_impl(
-        takeaway,
-        *panels,
-        kicker=kicker,
-        subtitle=subtitle,
-        source=source,
-        note=note,
-        layout=layout,
-        target=target,
-        width=width,
-        style=style,
-        palette=palette,
-        accent=accent,
-        colors=colors,
-        color_names=color_names,
-        density=density,
-        strict=True,
-        adjustments=local_adjustments,
-        out=out,
-    )
+    tok_claims = _STRICT_CLAIMS.set(strict_claims)
+    try:
+        effective_strict = bool(strict) and _is_strict()
+        local_adjustments: list[str] = list(_ADJUSTMENTS.get() or [])
+        if not effective_strict:
+            tok_s = _STRICT.set(False)
+            tok_a = _ADJUSTMENTS.set(local_adjustments)
+            try:
+                return _explain_impl(
+                    takeaway,
+                    *panels,
+                    kicker=kicker,
+                    subtitle=subtitle,
+                    source=source,
+                    note=note,
+                    layout=layout,
+                    target=target,
+                    width=width,
+                    style=style,
+                    palette=palette,
+                    accent=accent,
+                    colors=colors,
+                    color_names=color_names,
+                    density=density,
+                    strict=False,
+                    adjustments=local_adjustments,
+                    out=out,
+                )
+            finally:
+                _STRICT.reset(tok_s)
+                _ADJUSTMENTS.reset(tok_a)
+        return _explain_impl(
+            takeaway,
+            *panels,
+            kicker=kicker,
+            subtitle=subtitle,
+            source=source,
+            note=note,
+            layout=layout,
+            target=target,
+            width=width,
+            style=style,
+            palette=palette,
+            accent=accent,
+            colors=colors,
+            color_names=color_names,
+            density=density,
+            strict=True,
+            adjustments=local_adjustments,
+            out=out,
+        )
+    finally:
+        _STRICT_CLAIMS.reset(tok_claims)
 
 
 def _explain_impl(
@@ -2205,7 +2220,9 @@ def _explain_impl(
             from ..byo import figure_to_panel
 
             check_claim = takeaway if (single_panel and isinstance(takeaway, str) and takeaway.strip()) else ""
-            built.append(figure_to_panel(item, width=width, claim=check_claim))
+            built.append(
+                figure_to_panel(item, width=width, claim=check_claim, strict_claims=_STRICT_CLAIMS.get())
+            )
         else:
             raise ExplainError(
                 f"explain() panels must come from mint.compare/trend/... or be a Matplotlib Figure/Axes, got {type(item).__name__}.",
@@ -2955,15 +2972,17 @@ def _explain_impl(
 
         from ..epistemic import audit_epistemic
 
-        # A takeaway number the data contradicts is an error (blocks ``ship``); one the
-        # audit cannot check is ``claim_number_unverified``, an advisory.
-        issues.extend(audit_epistemic(takeaway, panel_map))
+        # A takeaway number the data contradicts is ``claim_number_mismatch``: a warning by
+        # default, an error that blocks ``ship`` with strict_claims; one the audit cannot
+        # check is ``claim_number_unverified``, an advisory.
+        issues.extend(audit_epistemic(takeaway, panel_map, strict_claims=_STRICT_CLAIMS.get()))
         # Suggestions about the form and unchecked numbers, not defects: reported apart
         # from ``issues`` in every mode, so a clean figure reads as clean.
         result.advisories = [i for i in issues if i["rule"] in _ADVISORY_RULES]
         issues[:] = [i for i in issues if i["rule"] not in _ADVISORY_RULES]
         if not strict:
-            actionable = [i for i in issues if _blocks_ship(i)]
+            # a contradicted takeaway number is a finding even when it does not block
+            actionable = [i for i in issues if _blocks_ship(i) or i["rule"] == "claim_number_mismatch"]
             advisory = [i for i in issues if i not in actionable]
             result.issues = actionable
             result.advisories = [*result.advisories, *advisory]
@@ -3040,6 +3059,7 @@ def explain_from_spec(
     *,
     out: str | Path | None = None,
     strict: bool = True,
+    strict_claims: bool | None = None,
 ) -> Explanation:
     """Render a whole figure from its JSON spec (the inverse of :meth:`Explanation.to_spec`)."""
     options = dict(spec)
@@ -3065,6 +3085,7 @@ def explain_from_spec(
         "color_names",
         "density",
         "strict",
+        "strict_claims",
     }
     unknown = sorted(set(options) - allowed)
     if unknown:
@@ -3078,6 +3099,8 @@ def explain_from_spec(
             )
     spec_strict = options.pop("strict", strict)
     effective_strict = bool(spec_strict) and bool(strict) and _is_strict()
+    if strict_claims is not None:
+        options["strict_claims"] = strict_claims
     return explain(takeaway, *panels, out=out, strict=effective_strict, **options)
 
 

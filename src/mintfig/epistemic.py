@@ -596,11 +596,19 @@ class _Pool:
         self.pct_ok = pct_ok
         self.opaque = False
         self.values: list[tuple[str, float, str | None]] = []
-        self.pairs: list[tuple[str, float, float]] = []
+        #: (label, a, b) or (label, a, b, sign): sign is +1/-1 when the pair is ordered in
+        #: time (a series rose or fell from one to the other), else absent
+        self.pairs: list[tuple[Any, ...]] = []
+        #: differences between positions on the x axis (a peak shift), in ``x_unit``
+        self.xpairs: list[tuple[str, float, float]] = []
+        self.x_unit: str | None = None
+        #: words the panel prints (labels, titles, names, facts), for naming checks
+        self.text = ""
         #: (label, later, earlier): a change over time, whose percent base is the earlier value
         self.directed: list[tuple[str, float, float]] = []
         self.ratios: list[tuple[str, float]] = []
-        self.changes: list[tuple[str, float]] = []
+        #: (label, percent) or (label, percent, sign)
+        self.changes: list[tuple[Any, ...]] = []
         self.diffs: list[tuple[str, float]] = []
         self.shares: list[tuple[str, float]] = []
         self.pct_values: list[tuple[str, float]] = []
@@ -612,6 +620,31 @@ class _Pool:
         self.names: list[str] = []
         self.items: list[str] = []
         self.metric_words: set[str] = set()
+        #: the plotted values are themselves changes ("Peak shift", "Δ accuracy")
+        self.change_values = False
+        #: the panel orders values in time (change, trend, waterfall)
+        self.temporal = False
+        #: every item the panel shows is known (False for a Matplotlib figure read back)
+        self.items_complete = True
+        #: category labels on the x axis (positions, not items)
+        self.x_names: set[str] = set()
+        #: items the panel itself compares against (``compare(baseline=...)``)
+        self.baseline_items: list[str] = []
+        #: the panel's measure (label, axis labels, unit), for expanding acronyms
+        self.label_text = ""
+        #: what the values measure (label, y label, unit): names the subject of a figure
+        #: that has no items
+        self.measure_text = ""
+        #: words naming each axis of a ``relate`` panel
+        self.axis_words: dict[str, list[str]] = {}
+        #: not every plotted value is a candidate (scatter points, long lines): a level
+        #: that matches none is not shown to be wrong
+        self.levels_partial = False
+        #: numbers the figure prints in its own text but not in its data (a Matplotlib
+        #: legend "ECE 0.017"): a claim that repeats one is unverified, not contradicted
+        self.printed: list[float] = []
+        #: further axis units (a Matplotlib figure's other axes)
+        self.extra_units: list[str] = []
         self.own_baseline = False
 
     def value(self, label: str, v: Any, unit: str | None = None) -> None:
@@ -652,7 +685,7 @@ def _panel_unit(panel: Any) -> str | None:
     unit = _pget(panel, "unit") or _pspec(panel).get("unit")
     if isinstance(unit, str) and unit.strip():
         return unit.strip()
-    for label in (_pspec(panel).get("label"), _pget(panel, "label")):
+    for label in (_pspec(panel).get("label"), _pget(panel, "label"), _pspec(panel).get("y_label")):
         m = re.search(r"\(([^()\d]+)\)\s*$", str(label or ""))
         if m:
             return m.group(1).strip()
@@ -818,10 +851,23 @@ def _aligned(xs: Sequence[Any], ys: Sequence[Any]) -> tuple[list[float], list[fl
     return out_x, out_y
 
 
+def _x_unit(spec: Mapping[str, Any]) -> str | None:
+    """The x axis unit: ``x_unit=``, else a parenthesised unit ending ``x_label``."""
+    if isinstance(spec.get("x_unit"), str) and spec["x_unit"].strip():
+        return str(spec["x_unit"]).strip()
+    m = re.search(r"\(([^()\d]+)\)\s*$", str(spec.get("x_label") or ""))
+    return m.group(1).strip() if m else None
+
+
+def _sign(v: float) -> int:
+    return 1 if v > 0 else (-1 if v < 0 else 0)
+
+
 def _fill_trend(pool: _Pool, spec: Mapping[str, Any]) -> None:
     x = spec.get("x")
     xs: list[Any] = list(x) if isinstance(x, Sequence) and not isinstance(x, (str, bytes)) else []
-    x_unit = spec.get("x_unit") if isinstance(spec.get("x_unit"), str) else None
+    x_unit = _x_unit(spec)
+    pool.x_unit = x_unit
     numeric_x = bool(xs) and all(_is_finite_number(v) for v in xs)
     lines: dict[str, list[Any]] = {}
     series = spec.get("series")
@@ -841,7 +887,9 @@ def _fill_trend(pool: _Pool, spec: Mapping[str, Any]) -> None:
     firsts: list[tuple[str, float]] = []
     lasts: list[tuple[str, float]] = []
     peaks: list[tuple[str, float]] = []
-    centers: list[tuple[str, float]] = []
+    medians: list[tuple[str, float]] = []
+    means: list[tuple[str, float]] = []
+    peak_xs: list[tuple[str, float]] = []
     for name, seq in lines.items():
         idx = [i for i, v in enumerate(seq) if _is_finite_number(v)]
         if not idx:
@@ -863,22 +911,30 @@ def _fill_trend(pool: _Pool, spec: Mapping[str, Any]) -> None:
         for stat, v in (("first", first), ("last", last), ("peak", hi), ("low", lo), ("median", median), ("mean", mean)):
             pool.value(f"{name} {stat}", v)
         pool.directed.append((f"{at(idx[-1])} vs {at(idx[0])}", last, first))
-        pool.pairs.append((f"{name} peak vs low", hi, lo))
-        pool.pairs.append((f"{name} peak vs last", hi, last))
-        pool.pairs.append((f"{name} low vs last", lo, last))
-        pool.pairs.append((f"{name} peak vs first", hi, first))
-        pool.pairs.append((f"{name} low vs first", lo, first))
+        # Pairs within one series are ordered in x: the sign says whether it rose or fell.
+        pool.pairs.append((f"{name} peak vs low", hi, lo, _sign(hi_i - lo_i)))
+        pool.pairs.append((f"{name} peak vs last", hi, last, -_sign(hi - last)))
+        pool.pairs.append((f"{name} low vs last", lo, last, _sign(last - lo)))
+        pool.pairs.append((f"{name} peak vs first", hi, first, _sign(hi - first)))
+        pool.pairs.append((f"{name} low vs first", lo, first, -_sign(first - lo)))
+        if numeric_x and hi_i < len(xs) and lo_i < len(xs):
+            pool.value(f"{name} peak position (x)", xs[hi_i], unit=x_unit or "")
+            pool.value(f"{name} low position (x)", xs[lo_i], unit=x_unit or "")
+            peak_xs.append((f"{name} peak at x = {_fmt(float(xs[hi_i]))}", float(xs[hi_i])))
         firsts.append((f"{name} first", first))
         lasts.append((f"{name} last", last))
         peaks.append((f"{name} peak", hi))
-        centers.append((f"{name} median", median))
-        centers.append((f"{name} mean", mean))
+        medians.append((f"{name} median", median))
+        means.append((f"{name} mean", mean))
         if numeric_x:
             ax, ay = _aligned(xs, seq)
             if len(ax) >= 2:
                 pool.series.append((name, ax, ay))
-    for group in (firsts, lasts, peaks, centers):
+    for group in (firsts, lasts, peaks, medians, means):
         pool.pairs_of(group)
+    for i, (a, xa) in enumerate(peak_xs):  # "shifts the peak by 25 nm"
+        for b, xb in peak_xs[i + 1 :]:
+            pool.xpairs.append((f"{a} vs {b}", xa, xb))
     pool.measures.extend([lasts, peaks])
     if len(lines) >= 2 and xs:
         names = list(lines)
@@ -938,10 +994,17 @@ def _fill_distribution(pool: _Pool, spec: Mapping[str, Any], label: str) -> None
     pool.pairs_of(means)
     pool.measures.extend([medians, means])
     pool.counts.append(("groups", float(len(grp_map))))
+    pooled = [v for _, nums in pool.samples for v in nums]
+    if len(pool.samples) >= 2 and pooled:  # "all 60 average 64.6"
+        _group_stats(pool, "all groups pooled", pooled)
+        pool.counts.append(("all groups pooled n", float(len(pooled))))
 
 
 def _fill_relate(pool: _Pool, spec: Mapping[str, Any]) -> None:
     x_unit = spec.get("x_unit") if isinstance(spec.get("x_unit"), str) else ""
+    for axis in ("x", "y"):
+        words = re.findall(r"[a-z][a-z-]{2,}", str(spec.get(f"{axis}_label") or "").lower())
+        pool.axis_words[axis] = [w for w in words if w not in _STOPWORDS]
     for axis, unit in (("x", x_unit), ("y", None)):
         arr = _extract_numeric_seq(spec.get(axis))
         if not arr:
@@ -961,6 +1024,44 @@ def _fill_relate(pool: _Pool, spec: Mapping[str, Any]) -> None:
             pool.measures.append(points)
     n = len(_extract_numeric_seq(spec.get("y")))
     pool.counts.append(("points", float(n)))
+    # Correlation and R² per group and pooled, linear and (for log axes) in log space.
+    xs_raw, ys_raw = spec.get("x") or [], spec.get("y") or []
+    groups = spec.get("groups")
+    labels = list(groups) if isinstance(groups, Sequence) and not isinstance(groups, (str, bytes)) else []
+    sets: dict[str, list[tuple[float, float]]] = {"pooled": []}
+    for i, (xv, yv) in enumerate(zip(xs_raw, ys_raw)):
+        if _is_finite_number(xv) and _is_finite_number(yv):
+            sets["pooled"].append((float(xv), float(yv)))
+            if i < len(labels) and labels[i] is not None:
+                sets.setdefault(str(labels[i]), []).append((float(xv), float(yv)))
+    for name, pts in sets.items():
+        for space in ("", "log "):
+            if space and not (spec.get("log_x") or spec.get("log_y")):
+                continue
+            lx, ly = bool(space and spec.get("log_x")), bool(space and spec.get("log_y"))
+            ok = [(px, py) for px, py in pts if (px > 0 or not lx) and (py > 0 or not ly)]
+            tx = [math.log10(px) if lx else px for px, _ in ok]
+            ty = [math.log10(py) if ly else py for _, py in ok]
+            r = _pearson(tx, ty)
+            if r is not None:
+                pool.value(f"{name} {space}correlation r", r, unit=_STAT_UNIT)
+                pool.value(f"{name} {space}R²", r * r, unit=_STAT_UNIT)
+
+
+#: The "unit" of a statistic (r, R²): never read as a percent or a fraction x100.
+_STAT_UNIT = "(statistic)"
+
+
+def _pearson(xs: Sequence[float], ys: Sequence[float]) -> float | None:
+    n = len(xs)
+    if n < 3 or n != len(ys):
+        return None
+    mx, my = sum(xs) / n, sum(ys) / n
+    sxx = sum((x - mx) ** 2 for x in xs)
+    syy = sum((y - my) ** 2 for y in ys)
+    if sxx <= 0 or syy <= 0:
+        return None
+    return sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / math.sqrt(sxx * syy)
 
 
 def _fill_matrix(pool: _Pool, spec: Mapping[str, Any]) -> None:
@@ -1111,9 +1212,10 @@ def _fill_waterfall(pool: _Pool, spec: Mapping[str, Any]) -> None:
     deltas = [(str(k), float(v)) for k, v in steps.items() if _is_finite_number(v)]
     running = s_val
     for n, d in deltas:
+        pool.directed.append((f"{n} step: {_fmt(running)} → {_fmt(running + d)}", running + d, running))
         running += d
         pool.value(f"{n} step", d)
-        pool.value(f"level after {n}", running)
+        pool.value(f"running total with {n}", running)
     net = sum(d for _, d in deltas)
     pool.value("net change", net)
     pool.value("end", running)
@@ -1224,11 +1326,15 @@ def _fill_forest(pool: _Pool, spec: Mapping[str, Any]) -> None:
     data_map = spec.get("data")
     if isinstance(data_map, Mapping):
         items = [(str(k), float(v)) for k, v in data_map.items() if _is_finite_number(v)]
+        ratio_ref = _ref_value(spec) in (None, 1.0)
         for n, v in items:
             pool.value(n, v)
             if v > 0:
-                pool.ratios.append((f"{n} = {_fmt(v)}×", v))
-                pool.changes.append((f"{n} = {_fmt(v)}, a {_fmt(100 * abs(1 - v))}% change", 100 * abs(1 - v)))
+                pool.ratios.append((f"{n} = {_fmt(v)}×", v, 2 * _sign(v - 1) if ratio_ref else 0))
+                # a ratio against 1: below it "cuts" the odds, above it "raises" them
+                sign = 2 * _sign(v - 1) if ratio_ref else 0
+                change = f"{n} = {_fmt(v)}, a {_fmt(100 * abs(1 - v))}% {'decrease' if v < 1 else 'increase'}"
+                pool.changes.append((change, 100 * abs(1 - v), sign))
         pool.pairs_of(items)
         pool.measures.append(items)
         pool.counts.append(("rows", float(len(items))))
@@ -1236,7 +1342,7 @@ def _fill_forest(pool: _Pool, spec: Mapping[str, Any]) -> None:
         if ref is not None:
             pool.value("reference", ref)
             for n, v in items:
-                pool.pairs.append((f"{n} vs reference", v, ref))
+                pool.directed.append((f"{n} vs reference", v, ref))  # relative to the reference
     _interval_bounds(pool, spec.get("error"))
     pooled = spec.get("pooled")
     if isinstance(pooled, Mapping):
@@ -1321,7 +1427,9 @@ def _fact_quantities(pool: _Pool, facts: Sequence[str]) -> None:
                 continue
             if tail == "%":
                 if signed:
-                    pool.changes.append((label, v))
+                    # in a panel over time a fact's sign is the change's direction
+                    sign = (-1 if m.group("sign") != "+" else 1) if pool.temporal else 0
+                    pool.changes.append((label, v, sign))
                 if not signed or pool.pct_ok:
                     pool.pct_values.append((label, v))
                 continue
@@ -1337,11 +1445,14 @@ def _fact_quantities(pool: _Pool, facts: Sequence[str]) -> None:
                 unit = um.group(1)
             if signed:
                 pool.diffs.append((label, v))
+            if re.search(r"(?:\b(?:r|ρ|rho|R²|r²|p|q|t|z)\s*[=:]\s*|\bR²\s*)$", before):
+                unit = _STAT_UNIT  # "r = 0.97": a statistic, never a percent
             pool.values.append((label, v, unit))
             km = _FACT_KEY_RE.search(before[-24:])
             if km and km.group(1).lower() not in _FACT_KEY_SKIP:
                 keyed.setdefault(f"{km.group(1).lower()}|{unit}", []).append(
-                    (f"{subject} {km.group(1)}".strip(), -v if signed and m.group("sign") != "+" else v)
+                    # quoted: fact-derived, never an exact quantity
+                    ('"' + f"{subject} {km.group(1)}".strip() + '"', -v if signed and m.group("sign") != "+" else v)
                 )
     for items in keyed.values():
         if len(items) >= 2:
@@ -1354,7 +1465,8 @@ def _panel_pool(panel: Any) -> _Pool:
     unit = _panel_unit(panel)
     pool = _Pool(unit, bool(unit) and "%" in str(unit))
     filler = _FILLERS.get(kind)
-    pool.own_baseline = kind in {"change", "forest"}
+    pool.own_baseline = kind in {"change", "forest", "waterfall"}
+    pool.temporal = kind in {"change", "trend", "waterfall"}
     if kind == "distribution":
         _fill_distribution(pool, spec, str(_pget(panel, "label") or ""))
     elif filler is not None:
@@ -1379,14 +1491,55 @@ def _panel_pool(panel: Any) -> _Pool:
                     names.extend(item)
                 else:
                     names.append(item)
+    if kind == "relate" and isinstance(spec.get("groups"), Sequence) and not isinstance(spec.get("groups"), str):
+        names.extend(g for g in spec["groups"] if isinstance(g, str))
     pool.names = list(dict.fromkeys(str(n) for n in names if isinstance(n, str) and n.strip()))
     # Table columns are metrics, not items: they name what a number is, not whose it is.
     columns = set(spec.get("columns") or []) if kind == "table" else set()
     pool.items = [n for n in pool.names if n not in columns]
+    if kind in {"trend", "timeline"} and isinstance(spec.get("x"), Sequence):
+        pool.x_names = {str(v) for v in spec.get("x") or [] if isinstance(v, str)}
+    if isinstance(spec.get("baseline"), str) and spec["baseline"] in pool.items:
+        pool.baseline_items = [spec["baseline"]]
     words = " ".join(str(_pget(panel, k) or spec.get(k) or "") for k in ("label", "y_label", "x_label", "title"))
     pool.metric_words = {w for w in re.findall(r"[a-z][a-z0-9-]+", words.lower()) if len(w) > 1}
+    extra = " ".join(
+        str(_pget(panel, k) or spec.get(k) or "")
+        for k in ("unit", "x_unit", "error_label", "points_label", "note", "describe", "subtitle")
+    )
+    pool.text = " ".join([words, extra, " ".join(pool.names), " ".join(_pfacts(panel))])
+    if kind == "relate":
+        pool.text += " r R² correlation"  # computed for every relate panel
+    pool.label_text = " ".join(str(_pget(panel, k) or spec.get(k) or "") for k in ("label", "y_label", "x_label", "unit"))
+    pool.measure_text = " ".join(str(_pget(panel, k) or spec.get(k) or "") for k in ("label", "y_label"))
+    pool.change_values = bool(_CHANGE_QUANTITY_RE.search(" ".join([words, str(pool.unit or "")])))
+    prose = " ".join(str(_pget(panel, k) or spec.get(k) or "") for k in ("title", "subtitle", "note", "kicker"))
+    pool.printed = _printed_numbers(prose)
     _fact_quantities(pool, _pfacts(panel))
+    _log_fold(pool, words)
     return pool
+
+
+#: "log2 fold change", "log₁₀ ratio": values on a log scale whose fold is base**value.
+_LOG_SCALE_RE = re.compile(r"\blog\s*(?:_?\{?)(2|10|₂|₁₀)\}?|\bln\b", re.IGNORECASE)
+
+
+def _log_fold(pool: _Pool, words: str) -> None:
+    """On a log-scale panel, a fold claim ("rose 2.5x") is base**value, or its inverse."""
+    m = _LOG_SCALE_RE.search(words)
+    if m is None:
+        return
+    base = {"2": 2.0, "₂": 2.0, "10": 10.0, "₁₀": 10.0}.get(m.group(1) or "", math.e)
+    for label, v, _ in list(pool.values):
+        if abs(v) <= 30:
+            fold = base**v
+            pool.ratios.append(
+                (f"{label} = {_fmt(v)} on a log scale = {_fmt(max(fold, 1 / fold))}×", max(fold, 1 / fold), 2 * _sign(v))
+            )
+    for p in list(pool.pairs):
+        if abs(p[1] - p[2]) <= 30:
+            fold = base ** abs(p[1] - p[2])
+            pool.ratios.append((f"{p[0]}: {_fmt(abs(p[1] - p[2]))} apart on a log scale = {_fmt(fold)}×", fold))
 
 
 def pair_derivations(a: float, b: float, claim_kind: str) -> list[tuple[str, float]]:
@@ -1412,7 +1565,7 @@ def pair_derivations(a: float, b: float, claim_kind: str) -> list[tuple[str, flo
 
 
 #: A number stated as a difference in points ("8 points", "8.2 pts", "3 pp").
-_POINTS_TAIL_RE = re.compile(r"\s*(?:percentage[- ]points?|points?|pts?|pp)\b", re.IGNORECASE)
+_POINTS_TAIL_RE = re.compile(r"\s*(?:percentage[- ]points?|points?|pts?|pp)\b(?!/)", re.IGNORECASE)
 #: Any unsigned number not glued to a word, version, date or range ("GPT-4", "v2.3", "p99").
 _ANY_NUM_RE = re.compile(r"(?<![\w.=/^~≈±])(?<!\w-)(?P<num>\d+(?:,\d{3})*(?:\.\d+)?)(?![\w.]*\d)")
 _PLAIN_END_RE = re.compile(r"\s*(?:[,;:)!?]|\.(?!\d)|$)")
@@ -1444,7 +1597,8 @@ _NON_METRIC_RE = re.compile(
 
 # Trailing design/sample count nouns ("5 seeds", "3 replicates", "10k steps").
 _DESIGN_COUNT_NOUN_RE = re.compile(
-    r"^\s+(?P<noun>seeds?|replicates?|triplicates?|duplicates?|runs?|trials?|epochs?|steps?|"
+    r"^\s+(?:(?:parallel|random|independent|separate|different|distinct|new|more|extra|additional|"
+    r"concurrent|identical|repeated|held-out|test|training|eval(?:uation)?)\s+)?(?P<noun>seeds?|replicates?|triplicates?|duplicates?|runs?|trials?|epochs?|steps?|"
     r"iterations?|iters?|folds?|layers?|heads?|experts?|GPUs?|TPUs?|CPUs?|nodes?|workers?|"
     r"threads?|models?|variants?|benchmarks?|datasets?|tasks?|prompts?|subjects?|patients?|"
     r"mice|wells?|plates?|batches?|classes?|groups?|clusters?|panels?)\b",
@@ -1616,7 +1770,7 @@ def claim_numbers(takeaway: str, unit: str | None = None) -> list[tuple[str, flo
             if any(s <= m.start() < e for s, e in ignored):
                 continue
             val = float(m.group("num").replace(",", ""))
-            if math.isfinite(val) and (kind == "percent" or val > 1.0):
+            if math.isfinite(val) and (kind == "percent" or (val > 0 and (val != 1.0 or "." in m.group("num")))):
                 found.append((m.start(), kind, val, m.group(0).strip()))
                 taken.append(m.span())
     for m in _ANY_NUM_RE.finditer(takeaway):
@@ -1669,7 +1823,7 @@ def stated_match(claim: float, text: str, candidate: float) -> bool:
 
 
 #: A claim printed coarsely: a whole number ending in zero ("40", "1,200") or a "k" magnitude.
-_COARSE_RE = re.compile(r"^\d[\d,]*0(?![\d.])|\d[kK](?!\w)")
+_COARSE_RE = re.compile(r"^\d[\d,]*0(?![\d.])|(?<![.\d])\d+[kK](?!\w)")
 
 
 def claim_close(claim: float, text: str, candidate: float) -> bool:
@@ -1678,13 +1832,20 @@ def claim_close(claim: float, text: str, candidate: float) -> bool:
     The match is at the claim's printed precision (:func:`stated_match`: "0.84" is
     0.835..0.845, "91.4%" is 91.35..91.45, "3x" is 2.5..3.5). A claim printed coarsely
     ("1,200 ms", "40", "3k") may also be within 2% of the candidate, since its trailing
-    zeros say nothing about precision. No absolute tolerance: the rule scales with the
-    number. ``claim_number_mismatch`` uses it; ``mint.check`` should too, so the two agree.
+    zeros say nothing about precision. A claim that truncates the value instead of
+    rounding it ("2.4x" for 2.454) also matches. No absolute tolerance: the rule scales
+    with the number. ``claim_number_mismatch`` and ``mint.check`` both use it.
     """
     if not math.isfinite(candidate):
         return False
     if stated_match(claim, text, candidate):
         return True
+    digits = re.search(r"\.(\d+)", text)
+    if not re.search(r"\d[kK](?!\w)", text):
+        places = len(digits.group(1)) if digits else 0
+        scale = 10.0**places
+        if abs(math.floor(abs(candidate) * scale + 1e-9) / scale - claim) <= 0.5 / scale * 1e-6 + 1e-12:
+            return True  # truncated, not rounded
     return bool(_COARSE_RE.search(text.strip())) and candidate != 0 and abs(abs(candidate) - claim) <= 0.02 * abs(candidate)
 
 
@@ -1772,13 +1933,16 @@ _CHANGE_VERB_RE = re.compile(
     r"decrease|decreases|decreased|decline|declines|declined|shrink|shrinks|shrank|rise|rises|rose|"
     r"grow|grows|grew|gain|gains|gained|improve|improves|improved|increase|increases|increased|"
     r"climb|climbs|climbed|jump|jumps|jumped|boost|boosts|boosted|lift|lifts|lifted|raise|raises|"
-    r"raised|trim|trims|trimmed|slash|slashes|slashed|shave|shaves|shaved|beat|beats|leads|trails)\b"
+    r"raised|trim|trims|trimmed|slash|slashes|slashed|shave|shaves|shaved|beat|beats|leads|trails|"
+    r"dip|dips|dipped|slip|slips|slipped|sink|sinks|sank|lose|loses|lost|add|adds|added|"
+    r"save|saves|saved|shed|sheds|soar|soars|soared|surge|surges|surged|plunge|plunges|plunged|shift|shifts|shifted|move|moves|moved)\b"
     r"(?:\s+[\w'-]+){0,3}\s+$",
     re.IGNORECASE,
 )
 #: "rises from 60% to 72%", "reaches 0.84": the number is a level even after a change verb.
 _LEVEL_BEFORE_RE = re.compile(
-    r"\b(?:from|to|at|of|is|was|are|were|the|past|reach(?:es|ed)?|hits?|=)\s+(?:about\s+|roughly\s+|nearly\s+)?$",
+    r"\b(?:from|to|at|of|is|was|are|were|the|past|reach(?:es|ed)?|hits?|above|below|near|around|under|over|=)\s+"
+    r"(?:about\s+|roughly\s+|nearly\s+)?$",
     re.IGNORECASE,
 )
 #: "25% more accurate", "a 50% drop": a comparative or change noun after the number makes it a change.
@@ -1788,7 +1952,9 @@ _COMPARATIVE_AFTER_RE = re.compile(
     r"increase|gain|rise|improvement|jump|boost|uplift|lift|speedup|speed-up|slowdown|regression)\b",
     re.IGNORECASE,
 )
-_BELOW_ABOVE_AFTER_RE = re.compile(r"^\s*(?:above|below)\b", re.IGNORECASE)
+_BELOW_ABOVE_AFTER_RE = re.compile(
+    r"^\s*(?:(?i:above|below|ahead\s+of|behind)\b|(?i:over|under)\s+(?:the\s+)?[A-Z])",  # "134 over PPO-base"
+)
 _COUNT_BEFORE_RE = re.compile(
     r"(?:\b\d+\s+(?:out\s+)?of\s+(?:the\s+)?|\b(?:all|first|last|rank|leads?|wins?|#)\s*)$",
     re.IGNORECASE,
@@ -1809,7 +1975,9 @@ _CONNECTOR_AFTER_RE = re.compile(
     re.IGNORECASE,
 )
 _UNIT_AFTER_RE = re.compile(r"^\s*([^\s\d(),;:.!?]+)")
-_SPLIT_HEDGE_RE = re.compile(r"^\s*[%x\N{MULTIPLICATION SIGN}]?\s*(?:[^\s\d(),;:]+\s*)?(?:and|or|to|,|–|-)\s*$")
+_SPLIT_HEDGE_RE = re.compile(
+    r"^\s*[%x\N{MULTIPLICATION SIGN}]?\s*(?:[^\s\d(),;:]+\s*)?(?:and|or|to|vs\.?|versus|,|–|-)\s*$"
+)
 
 #: What each derivation of a claim is called in a message.
 _HOW_NAMES = {
@@ -1822,9 +1990,93 @@ _HOW_NAMES = {
     "of_extreme": "fraction of the extreme",
 }
 
+#: A change's direction is the last of these words before the number in its clause.
+_DOWN_RE = re.compile(
+    r"\b(?:fall|falls|fell|fallen|falling|drop|drops|dropped|dropping|cut|cuts|cutting|reduce|reduces|"
+    r"reduced|reducing|lowers|lowered|lowering|decrease|decreases|decreased|decline|declines|declined|"
+    r"shrink|shrinks|shrank|trim|trims|trimmed|slash|slashes|slashed|shave|shaves|shaved|dip|dips|"
+    r"dipped|slip|slips|slipped|sink|sinks|sank|lose|loses|lost|down|plunge|plunges|plunged|"
+    r"tumble|tumbles|tumbled|halve|halves|halved|saves?|saved|sheds?)\b",
+    re.IGNORECASE,
+)
+_UP_RE = re.compile(
+    r"\b(?:rise|rises|rose|risen|rising|grow|grows|grew|grown|growing|gain|gains|gained|increase|"
+    r"increases|increased|climb|climbs|climbed|jump|jumps|jumped|boost|boosts|boosted|lift|lifts|"
+    r"lifted|raise|raises|raised|up|soar|soars|soared|surge|surges|surged|double|doubles|doubled|"
+    r"triple|triples|tripled|spike|spikes|spiked|adds?|added)\b",
+    re.IGNORECASE,
+)
+#: Words whose direction depends on the measure ("faster", "improves") or on which
+#: item is named first ("higher than"): after one, the direction is unknown.
+_DIR_UNKNOWN_RE = re.compile(
+    r"\b(?:improve|improves|improved|improving|better|worse|worsens?|worsened|faster|slower|"
+    r"regress(?:es|ed)?|changes?|changed|shifts?|shifted|moves?|moved|vs\.?|versus|than|"
+    r"higher|lower|more|less|above|below|ahead|behind)\b",
+    re.IGNORECASE,
+)
+_DOWN_AFTER_RE = re.compile(r"^\s*(?:drop|decline|decrease|reduction|cut|fall|loss|slowdown)\b", re.IGNORECASE)
+_UP_AFTER_RE = re.compile(r"^\s*(?:increase|gain|rise|jump|boost|uplift|lift|growth|spike)\b", re.IGNORECASE)
+#: "not 42%", "rather than 3x": a number the takeaway rejects.
+_NEGATED_BEFORE_RE = re.compile(r"\b(?:not|rather\s+than|instead\s+of|never)\s+(?:the\s+)?$", re.IGNORECASE)
+#: Panels whose values are themselves changes ("Peak shift Δ2θ", "Accuracy gain").
+_CHANGE_QUANTITY_RE = re.compile(
+    r"\b(?:shift|change|delta|difference|gain|improvement|reduction|uplift|lift|drop|increase|decrease|"
+    r"savings?|speed-?up|effect)s?\b|Δ",
+    re.IGNORECASE,
+)
+#: Words that make a number one item's own change ("checkout rises 4x"), not a comparison.
+_OWN_CHANGE_RE = re.compile(
+    r"\b(?:chang|shift|mov|grow|grew|rose|rise|ris|fell|fall|drop|cut|gain|lost|los|jump|climb|declin|"
+    r"increas|decreas|improv|doubl|tripl|halv|spik|slip|dip|shrank|shrink|recover)\w*",
+    re.IGNORECASE,
+)
+_CHANGE_VERB_ANY = re.compile(
+    r"\b(?:ris|rose|grow|grew|fall|fell|drop|cut|climb|jump|declin|increas|decreas|improv|gain|reach|mov|shift|"
+    r"lift|slip|dip|recover)\w*",
+    re.IGNORECASE,
+)
+#: "per 50,000 units": a normalising base, not a finding.
+_PER_BEFORE_RE = re.compile(r"\bper\s+$", re.IGNORECASE)
+#: "the 24 h exposure", "its 989 TFLOP/s roof", "the (111) peak": a number naming a thing.
+_ATTRIBUTIVE_BEFORE_RE = re.compile(r"(?:^|\b)(?:the|its|their|this|that|our|each)\s+\(?$", re.IGNORECASE)
+#: "683 to 409 MB", "53 vs 85 kJ/mol", "63–87%": the first number shares the second's unit.
+_SHARED_UNIT_RE = re.compile(r"^\s*(?:to|vs\.?|versus|and|or|→|->|–|—|-)\s*$", re.IGNORECASE)
+#: Statistic, threshold or fit-parameter names that say what a number is.
+_QUANTITY_WORDS = frozenset(
+    {
+        "slope", "intercept", "exponent", "barrier", "half-life", "roof", "ceiling", "cap", "limit",
+        "budget", "target", "threshold", "sla", "slo", "spec", "goal", "cutoff", "auc", "auroc", "ece",
+        "r", "r²", "r2", "t", "z", "p", "df", "ci", "sd", "sem", "se", "iqr",
+    }
+)  # fmt: skip
+_TOKEN_RE = re.compile(r"[^\s,;:()\[\]{}\"'“”=<>|≤≥]+")
+#: "95% CI -112 to -53", "CI [-3.3, 8.0]": the bounds of an interval.
+_INTERVAL_BEFORE_RE = re.compile(
+    r"\b(?:CIs?|confidence\s+interval|credible\s+interval|interval|IQR|range)\b[^.;:\n]{0,24}$", re.IGNORECASE
+)
+#: A clause about the axes or about data left out: its numbers are not findings.
+_CONTEXT_CLAUSE_RE = re.compile(
+    r"\b(?:axis|axes|y-axis|x-axis|ticks?|gridlines?|excluded|excludes|exclude|omitted|removed|dropped\s+from)\b",
+    re.IGNORECASE,
+)
+#: "Nov 13", "13 Nov": a date.
+_MONTH_RE = r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?"
+_DATE_BEFORE_RE = re.compile(rf"\b{_MONTH_RE}\s+$")
+_DATE_AFTER_RE = re.compile(rf"^\s+{_MONTH_RE}\b")
+#: "rose 0.020% to 0.140%", "80.2% → 85.0%": the first of a from–to pair is a level.
+_TO_LEVEL_AFTER_RE = re.compile(r"^\s*(?:[^\s\d]{1,8}\s*)?(?:to|→|->)\s*[+\-\N{MINUS SIGN}]?[$€£]?\d")
+_TIME_NOUNS = frozenset({"days", "weeks", "months", "years", "quarters", "cycles", "epochs", "steps"})
+#: "3 orders", "20 metrics": an integer counting things.
+_PLURAL_AFTER_RE = re.compile(r"^\s+([a-z][a-z-]*s)\b")
+#: A unit the panel does not declare ("85 kJ/mol", "3.0 pts/hr", "230 °C").
+_UNITLIKE_AFTER_RE = re.compile(r"^\s*((?:°\s?[CFK])|[A-Za-zµμ°%$·]+(?:/[A-Za-zµμ²·]+)+)(?![\w/])")
+
 
 class _Claim:
-    __slots__ = ("end", "hedge", "hows", "kind", "of_extreme", "of_item", "raw", "shown", "start", "unit", "val")
+    __slots__ = (
+        "direction", "end", "foreign", "hedge", "hows", "kind", "of_extreme", "of_item", "raw", "shown",
+        "start", "unit", "val",
+    )  # fmt: skip
 
     def __init__(self, kind: str, val: float, raw: str, start: int, end: int) -> None:
         self.kind = kind
@@ -1839,6 +2091,10 @@ class _Claim:
         self.shown = raw
         self.of_item = False
         self.of_extreme: str | None = None
+        #: +1 a rise, -1 a fall, 0 unknown or not a change
+        self.direction = 0
+        #: the clause names a quantity the figure does not plot ("AUROC of 0.91")
+        self.foreign = ""
 
 
 def _name_spans(text: str, pools: Sequence[_Pool]) -> list[tuple[int, int]]:
@@ -1859,16 +2115,105 @@ def _within(pos: int, spans: Sequence[tuple[int, int]]) -> bool:
     return any(s <= pos < e for s, e in spans)
 
 
+def _clause_start(text: str, pos: int) -> int:
+    return max([0, *(m.end() for m in _CLAUSE_BREAK_RE.finditer(text) if m.end() <= pos)])
+
+
+def _clause_text(text: str, claim: _Claim) -> str:
+    """The clause around ``claim``, up to the next clause break or sentence end."""
+    lo = _clause_start(text, claim.start)
+    ends = [m.start() for m in _CLAUSE_BREAK_RE.finditer(text) if m.start() >= claim.end]
+    ends += [m.start() for m in re.finditer(r"\.(?:\s|$)", text) if m.start() >= claim.end]
+    return text[lo : min(ends) if ends else len(text)]
+
+
+def _direction(text: str, claim: _Claim) -> int:
+    """+1 / -1 when the clause says the number rose or fell ("cuts", "rises", "+18%")."""
+    lo = _clause_start(text, claim.start)
+    before = text[lo : claim.start]
+    after = text[claim.end :]
+    if _DOWN_AFTER_RE.match(after):
+        return -1
+    if _UP_AFTER_RE.match(after):
+        return 1
+    if before.endswith("+"):
+        return 1
+    if before.endswith("\N{MINUS SIGN}") or re.search(r"(?:^|[\s(])-$", before):
+        return -1
+    hits = [(m.start(), -1) for m in _DOWN_RE.finditer(before)]
+    hits += [(m.start(), 1) for m in _UP_RE.finditer(before)]
+    hits += [(m.start(), 0) for m in _DIR_UNKNOWN_RE.finditer(before)]
+    hits = [h for h in hits if not re.search(r"\b(?:make|makes|made|making|add|adds|sum|sums)\s+$", before[: h[0]])]
+    # "speeds up", "sped up": faster says nothing about which way the measure moved
+    phrasal = [m.span() for m in re.finditer(r"\b(?:speed(?:s|ed)?|sped|scales?|scaled)\s+(?:up|down)\b", before, re.IGNORECASE)]
+    hits = [h if not any(a <= h[0] < b for a, b in phrasal) else (h[0], 0) for h in hits]
+    return max(hits)[1] if hits else 0
+
+
+_STOPWORDS = frozenset(
+    ["a", "an", "the", "of", "in", "on", "at", "to", "by", "for", "from", "with", "and", "or", "vs", "is", "are", "was", "were", "its", "their", "this", "that", "as", "than", "per", "only", "all", "each", "both", "while", "but"]
+)
+
+
+def _known_word(tok: str, words: set[str], initials: set[str]) -> bool:
+    low = tok.lower().strip(".")
+    if low in words or (tok.isupper() and low in initials):
+        return True
+    return len(low) >= 3 and any(len(w) >= 3 and (low.startswith(w) or w.startswith(low)) for w in words)
+
+
+def _quantity_token(tok: str, at_sentence_start: bool) -> bool:
+    """A token that names a quantity: an acronym, a symbol, a fit parameter or a threshold."""
+    bare = tok.strip(".!?")
+    if not bare or bare[0].isdigit():
+        return False
+    if bare.lower() in _QUANTITY_WORDS:
+        return True
+    if re.search(r"[²³₀-₉⁰-⁹α-ωΑ-ΩΔ½]", bare):
+        return True
+    if not bare[0].isupper():
+        return False
+    if sum(ch.isupper() for ch in bare) >= 2 or any(ch.isdigit() for ch in bare):
+        return True
+    return not at_sentence_start and len(bare) <= 4 and bare[1:].isalpha()
+
+
+def _foreign_quantity(text: str, claim: _Claim, words: set[str], initials: set[str], stops: set[str]) -> str:
+    """The quantity name nearest before ``claim`` in its clause, if the figure never names it.
+
+    Walking back from the number, the first quantity-like token (an acronym, a symbol,
+    a fit parameter or threshold word) decides: unknown to the figure, the number is
+    about something else ("AUROC of 0.91" on a calibration curve). A word the figure
+    does use (its metric or an item name) ends the walk.
+    """
+    lo = _clause_start(text, claim.start)
+    for m in reversed(list(_TOKEN_RE.finditer(text[lo : claim.start]))):
+        tok = m.group(0).strip(".!?")
+        if not tok or tok.lower() in _STOPWORDS or not re.search(r"[A-Za-zα-ωΑ-Ω]", tok):
+            continue
+        pos = lo + m.start()
+        start = pos == 0 or bool(re.search(r"[.;!?]\s*$", text[:pos]))
+        if _quantity_token(tok, start):
+            if _known_word(tok, words, initials):
+                return ""
+            if tok not in _UNIT_CANON:
+                return tok
+        elif tok.lower() in stops:
+            return ""
+    return ""
+
+
 def _extract_claims(text: str, pools: Sequence[_Pool]) -> list[_Claim]:
     """Every number the takeaway states, typed by the quantity it claims.
 
     Starts from :func:`claim_numbers` (shared with ``mint.check``), read with each
     panel's unit, and adds the numbers it leaves out that still read as quantities
     ("from 0.71 to 0.84", "3 times", "10 nM" on a "%" panel). A number the engine
-    cannot type ("3 domains", "week 5") is kept with ``hows=["any"]``: it is checked
-    against everything and reported unverified, never contradicted.
+    cannot type ("3 domains", "week 5", "per 50,000 units", "the 24 h window") is kept
+    with ``hows=["any"]``: it is checked against everything and reported unverified,
+    never contradicted.
     """
-    units = [None, *dict.fromkeys(p.unit for p in pools if p.unit)]
+    units = [None, *dict.fromkeys(u for p in pools for u in (p.unit, *p.extra_units) if u)]
     by_start: dict[int, _Claim] = {}
     for unit in units:
         pos = 0
@@ -1882,7 +2227,7 @@ def _extract_claims(text: str, pools: Sequence[_Pool]) -> list[_Claim]:
                 by_start[idx] = _Claim(kind, val, raw, idx, idx + len(raw))
     ignored = [m.span() for m in _NON_METRIC_RE.finditer(text)]
     names = _name_spans(text, pools)
-    known_units = set(_UNIT_CANON) | set(_SCALE_UNIT_MAP) | {p.unit for p in pools if p.unit}
+    known_units = set(_UNIT_CANON) | set(_SCALE_UNIT_MAP) | {u for p in pools for u in (p.unit, *p.extra_units) if u}
     metric_words = set().union(*(p.metric_words for p in pools))
     item_names = [n.lower() for p in pools for n in p.names]
     for m in _ANY_NUM_RE.finditer(text):
@@ -1902,7 +2247,18 @@ def _extract_claims(text: str, pools: Sequence[_Pool]) -> list[_Claim]:
             continue
         um = _UNIT_AFTER_RE.match(rest)
         if um and um.group(1) in known_units:
+            if um.group(1) in _SCALE_UNIT_MAP and _DESIGN_COUNT_NOUN_RE.match(rest[um.end() :]):
+                continue  # "40k steps": a design count
+            if um.group(1) in _SCALE_UNIT_MAP and um.group(0) == um.group(1):  # "41.2k (": a magnitude
+                by_start[start] = _Claim(
+                    "plain", val * _SCALE_UNIT_MAP[um.group(1)], f"{num}{um.group(1)}", start, m.end() + um.end()
+                )
+                continue
             by_start[start] = _Claim("plain", val, f"{num} {um.group(1)}", start, m.end() + um.end())
+            continue
+        ul = _UNITLIKE_AFTER_RE.match(rest) or re.match(r"\s+(days|weeks|months|years|quarters)\b", rest)
+        if ul:  # "85 kJ/mol": checked only against values in that unit
+            by_start[start] = _Claim("plain", val, f"{num} {ul.group(1)}", start, m.end() + ul.end())
             continue
         claim = _Claim("plain", val, num, start, m.end())
         nxt = re.match(r"\s*([A-Za-z][\w-]*)", rest)
@@ -1915,12 +2271,31 @@ def _extract_claims(text: str, pools: Sequence[_Pool]) -> list[_Claim]:
             claim.hows = ["any"]
         by_start[start] = claim
 
-    claims = sorted(by_start.values(), key=lambda c: c.start)
+    claims = [c for c in sorted(by_start.values(), key=lambda c: c.start) if not _within(c.start, names)]
+    # "683 to 409 MB", "63–87%": a bare first number takes the second's unit (or "%").
+    for a, b in itertools.pairwise(claims):
+        if a.kind == "plain" and a.unit is None and b.kind == "fold" and re.fullmatch(r"\s*[–—-]\s*", text[a.end : b.start]):
+            a.kind, a.raw = "fold", f"{a.raw}x"  # "3–5×"
+        if a.kind == "plain" and a.unit is None and _SHARED_UNIT_RE.match(text[a.end : b.start]):
+            if b.kind == "plain" and b.unit:
+                a.unit, a.raw = b.unit, f"{a.raw} {b.unit}"
+                a.hows = [] if a.hows == ["any"] else a.hows
+            elif b.kind == "percent":
+                a.kind, a.raw = "percent", f"{a.raw}%"
+                a.hows = []
+    words = {w.lower() for p in pools for w in _TOKEN_RE.findall(p.text)}
+    words |= {w.lower().strip(".") for p in pools for n in p.names for w in n.split()}
+    stops = (metric_words | {w for n in item_names for w in n.split()}) - _STOPWORDS
+    initials: set[str] = set()
+    for p in pools:
+        seq = re.findall(r"[A-Za-z][\w-]*", p.label_text or p.text)  # what the panel measures
+        for i in range(len(seq)):
+            for k in (2, 3, 4, 5):
+                if i + k <= len(seq):
+                    initials.add("".join(w[0] for w in seq[i : i + k]).lower())
     prev: _Claim | None = None
     out: list[_Claim] = []
     for c in claims:
-        if _within(c.start, names):
-            continue  # part of an item name the takeaway quotes
         before, after = text[: c.start], text[c.end :]
         for hedge, rx in (("approx", _HEDGE_BEFORE_RE), ("lower", _LOWER_BOUND_RE), ("upper", _UPPER_BOUND_RE)):
             hm = rx.search(before)
@@ -1930,12 +2305,103 @@ def _extract_claims(text: str, pools: Sequence[_Pool]) -> list[_Claim]:
         else:
             if prev is not None and prev.hedge and _SPLIT_HEDGE_RE.match(text[prev.end : c.start]):
                 c.hedge = prev.hedge  # "near 18 ms and 44 ms"
+            elif (
+                prev is not None
+                and prev.hedge is None
+                and prev.kind == c.kind
+                and re.fullmatch(r"\s*[–—]\s*|-", text[prev.end : c.start])
+            ):
+                prev.hedge, c.hedge = "lower", "upper"  # "3–5×", "63–87%": a range bounds the values
+        if c.kind == "plain" and (_PER_BEFORE_RE.search(before) or _ATTRIBUTIVE_BEFORE_RE.search(before)):
+            c.hows = ["any"]
+        elif (
+            c.kind == "percent"
+            and _ATTRIBUTIVE_BEFORE_RE.search(before)
+            and re.match(r"\s+[a-z]+\b", after)
+            and not (_COMPARATIVE_AFTER_RE.match(after) or _DOWN_AFTER_RE.match(after) or _UP_AFTER_RE.match(after))
+            and not _OF_AFTER_RE.match(after)
+        ):
+            c.hows = ["any"]  # "the 50% target line": a number naming a thing
+        if (
+            prev is not None
+            and prev.hows == ["any"]
+            and c.kind == "plain"
+            and c.unit is None
+            and re.fullmatch(r"\s*(?:to|through|and|–|—|-)\s*", text[prev.end : c.start])
+        ):
+            c.hows = ["any"]  # "from epoch 1 to 6": the second index of a range of indices
+        if _NEGATED_BEFORE_RE.search(before):
+            c.hows = ["any"]  # "31% of failures, not 42%": the number the takeaway rejects
+        if re.search(r"\^\s*[+\-\N{MINUS SIGN}]?$", before) or (
+            prev is not None and prev.hows == ["any"] and re.search(r"\^", text[max(0, prev.start - 3) : prev.start])
+            and re.fullmatch(r"\s*(?:vs\.?|versus|and|or|,)\s*[+\-\N{MINUS SIGN}]?", text[prev.end : c.start])
+        ):
+            c.hows = ["any"]  # "compute^−0.064 vs −0.050": exponents of a fit
+        if (
+            _INTERVAL_BEFORE_RE.search(re.sub(r"[+\-\N{MINUS SIGN}]$", "", before))
+            or _CONTEXT_CLAUSE_RE.search(_clause_text(text, c))
+            or _DATE_BEFORE_RE.search(before)
+            or _DATE_AFTER_RE.match(after)
+        ):
+            c.hows = ["any"]  # an interval bound, an axis or excluded point, a date
+        pm = _PLURAL_AFTER_RE.match(after)
+        if (
+            c.kind == "plain"
+            and c.unit is None
+            and re.fullmatch(r"\d[\d,]*", c.raw)
+            and pm
+            and pm.group(1) not in metric_words
+            and pm.group(1).rstrip("s") not in metric_words
+            and pm.group(1) not in _UNIT_CANON
+            and pm.group(1) not in _TIME_NOUNS
+        ):
+            c.hows = ["any"]  # "3 orders", "20 metrics": a count of things
         if not c.hows:
+            bare = re.sub(r"\\?[$€£]$", "", before)  # "rose \\$41.2k"
+            signed = bool(re.search(r"(?:^|[\s(])[+\-\N{MINUS SIGN}]$", bare))
+            unsigned = bare[:-1] if signed else bare
+            after_np = after
+            um_after = re.match(r"\s*([^\s\d(),;:.!?]+)(?=\s)", after_np)
+            if um_after and um_after.group(1) in known_units:  # "84.6 ms slower than"
+                after_np = after_np[um_after.end() :]
+            after_np = re.sub(r"^\s*\([^()]*\)", "", after_np)  # "31% (192 req/s) more than"
+            if re.search(r"\(\s*[^()]*$", before):
+                after_np = re.sub(r"^\s*\)", "", after_np)  # "2.8 ms (2%) faster"
+            clause = unsigned[_clause_start(text, c.start) :]
             change = bool(
-                _BY_CUE_RE.search(before)
-                or (_CHANGE_VERB_RE.search(before) and not _LEVEL_BEFORE_RE.search(before))
-                or _COMPARATIVE_AFTER_RE.match(after)
+                _BY_CUE_RE.search(unsigned)
+                or (_CHANGE_VERB_RE.search(unsigned) and not _LEVEL_BEFORE_RE.search(unsigned))
+                or _COMPARATIVE_AFTER_RE.match(after_np)
+                or (signed and c.kind == "percent")  # "+18%", "−4%": a signed percent is a change
+                or re.search(r"\b(?:is|are|was|were|now|ends?|ended)\s+(?:up|down)\s+(?:by\s+)?$", unsigned)
+                or re.search(r"(?<!make )(?<!makes )(?<!made )\b(?:up|down)\s+$", unsigned)  # "shifts it up 16"
+                # "improved as much as treated ones (14% vs 15%)": a percent in a changing clause
+                or (
+                    c.kind == "percent"
+                    and re.search(r"\(\s*[^()]*$", unsigned) is not None
+                    and (_DOWN_RE.search(clause) or _UP_RE.search(clause) or re.search(r"\b(?:improv|unchanged|flat)", clause))
+                )
             )
+            either = False
+            if _TO_LEVEL_AFTER_RE.match(after) and c.kind in {"plain", "percent"}:
+                # "rose 0.020% to 0.140%" (from-to) or "raises accuracy 8% to 82%" (by-to):
+                # after a change verb both readings are possible, so both are tried
+                either, change = change, False
+            # "by 260 ms (43%)": a parenthetical percent restates the change before it
+            restates = (
+                re.match(r"\s*(?:[^\s\d()]+\s*)?\)", after) is not None  # "(7,056)", "(192 req/s)": one number restated
+                and prev is not None
+                and re.fullmatch(r"(?:\s*[^\s\d(),;]+){0,3}\s*,?\s*\(\s*[+\-\N{MINUS SIGN}]?", text[prev.end : c.start]) is not None
+                and any(h in prev.hows for h in ("relative", "difference"))
+            )
+            # "cut use 18% at the Library and 28% at the Lab annex": the second shares the first's reading
+            parallel = (
+                prev is not None
+                and prev.kind == c.kind
+                and (("relative" in prev.hows) if c.kind == "percent" else prev.hows == ["difference"])
+                and re.fullmatch(r"[^.;:\n\d]{0,40}(?:\s(?:and|while|but)|,)\s*(?:by\s+)?", text[prev.end : c.start]) is not None
+            )
+            restates = restates or parallel
             of_m = _OF_AFTER_RE.match(after)
             if c.kind == "plain" and (
                 _COUNT_BEFORE_RE.search(before) or _COUNT_AFTER_RE.match(after) or _INDEX_BEFORE_RE.search(before)
@@ -1944,127 +2410,222 @@ def _extract_claims(text: str, pools: Sequence[_Pool]) -> list[_Claim]:
             elif c.kind == "fold" or _RATIO_CUE_RE.search(before):
                 c.hows = ["ratio"]
             elif c.kind == "points":
-                c.hows = ["difference"]
+                # "75 pts" on a panel measured in points is a level; elsewhere a difference
+                in_points = any((p.unit or "").strip().lower() in {"pt", "pts", "point", "points"} for p in pools)
+                c.hows = ["difference", "value"] if in_points else ["difference"]
             elif c.kind == "percent" and _OF_EXTREME_RE.match(after):
                 c.of_extreme = "hi" if _OF_EXTREME_RE.match(after).group("hi") else "lo"
                 c.hows = ["of_extreme"]
+            elif either:
+                c.hows = ["value", "relative", "difference"] if c.kind == "percent" else ["value", "difference"]
             elif c.kind == "percent":
-                if change:
-                    c.hows = ["relative", "difference"]
+                if change or restates or _BELOW_ABOVE_AFTER_RE.match(after_np):
+                    c.hows = ["relative", "difference"] + (["value"] if signed else [])
                 elif of_m:
                     # "85% of baseline" is a ratio to an item; "45% of revenue" a share
                     tail = after[of_m.end() :].lower()
                     c.of_item = any(n and tail.startswith(n) for n in item_names)
                     c.hows = ["share", "value", "relative"] if c.of_item else ["share", "value"]
                 else:
-                    c.hows = ["value", "relative", "difference", "share"]
-            elif change or _BELOW_ABOVE_AFTER_RE.match(after):
+                    # A bare percent is a level or a share; a change needs a word that says so.
+                    c.hows = ["value", "share"]
+            elif change or parallel or restates or _BELOW_ABOVE_AFTER_RE.match(after_np):
                 c.hows = ["difference"]
+            elif signed or re.search(r"\bcost(?:s|ing)?\s+$", unsigned):
+                c.hows = ["value", "difference"]  # "−83 ms", "costs 13": a level or a change
             else:
-                c.hows = ["value", "difference"]
+                c.hows = ["value"]  # a difference needs a word that says so ("by", "more", "below")
+        if c.hedge and c.hows == ["value", "difference"]:
+            c.hows = ["value"]  # "under 5 ms", "about 40 ms": a level, unless a change is named
+        if any(h in c.hows for h in ("relative", "difference")):
+            c.direction = _direction(text, c)
+            if not c.direction and prev is not None and prev.direction and re.fullmatch(
+                r"[^.;:\n\d]{0,40}(?:\s(?:and|while|but)|,)\s*(?:by\s+)?", text[prev.end : c.start]
+            ):
+                c.direction = prev.direction  # "cut use 18% at the Library and 28% at the Lab annex"
+        c.foreign = _foreign_quantity(text, c, words, initials, stops)
         out.append(c)
         prev = c
     return out
 
 
+def _scale_of(unit: str | None) -> float | None:
+    """The magnitude a unit implies: "$k", "k USD", "$ thousands", "millions" -> 1e3/1e6."""
+    if not unit:
+        return None
+    if unit in _SCALE_UNIT_MAP:
+        return _SCALE_UNIT_MAP[unit]
+    bare = re.sub(r"[$€£]|\b(?:USD|EUR|GBP|dollars?)\b", " ", unit).strip()
+    for word in bare.split():
+        if word in _SCALE_UNIT_MAP:
+            return _SCALE_UNIT_MAP[word]
+    return None
+
+
 def _unit_factors(claim: _Claim, unit: str | None, pool: _Pool) -> list[float]:
     """Factors that put a data value in ``unit`` into the claim's unit."""
     if claim.unit:
-        if not unit:
+        if unit == _STAT_UNIT or unit == "":
             return []
-        f = unit_scale_factor(unit, claim.unit)
-        return [f] if f is not None else []
+        units = [unit] if unit else [u for u in (pool.unit, *pool.extra_units) if u]
+        fs = list(dict.fromkeys(f for u in units if (f := unit_scale_factor(u, claim.unit)) is not None))
+        if fs or units:
+            return fs
+        # a unit the engine does not know ("req/s", "°C") may be an undeclared panel's
+        # own; a known one ("10 nM") on a unitless panel is not checked
+        return [] if claim.unit in _UNIT_CANON or claim.unit in _SCALE_UNIT_MAP else [1.0]
     factors = [1.0]
-    if unit in _SCALE_UNIT_MAP:
-        f = unit_scale_factor(unit, "")
-        if f is not None:
+    for u in (unit, pool.unit, *pool.extra_units):
+        f = _scale_of(u)
+        if f is not None and f not in factors:
             factors.append(f)
     if pool.pct_ok and claim.kind == "plain" and 0 < claim.val <= 1:
         factors.append(0.01)
     return factors
 
 
-def _derive(pool: _Pool, how: str, claim: _Claim, others: Sequence[float]) -> list[tuple[str, float]]:
-    """``(label, value)`` candidates for ``claim`` read as ``how`` from one panel."""
-    out: list[tuple[str, float]] = []
+#: A candidate: (how it was derived, label naming where it comes from, value, sign).
+#: ``sign`` is +1/-1 for a change known to be a rise/fall, else 0.
+_Cand = tuple[str, str, float, int]
+
+
+def _pair_items(pool: _Pool) -> list[tuple[str, float, float, int]]:
+    """Every pair as (label, a, b, sign): ``directed`` pairs are signed later minus earlier.
+    A pair of equal values (a peak that is also the last point) says nothing."""
+    out = [(p[0], p[1], p[2], p[3] if len(p) > 3 else 0) for p in pool.pairs if len(p) < 4 or p[1] != p[2]]
+    out.extend((label, later, earlier, _sign(later - earlier)) for label, later, earlier in pool.directed)
+    return out
+
+
+def _derive(pool: _Pool, how: str, claim: _Claim, others: Sequence[float]) -> list[_Cand]:
+    """Candidates for ``claim`` read as ``how`` from one panel."""
+    out: list[_Cand] = []
+
+    def add(label: str, v: float, sign: int = 0) -> None:
+        out.append((how, label, v, sign))
+
     pct = claim.kind == "percent"
     ratio_unit = (pool.unit or "").strip().lower() in _RATIO_UNITS
     if how == "value":
         for label, v, unit in pool.values:
             a = abs(v)
             if pct:
-                if pool.pct_ok or not unit:
-                    out.append((f"{label} = {_fmt(v)}{'%' if pool.pct_ok else ''}", a))
-                if a <= 1:
-                    out.append((f"{label} = {_fmt(v)} ({_fmt(100 * a)}%)", 100 * a))
+                if unit == _STAT_UNIT or (unit == "" and "%" not in (pool.x_unit or "")):
+                    continue  # a statistic, or a position on an x axis not measured in %
+                if pool.pct_ok or (not unit and not pool.unit):
+                    add(f"{label} = {_fmt(v)}{'%' if pool.pct_ok else ''}", a)
+                if a <= 1 and unit != "":
+                    add(f"{label} = {_fmt(v)} ({_fmt(100 * a)}%)", 100 * a)
                 continue
             for f in _unit_factors(claim, unit, pool):
                 suffix = f" ({_fmt(a * f)} {claim.unit})" if claim.unit and f != 1 else ""
-                out.append((f"{label} = {_fmt(v)}{suffix}", a * f))
-            if not claim.unit and a <= 1 and not pool.pct_ok and claim.kind == "plain":
-                out.append((f"{label} = {_fmt(v)} ({_fmt(100 * a)} points)", 100 * a))
+                add(f"{label} = {_fmt(v)}{suffix}", a * f)
+            if not claim.unit and a <= 1 and not pool.pct_ok and claim.kind == "plain" and unit not in {_STAT_UNIT, ""}:
+                add(f"{label} = {_fmt(v)} ({_fmt(100 * a)} points)", 100 * a)
         if pct or not claim.unit:
-            out.extend((f"{label}: {_fmt(v)}%", v) for label, v in pool.pct_values)
-        for name, xs, ys in pool.series:
-            for y in others:
+            for label, v in pool.pct_values:
+                add(f"{label}: {_fmt(v)}%", v)
+        xf: float | None = 1.0
+        if claim.unit:  # a crossing is a position on the x axis: units must agree
+            xf = unit_scale_factor(pool.x_unit, claim.unit) if pool.x_unit else None
+        refs = [v for label, v, _ in pool.values if label == "reference"]
+        for name, xs, ys in pool.series if xf is not None else ():
+            for y in [*others, *refs]:  # a stated level, or the panel's reference line
                 for level in {y, y / 100.0}:
                     for i in range(len(ys) - 1):
                         y0, y1 = ys[i] - level, ys[i + 1] - level
                         if y0 == 0 or y0 * y1 < 0:
                             xc = xs[i] + (xs[i + 1] - xs[i]) * (0 if y0 == 0 else y0 / (y0 - y1))
-                            out.append((f"{name} crosses {_fmt(level)} at x = {_fmt(xc)}", abs(xc)))
+                            add(f"{name} crosses {_fmt(level)} at x = {_fmt(xc)}", abs(xc) * xf)
     elif how == "difference":
-        for label, a, b in (*pool.pairs, *pool.directed):
+        for label, a, b, sign in _pair_items(pool):
             d = abs(a - b)
             frac = abs(a) <= 1 and abs(b) <= 1
             if pct or claim.kind == "points":
-                if pool.pct_ok or not pool.unit or claim.kind == "points":
-                    out.append((f"{label}: {_fmt(max(a, b))} − {_fmt(min(a, b))} = {_fmt(d)} points", d))
+                if pool.pct_ok or claim.kind == "points":
+                    add(f"{label}: {_fmt(max(a, b))} − {_fmt(min(a, b))} = {_fmt(d)} points", d, sign)
                 if frac and not pool.pct_ok:
-                    out.append((f"{label}: {_fmt(max(a, b))} − {_fmt(min(a, b))} = {_fmt(100 * d)} points", 100 * d))
+                    add(f"{label}: {_fmt(max(a, b))} − {_fmt(min(a, b))} = {_fmt(100 * d)} points", 100 * d, sign)
                 continue
             for f in _unit_factors(claim, pool.unit, pool):
                 suffix = f" ({_fmt(d * f)} {claim.unit})" if claim.unit and f != 1 else ""
-                out.append((f"{label}: {_fmt(max(a, b))} − {_fmt(min(a, b))} = {_fmt(d)}{suffix}", d * f))
+                add(f"{label}: {_fmt(max(a, b))} − {_fmt(min(a, b))} = {_fmt(d)}{suffix}", d * f, sign)
             if frac and not pool.pct_ok and not claim.unit:
-                out.append((f"{label}: {_fmt(max(a, b))} − {_fmt(min(a, b))} = {_fmt(100 * d)} points", 100 * d))
-        if not claim.unit:  # stated differences carry no unit: "10 nM" is not "−30 points"
-            out.extend((f"{label}: {_fmt(v)}", v) for label, v in pool.diffs)
+                add(f"{label}: {_fmt(max(a, b))} − {_fmt(min(a, b))} = {_fmt(100 * d)} points", 100 * d, sign)
+        if not pct and claim.kind != "points":
+            for label, a, b in pool.xpairs:
+                fx = (unit_scale_factor(pool.x_unit, claim.unit) if pool.x_unit else None) if claim.unit else 1.0
+                if fx is not None:
+                    add(f"{label}: shift of {_fmt(abs(a - b))}{' ' + pool.x_unit if pool.x_unit else ''}", abs(a - b) * fx)
+        if not pct and claim.kind != "points" and len(pool.series) >= 2:
+            # "FEC reaches 80% 230 cycles later": two series crossing a stated level
+            xf = (unit_scale_factor(pool.x_unit, claim.unit) if pool.x_unit else None) if claim.unit else 1.0
+            for y in others if xf is not None else ():
+                for level in {y, y / 100.0}:
+                    hits = [(n, xc) for n, xs, ys in pool.series for xc in _first_crossing(xs, ys, level)]
+                    for i, (na, xa) in enumerate(hits):
+                        for nb, xb in hits[i + 1 :]:
+                            add(f"{na} vs {nb} crossing {_fmt(level)}: x {_fmt(xa)} vs {_fmt(xb)}", abs(xa - xb) * xf)
+        if not claim.unit and (not pct or pool.pct_ok):  # stated differences carry no unit
+            for label, v in pool.diffs:
+                add(f"{label}: {_fmt(v)}", v)
+        if pool.change_values and (not pct or pool.pct_ok):  # the panel plots the changes themselves
+            for label, v, unit in pool.values:
+                for f in _unit_factors(claim, unit, pool):
+                    add(f"{label} = {_fmt(v)}", abs(v) * f, _sign(v))
     elif how == "ratio":
-        for label, a, b in (*pool.pairs, *pool.directed):
+        if 0 < claim.val < 1:  # "0.6x as long": the same ratios, read the other way up
+            inverse = [(lb, 1 / v, sg) for _, lb, v, sg in _derive(pool, "ratio", _as_inverse(claim), others) if v > 0]
+            for lb, v, sg in inverse:
+                add(lb, v, sg)
+            return out
+        for label, a, b, sign in _pair_items(pool):
             if a * b > 0:
                 r = max(abs(a), abs(b)) / min(abs(a), abs(b))
-                out.append((f"{label}: {_fmt(r)}×", r))
-        out.extend((f"{label}: {_fmt(v)}×", v) for label, v in pool.ratios)
-        if ratio_unit:
+                add(f"{label}: {_fmt(r)}×", r, sign)
+        for item in pool.ratios:  # (label, ratio) or (label, ratio, sign against 1)
+            add(f"{item[0]}: {_fmt(item[1])}×", item[1], item[2] if len(item) > 2 else 0)
+        if ratio_unit:  # a fold-change panel: each value is the item's own ratio
             for label, v, _ in pool.values:
                 if v > 0:
-                    out.append((f"{label} = {_fmt(v)}×", v))
-                    out.append((f"{label} = {_fmt(v)}× ({_fmt(1 / v)}× lower)", 1 / v))
+                    add(f"{label} = {_fmt(v)}×", v, 2 * _sign(v - 1))
+                    add(f"{label} = {_fmt(v)}× ({_fmt(1 / v)}× lower)", 1 / v, 2 * _sign(v - 1))
     elif how == "relative":
-        for label, a, b in pool.pairs:
-            for base, other in ((b, a), (a, b)):
+        for label, a, b, sign in [(p[0], p[1], p[2], p[3] if len(p) > 3 else 0) for p in pool.pairs if len(p) < 4 or p[1] != p[2]]:
+            # "cuts 30%" is relative to the larger value, "rises 30%" to the smaller
+            bases: tuple[tuple[float, float], ...] = ((b, a), (a, b))
+            if claim.direction and not claim.of_item and abs(a) != abs(b):
+                big, small = (a, b) if abs(a) > abs(b) else (b, a)
+                bases = ((big, small),) if claim.direction < 0 else ((small, big),)
+            for base, other in bases:
                 if base != 0:
-                    out.append((f"{label}: {_fmt(100 * abs(a - b) / abs(base))}% change", 100 * abs(a - b) / abs(base)))
+                    if not claim.of_item:  # "62% of visitors" is a ratio, not a change
+                        add(f"{label}: {_fmt(100 * abs(a - b) / abs(base))}% change", 100 * abs(a - b) / abs(base), sign)
                     if claim.of_item:  # "85% of baseline"
-                        out.append((f"{label}: {_fmt(100 * abs(other) / abs(base))}%", 100 * abs(other) / abs(base)))
+                        add(f"{label}: {_fmt(100 * abs(other) / abs(base))}%", 100 * abs(other) / abs(base))
         for label, later, earlier in pool.directed:
             if earlier != 0:
                 change = 100 * abs(later - earlier) / abs(earlier)
-                out.append((f"{label}: {_fmt(earlier)} → {_fmt(later)}, {_fmt(change)}% change", change))
+                sign = _sign(later - earlier)
+                word = "rise" if sign > 0 else "fall"
+                if not claim.of_item:
+                    add(f"{label}: {_fmt(earlier)} → {_fmt(later)}, a {_fmt(change)}% {word}", change, sign)
                 if claim.of_item:
-                    out.append((f"{label}: {_fmt(100 * abs(later) / abs(earlier))}%", 100 * abs(later) / abs(earlier)))
-        out.extend((f"{label}: {_fmt(v)}% change", v) for label, v in pool.changes)
+                    add(f"{label}: {_fmt(100 * abs(later) / abs(earlier))}%", 100 * abs(later) / abs(earlier))
+        for item in pool.changes:
+            add(item[0] if len(item) > 2 else f"{item[0]}: {_fmt(item[1])}% change", item[1], item[2] if len(item) > 2 else 0)
     elif how == "share":
-        out.extend((f"{label} = {_fmt(v)}%", v) for label, v in pool.shares)
-        out.extend((f"{label}: {_fmt(v)}%", v) for label, v in pool.pct_values)
+        for label, v in pool.shares:
+            add(f"{label} = {_fmt(v)}%", v)
+        for label, v in pool.pct_values:
+            add(f"{label}: {_fmt(v)}%", v)
         for name, nums in pool.samples:
             n = len(nums)
             for t in others:
                 above = sum(v > t for v in nums)
                 below = sum(v < t for v in nums)
-                out.append((f"{name}: {_fmt(100 * above / n)}% above {_fmt(t)}", 100 * above / n))
-                out.append((f"{name}: {_fmt(100 * below / n)}% below {_fmt(t)}", 100 * below / n))
+                add(f"{name}: {_fmt(100 * above / n)}% above {_fmt(t)}", 100 * above / n)
+                add(f"{name}: {_fmt(100 * below / n)}% below {_fmt(t)}", 100 * below / n)
     elif how == "of_extreme":
         for items in pool.measures:
             pos = [(n, v) for n, v in items if v > 0]
@@ -2072,13 +2633,29 @@ def _derive(pool: _Pool, how: str, claim: _Claim, others: Sequence[float]) -> li
                 continue
             ref_n, ref_v = (max if claim.of_extreme == "hi" else min)(pos, key=lambda nv: nv[1])
             for n, v in pos:
-                pct = 100.0 * v / ref_v
-                out.append((f"{n} = {_fmt(v)}, {_fmt(pct)}% of {ref_n} ({_fmt(ref_v)})", pct))
+                p = 100.0 * v / ref_v
+                add(f"{n} = {_fmt(v)}, {_fmt(p)}% of {ref_n} ({_fmt(ref_v)})", p)
     elif how == "count":
-        out.extend((f"{label}: {_fmt(v)}", v) for label, v in pool.counts)
+        for label, v in pool.counts:
+            add(f"{label}: {_fmt(v)}", v)
         for name in pool.names:
-            out.extend((f"{name!r}", float(n)) for n in re.findall(r"\d+(?:\.\d+)?", name))
+            for n in re.findall(r"\d+(?:\.\d+)?", name):
+                add(f"{name!r}", float(n))
     return out
+
+
+def _first_crossing(xs: Sequence[float], ys: Sequence[float], level: float) -> list[float]:
+    for i in range(len(ys) - 1):
+        y0, y1 = ys[i] - level, ys[i + 1] - level
+        if y0 == 0 or y0 * y1 < 0:
+            return [xs[i] + (xs[i + 1] - xs[i]) * (0 if y0 == 0 else y0 / (y0 - y1))]
+    return []
+
+
+def _as_inverse(claim: _Claim) -> _Claim:
+    twin = _Claim(claim.kind, 1 / claim.val, claim.raw, claim.start, claim.end)
+    twin.hows, twin.of_item = claim.hows, claim.of_item
+    return twin
 
 
 def _cross_panel_pool(pools: Sequence[_Pool]) -> _Pool | None:
@@ -2110,13 +2687,22 @@ def _cross_panel_pool(pools: Sequence[_Pool]) -> _Pool | None:
 
 #: Summary statistics a takeaway may name; a number about one is not matched by another.
 _STAT_FAMILIES: dict[str, re.Pattern[str]] = {
-    "median": re.compile(r"\b(?:median|p50)\b", re.IGNORECASE),
+    "median": re.compile(r"\b(?:medians?|p50)\b", re.IGNORECASE),
     "mean": re.compile(r"\b(?:mean|average|avg)\b", re.IGNORECASE),
     "max": re.compile(r"\b(?:peak|peaks|max|maximum|highest)\b", re.IGNORECASE),
     "min": re.compile(r"\b(?:low|min|minimum|lowest|bottoms?)\b", re.IGNORECASE),
 }
+_LOSS_WORDS_RE = re.compile(
+    r"\b(?:los[est]|losing|lost|drops?|dropped|leaks?|churn\w*|abandon\w*|exits?|falls?|fell|bounce\w*|missing)\b",
+    re.IGNORECASE,
+)
+#: Where in time a value sits; a hedged level is held to the position its words name.
+_POSITION_FAMILIES: dict[str, re.Pattern[str]] = {
+    "end": re.compile(r"\b(?:ends?|ended|final|last|after)\b", re.IGNORECASE),
+    "start": re.compile(r"\b(?:starts?|started|initial|first|before)\b", re.IGNORECASE),
+}
 #: Where a clause ends, for binding a number to the items named beside it.
-_CLAUSE_BREAK_RE = re.compile(r"[;:]|,\s|\s(?:and|but|while|whereas)\s", re.IGNORECASE)
+_CLAUSE_BREAK_RE = re.compile(r"[;:\n]|,\s|\s(?:and|but|while|whereas)\s|\s[—–]\s", re.IGNORECASE)
 
 
 def _name_rx(name: str) -> re.Pattern[str]:
@@ -2126,21 +2712,24 @@ def _name_rx(name: str) -> re.Pattern[str]:
     return re.compile(rf"(?<![\w-]){re.escape(name)}{tail}", flags)
 
 
-def _bind(claim: _Claim, text: str, name_rxs: Sequence[re.Pattern[str]], claims: Sequence[_Claim]) -> Any:
-    """A filter keeping candidates consistent with the items named beside the claim.
+def _clause_names(
+    claim: _Claim, text: str, name_rxs: Sequence[re.Pattern[str]], claims: Sequence[_Claim]
+) -> tuple[set[str], set[str]]:
+    """Items named in the claim's clause: those nearer this number than any other number
+    in it, and all of them. "and" between two item names lists them; it does not end a
+    clause ("Compile and tests take 68%")."""
 
-    "large improves on small by 9 points" may not be matched by large vs baseline: a
-    candidate that names items must name one the clause names, and a difference, ratio
-    or change must name two when the clause names two. Where each item has its own
-    baseline (``change``: before to after; ``forest``: against the reference), a change
-    claim naming one item is not matched by a pair with another item, and a share of
-    several parts needs the takeaway to name them all. A takeaway that names a summary
-    statistic ("median") is not matched by a computed candidate of another ("mean"). Candidates naming no item ("top 3
-    together") always pass, as do all when the clause names none.
-    With several numbers in a clause, each gets the names nearer to it than to the others.
-    """
-    lo = max([0, *(m.end() for m in _CLAUSE_BREAK_RE.finditer(text) if m.end() <= claim.start)])
-    ends = [m.start() for m in _CLAUSE_BREAK_RE.finditer(text) if m.start() >= claim.end]
+    def joins(m: re.Match[str]) -> bool:
+        if m.group(0).strip().lower() != "and":
+            return False
+        left, right = text[: m.start()], text[m.end() :]
+        return any(rx.search(left[-40:]) and rx.search(left[-40:]).end() == len(left[-40:]) for rx in name_rxs) and any(
+            (hit := rx.match(right)) is not None and hit.start() == 0 for rx in name_rxs
+        )
+
+    breaks = [m for m in _CLAUSE_BREAK_RE.finditer(text) if not joins(m)]
+    lo = max([0, *(m.end() for m in breaks if m.end() <= claim.start)])
+    ends = [m.start() for m in breaks if m.start() >= claim.end]
     hi = min(ends) if ends else len(text)
     clause_full = text[lo:hi]
     for other in claims:
@@ -2151,10 +2740,136 @@ def _bind(claim: _Claim, text: str, name_rxs: Sequence[re.Pattern[str]], claims:
     clause = text[lo:hi]
     named = {rx.pattern for rx in name_rxs if rx.search(clause)}
     named_full = {rx.pattern for rx in name_rxs if rx.search(clause_full)}
+    return named, named_full
+
+
+def _bound_names(
+    claim: _Claim, text: str, name_rxs: Sequence[re.Pattern[str]], claims: Sequence[_Claim], complete: bool = True
+) -> set[str]:
+    """The items a number is about: those its clause names (a level needs exactly one, a
+    pair exactly two); with several numbers and several items in the clause, those nearest
+    the number; failing that, the figure's only item."""
+    if re.search(r"\b(?:vs\.?|versus|against|compared\s+(?:with|to))\s*[+\-\N{MINUS SIGN}]?\s*$", text[: claim.start]):
+        return set()  # "(1.28 vs 1.01)": the second number is someone else's
+    _named, named_full = _clause_names(claim, text, name_rxs, claims)
+    lo = _clause_start(text, claim.start)
+    clause = _clause_text(text, claim)
+    numbers_here = [c for c in claims if lo <= c.start < lo + len(clause) and c.hows != ["any"]]
+    if len(numbers_here) > 1 and len(named_full) > 1:
+        return set()  # "Placebo improved as much as treated (14% vs 15%)": which is whose is a guess
+    if named_full:
+        return named_full  # "Dense falls from 2.0 to 0.75": both numbers are about dense
+    if len(name_rxs) == 1 and complete:
+        return {name_rxs[0].pattern}  # one item in the figure: nothing else it could be about
+    return set()
+
+
+#: Stands for "the figure's one measure" when a figure has no items at all.
+_MEASURE = "(the measure)"
+
+
+def _measure_named(text: str, claim: _Claim, pools: Sequence[_Pool]) -> bool:
+    """A figure with no items (one histogram, one heatmap, one scatter): its only subject
+    is its measure, so a level is bound when the clause names that measure."""
+    words = {w for p in pools for w in re.findall(r"[a-z][a-z-]{2,}", p.measure_text.lower())} - _STOPWORDS
+    clause = _clause_text(text, claim).lower()
+    return any(re.search(rf"\b{re.escape(w)}\b", clause) for w in words)
+
+
+def _is_bound(
+    how: str, label: str, named: set[str], name_rxs: Sequence[re.Pattern[str]], base: set[str], sign: int = 0
+) -> bool:
+    """True when candidate ``label`` is the exact quantity the claim's named items fix.
+
+    A level is bound to one named item and the candidate names only it. A difference,
+    ratio or change is bound to two named items and the candidate names exactly those,
+    or to one named item and the candidate names only it (its own before/after, its own
+    series) or it and the baseline or reference the panel defines. A share is bound to
+    the parts the clause names. A fact's text is never an exact quantity.
+    """
+    if not named or label.startswith('"'):
+        return False
+    in_label = {rx.pattern for rx in name_rxs if rx.search(label)}
+    if named == {_MEASURE}:
+        if not name_rxs:
+            return how == "value" and not in_label
+        # items exist but none is named: only the measure's extreme is fixed ("peak cell")
+        return how == "value" and not in_label and bool(re.search(
+            r"\b(?:max|maximum|highest|peak|min|minimum|lowest)\b", label, re.IGNORECASE))
+    if not named <= in_label:
+        return False
+    extra = in_label - named
+    if how in {"value", "of_extreme"}:
+        if how == "value" and len(named) == 2 and not extra and " × " in label:
+            return True  # a matrix cell: its row and its column
+        return len(named) == 1 and (not extra or how == "of_extreme")
+    if how in {"difference", "ratio", "relative"}:
+        if len(named) == 2:
+            return not extra
+        # one named item: against the panel's baseline, or its own change over time
+        if len(named) != 1:
+            return False
+        if extra:
+            return extra <= base  # against the panel's baseline item
+        # its own change (sign ±1, when the clause says it changed) or its ratio to the
+        # reference the panel defines (sign ±2: an odds ratio against 1, a fold change)
+        return sign != 0
+    if how == "share":
+        return not extra
+    return False
+
+
+def _bind(
+    claim: _Claim,
+    text: str,
+    name_rxs: Sequence[re.Pattern[str]],
+    claims: Sequence[_Claim],
+    metric_words: set[str],
+    *,
+    strict: bool = True,
+) -> Any:
+    """A filter keeping candidates consistent with the items named beside the claim.
+
+    "large improves on small by 9 points" may not be matched by large vs baseline: a
+    candidate that names items must name one the clause names, and a difference, ratio
+    or change must name two when the clause names two. Where each item has its own
+    baseline (``change``: before to after; ``forest``: against the reference), a change
+    claim naming one item is not matched by a pair with another item, and a share of
+    several parts needs the takeaway to name them all. A takeaway that names a summary
+    statistic ("median") is not matched by a computed candidate of another ("mean"),
+    unless the word is part of what the panel measures ("peak memory" on "Peak RSS").
+    Candidates naming no item ("top 3 together") always pass, as do all when the clause
+    names none. With several numbers in a clause, each gets the names nearer to it than
+    to the others.
+    """
+    named, named_full = _clause_names(claim, text, name_rxs, claims)
     in_text = {rx.pattern for rx in name_rxs if rx.search(text)}
-    stats = {fam for fam, rx in _STAT_FAMILIES.items() if rx.search(text)}
+    stats = {
+        fam
+        for fam, rx in _STAT_FAMILIES.items()
+        if any(not set(re.findall(r"[a-z]+", m.group(0).lower())) <= metric_words for m in rx.finditer(text))
+    }
+
+    hedged = claim.hedge is not None and strict
+    signed = bool(re.search(r"(?:^|[\s(])[+\-\N{MINUS SIGN}]$", text[: claim.start]))
+    subject = text[_clause_start(text, claim.start) : claim.start].lower()
+    clause_positions = {fam for fam, rx in _POSITION_FAMILIES.items() if rx.search(subject)}
 
     def keep(how: str, label: str, pool: _Pool) -> bool:
+        if signed and how == "value" and re.match(r"x ?=|.*\bposition \(x\)", label):
+            return False  # "+6 months": a change, not a tick on the x axis
+        if clause_positions and how == "value" and re.search(r" at [^ ]+(?: = .*)?$", label):
+            return False  # "ends at 82.8": the last point, not any point
+        if how == "value" and not label.startswith('"'):
+            positions = {fam for fam, rx in _POSITION_FAMILIES.items() if rx.search(label.split(" = ")[0])}
+            said = {fam for fam, rx in _POSITION_FAMILIES.items() if rx.search(text)}
+            if positions and (positions.isdisjoint(said) if said else claim.hedge is not None):
+                return False  # "bravo ends at": not its before; "takes about 40 s": not an end time
+        if pool.axis_words:  # "Throughput scales 7x": not the x axis' 16x
+            on ="x" if re.match(r"x\b|.* x$", label) else ("y" if re.match(r"y\b|.* y$", label) else "")
+            other = {"x": "y", "y": "x"}.get(on)
+            if other and any(w in subject for w in pool.axis_words[other]) and not any(w in subject for w in pool.axis_words[on]):
+                return False
         if stats and not label.startswith('"'):
             in_stat = {fam for fam, rx in _STAT_FAMILIES.items() if rx.search(label)}
             if in_stat and not in_stat & stats:
@@ -2162,8 +2877,27 @@ def _bind(claim: _Claim, text: str, name_rxs: Sequence[re.Pattern[str]], claims:
         if not named:
             return True
         in_label = {rx.pattern for rx in name_rxs if rx.search(label)}
+        if hedged:
+            # A hedge widens the tolerance, so it must say what it is about: a candidate
+            # has to name every item the clause names, and nothing else for a level. A
+            # number with its own unit ("near 10 nM") is pinned by the unit instead.
+            if not in_label and how == "value" and claim.unit:
+                return True
+            if not in_label or not (named <= in_label or (how == "value" and in_label <= named_full and len(named) > 2)):
+                return False
+            if how in {"value", "share"} and not in_label <= named_full:
+                return False
+            if how == "share" and "loss" in label.lower() and not _LOSS_WORDS_RE.search(text):
+                return False
+            positions = {fam for fam, rx in _POSITION_FAMILIES.items() if rx.search(label)} if how == "value" else set()
+            if positions and not positions & {fam for fam, rx in _POSITION_FAMILIES.items() if rx.search(text)}:
+                return False  # "takes about 40 s" is not a span's end time
+            return not (pool.own_baseline and how in {"difference", "ratio", "relative"} and len(named) == 1 and len(in_label) >= 2)
         if not in_label:
-            return True
+            # "A is 3x B": a candidate that names neither item is about something else
+            return not (how in {"difference", "ratio", "relative"} and len(named) >= 2)
+        if how == "share" and "loss" in label.lower() and not _LOSS_WORDS_RE.search(text):
+            return False  # "24% of visitors pay" is not the 76% lost
         if how == "value" and len(in_label) == 1 and in_label <= named_full:
             return True  # an item's own level, named anywhere in the clause
         pair_how = how in {"difference", "ratio", "relative"}
@@ -2179,129 +2913,602 @@ def _bind(claim: _Claim, text: str, name_rxs: Sequence[re.Pattern[str]], claims:
 
 def _matches(claim: _Claim, candidate: float) -> bool:
     """The claim states ``candidate`` (:func:`claim_close`), loosened for a hedged number
-    and one-sided for a bound."""
+    and one-sided for a bound: "under 3 ms" is not met by 3.1 ms."""
+    c = abs(candidate)
+    # one-sided, with 1% for rounding at the bound ("up to 8 points" holds 8.07)
+    if claim.hedge == "lower":
+        return math.isfinite(c) and c >= claim.val * 0.99
+    if claim.hedge == "upper":
+        return math.isfinite(c) and c <= claim.val * 1.01
     if claim_close(claim.val, claim.raw, candidate):
         return True
-    c = abs(candidate)
     if claim.hedge == "approx":
         return c > 0 and abs(c - claim.val) <= HEDGED_TOLERANCE * c
-    if claim.hedge == "lower":
-        return c >= claim.val * 0.98 or stated_match(claim.val, claim.raw, c)
-    if claim.hedge == "upper":
-        return c <= claim.val * 1.02 or stated_match(claim.val, claim.raw, c)
     return False
 
 
-def _closest(claim: _Claim, cands: Sequence[tuple[str, float]], text: str) -> str:
-    """The candidate nearest the claim, preferring one that names what the takeaway names."""
+def _closest(claim: _Claim, cands: Sequence[_Cand], text: str) -> _Cand:
+    """The candidate nearest the claim, preferring one that names what the takeaway names.
+    For a bound, the candidate nearest the bound on the side it requires."""
     words = set(re.findall(r"[a-z][a-z0-9-]{1,}", text.lower()))
 
     def named(label: str) -> int:
         return sum(1 for w in set(re.findall(r"[a-z][a-z0-9-]{1,}", label.lower())) if w in words)
 
-    pool = [(lb, v) for lb, v in cands if math.isfinite(v) and v > 0] or list(cands)
+    pool = [c for c in cands if math.isfinite(c[2]) and c[2] > 0] or list(cands)
     # Computed candidates name one quantity; a fact's text names many, so it is a fallback.
-    pool = [(lb, v) for lb, v in pool if not lb.startswith('"')] or pool
-    best = max(named(lb) for lb, _ in pool)
-    pool = [(lb, v) for lb, v in pool if named(lb) == best]
+    pool = [c for c in pool if not c[1].startswith('"')] or pool
+    best = max(named(c[1]) for c in pool)
+    pool = [c for c in pool if named(c[1]) == best]
+    stats = [rx for rx in _STAT_FAMILIES.values() if rx.search(text)]
+    pool = [c for c in pool if any(rx.search(c[1]) for rx in stats)] or pool  # "median 95 ms": the median
+    if claim.hedge == "lower":
+        return max(pool, key=lambda c: abs(c[2]))
+    if claim.hedge == "upper":
+        return min(pool, key=lambda c: abs(c[2]))
     if claim.val > 0:
-        label, _ = min(pool, key=lambda lv: abs(math.log(lv[1] / claim.val)) if lv[1] > 0 else math.inf)
-    else:
-        label, _ = min(pool, key=lambda lv: abs(lv[1]))
-    return label
+        return min(pool, key=lambda c: abs(math.log(c[2] / claim.val)) if c[2] > 0 else math.inf)
+    return min(pool, key=lambda c: abs(c[2]))
 
 
-def _check_number_mismatch(takeaway: str, panels: Mapping[str, Any]) -> list[dict[str, Any]]:
-    """``claim_number_mismatch`` for numbers the data contradicts; ``claim_number_unverified``
-    for numbers it can neither confirm nor refute.
+class _Verdict:
+    """What the data says about one claimed number."""
 
-    A number is contradicted when it is unhedged, its kind is known (value, difference,
-    ratio, percent change or share), the panels offer candidates of that kind, and none
-    matches by :func:`claim_close` (printed precision; 2% for a coarsely printed number).
-    That issue is an error and blocks ``ship``; its message names the closest true value
-    of the same kind. A hedged number ("about", "~", "nearly") may be off by
-    :data:`HEDGED_TOLERANCE` and a bound ("over 40%") is checked one-sided; missing even
-    that is a warning that does not block. A number of unknown kind, or with no
-    candidates, or beside a ``custom`` panel the audit cannot read, is unverified.
+    __slots__ = ("claim", "closest", "match", "opposite", "reason", "status")
+
+    def __init__(self, claim: _Claim) -> None:
+        self.claim = claim
+        #: "matched", "contradicted" or "unverified"
+        self.status = "unverified"
+        self.match: _Cand | None = None
+        self.closest: _Cand | None = None
+        #: a candidate of the claimed size whose change runs the other way
+        self.opposite: _Cand | None = None
+        self.reason = ""
+
+
+def _missing_statistic(text: str, claim: _Claim, cands: Sequence[_Cand], metric_words: set[str] = frozenset()) -> str:
+    """A statistic the claim's clause names ("its median") that the data computes others
+    of (mean, max) but not this one: the number cannot be checked."""
+    clause = _clause_text(text, claim)
+    named = [
+        fam
+        for fam, rx in _STAT_FAMILIES.items()
+        if any(not set(re.findall(r"[a-z]+", m.group(0).lower())) <= metric_words for m in rx.finditer(clause))
+    ]
+    if not named:
+        return ""
+    # a series named "control (median 424 ms)" does not make its values medians
+    have = {fam for fam, rx in _STAT_FAMILIES.items() for c in cands if rx.search(re.sub(r"\([^()]*\d[^()]*\)", "", c[1]))}
+    if not have:
+        return ""
+    missing = next((fam for fam in named if fam not in have), "")
+    sentence = re.split(r"[.;](?:\s|$)", text[: claim.start])[-1] + clause
+    pooled_words = re.search(r"\b(?:all|overall|pooled|combined)\b", sentence, re.IGNORECASE)
+    if not missing and pooled_words and not any(
+        re.search(r"\b(?:pooled|overall|all groups)\b", c[1], re.IGNORECASE) for c in cands
+    ):
+        missing = f"pooled {named[0]}"  # "all 60 average 64.6" with only per-group means
+    return missing
+
+
+def _segment(text: str, claim: _Claim, claims: Sequence[_Claim]) -> str:
+    """The words that belong to this number: its clause, cut halfway to the numbers
+    beside it ("a peak of 84.7% at 241 °C": "peak" is 84.7's word, not 241's)."""
+    lo = _clause_start(text, claim.start)
+    hi = lo + len(_clause_text(text, claim))
+    for other in claims:
+        if other is claim:
+            continue
+        if lo <= other.end <= claim.start:
+            lo = max(lo, (other.end + claim.start) // 2)
+        elif claim.end <= other.start < hi:
+            hi = min(hi, (claim.end + other.start) // 2)
+    return text[lo:hi]
+
+
+def _narrow(
+    bound: list[_Cand], claim: _Claim, text: str, pools: Sequence[_Pool], claims: Sequence[_Claim]
+) -> list[_Cand]:
+    """Keep the bound candidates the number's own words select: the statistic it names
+    ("median"), the quantity ("slope", "R²"), the position ("ends at", "from ... to") or
+    none when it names none ("takes 40 s" is not a start or end time), the x position
+    ("in 2024"), and the axis its measure is on. A quantity named that no bound candidate
+    is ("slope of 327" where only r and R² are computed) leaves nothing bound."""
+    seg = _segment(text, claim, claims)
+    low = seg.lower()
+
+    def head(cd: _Cand) -> str:
+        return re.split(r":| = ", cd[1], maxsplit=1)[0]
+
+    fams = [rx for rx in _STAT_FAMILIES.values() if rx.search(seg)]
+    if fams:
+        bound = [cd for cd in bound if any(rx.search(head(cd)) for rx in fams)] or bound
+    # an interval bound is a value of the item only when the number is about an interval
+    if not re.search(r"\b(?:CI|interval|range|bounds?|error|±|band)\b", seg, re.IGNORECASE):
+        bound = [cd for cd in bound if not re.search(r"\b(?:interval bound|error|band)\b", head(cd))]
+    item_words = {w.lower() for p in pools for n in p.items for w in re.findall(r"[\w²]+", n)}
+
+    def quantity_words(cd: _Cand) -> set[str]:
+        words = {w.lower() for w in re.findall(r"[^\W\d_][\w²]*|R²", head(cd))}
+        return words - item_words - _STOPWORDS - {"at", "vs"}
+
+    near = {w.lower() for w in re.findall(r"[^\W\d_][\w²-]*", text[max(0, claim.start - 40) : claim.start])[-4:]}
+    after = {w.lower() for w in re.findall(r"[^\W\d_][\w²-]*", text[claim.end : claim.end + 30])[:3]}
+    # "a +2.3 pp pooled lift", "54 ms net": a total over items, not one item's or one pair's
+    pooled = {"pooled", "overall", "combined", "aggregate", "net", "total", "sum", "together"}
+    known_q = set(_QUANTITY_WORDS) | pooled | {w for cd in bound for w in quantity_words(cd)}
+    asked = ((near & known_q) | (after & pooled)) - item_words - {"peak", "low", "first", "last", "start", "end"}
+    if asked:
+        bound = [cd for cd in bound if quantity_words(cd) & asked]  # may leave nothing bound
+    before = text[: claim.start]
+    # a position word describes the number it precedes ("ends at 0.80", "after the change,
+    # ... 345 ms"), not one it follows ("310 ms ... before recovering")
+    pos_text = seg[: max(0, seg.find(claim.raw.split()[0]))].lower() if claim.raw.split()[0] in seg else low
+    if re.search(r"\bto\s+(?:about\s+)?$", before) and _CHANGE_VERB_ANY.search(_clause_text(text, claim)):
+        pos_text += " end"  # "rises from 60% to 72%": the second is where it ends
+    elif re.search(r"\bfrom\s+(?:about\s+)?$", before):
+        pos_text += " start"
+    # "in 2024", "in June": the point at that x position (not the number itself: "at 128")
+    at_x = []
+    for cd in bound:
+        m = re.search(r" at (\S+)$", head(cd))
+        if m and len(m.group(1)) >= 2:
+            tok = re.escape(m.group(1)[:3])
+            if re.search(rf"\b(?:at|in|on|by|for|during)\s+(?:\w+\s+)?{tok}", _clause_text(text, claim), re.IGNORECASE):
+                at_x.append(cd)
+    if at_x and not any(rx.search(pos_text) for rx in _POSITION_FAMILIES.values()):
+        bound = at_x
+    said = [rx for rx in _POSITION_FAMILIES.values() if rx.search(pos_text)]
+    if said:
+        bound = [cd for cd in bound if any(rx.search(head(cd)) for rx in said)] or bound
+    elif "value" in claim.hows:
+        bound = [cd for cd in bound if not any(rx.search(head(cd)) for rx in _POSITION_FAMILIES.values())] or bound
+    whole = _clause_text(text, claim).lower()
+    for p in pools:
+        if p.axis_words:
+            on_y = any(w in whole for w in p.axis_words.get("y", []))
+            on_x = any(w in whole for w in p.axis_words.get("x", []))
+            if on_y != on_x:
+                drop = "x" if on_y else "y"
+                bound = [cd for cd in bound if not re.search(rf"(?:^|\s){drop}(?:\s|$)", head(cd))] or bound
+    return bound
+
+
+def _pinned(bound: Sequence[_Cand]) -> bool:
+    """True when the bound candidates are one quantity: a single label, or a single value
+    (a fraction and its x100 count once). "Sparse ends at 0.80" on a series with a last
+    point is pinned; "Cu-Zn reaches 327" on a group with a dozen statistics is not."""
+    bases = {re.split(r":| = ", cd[1], maxsplit=1)[0].strip() for cd in bound}
+    if len(bases) <= 1:
+        return True
+    vals = {float(f"{abs(cd[2]):.6g}") for cd in bound}
+    # a fraction and its x100, or a ratio and its reciprocal, are one quantity
+    vals = {
+        v
+        for v in vals
+        if not any(
+            w != v and (math.isclose(v, 100 * w, rel_tol=1e-6) or (w < v and math.isclose(v * w, 1e4, rel_tol=1e-4))
+                        or (w < v and math.isclose(v * w, 1.0, rel_tol=1e-4)))
+            for w in vals
+        )
+    }
+    return len(vals) <= 1
+
+
+def _derived_from_matched(v: _Verdict, verdicts: Sequence[_Verdict]) -> str:
+    """A number that follows from two numbers the data confirms (one as a share of the
+    other, their ratio or difference) is as good as they are."""
+    c = v.claim
+    sure = [o.claim for o in verdicts if o is not v and o.status == "matched"]
+    for a in sure:
+        for b in sure:
+            if a is b or b.val == 0:
+                continue
+            forms = {"percent": [(100 * a.val / b.val, "share"), (100 * abs(a.val - b.val) / abs(b.val), "change")],
+                     "fold": [(a.val / b.val, "ratio")]}.get(c.kind, [(abs(a.val - b.val), "difference")])
+            for x, what in forms:
+                if claim_close(c.val, c.raw, x):
+                    return f"the {what} of {a.raw!r} and {b.raw!r}, which the data confirms"
+    return ""
+
+
+def _derived_from_unverified(v: _Verdict, verdicts: Sequence[_Verdict], text: str) -> bool:
+    """A contradicted number that follows from other numbers in the takeaway, one of
+    which the figure cannot confirm ("0.02%" from "10 per 50,000"; "49% of its 989
+    TFLOP/s roof"), is unverified: it is as good as the number it comes from."""
+    c = v.claim
+    others = [o for o in verdicts if o is not v]
+    if not any(o.status == "unverified" for o in others):
+        return False
+    of = re.match(r"\s*of\s+(?:the\s+|its\s+|their\s+|a\s+)?", text[c.end :])
+    if of and any(o.status == "unverified" and o.claim.start == c.end + of.end() for o in others):
+        return True  # a percentage of a number the figure does not hold
+    for i, oa in enumerate(others):
+        for j, ob in enumerate(others):
+            a, b = oa.claim.val, ob.claim.val
+            if i == j or b == 0 or "unverified" not in (oa.status, ob.status):
+                continue
+            forms = {
+                "percent": (100 * a / b, 100 * abs(a - b) / abs(b)),
+                "fold": (a / b,),
+            }.get(c.kind, (abs(a - b), a * b, a / b))
+            if any(claim_close(c.val, c.raw, x) for x in forms):
+                return True
+    return False
+
+
+def _verdicts(takeaway: str, pools: Sequence[_Pool], *, opaque: bool = False) -> list[_Verdict]:
+    """A verdict for every number ``takeaway`` states, against the candidates in ``pools``.
+
+    A number is contradicted when its kind is known (value, difference, ratio, percent
+    change, share), the panels offer candidates of that kind, and none matches: by
+    :func:`claim_close` (printed precision; 2% for a coarsely printed number), within
+    :data:`HEDGED_TOLERANCE` for a hedged one ("about", "~", "nearly"), one-sided for a
+    bound ("over 40%", "under 5 ms", "up to 3x"), and in the stated direction for a
+    change ("cuts", "rises", "+18%") where the data orders it in time. It is unverified
+    when its kind is unknown, nothing of its kind is plotted, a panel is opaque, its
+    clause names a quantity the figure never names ("AUROC of 0.91"), or it follows from
+    another number the figure cannot confirm.
     """
-    if not panels:
-        return []
-    text = re.sub(r"[~≈]\s*", "about ", takeaway)
-    pools = [_panel_pool(p) for p in panels.values()]
-    cross = _cross_panel_pool(pools)
-    if cross is not None:
-        pools.append(cross)
+    text = re.sub(r"\s*[~≈]\s*", " about ", takeaway)
     claims = _extract_claims(text, pools)
     if not claims:
         return []
-    opaque = any(p.opaque for p in pools)
     others = [c.val for c in claims]
+    if re.search(r"\bmedian\b", text, re.IGNORECASE):
+        others.append(50.0)  # on a CDF or survival curve the median is where it crosses 50% (0.5)
     name_rxs = [_name_rx(n) for n in dict.fromkeys(n for p in pools for n in p.items) if len(n) <= 60]
-    issues: list[dict[str, Any]] = []
-    unverified: list[str] = []
+    # Positions on an x axis ("Jan", "W12") locate a value; they are not what it is about.
+    bind_rxs = [
+        _name_rx(n) for n in dict.fromkeys(n for p in pools for n in p.items if n not in p.x_names) if len(n) <= 60
+    ]
+    # words of what the panels measure ("Peak RSS"): a statistic word there names the measure
+    measure_words = {w for p in pools for w in re.findall(r"[a-z]+", p.label_text.lower())}
+    out: list[_Verdict] = []
     for claim in claims:
-        hows = ["value", "difference", "ratio", "relative", "share", "count"] if claim.hows == ["any"] else claim.hows
-        keep = _bind(claim, text, name_rxs, claims) if claim.hows != ["any"] else (lambda how, label, pool: True)
+        v = _Verdict(claim)
+        out.append(v)
+        any_kind = claim.hows == ["any"]
+        hows = ["value", "difference", "ratio", "relative", "share", "count"] if any_kind else claim.hows
+        keep = (
+            (lambda how, label, pool: True)
+            if any_kind
+            else _bind(claim, text, name_rxs, claims, measure_words, strict=False)
+        )
         cands = [
             cand
             for how in hows
             for pool in pools
             for cand in _derive(pool, how, claim, [o for o in others if o != claim.val])
-            if keep(how, cand[0], pool)
+            if keep(how, cand[1], pool)
         ]
-        if any(_matches(claim, v) for _, v in cands):
-            continue
-        if claim.hows == ["any"] or not cands or opaque:
-            unverified.append(claim.raw)
-            continue
-        kind_name = " or ".join(dict.fromkeys(_HOW_NAMES[h] for h in claim.hows))
-        closest = _closest(claim, cands, text)
-        if claim.hedge is None:
-            issues.append(
-                _advisory(
-                    "claim_number_mismatch",
-                    f"Takeaway says {claim.raw!r}, but no {kind_name} in the data matches it "
-                    f"at its printed precision; the closest is {closest}.",
-                    "Correct the number to what the data shows (summary['panels'][...]['facts'] "
-                    "lists the computed values); a number from outside this figure belongs in note=.",
-                    severity="error",
-                    blocks_ship=True,
-                )
+        # Bound: the clause names the items and the panel holds that exact quantity for
+        # them. A bound number is judged against those quantities only, so neither a
+        # coincidence elsewhere nor a hedge can let a wrong one through.
+        named = set() if any_kind else _bound_names(claim, text, bind_rxs, claims, all(p.items_complete for p in pools))
+        extreme = {f for f in ("max", "min") if _STAT_FAMILIES[f].search(_clause_text(text, claim))}
+        if not named and not any_kind and (not bind_rxs or extreme) and _measure_named(text, claim, pools):
+            named = {_MEASURE}  # "Latency peaks at 180 ms": the measure's own level, or its extreme
+        # "0.16 below dense": the named item is what the number is compared with, not
+        # whose change it is, so the item's own change is not the quantity
+        clause_now = _clause_text(text, claim)
+        cut = claim.end - _clause_start(text, claim.start)
+        own_change = bool(
+            (claim.direction or _OWN_CHANGE_RE.search(clause_now[: max(0, cut - len(claim.raw))]))
+            and not re.search(r"\b(?:than|below|above|versus|vs\.?|behind|ahead\s+of|the\s+next)\b", clause_now[cut:])
+        )
+        base = {_name_rx(b).pattern for p in pools for b in p.baseline_items}
+        # "4x slower than search": the partner is stated, so neither the panel's baseline
+        # nor the item's own change is the quantity
+        compared = bool(re.search(r"\b(?:than|below|above|versus|vs\.?|behind|ahead\s+of)\b", clause_now[cut:]))
+        bound = [
+            cd
+            for cd in cands
+            if _is_bound(
+                cd[0], cd[1], named, bind_rxs, set() if compared else base,
+                cd[3] if own_change or abs(cd[3]) == 2 else 0,
             )
+        ]
+        bound = _narrow(bound, claim, text, pools, claims)
+        if any(re.search(rf" at {re.escape(claim.raw.split()[0])}$", re.split(r":| = ", cd[1])[0]) for cd in bound) \
+                and re.search(r"\b(?:at|by|in)\s+(?:[a-z]+\s+)?$", text[: claim.start]):
+            bound = []  # "falls 19% below at 128": the number is the x position, not a value
+        bound_hows = {cd[0] for cd in bound}
+        # Only a bound quantity verifies a number. An unbound number is unverified even if
+        # some candidate happens to equal it: a coincidence is not a check.
+        hits = [cd for cd in bound if _matches(claim, cd[2])]
+        if any_kind and any(_matches(claim, cd[2]) for cd in cands):
+            # a context number ("epoch 7", "of the 1,175 s build") that the figure shows
+            v.status, v.match = "matched", next(cd for cd in cands if _matches(claim, cd[2]))
+            continue
+        same_way = [cd for cd in hits if not (claim.direction and cd[3] and _sign(cd[3]) != claim.direction)]
+        if same_way and not opaque:
+            v.status, v.match = "matched", same_way[0]
+            continue
+        # another reading of the number, with no bound quantity, may be what it means
+        other_reading = not claim.hedge and any(
+            cd[0] not in bound_hows and _matches(claim, cd[2]) for cd in cands
+        )
+        if other_reading and not hits:
+            v.reason = "matches only under a reading not tied to a named item"
+            continue
+        if bound and not _pinned(bound):
+            v.reason = "the figure holds several such quantities for what it names; the takeaway does not say which"
+            continue
+        if any_kind or not bound or opaque:
+            v.reason = (
+                "unknown kind"
+                if any_kind
+                else ("opaque" if opaque else ("not tied to a named item" if cands else "nothing of its kind"))
+            )
+            continue
+        cands = bound
+        if claim.foreign:
+            v.reason = f"names {claim.foreign!r}, which the figure does not plot"
+            continue
+        missing_stat = _missing_statistic(text, claim, cands, measure_words)
+        if missing_stat:
+            v.reason = f"the figure gives no {missing_stat}"
+            continue
+        if "value" in claim.hows and any(p.levels_partial for p in pools):
+            v.reason = "not every plotted value can be read back"
+            continue
+        if any(claim_close(claim.val, claim.raw, x) for p in pools for x in p.printed):
+            v.reason = "printed in the figure, not found in its plotted data"
+            continue
+        v.status = "contradicted"
+        v.opposite = hits[0] if hits else None
+        v.closest = _closest(claim, cands, text)
+    for v in [v for v in out if v.status == "contradicted" and v.opposite is None]:
+        derived = _derived_from_matched(v, out)
+        if derived:  # "GPU inference added $34.8k, 84% of the $41.2k rise"
+            v.status, v.match, v.closest = "matched", ("derived", derived, v.claim.val, 0), None
+            continue
+        if _derived_from_unverified(v, out, text):
+            v.status, v.reason = "unverified", "follows from a number the figure cannot confirm"
+    return out
+
+
+def _fmt_like(claim: _Claim, value: float) -> str:
+    """``value`` written the way the claim writes its number ("18%", "2.5×", "110 ms")."""
+    if claim.kind == "percent":
+        return f"{_fmt(value)}%"
+    if claim.kind == "fold" or claim.hows == ["ratio"]:
+        return f"{_fmt(value)}×"
+    if claim.kind == "points":
+        return f"{_fmt(value)} points"
+    return f"{_fmt(value)} {claim.unit}" if claim.unit else _fmt(value)
+
+
+def strict_claims_default(strict_claims: bool | None = None) -> bool:
+    """``strict_claims`` as given, else the ``MINTFIG_STRICT_CLAIMS`` environment variable.
+
+    By default a bound, contradicted number is a warning that does not block ``ship``;
+    strict mode makes it an error that blocks.
+    """
+    if strict_claims is not None:
+        return bool(strict_claims)
+    import os
+
+    return os.environ.get("MINTFIG_STRICT_CLAIMS", "").strip().lower() in {"1", "true", "yes", "on"}
+
+
+def _claim_number_issues(
+    verdicts: Sequence[_Verdict], subject: str = "Takeaway", *, strict: bool = False
+) -> list[dict[str, Any]]:
+    """``claim_number_mismatch`` (blocking) per contradicted number; one advisory
+    ``claim_number_unverified`` for the numbers the data cannot check. Shared by
+    ``mint.explain`` and ``mint.check`` so both say the same thing about a number."""
+    issues: list[dict[str, Any]] = []
+    unverified: list[str] = []
+    for v in verdicts:
+        c = v.claim
+        if v.status == "unverified":
+            unverified.append(c.raw)
+            continue
+        if v.status != "contradicted":
+            continue
+        kinds = " or ".join(dict.fromkeys(_HOW_NAMES[h] for h in c.hows if h in _HOW_NAMES))
+        fix_remove = f"or remove {c.raw!r} if it does not come from this figure (say where it comes from in note=)."
+        if v.opposite is not None:
+            said = "a decrease" if c.direction < 0 else "an increase"
+            message = (
+                f"{subject} says {c.shown!r}, {said}, but the data shows the opposite: {v.opposite[1]}."
+            )
+            fix = f"State the direction the data shows ({'up' if c.direction < 0 else 'down'}), {fix_remove}"
         else:
-            allowed = (
-                f"within {round(HEDGED_TOLERANCE * 100)}% for a hedged number"
-                if claim.hedge == "approx"
-                else "as a bound"
-            )
-            issues.append(
-                _advisory(
-                    "claim_number_mismatch",
-                    f"Takeaway says {claim.shown!r}, but no {kind_name} in the data matches it {allowed}; "
-                    f"the closest is {closest}.",
-                    "Check the number against summary['panels'][...]['facts'] and state the value "
-                    "the data shows; a number from outside this figure belongs in note=.",
+            assert v.closest is not None
+            how, label, value, _ = v.closest
+            true = _fmt_like(c, value)
+            if c.hedge == "approx":
+                off = abs(value - c.val) / value * 100 if value else math.inf
+                message = (
+                    f"{subject} says {c.shown!r}, read as a {kinds}. A hedged number may be off by "
+                    f"{round(HEDGED_TOLERANCE * 100)}%; the closest {_HOW_NAMES.get(how, how)} in the data "
+                    f"is {label}, {_fmt(off)}% away."
                 )
+            elif c.hedge in {"lower", "upper"}:
+                side = "at least" if c.hedge == "lower" else "at most"
+                extreme = "largest" if c.hedge == "lower" else "smallest"
+                message = (
+                    f"{subject} says {c.shown!r}, a bound on a {kinds}, but no {kinds} in the data is "
+                    f"{side} {_fmt_like(c, c.val)}; the {extreme} is {label}."
+                )
+            else:
+                message = (
+                    f"{subject} says {c.raw!r}, read as a {kinds}, but no {kinds} in the data matches it "
+                    f"at its printed precision; the closest is {label}."
+                )
+            fix = f"Write the number the data shows ({true}), {fix_remove}"
+        issues.append(
+            _advisory(
+                "claim_number_mismatch",
+                message,
+                fix[0].upper() + fix[1:],
+                severity="error" if strict else "warning",
+                blocks_ship=strict,
             )
+        )
     if unverified:
         listed = ", ".join(repr(u) for u in dict.fromkeys(unverified))
         issues.append(
             _advisory(
                 "claim_number_unverified",
-                f"Takeaway cites {listed}, which the audit could not check against the panel data "
-                "(unknown kind of quantity, or nothing of that kind is plotted).",
+                f"{subject} cites {listed}, which the audit could not check against the panel data "
+                "(not tied to an item the figure names, an unknown kind of quantity, a quantity the figure "
+                "does not plot, or several such quantities and no word saying which).",
                 "Make sure each number is right; if it comes from outside this figure, say so in note=.",
             )
         )
     return issues
 
 
-def audit_epistemic(takeaway: str, panels: Mapping[str, Any]) -> list[dict[str, Any]]:
+def _checked_by_mint_check(panels: Mapping[str, Any]) -> bool:
+    """A lone Matplotlib figure wrapped by ``mint.explain``: ``mint.check`` already checked
+    the takeaway's numbers against the figure's data (see ``byo.figure_to_panel``)."""
+    if len(panels) != 1:
+        return False
+    panel = next(iter(panels.values()))
+    return str(_pget(panel, "kind", "")) == "custom" and _pspec(panel).get("source") == "matplotlib"
+
+
+def _check_number_mismatch(takeaway: str, panels: Mapping[str, Any], *, strict: bool = False) -> list[dict[str, Any]]:
+    """``claim_number_mismatch`` for numbers the data contradicts; ``claim_number_unverified``
+    for numbers it can neither confirm nor refute. See :func:`_verdicts` for the rule."""
+    if not panels or _checked_by_mint_check(panels):
+        return []
+    pools = [_panel_pool(p) for p in panels.values()]
+    opaque = any(p.opaque for p in pools)
+    cross = _cross_panel_pool(pools)
+    if cross is not None:
+        pools.append(cross)
+    return _claim_number_issues(_verdicts(takeaway, pools, opaque=opaque), strict=strict)
+
+
+def figure_pool(
+    *,
+    levels: Sequence[tuple[str, float]],
+    pairs: Sequence[tuple[str, float, float]],
+    shares: Sequence[tuple[str, float]],
+    other: Sequence[tuple[str, float]],
+    series: Sequence[tuple[str, Sequence[float], Sequence[float]]],
+    units: Sequence[str | None],
+    text: str = "",
+) -> _Pool:
+    """A candidate pool from what ``mint.check`` reads out of a Matplotlib figure, so a
+    figure's claim is judged by the same rules as a ``mint.explain`` takeaway."""
+    def clean(label: str) -> str:
+        return re.sub(r"\s+", " ", label).strip()
+
+    levels = [(clean(lb), v) for lb, v in levels]
+    pairs = [(clean(lb), a, b) for lb, a, b in pairs]
+    shares = [(clean(lb), v) for lb, v in shares]
+    other = [(clean(lb), v) for lb, v in other]
+    real = list(dict.fromkeys(u for u in units if u))
+    # Which axis a value sits on is not known here: values carry no unit and a claim's
+    # unit is matched against any of the figure's axis units.
+    pool = _Pool(None, any("%" in u for u in real))
+    pool.extra_units = real
+    for label, v in levels:
+        pool.value(label, v)
+    refs = [(label, v) for label, v in other if label.startswith("reference line")]
+    for label, v in other:
+        on_x = label.startswith("x=") or re.search(r"\b(?:at x|crossing x|low at x)\b", label)
+        pool.value(label, v, unit=None if on_x else "")
+        if re.search(r"\b(?:mean|max|min) [xy]\b", label):
+            pool.levels_partial = True  # scatter points are read as summaries only
+    bars = [(lb, v) for lb, v in levels if not re.search(r" at x=|\(line \d+\)|\((?:histogram|points) \d+\)", lb)]
+    if 2 <= len(bars) <= 30:  # bars drawn one series each still compare with one another
+        known = {(p[1], p[2]) for p in pairs} | {(p[2], p[1]) for p in pairs}
+        pool.pairs.extend(
+            (f"{la} vs {lb}", va, vb)
+            for i, (la, va) in enumerate(bars)
+            for lb, vb in bars[i + 1 :]
+            if (va, vb) not in known
+        )
+    for ref_label, rv in refs:  # "TiN-3 is 2.8 points over the 5.0% limit"
+        for label, v in levels:
+            pool.pairs.append((f"{label} vs {ref_label}", v, rv))
+    if any(len(ys) > 200 for _, _, ys in series):
+        pool.levels_partial = True
+    for label, a, b in pairs:
+        head = label.split(" (", 1)[0]
+        if head in {"start vs end", "end vs start"}:  # a line's first and last point, in order
+            first, last = (a, b) if head == "start vs end" else (b, a)
+            pool.pairs.append((label, a, b, _sign(last - first)))
+        else:
+            pool.pairs.append((label, a, b))
+    pool.shares.extend(shares)
+    pool.series.extend((n, list(xs), list(ys)) for n, xs, ys in series)
+    # Items are what the reader sees named: tick labels and legend entries.
+    generic = re.compile(
+        r"^(?:start|end|max|min|mean|median|peak center|highest cell|lowest cell|total of .*|"
+        r"(?:line|series|points|histogram|bars|cell|band|image|heatmap|boxplot|violin)\b.*|.* at x=.*|"
+        r"reference line.*|x=.*)$",
+        re.IGNORECASE,
+    )
+    names: list[str] = []
+    for label, _ in levels:  # what the reader sees named: tick labels, legend entries
+        m = re.match(r"^(.*?)(?: \(([^()]*)\))?$", label)
+        for part in (m.group(1), m.group(2)) if m else (label,):
+            if part and not generic.match(part.strip()) and len(part) <= 40:
+                names.append(part.strip())
+    pool.names = pool.items = list(dict.fromkeys(names))
+    pool.items_complete = False
+    pool.text = text
+    pool.measure_text = text  # axis labels and legends, the headline removed
+    pool.metric_words = {w for w in re.findall(r"[a-z][a-z0-9-]+", text.lower()) if len(w) > 1}
+    pool.change_values = bool(_CHANGE_QUANTITY_RE.search(text)) or bool(re.search(r"\(pp\)|\bpp\b", text))
+    pool.printed = _printed_numbers(text)
+    # values annotated "34.8k" are in thousands, whatever the axis label says
+    level_vals = [abs(v) for _, v in levels]
+    for m in re.finditer(r"(?<![\w.])(\d[\d,]*(?:\.\d+)?)\s*([kKM])(?![\w])", text):
+        num = float(m.group(1).replace(",", ""))
+        if num and any(abs(num - lv) <= 1e-6 * max(1.0, lv) for lv in level_vals):
+            pool.extra_units.append("k" if m.group(2) in "kK" else "million")
+            break
+    # "only 23.5% reach the last stage": each level as a share of the largest (a funnel's top)
+    top = max((v for _, v in levels if v > 0), default=0.0)
+    if top > 0 and len(levels) <= 60:
+        pool.shares.extend((f"{label} as a share of the largest ({_fmt(top)})", 100 * v / top) for label, v in levels if v > 0)
+    return pool
+
+
+def _printed_numbers(text: str) -> list[float]:
+    """Numbers a figure prints in its own prose, with a k/M magnitude applied too."""
+    out: list[float] = []
+    for m in re.finditer(r"(?<![\w.])(\d[\d,]*(?:\.\d+)?)\s*([kKM])?(?![\w])", text):
+        try:
+            v = float(m.group(1).replace(",", ""))
+        except ValueError:
+            continue
+        if v:
+            out.append(v)
+            if m.group(2):
+                out.append(v * (1e6 if m.group(2) == "M" else 1e3))
+    return out
+
+
+def figure_claim_verdicts(
+    takeaway: str, pool: _Pool, *, strict_claims: bool | None = None
+) -> tuple[list[_Verdict], list[dict[str, Any]]]:
+    """Verdicts and issues for ``takeaway`` against a :func:`figure_pool`."""
+    verdicts = _verdicts(takeaway, [pool])
+    return verdicts, _claim_number_issues(verdicts, subject="The claim", strict=strict_claims_default(strict_claims))
+
+
+def audit_epistemic(
+    takeaway: str, panels: Mapping[str, Any], *, strict_claims: bool | None = None
+) -> list[dict[str, Any]]:
     """Check ``takeaway`` against ``panels``; every issue carries ``blocks_ship``.
 
-    - ``claim_number_mismatch``: a number the data contradicts. Unhedged, it is an
-      ``error`` with ``blocks_ship=True``; hedged or a bound, a ``warning`` that does not
-      block. See :func:`_check_number_mismatch` for the rule.
+    - ``claim_number_mismatch``: a number bound to named items that the data contradicts.
+      A ``warning`` that does not block ``ship`` by default; with ``strict_claims=True``
+      (or ``MINTFIG_STRICT_CLAIMS=1``) an ``error`` that blocks. A hedged number ("about
+      5x") that misses by more than :data:`HEDGED_TOLERANCE`, a bound ("over 90%") the
+      data violates, and a change in the wrong direction ("cuts" on a rise) are
+      contradictions too. See :func:`_verdicts`.
     - ``claim_number_unverified``: numbers the audit could not check (advisory).
     - ``claim_overstates_uncertainty``: strong certainty wording in ``takeaway`` paired
       with overlapping intervals or small-n rough-estimate warnings (advisory).
@@ -2310,11 +3517,12 @@ def audit_epistemic(takeaway: str, panels: Mapping[str, Any]) -> list[dict[str, 
         return []
     issues: list[dict[str, Any]] = []
     issues.extend(_check_overstates_uncertainty(takeaway, panels))
-    issues.extend(_check_number_mismatch(takeaway, panels))
+    issues.extend(_check_number_mismatch(takeaway, panels, strict=strict_claims_default(strict_claims)))
     return issues
 
 
 __all__ = [
     "audit_epistemic",
     "build_narrative",
+    "strict_claims_default",
 ]

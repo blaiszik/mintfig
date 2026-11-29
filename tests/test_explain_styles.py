@@ -313,7 +313,8 @@ def test_every_form_renders_clean_across_all_styles(style_name: str, form_name: 
     # low_density is the only advisory allowed: a three-item slopegraph (6 values) at its
     # natural height always gets it; others may, depending on the host's font metrics
     # (DejaVu Sans on Linux CI makes the editorial and paper compare panels taller).
-    advisories = {i["rule"] for i in summary.get("advisories", [])}
+    # a takeaway number not tied to a named item is reported unverified (advisory)
+    advisories = {i["rule"] for i in summary.get("advisories", [])} - {"claim_number_unverified"}
     assert summary["issues"] == []
     assert advisories <= {"low_density"}
     if form_name == "change":

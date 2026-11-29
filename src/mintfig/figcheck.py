@@ -8,15 +8,18 @@ are, without a rewrite:
   reports are computed from them (highest, gaps, ratios, start-to-end change,
   whether two intervals overlap, correlation).
 - **Check the claim.** Every number the title (or ``claim=``) states is looked up
-  among those values and their differences, ratios, percentage changes and shares.
-  A number found nowhere is ``claim_number_mismatch``.
+  among those values and their differences, ratios, percentage changes and shares,
+  by the same rules as ``mint.explain``. A number bound to named items that the data
+  contradicts is ``claim_number_mismatch`` (a warning; it blocks ``ship`` only with
+  ``strict_claims=True`` or ``MINTFIG_STRICT_CLAIMS=1``); one it cannot check is the
+  advisory ``claim_number_unverified``.
 - **Measure it as the reader sees it.** The figure is rendered as it would be saved
   and scaled to the width it is shown at (700 px chat column by default), then
   audited for text under 11 px, overlapping or line-struck text, malformed text and
   text past the canvas edge, plus truncated bar baselines and rainbow colormaps.
 
-``report["ship"]`` is true when there is no error, no text defect and every stated
-number is found in the data.
+``report["ship"]`` is true when there is no error and no text defect (and, in strict
+claims mode, no stated number the data contradicts).
 """
 
 from __future__ import annotations
@@ -36,6 +39,8 @@ from .epistemic import (
     _HEDGE_RE,
     claim_close,
     claim_numbers,
+    figure_claim_verdicts,
+    figure_pool,
     pair_derivations,
     unit_scale_factor,
 )
@@ -54,10 +59,12 @@ __all__ = [
 WIDTHS: dict[str, int] = {"narrow": 450, "chat": 700, "slide": 1280}
 #: Smallest legible text at display size, the same bar ``mint.explain`` holds.
 MIN_TEXT_PX = 11.0
-#: Checks whose failure blocks ``ship``, besides any error.
+#: Checks whose failure blocks ``ship``, besides any error. ``claim_number_mismatch``
+#: blocks only in strict mode (``strict_claims=True`` or ``MINTFIG_STRICT_CLAIMS=1``),
+#: where it is an error; by default it is a warning.
 BLOCKING = frozenset(
     {"text_too_small", "text_overlaps", "text_struck_by_line", "text_malformed",
-     "text_clipped", "claim_number_mismatch"}
+     "text_clipped"}
 )  # fmt: skip
 
 _BANNED_CMAPS = frozenset(
@@ -1479,8 +1486,68 @@ def _crossing_match(val: float, raw: str, others: Sequence[float], cands: _Candi
     return None
 
 
-def _check_claim(text: str, fig: Any, cands: _Candidates) -> dict[str, Any]:
-    fig_units = _units(fig)
+def _claim_issues(
+    text: str,
+    fig_units: Sequence[str | None],
+    cands: _Candidates,
+    *,
+    from_headline: bool = False,
+    context: str = "",
+    strict_claims: bool | None = None,
+) -> tuple[dict[str, Any], list[dict], list[dict]]:
+    """The claim report, issues and advisories for ``text`` against the figure's data.
+
+    The verdict on each number comes from the same engine ``mint.explain`` uses
+    (:func:`mintfig.epistemic.figure_claim_verdicts`), on the values this module reads
+    out of the figure: a number the data contradicts is ``claim_number_mismatch``
+    (blocks ``ship``), one it cannot check is the advisory ``claim_number_unverified``.
+    ``context`` is the figure's drawn text (labels, titles, legends), so a number about
+    a quantity the figure never names is unverified, not contradicted.
+    """
+    claim_report = _check_claim(text, fig_units, cands)
+    claim_report["source"] = "headline" if from_headline else "claim="
+    for line in text.splitlines():  # the headline is drawn too; it cannot vouch for itself
+        if line.strip():
+            context = context.replace(line.strip(), " ")
+    pool = figure_pool(
+        levels=cands.levels,
+        pairs=cands.pairs,
+        shares=cands.shares,
+        other=cands.other,
+        series=cands.series,
+        units=fig_units,
+        text=context,
+    )
+    verdicts, claim_issues = figure_claim_verdicts(text, pool, strict_claims=strict_claims)
+    by_raw = {v.claim.raw: v for v in verdicts}
+    by_start = {v.claim.start: v for v in verdicts}
+    for n in claim_report["numbers"]:
+        v = by_raw.get(n["text"]) or by_start.get(text.find(n["text"]))
+        status = v.status if v is not None else ("matched" if n["found"] else "unverified")
+        n["status"] = status
+        if status == "contradicted":
+            n["found"] = False
+            if v is not None and v.closest is not None and not n.get("nearest"):
+                n["nearest"] = v.closest[1]
+        elif status == "matched" and not n["found"] and v is not None and v.match is not None:
+            n["found"], n["how"] = True, v.match[1]
+    issues = [i for i in claim_issues if i["rule"] == "claim_number_mismatch"]
+    advisories = [i for i in claim_issues if i["rule"] != "claim_number_mismatch"]
+    if not claim_report["numbers"] and from_headline:
+        advisories.append(_issue(
+            "headline_states_no_number", "warning",
+            f"The headline {text!r} names the topic, not the finding.",
+            "Make the headline the takeaway with its number, e.g. "
+            "fig.suptitle('Removing retrieval costs 8 points of accuracy').",
+        ))
+    for i in issues:
+        i["blocks_ship"] = i["severity"] == "error"  # only in strict mode
+    for i in advisories:
+        i["blocks_ship"] = False
+    return claim_report, issues, advisories
+
+
+def _check_claim(text: str, fig_units: Sequence[str | None], cands: _Candidates) -> dict[str, Any]:
     seen: dict[str, tuple[str, float, str]] = {}
     for unit in fig_units:
         for kind, val, raw in claim_numbers(text, unit):
@@ -1526,6 +1593,7 @@ def check(
     width: str | int = "chat",
     dpi: float | None = None,
     bbox_inches: str | None = None,
+    strict_claims: bool | None = None,
 ) -> FigureCheck:
     """Audit a Matplotlib figure against its own data and at the size it will be read.
 
@@ -1544,6 +1612,9 @@ def check(
     dpi, bbox_inches
         How it will be saved; default to Matplotlib's ``savefig`` settings. Pass what
         your ``fig.savefig(...)`` call passes.
+    strict_claims
+        ``True`` makes a contradicted claim number an error that blocks ``ship``; by
+        default it is a warning. ``None`` reads ``MINTFIG_STRICT_CLAIMS``.
 
     Returns
     -------
@@ -1643,28 +1714,12 @@ def check(
     claim_text = claim if claim is not None else headline
     claim_report = None
     if claim_text:
-        claim_report = _check_claim(claim_text, figure, cands)
-        claim_report["source"] = "claim=" if claim is not None else "headline"
-        missing = [n["text"] for n in claim_report["numbers"] if not n["found"]]
-        if missing and not claim_report["hedged"]:
-            listed = ", ".join(repr(m) for m in missing[:3])
-            nearest = [f"{n['text']!r} → {n['nearest']}" for n in claim_report["numbers"]
-                       if not n["found"] and n.get("nearest")]
-            issues.append(_issue(
-                "claim_number_mismatch", "warning",
-                f"The claim states {listed}, which matches no value, difference, ratio, "
-                "percentage change or share in the plotted data."
-                + (f" Closest in the data: {'; '.join(nearest[:3])}." if nearest else ""),
-                "Recompute the number from the data and fix the claim (or the plot). If it comes "
-                "from outside the figure, say where in a note, or hedge it ('about 8').",
-            ))
-        if not claim_report["numbers"] and claim is None:
-            advisories.append(_issue(
-                "headline_states_no_number", "warning",
-                f"The headline {claim_text!r} names the topic, not the finding.",
-                "Make the headline the takeaway with its number, e.g. "
-                "fig.suptitle('Removing retrieval costs 8 points of accuracy').",
-            ))
+        claim_report, claim_issues, claim_advisories = _claim_issues(
+            claim_text, _units(figure), cands, from_headline=claim is None, context=all_text,
+            strict_claims=strict_claims,
+        )
+        issues.extend(claim_issues)
+        advisories.extend(claim_advisories)
     else:
         advisories.append(_issue(
             "no_headline", "warning",
@@ -1895,6 +1950,12 @@ def _is_same_interpreter(candidate: Any) -> bool:
 
 _MPL_PROBE_CACHE: dict[tuple[str, int], bool] = {}
 _SUBPROCESS_TIMEOUT_S: float = 15.0
+# Bounds on what a checked script can make this process hold: captured stdout/stderr
+# (kept from the start, the rest discarded) and the JSON report the runner writes back.
+_MAX_CAPTURE_BYTES: int = 64 * 1024
+_MAX_REPORT_BYTES: int = 16 * 1024 * 1024
+_PROBE_TIMEOUT_S: float = 5.0
+_READER_JOIN_S: float = 2.0
 
 
 def _interp_cache_key(cand: Any) -> tuple[str, int]:
@@ -1911,8 +1972,9 @@ def _venv_has_matplotlib(root: Any, cand: Any) -> bool:
 
     Cached by ``(path, mtime_ns)`` so repeated checks avoid redundant subprocess
     probes. Wrapper scripts without ``pyvenv.cfg`` / ``conda-meta`` are not
-    pre-probed here (and instead rely on automatic in-process fallback if
-    ``matplotlib`` is missing at execution time).
+    pre-probed here: ``_check_runner`` imports matplotlib *before* it runs any user
+    code and reports a missing matplotlib as a preflight failure, which is the only
+    case in which :func:`_run_checked` falls back to another interpreter.
     """
     import subprocess
     from pathlib import Path
@@ -1928,18 +1990,17 @@ def _venv_has_matplotlib(root: Any, cand: Any) -> bool:
         return True
 
     try:
-        proc = subprocess.run(
+        # stdin closed (never read our MCP JSON-RPC stream), output capped, process group ended.
+        code, _, _, _ = _run_capped(
             [
                 os.fspath(cand),
                 "-c",
                 "import importlib.util, sys; sys.exit(0 if importlib.util.find_spec('matplotlib') else 1)",
             ],
-            capture_output=True,
-            text=True,
-            check=False,
-            timeout=5,
+            timeout=_PROBE_TIMEOUT_S,
+            capture_limit=4096,
         )
-        ok = proc.returncode == 0
+        ok = code == 0
     except (OSError, subprocess.SubprocessError):
         ok = False
     _MPL_PROBE_CACHE[key] = ok
@@ -1982,9 +2043,113 @@ def _resolve_python(target_path: Any, python: str | os.PathLike[str] | None) -> 
     return None
 
 
-def _is_missing_matplotlib_error(exc: BaseException) -> bool:
-    msg = str(exc)
-    return "No module named 'matplotlib'" in msg or 'No module named "matplotlib"' in msg
+class _InterpreterLacksMatplotlib(RuntimeError):
+    """The chosen interpreter cannot import matplotlib; no user code was run in it.
+
+    Raised only when ``_check_runner`` reported the failure from its preflight (before it
+    started the target) or never reached that point, so a fallback cannot run a script twice.
+    """
+
+
+_MPL_MISSING_TEXT = ("No module named 'matplotlib'", 'No module named "matplotlib"')
+
+
+def _drain_capped(stream: Any, sink: bytearray, limit: int) -> None:
+    """Read ``stream`` to EOF, keeping at most ``limit`` bytes (the rest is discarded)."""
+    try:
+        while True:
+            chunk = stream.read1(65536)
+            if not chunk:
+                return
+            room = limit - len(sink)
+            if room > 0:
+                sink.extend(chunk[:room])
+    except (OSError, ValueError):
+        return
+
+
+def _kill_process_group(proc: Any) -> None:
+    """Kill ``proc`` and every process left in its group (it was started as a group leader).
+
+    POSIX: ``killpg`` reaches every descendant still in the group, whether or not the
+    worker itself has exited; a descendant that called ``setsid()`` has left the group and
+    is not reached. Windows: ``taskkill /T`` walks the tree from the worker's PID, so it
+    reaches descendants only while the worker is alive (always so on a timeout, since the
+    wait timed out). Once the worker has exited, Windows no longer links its orphans to it
+    and this code cannot find them (that would need a Job Object): they are left running.
+    Popen keeps the worker's handle open, so its PID is not reused in the meantime.
+    """
+    import contextlib
+    import signal
+    import subprocess
+
+    if os.name == "posix":
+        with contextlib.suppress(OSError):
+            os.killpg(proc.pid, signal.SIGKILL)
+    else:
+        with contextlib.suppress(OSError, subprocess.SubprocessError):
+            subprocess.run(
+                ["taskkill", "/F", "/T", "/PID", str(proc.pid)],
+                stdin=subprocess.DEVNULL, capture_output=True, check=False, timeout=10,
+            )
+    with contextlib.suppress(OSError):
+        proc.kill()
+    with contextlib.suppress(Exception):
+        proc.wait(timeout=5)
+
+
+def _run_capped(
+    cmd: Sequence[str],
+    *,
+    timeout: float,
+    env: Mapping[str, str] | None = None,
+    cwd: str | None = None,
+    capture_limit: int = _MAX_CAPTURE_BYTES,
+) -> tuple[int | None, bytes, bytes, bool]:
+    """Run ``cmd`` with stdin closed, in its own process group, with capped output.
+
+    Returns ``(returncode or None on timeout, stdout, stderr, timed_out)``. On timeout, and
+    after a normal exit, the group is ended (see :func:`_kill_process_group`). Each reader
+    thread is joined for at most ``_READER_JOIN_S``: a descendant that escaped the group
+    may hold a pipe open, and its daemon reader is then abandoned (it ends when that
+    process does) rather than waited on; pipes of finished readers are closed.
+    """
+    import subprocess
+    import threading
+
+    group_kw: dict[str, Any] = (
+        {"start_new_session": True}
+        if os.name == "posix"
+        else {"creationflags": getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)}
+    )
+    proc = subprocess.Popen(
+        list(cmd),
+        env=dict(env) if env is not None else None,
+        cwd=cwd,
+        stdin=subprocess.DEVNULL,  # never let the child read (or block on) our stdin
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        **group_kw,
+    )
+    out_buf, err_buf = bytearray(), bytearray()
+    readers = [
+        threading.Thread(target=_drain_capped, args=(proc.stdout, out_buf, capture_limit), daemon=True),
+        threading.Thread(target=_drain_capped, args=(proc.stderr, err_buf, capture_limit), daemon=True),
+    ]
+    for reader in readers:
+        reader.start()
+    timed_out = False
+    try:
+        proc.wait(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        timed_out = True
+    finally:
+        _kill_process_group(proc)  # also reaps anything left running after a normal exit
+    for reader, pipe in zip(readers, (proc.stdout, proc.stderr)):
+        reader.join(timeout=_READER_JOIN_S)
+        if not reader.is_alive() and pipe is not None:
+            pipe.close()
+    return (None if timed_out else proc.returncode), bytes(out_buf), bytes(err_buf), timed_out
 
 
 def _run_via_subprocess(
@@ -1996,9 +2161,22 @@ def _run_via_subprocess(
     width: str | int,
     capture_dir: str | os.PathLike[str] | None = None,
     timeout: float | None = _SUBPROCESS_TIMEOUT_S,
+    expected_sha256: str | None = None,
+    isolated_paths: bool = False,
 ) -> list[FigureCheck]:
-    """Execute ``_check_runner.py`` in a subprocess using ``interpreter``."""
-    import subprocess
+    """Execute ``_check_runner`` in a subprocess using ``interpreter`` (via :func:`_run_capped`).
+
+    The child runs in its own process group with stdin closed. On timeout the group is
+    ended (descendants included) and inherited pipes are not waited on; stdout/stderr are
+    capped at ``_MAX_CAPTURE_BYTES`` and the report file at ``_MAX_REPORT_BYTES``.
+
+    ``expected_sha256`` makes the runner hash the target and execute exactly those bytes,
+    refusing to run if they differ (the caller's filter and the execution see the same code).
+    ``isolated_paths=True`` (the hook's opt-in auto-run) also runs ``python -I -m
+    mintfig._check_runner`` from an empty temporary directory and leaves the script's
+    folder off ``sys.path``, so files next to the script cannot shadow imports. None of
+    this is a sandbox: the script runs with the caller's permissions.
+    """
     import tempfile
     from pathlib import Path
 
@@ -2007,19 +2185,22 @@ def _run_via_subprocess(
     mintfig_root = pkg_dir.parent
 
     env = os.environ.copy()
-    existing_pp = env.get("PYTHONPATH", "")
     root_str = str(mintfig_root)
-    if mintfig_root.name in {"site-packages", "dist-packages"}:
-        env["PYTHONPATH"] = f"{existing_pp}{os.pathsep}{root_str}" if existing_pp else root_str
-    else:
-        env["PYTHONPATH"] = f"{root_str}{os.pathsep}{existing_pp}" if existing_pp else root_str
+    if not isolated_paths:
+        existing_pp = env.get("PYTHONPATH", "")
+        if mintfig_root.name in {"site-packages", "dist-packages"}:
+            env["PYTHONPATH"] = f"{existing_pp}{os.pathsep}{root_str}" if existing_pp else root_str
+        else:
+            env["PYTHONPATH"] = f"{root_str}{os.pathsep}{existing_pp}" if existing_pp else root_str
 
-    with tempfile.NamedTemporaryFile(prefix="mintfig_check_", suffix=".json", delete=False) as tf:
-        out_path = Path(tf.name)
-    try:
+    limit = timeout if timeout is not None else _SUBPROCESS_TIMEOUT_S
+    with tempfile.TemporaryDirectory(prefix="mintfig_check_") as work:
+        out_path = Path(work) / "report.json"
+        head = [os.fspath(interpreter), "-I", "-m", "mintfig._check_runner"] if isolated_paths else [
+            os.fspath(interpreter), str(runner)
+        ]
         cmd = [
-            os.fspath(interpreter),
-            str(runner),
+            *head,
             "--target",
             str(Path(target_path).resolve()),
             "--mode",
@@ -2028,62 +2209,78 @@ def _run_via_subprocess(
             str(out_path),
             "--width",
             str(width),
-            "--mintfig-root",
-            root_str,
         ]
+        if isolated_paths:
+            cmd.append("--no-script-path")
+        else:
+            cmd.extend(["--mintfig-root", root_str])
+        if expected_sha256 is not None:
+            cmd.extend(["--expect-sha256", expected_sha256])
         if claim is not None:
             cmd.extend(["--claim", claim])
         if capture_dir is not None:
             cmd.extend(["--capture-dir", str(Path(capture_dir).resolve())])
-        try:
-            proc = subprocess.run(
-                cmd,
-                env=env,
-                stdin=subprocess.DEVNULL,  # never let a script read (or block on) our stdin
-                capture_output=True,
-                text=True,
-                check=False,
-                timeout=timeout,
-            )
-        except subprocess.TimeoutExpired as exc:
-            limit = timeout if timeout is not None else _SUBPROCESS_TIMEOUT_S
-            err = TimeoutError(
-                f"Subprocess check timed out after {limit:g}s for {Path(target_path).name}"
-            )
+
+        returncode, out_bytes, err_bytes, timed_out = _run_capped(
+            cmd, timeout=limit, env=env, cwd=work if isolated_paths else None
+        )
+
+        if timed_out:
+            err = TimeoutError(f"Subprocess check timed out after {limit:g}s for {Path(target_path).name}")
             err.fix_hint = (  # type: ignore[attr-defined]
                 "The script did not finish in time: make sure it does not wait for input(), "
                 "loop forever, or do heavy work before plotting (load saved results instead)."
             )
-            raise err from exc
-        raw_out = out_path.read_text(encoding="utf-8") if out_path.is_file() else ""
-        if raw_out.strip():
-            payload = json.loads(raw_out)
-            if payload.get("ok"):
-                return [FigureCheck(r) for r in payload.get("reports", [])]
-            err_type = payload.get("error_type", "RuntimeError")
-            err_msg = payload.get("error", "Script execution failed")
-            if err_type == "FileNotFoundError":
-                raise FileNotFoundError(err_msg)
-            if err_type == "ValueError":
-                raise ValueError(err_msg)
-            raise RuntimeError(f"{err_type}: {err_msg}")
-        stderr = (proc.stderr or proc.stdout or "").strip()
-        if not stderr:
-            err = RuntimeError(
-                f"{Path(target_path).name} exited (code {proc.returncode}) before mintfig could "
-                f"audit its figures"
-            )
-            err.fix_hint = (  # type: ignore[attr-defined]
-                "Remove sys.exit()/exit()/os._exit() calls so the script ends normally "
-                "after drawing its figures."
-            )
             raise err
-        raise RuntimeError(
-            f"Subprocess check failed (exit {proc.returncode}) with {interpreter}: {stderr}"
+
+        stderr = (err_bytes or out_bytes).decode("utf-8", "replace").strip()
+        raw_out = ""
+        if out_path.is_file():
+            if out_path.stat().st_size > _MAX_REPORT_BYTES:
+                raise RuntimeError(
+                    f"The check report for {Path(target_path).name} is larger than "
+                    f"{_MAX_REPORT_BYTES // (1024 * 1024)} MB; refusing to read it."
+                )
+            raw_out = out_path.read_text(encoding="utf-8", errors="replace")
+
+    payload: Any = None
+    if raw_out.strip():
+        try:
+            payload = json.loads(raw_out)
+        except ValueError:
+            payload = None
+    if isinstance(payload, dict) and payload.get("ok"):
+        return [FigureCheck(r) for r in payload.get("reports", [])]
+    if isinstance(payload, dict) and payload.get("phase") != "running":
+        # The runner wrote a final or preflight result.
+        err_type = payload.get("error_type", "RuntimeError")
+        err_msg = payload.get("error", "Script execution failed")
+        if payload.get("phase") == "preflight" and err_type == "MatplotlibMissing":
+            raise _InterpreterLacksMatplotlib(
+                f"ModuleNotFoundError: No module named 'matplotlib' (in {interpreter})"
+            )
+        if err_type == "FileNotFoundError":
+            raise FileNotFoundError(err_msg)
+        if err_type in ("ValueError", "SourceChanged"):
+            raise ValueError(err_msg)
+        raise RuntimeError(f"{err_type}: {err_msg}")
+    if payload is None and any(t in stderr for t in _MPL_MISSING_TEXT):
+        # No report at all: the runner never reached its own preflight, so no user code
+        # ran; the interpreter (or a wrapper) itself lacks matplotlib.
+        raise _InterpreterLacksMatplotlib(
+            f"ModuleNotFoundError: No module named 'matplotlib' (in {interpreter})"
         )
-    finally:
-        if out_path.exists():
-            out_path.unlink()
+    if not stderr:
+        err = RuntimeError(
+            f"{Path(target_path).name} exited (code {returncode}) before mintfig could "
+            f"audit its figures"
+        )
+        err.fix_hint = (  # type: ignore[attr-defined]
+            "Remove sys.exit()/exit()/os._exit() calls so the script ends normally "
+            "after drawing its figures."
+        )
+        raise err
+    raise RuntimeError(f"Subprocess check failed (exit {returncode}) with {interpreter}: {stderr}")
 
 
 def _run_with_savefig_hook(
@@ -2093,8 +2290,13 @@ def _run_with_savefig_hook(
     claim: str | None = None,
     width: str | int = "chat",
     capture_dir: str | os.PathLike[str] | None = None,
+    script_dir_on_path: bool = True,
 ) -> list[FigureCheck]:
-    """Run ``exec_fn()`` under the Agg backend and ``Figure.savefig`` / ``plt.show`` hooks."""
+    """Run ``exec_fn()`` under the Agg backend and ``Figure.savefig`` / ``plt.show`` hooks.
+
+    ``script_dir_on_path=False`` leaves the script's folder off ``sys.path`` (so a sibling
+    ``numpy.py`` cannot shadow an import); the script still runs from its own folder.
+    """
     import contextlib
     import sys
     from pathlib import Path
@@ -2136,7 +2338,8 @@ def _run_with_savefig_hook(
     cwd, argv = os.getcwd(), sys.argv
     Figure.savefig = _recording_save  # type: ignore[method-assign]
     plt.show = lambda *a, **k: None  # type: ignore[assignment]
-    sys.path.insert(0, str(target.parent))
+    if script_dir_on_path:
+        sys.path.insert(0, str(target.parent))
     try:
         os.chdir(target.parent)
         sys.argv = [str(target)]
@@ -2163,7 +2366,7 @@ def _run_with_savefig_hook(
         plt.show = original_show  # type: ignore[assignment]
         os.chdir(cwd)
         sys.argv = argv
-        if sys.path and sys.path[0] == str(target.parent):
+        if script_dir_on_path and sys.path and sys.path[0] == str(target.parent):
             sys.path.pop(0)
         plt.close("all")
     return reports
@@ -2175,19 +2378,29 @@ def _run_script_in_process(
     claim: str | None = None,
     width: str | int = "chat",
     capture_dir: str | os.PathLike[str] | None = None,
+    source: bytes | None = None,
+    script_dir_on_path: bool = True,
 ) -> list[FigureCheck]:
+    """Run a script in this process; ``source`` runs those exact bytes instead of re-reading."""
+    import builtins
     import runpy
     from pathlib import Path
 
     script = Path(path).resolve()
     if not script.is_file():
         raise FileNotFoundError(f"No such script: {script}")
+
+    def _exec_source(p: Path) -> None:
+        code = compile(source or b"", str(p), "exec")
+        exec(code, {"__name__": "__main__", "__file__": str(p), "__builtins__": builtins})  # noqa: S102
+
     return _run_with_savefig_hook(
         script,
-        lambda p: runpy.run_path(str(p), run_name="__main__"),
+        _exec_source if source is not None else (lambda p: runpy.run_path(str(p), run_name="__main__")),
         claim=claim,
         width=width,
         capture_dir=capture_dir,
+        script_dir_on_path=script_dir_on_path,
     )
 
 
@@ -2271,6 +2484,9 @@ def _run_checked(
 
     ``isolated=True`` never executes user code in this process: it falls back to a
     ``sys.executable`` subprocess (stdin closed, ``timeout``) instead of running in-process.
+    An auto-detected interpreter that lacks matplotlib is replaced only when the runner
+    reports that before starting the target (:class:`_InterpreterLacksMatplotlib`), so a
+    script never runs twice.
     """
     interp = _resolve_python(target, python)
     if isolated and interp is None:
@@ -2283,9 +2499,8 @@ def _run_checked(
             return in_process(target, claim=claim, width=width, capture_dir=capture_dir)
         try:
             return _run_via_subprocess(interp, target, **run_kw)
-        except RuntimeError as exc:
-            fallback_ok = python is None and not _is_same_interpreter(interp)
-            if not (fallback_ok and _is_missing_matplotlib_error(exc)):
+        except _InterpreterLacksMatplotlib:
+            if python is not None or _is_same_interpreter(interp):
                 raise
             _MPL_PROBE_CACHE[_interp_cache_key(interp)] = False
             interp = sys.executable if isolated else None
@@ -2303,6 +2518,27 @@ def _run_checked(
         raise
 
 
+class _strict_claims_env:
+    """Set ``MINTFIG_STRICT_CLAIMS`` for a script or notebook run (it may run in a
+    subprocess, which reads the environment); ``None`` leaves it as it is."""
+
+    def __init__(self, strict_claims: bool | None) -> None:
+        self.value = None if strict_claims is None else ("1" if strict_claims else "0")
+        self.saved: str | None = None
+
+    def __enter__(self) -> None:
+        if self.value is not None:
+            self.saved = os.environ.get("MINTFIG_STRICT_CLAIMS")
+            os.environ["MINTFIG_STRICT_CLAIMS"] = self.value
+
+    def __exit__(self, *exc: object) -> None:
+        if self.value is not None:
+            if self.saved is None:
+                os.environ.pop("MINTFIG_STRICT_CLAIMS", None)
+            else:
+                os.environ["MINTFIG_STRICT_CLAIMS"] = self.saved
+
+
 def check_script(
     path: str | os.PathLike[str],
     *,
@@ -2312,6 +2548,7 @@ def check_script(
     capture_dir: str | os.PathLike[str] | None = None,
     isolated: bool = False,
     timeout: float | None = None,
+    strict_claims: bool | None = None,
 ) -> list[FigureCheck]:
     """Run a plotting script and :func:`check` every figure it saves (or leaves open).
 
@@ -2327,16 +2564,19 @@ def check_script(
     so scripts importing project-local packages (pandas, seaborn, scipy) work under ``uvx``.
     ``isolated=True`` always uses a subprocess (stdin closed, ``timeout`` seconds) so the
     script can never exit, hang, or write into the calling process (used by the MCP server).
+    That is process isolation, not a sandbox: the script still runs with the caller's
+    permissions and can read or write files and reach the network.
     """
     from pathlib import Path
 
     script = Path(path).resolve()
     if not script.is_file():
         raise FileNotFoundError(f"No such script: {script}")
-    return _run_checked(
-        script, mode="script", in_process=_run_script_in_process, claim=claim, width=width,
-        python=python, capture_dir=capture_dir, isolated=isolated, timeout=timeout,
-    )
+    with _strict_claims_env(strict_claims):
+        return _run_checked(
+            script, mode="script", in_process=_run_script_in_process, claim=claim, width=width,
+            python=python, capture_dir=capture_dir, isolated=isolated, timeout=timeout,
+        )
 
 
 _PYTHON_CELL_MAGICS = frozenset({"time", "capture", "prun"})
@@ -2373,26 +2613,20 @@ def _run_notebook_in_process(
     claim: str | None = None,
     width: str | int = "chat",
     capture_dir: str | os.PathLike[str] | None = None,
+    source: bytes | None = None,
+    script_dir_on_path: bool = True,
 ) -> list[FigureCheck]:
+    """Run a notebook's code cells in this process; ``source`` uses those exact bytes."""
     from pathlib import Path
 
     nb_path = Path(path).resolve()
     if not nb_path.is_file():
         raise FileNotFoundError(f"No such notebook: {nb_path}")
-    data = json.loads(nb_path.read_text(encoding="utf-8"))
-    cells = data.get("cells")
-    if not isinstance(cells, list):
-        raise TypeError(f"Invalid notebook (missing 'cells' list): {nb_path}")
-
-    code_cells: list[tuple[int, str]] = []
-    for idx, cell in enumerate(cells):
-        if not isinstance(cell, dict) or cell.get("cell_type") != "code":
-            continue
-        raw_src = cell.get("source", "")
-        src = "".join(raw_src) if isinstance(raw_src, list) else str(raw_src)
-        cleaned = _strip_ipython_magics(src)
-        if cleaned.strip():
-            code_cells.append((idx, cleaned))
+    raw = source if source is not None else nb_path.read_bytes()
+    try:
+        code_cells = _notebook_code_cells(raw)
+    except ValueError as exc:
+        raise TypeError(f"Invalid notebook ({exc}): {nb_path}") from exc
 
     def _exec_nb(target: Path) -> None:
         ns: dict[str, Any] = {"__name__": "__main__", "__file__": str(target)}
@@ -2401,8 +2635,40 @@ def _run_notebook_in_process(
             exec(code_obj, ns)  # noqa: S102 - executing user notebook cells like runpy
 
     return _run_with_savefig_hook(
-        nb_path, _exec_nb, claim=claim, width=width, capture_dir=capture_dir
+        nb_path, _exec_nb, claim=claim, width=width, capture_dir=capture_dir,
+        script_dir_on_path=script_dir_on_path,
     )
+
+
+def _notebook_code_cells(raw: bytes | str) -> list[tuple[int, str]]:
+    """``(cell index, code with magics stripped)`` for each non-empty code cell.
+
+    Raises ``ValueError`` for anything that is not a notebook with a ``cells`` list or
+    whose code-cell ``source`` is neither a string nor a list of strings.
+    """
+    text = raw.decode("utf-8", "replace") if isinstance(raw, bytes) else raw
+    try:
+        data = json.loads(text)
+    except (ValueError, RecursionError) as exc:
+        raise ValueError(f"not JSON: {exc}") from exc
+    cells = data.get("cells") if isinstance(data, dict) else None
+    if not isinstance(cells, list):
+        raise ValueError("missing 'cells' list")  # noqa: TRY004 - one error type for every malformed notebook
+    code_cells: list[tuple[int, str]] = []
+    for idx, cell in enumerate(cells):
+        if not isinstance(cell, dict) or cell.get("cell_type") != "code":
+            continue
+        raw_src = cell.get("source", "")
+        if isinstance(raw_src, list) and all(isinstance(part, str) for part in raw_src):
+            src = "".join(raw_src)
+        elif isinstance(raw_src, str):
+            src = raw_src
+        else:
+            raise ValueError(f"cell {idx} 'source' is not a string or list of strings")
+        cleaned = _strip_ipython_magics(src)
+        if cleaned.strip():
+            code_cells.append((idx, cleaned))
+    return code_cells
 
 
 def check_notebook(
@@ -2414,6 +2680,7 @@ def check_notebook(
     capture_dir: str | os.PathLike[str] | None = None,
     isolated: bool = False,
     timeout: float | None = None,
+    strict_claims: bool | None = None,
 ) -> list[FigureCheck]:
     """Execute a Jupyter notebook's code cells in order and :func:`check` every figure.
 
@@ -2427,10 +2694,11 @@ def check_notebook(
     nb_path = Path(path).resolve()
     if not nb_path.is_file():
         raise FileNotFoundError(f"No such notebook: {nb_path}")
-    return _run_checked(
-        nb_path, mode="notebook", in_process=_run_notebook_in_process, claim=claim, width=width,
-        python=python, capture_dir=capture_dir, isolated=isolated, timeout=timeout,
-    )
+    with _strict_claims_env(strict_claims):
+        return _run_checked(
+            nb_path, mode="notebook", in_process=_run_notebook_in_process, claim=claim, width=width,
+            python=python, capture_dir=capture_dir, isolated=isolated, timeout=timeout,
+        )
 
 
 def format_report(report: Mapping[str, Any]) -> str:

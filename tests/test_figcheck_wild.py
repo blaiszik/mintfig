@@ -41,8 +41,17 @@ DEFECTIVE_CASES = tuple(c for c in WILD_50 if c.split == "defective")
 
 @pytest.fixture(scope="module")
 def wild_eval() -> dict[str, Any]:
-    """Run the Wild-50 corpus once per module for fast verification."""
-    return _RUNNER.run_eval(WILD_50)
+    """Run the Wild-50 corpus once per module for fast verification.
+
+    In strict claims mode: a defect is "caught" when it blocks ship, and a claim mismatch
+    blocks only with MINTFIG_STRICT_CLAIMS=1 (by default it is a warning).
+    """
+    mp = pytest.MonkeyPatch()
+    mp.setenv("MINTFIG_STRICT_CLAIMS", "1")
+    try:
+        return _RUNNER.run_eval(WILD_50)
+    finally:
+        mp.undo()
 
 
 @pytest.fixture(scope="module")

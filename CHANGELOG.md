@@ -4,6 +4,35 @@ All notable changes to `mintfig` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once 1.0 is reached.
 
+## [Unreleased]
+
+### Behaviour changes
+Upgrading from 0.3.x? These change what existing code and agent setups see; [docs/upgrading.md](docs/upgrading.md) has the details.
+- In `mint.check` and `mint.explain`, the takeaway check now reports a contradicted number (`claim_number_mismatch`, with the closest true value) and numbers it could not check (`claim_number_unverified`); neither blocks `ship` by default; `strict_claims=True` / `MINTFIG_STRICT_CLAIMS=1` / `--strict-claims` make a contradiction block. A mismatch is reported only for a number tied to a named item whose quantity the figure plots; hedged numbers are judged with a looser tolerance. See [docs/claim-check.md](docs/claim-check.md) for measured rates.
+- With no `highlight=` or `baseline=`, a one-colour panel takes its emphasis from the items the takeaway names, reported as `summary["emphasis_inferred"]`; pass `highlight=` (or `highlight=[]`) to override.
+- The `PostToolUse` hook no longer executes edited files and does not fire on Bash. After a Write/Edit/MultiEdit/NotebookEdit of a `.py`/`.ipynb` file that imports Matplotlib or seaborn it suggests `mintfig check <file>`. Existing installs become suggest-only on upgrade; reinstall with `mintfig hook --install` (plus `--global` if installed globally) to pick up the new matcher. Automatic checking is opt-in: `mintfig hook --install --auto-run` plus `MINTFIG_HOOK_AUTORUN=1`.
+- CLI colour is off when stdout is not a terminal (`FORCE_COLOR=1` keeps it).
+- `mintfig check` on a missing or unsupported file exits `2` with a fix hint, or a JSON error object under `--json`.
+
+### Security
+- The PostToolUse hook no longer executes edited files. By default it suggests `mintfig check <file>` after an edit of a Matplotlib/seaborn file and runs nothing (0.3.4 and 0.3.5 could run a script after a read-only command, or a just-edited file that passed a denylist gate). Existing installs become suggest-only on upgrade.
+- Automatic checking is opt-in (`mintfig hook --install --auto-run` plus `MINTFIG_HOOK_AUTORUN=1`). It executes the file's code with the user's permissions, in an isolated subprocess with a timeout, on the exact bytes that were checked; a filter only skips obvious non-plot scripts. `--bash`/`MINTFIG_HOOK_BASH=1` now require it.
+- `mint_check` declares that it executes code; every MCP tool carries annotations; `python` must be a real Python interpreter; `out` paths are limited to figure/document suffixes, never overwrite a different file type, and do not create folders outside the working or temp directory.
+- Checked scripts are killed with their whole process group on timeout; captured output, reports and previews are size-capped; a script is never re-run after a failure.
+- Hook installs are atomic and replace only mintfig's own entry; `hook --status` and `doctor` show the installed mode. Codex hooks now go to `~/.codex/hooks.json` (the old sidecar was never read).
+- MCP `mint_check` accepts only `.py`/`.ipynb`, runs the named file in a subprocess with a timeout, survives `sys.exit`, stray stdout, `input()` and infinite loops, and rejects unknown arguments.
+
+### Changed
+- `mint.check` and `mint.explain` share one claim-matching rule, and every issue carries `blocks_ship`.
+- Terminal `--matrix` charts use a distinct glyph and line texture per series, colours readable on dark and light terminals, visible median marks, integer ticks and bold best cells.
+- Text artists carry their resolved font, so drawing outside `save()` no longer clips or overprints the headline; dot plots use tight axis limits instead of a zero baseline; the `mint_explain` MCP image renders inside its theme.
+- README rewritten for first-time readers, with a real quickstart output and benchmark figures led by first-submit rates. The CLI cheat sheet, form table, themes, publication specs, agent wiring and upgrade notes moved to `docs/cli.md`, `docs/forms.md`, `docs/themes.md`, `docs/publication.md`, `docs/agents.md` and `docs/upgrading.md`.
+- Skill trigger description split from `mintchip` by output surface (image versus inline text) and given everyday words (chart, graph, DataFrame, Seaborn, Jupyter); the agent docs explain `blocks_ship`, `claim_number_mismatch`, `emphasis_inferred` and the new hook behaviour.
+
+### Fixed
+- Working Claude Code plugin install command; the hero figure is labelled synthetic with computed intervals; README and terminal-doc Python snippets run under test.
+- Removed the unverified `npx skills add` install line from `llms.txt`.
+
 ## [0.3.5] - 2026-11-28
 
 ### Added

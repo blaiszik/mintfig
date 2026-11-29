@@ -10,7 +10,7 @@ Read this file when the data has replicates or intervals, spans decades, carries
 | Raw replicates along x (dose, time, step) | `mint.trend(x, points={name: [[reps], ...]})`, or tidy `mint.trend("x", "group", y="val", data=rows)`, where repeated `(x, group)` rows become `points=` |
 | Only an estimate and its interval | `mint.compare(error=..., inner_error=..., error_label="50% / 95% CI")` or `mint.trend(band=..., band_label="± 1 s.d.")` |
 
-An unlabelled interval raises the `interval_unlabelled` warning. The facts report whether intervals overlap, the probability of exceeding `reference=`, and on `distribution` the empirical `P(group > baseline)`. Do not write "significant" unless you ran the test, and name the test in `note=`. The advisories `claim_overstates_uncertainty` and `claim_number_mismatch` flag clear mismatches between the takeaway and the facts.
+An unlabelled interval raises the `interval_unlabelled` warning. The facts report whether intervals overlap, the probability of exceeding `reference=`, and on `distribution` the empirical `P(group > baseline)`. Do not write "significant" unless you ran the test, and name the test in `note=`. `claim_number_mismatch` is a warning naming the true value for a number tied to a named item (hedged or not): write that number or remove the claim; it blocks `ship` only with `strict_claims=True`. `claim_number_unverified` means not checked, so cite numbers the figure plots and name the item each is about. `claim_overstates_uncertainty` (certainty words over overlapping intervals) is a warning that does not block.
 
 ## Axes, units and numbers
 

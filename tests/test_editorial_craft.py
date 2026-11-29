@@ -311,7 +311,8 @@ class TestEditorialInlineYTicks:
 
     def test_editorial_inline_y_ticks_keeps_zero_baseline_tick(self) -> None:
         res = mint.explain(
-            "Throughput rose 3x over five checkpoints from a zero baseline",
+            # was "Throughput rose 3x ...": Model A rose 4.1x and Baseline 2x, so the bound claim blocked
+            "Model A throughput rose 4x over five checkpoints from a zero baseline",
             mint.trend(
                 [1, 2, 3, 4, 5],
                 {"Model A": [18, 34, 49, 62, 74], "Baseline": [12, 16, 19, 22, 24]},

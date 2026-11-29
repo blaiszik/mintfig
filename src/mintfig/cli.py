@@ -403,6 +403,12 @@ def _build_parser() -> argparse.ArgumentParser:
         ),
     )
     check_parser.add_argument(
+        "--strict-claims",
+        action="store_true",
+        help="Make a takeaway number the data contradicts block ship (default: a warning). "
+        "Same as MINTFIG_STRICT_CLAIMS=1.",
+    )
+    check_parser.add_argument(
         "pdf_path",
         type=Path,
         metavar="path",
@@ -463,6 +469,12 @@ def _build_parser() -> argparse.ArgumentParser:
     explain_parser = subparsers.add_parser(
         "explain",
         help="Render a message-first chat figure from a JSON spec (takeaway + panels).",
+    )
+    explain_parser.add_argument(
+        "--strict-claims",
+        action="store_true",
+        help="Make a takeaway number the data contradicts block ship (default: a warning). "
+        "Same as MINTFIG_STRICT_CLAIMS=1.",
     )
     explain_parser.add_argument(
         "spec_path",
@@ -592,6 +604,12 @@ def _build_parser() -> argparse.ArgumentParser:
     plot_parser = subparsers.add_parser(
         "plot",
         help="Render a message-first figure directly from a CSV/TSV/JSON/JSONL file without writing Python.",
+    )
+    plot_parser.add_argument(
+        "--strict-claims",
+        action="store_true",
+        help="Make a takeaway number the data contradicts block ship (default: a warning). "
+        "Same as MINTFIG_STRICT_CLAIMS=1.",
     )
     plot_parser.add_argument("data_path", type=Path, help="Input .csv, .tsv, .json, or .jsonl file.")
     plot_parser.add_argument(
@@ -936,14 +954,17 @@ def _build_parser() -> argparse.ArgumentParser:
     # `mintfig hook [--install | --uninstall | --status | run] [--target ...] [--global] [--root .]`
     hook_parser = subparsers.add_parser(
         "hook",
-        help="Install, inspect, remove, or run automatic PostToolUse figure-audit hooks.",
+        help=(
+            "Install, inspect, remove, or run the PostToolUse hook that suggests `mintfig check` "
+            "after an agent edits a Matplotlib/Seaborn file (it runs nothing by default)."
+        ),
     )
     hook_parser.add_argument(
         "action",
         nargs="?",
         choices=("run",),
         default=None,
-        help="Use 'run' inside a PostToolUse hook to audit a plotting script from stdin JSON.",
+        help="Use 'run' inside a PostToolUse hook: reads the hook JSON on stdin and prints the note.",
     )
     hook_parser.add_argument(
         "--install",
@@ -973,13 +994,24 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Target user-home agent config directories (e.g. ~/.claude/settings.json).",
     )
     hook_parser.add_argument(
+        "--auto-run",
+        action="store_true",
+        dest="auto_run",
+        help=(
+            "With --install: let the hook run and check edited plotting files itself while "
+            "MINTFIG_HOOK_AUTORUN=1 is set in the agent's environment. Auto-run executes the file's "
+            "code with your permissions, in a subprocess with a timeout; a filter only skips obvious "
+            "non-plot scripts (other imports, file writers, dynamic code). Without this flag the hook "
+            "only suggests `mintfig check`."
+        ),
+    )
+    hook_parser.add_argument(
         "--bash",
         action="store_true",
         dest="bash_events",
         help=(
-            "With --install: also match Bash tool calls. The hook then audits a script after "
-            "`python plot.py` only when MINTFIG_HOOK_BASH=1 is also set; the default install "
-            "never fires on Bash."
+            "With --install --auto-run: also match Bash tool calls, so a script is audited after "
+            "`python plot.py` when MINTFIG_HOOK_BASH=1 is set too. The default install never fires on Bash."
         ),
     )
     hook_parser.add_argument(
@@ -2170,24 +2202,32 @@ def _doctor_hooks_status() -> dict[str, Any]:
         local_raw = hook_status(global_install=False)
         global_raw = hook_status(global_install=True)
     except Exception:  # noqa: BLE001
-        return {"installed": [], "local": [], "global": []}
+        return {"installed": [], "local": [], "global": [], "modes": {}}
 
-    def _active(raw: Any) -> list[str]:
+    modes: dict[str, str] = {}
+
+    def _active(raw: Any, scope: str) -> list[str]:
         if not isinstance(raw, dict):
             return []
-        targets = raw.get("targets") if isinstance(raw.get("targets"), dict) else raw
         out: list[str] = []
-        for k, v in targets.items():
-            if (isinstance(v, dict) and v.get("installed")) or v is True:
+        for k, v in raw.items():
+            if isinstance(v, dict) and v.get("installed"):
                 out.append(str(k))
+                mode = str(v.get("mode") or "suggest-only")
+                if v.get("bash_events"):
+                    mode += " + Bash"
+                if v.get("problems"):
+                    mode += ", needs `mintfig hook --install`"
+                modes[f"{k} ({scope})"] = mode
         return sorted(out)
 
-    local_found = _active(local_raw)
-    global_found = _active(global_raw)
+    local_found = _active(local_raw, "project")
+    global_found = _active(global_raw, "global")
     return {
         "installed": sorted(set(local_found) | set(global_found)),
         "local": local_found,
         "global": global_found,
+        "modes": modes,
     }
 
 
@@ -2326,7 +2366,7 @@ def _run_doctor(args: argparse.Namespace) -> int:
     )
     print(f"  agent skills:          {skills_str}")
     hooks_str = (
-        f"installed ({', '.join(hooks_info['installed'])})"
+        "installed (" + ", ".join(f"{k}: {v}" for k, v in hooks_info.get("modes", {}).items()) + ")"
         if hooks_info["installed"]
         else "none (run `mintfig hook --install --global`)"
     )
@@ -2456,14 +2496,31 @@ def _needs_fixed_hash_seed(args: argparse.Namespace) -> bool:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    """Run the CLI. ``--strict-claims`` (check, plot, explain) sets
+    ``MINTFIG_STRICT_CLAIMS=1`` for the run, restored afterwards for in-process callers."""
+    tokens = list(argv) if argv is not None else sys.argv[1:]
+    if "--strict-claims" not in tokens:
+        return _main(argv)
+    saved = os.environ.get("MINTFIG_STRICT_CLAIMS")
+    os.environ["MINTFIG_STRICT_CLAIMS"] = "1"
+    try:
+        return _main(argv)
+    finally:
+        if saved is None:
+            os.environ.pop("MINTFIG_STRICT_CLAIMS", None)
+        else:
+            os.environ["MINTFIG_STRICT_CLAIMS"] = saved
+
+
+def _main(argv: Sequence[str] | None = None) -> int:
     """CLI entry point for `mintfig`."""
     # Ultra-fast path for `mintfig hook run` so non-plot PostToolUse events skip
     # full CLI parser setup and complete in pure stdlib (<25 ms).
     raw_argv = list(argv) if argv is not None else sys.argv[1:]
-    if raw_argv == ["hook", "run"]:
+    if raw_argv in (["hook", "run"], ["hook", "run", "--auto-run"]):
         from .hooks import run_hook
 
-        rc, output = run_hook()
+        rc, output = run_hook(auto_run=raw_argv[-1] == "--auto-run")
         if output:
             print(output)
         return rc
@@ -2877,7 +2934,7 @@ def _run_hook(args: argparse.Namespace) -> int:
     )
 
     if args.action == "run":
-        rc, output = run_hook()
+        rc, output = run_hook(auto_run=args.auto_run)
         if output:
             print(output)
         return rc
@@ -2893,12 +2950,28 @@ def _run_hook(args: argparse.Namespace) -> int:
                 global_install=args.global_install,
                 home=args.home,
                 bash_events=args.bash_events,
+                auto_run=args.auto_run,
             )
         except ValueError as exc:
             print(f"Error: {exc}", file=sys.stderr)
             return 1
         for path in written:
             print(f"Installed hook: {path}")
+        if args.auto_run:
+            print(
+                "Mode: auto-run. While MINTFIG_HOOK_AUTORUN=1 is set in the agent's environment"
+                + (" (Bash: also MINTFIG_HOOK_BASH=1)" if args.bash_events else "")
+                + ", edited plotting files that a filter does not skip as obvious non-plot scripts "
+                "are executed with your permissions and checked; otherwise the hook only suggests "
+                "`mintfig check`."
+            )
+        else:
+            print(
+                "Mode: suggest-only. After an agent edits a Matplotlib/Seaborn file, the hook asks it "
+                "to run `mintfig check <file>`; the hook itself runs nothing."
+            )
+        if any(".codex" in str(path) for path in written):
+            print("Codex: review and trust the new hook with /hooks before it runs.")
         return 0
 
     if args.uninstall:

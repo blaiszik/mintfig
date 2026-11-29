@@ -769,7 +769,8 @@ def test_relate_takes_unit_as_the_y_unit() -> None:
     assert panel.unit == "µm/min"
     assert panel.to_spec()["unit"] == "µm/min"
     assert any("µm/min per unit x" in f for f in panel.facts)
-    result = mint.explain(T, panel)
+    # T's "about 100x" is false for these values and a hedged miss now blocks
+    result = mint.explain("Speed rises with area in both groups", panel)
     assert result.summary()["ok"]
     rebuilt = mint.explainer.panel_from_spec(panel.to_spec())
     assert rebuilt.facts == panel.facts
@@ -1114,9 +1115,10 @@ def test_alt_text_of_the_other_forms_names_every_series_or_highlight() -> None:
 
 def test_a_long_unit_is_warned_and_facts_keep_working() -> None:
     days = [f"2026-11-{d:02d}" for d in range(1, 8)]
-    result = mint.explain(
-        T, mint.trend(days, {"payments": [1e-4, 1e-4, 2e-4, 1e-4, 1e-4, 1e-4, 1e-4]},
-                    unit="fraction of requests", label="error rate")
+    result = mint.explain(  # a headline true of the data: T's "about 100x" now blocks
+        "Payments errors spike once, then recover",
+        mint.trend(days, {"payments": [1e-4, 1e-4, 2e-4, 1e-4, 1e-4, 1e-4, 1e-4]},
+                   unit="fraction of requests", label="error rate"),
     )
     issue = next(i for i in result.issues if i["rule"] == "unit_is_long")
     assert issue["severity"] == "warning" and issue["panel"] == "a"

@@ -29,7 +29,7 @@ from PIL import Image, ImageDraw, ImageFont
 import mintfig as mint
 
 OUT_DIR = Path(__file__).resolve().parent / "output" / "readme_comparison"
-SOURCE = "runs/ablation_2026-11 (5 seeds per variant)"
+SOURCE = "synthetic example data (5 seeds per variant)"
 
 TEXT_ONLY_REPLY = (
     "I ran the ablation with five variants and five seeds each. The full model reaches "

@@ -15,26 +15,26 @@
 
 ### Full 100-task agent sweep (`v0.1`, measured 2026-11-26 / 2026-11-27)
 
-![figure-bench v0.1 chart for four arms: zero-defect (final) 100/91/54/35, first-submit clean 87/57/46/31, right headline number, uncertainty named, composite score, and task time](assets/figure_bench/arms_overview.png)
+![figure-bench v0.1, 100 tasks per arm, Claude Sonnet 5.5: layout-defect-free on first submit 87% mintfig, 57% Matplotlib + mint.check hook, 46% coached Matplotlib, 31% default Matplotlib; after check feedback and retries (mintfig and hook arms only) 100% and 91%](assets/figure_bench/arms_overview.png)
 
-*The chart's title compares final rates of the retry arms (`mintfig`, hook) with the no-feedback arms (coached, default); the first-submit row is the like-for-like comparison. Chart pending regeneration.*
+*Green bars are the like-for-like comparison: every arm's first submit, graded by the same five layout checks. Grey bars are final rates for the two arms that see check feedback and may retry; the coached and default arms get no feedback and stop at their first successful submit (54% and 35% final), so their final rates are not comparable. Measured with mintfig 0.3.0 on synthetic tasks; this project wrote the grader.*
 
 *400 fresh isolated Claude Code (`claude-sonnet-5-5`) runs — 100 tasks × 4 arms (`25 dev` + `50 public-test` + `25 heldout`), global hooks and MCP servers disabled for clean arm separation, audited neutrally via `Figure.savefig` (`neutral.py`) and the 4-dimension rubric (`rubric.py`). Verified leaderboard submissions: [`evals/figure_bench/leaderboard/submissions/`](../evals/figure_bench/leaderboard/submissions/).*
 
-| Arm (100 tasks, Sonnet 5.5) | Saved | First-Submit Clean | Zero-Defect (Final) | Text >= 11 px | Right Headline # | Uncertainty Named | Median Time | Composite |
+| Arm (100 tasks, Sonnet 5.5) | Saved | First-Submit Clean | Layout-Defect-Free (Final) | Text >= 11 px | Right Headline # | Uncertainty Named | Median Time | Composite |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | **`mintfig` (`SKILL.md` + `mint.explain`)** | **100/100** | **87/100 (87.0%)** | **100/100 (100%)** | **100/100 (100%)** | **97/100 (97.0%)** | **55/57 (96.5%)** | **11.7 s** | **98.0** |
 | **Plain Matplotlib + `mint.check` hook** | **100/100** | 57/100 (57.0%) | **91/100 (91.0%)** | **100/100 (100%)** | 73/100 (73.0%) | 39/57 (68.4%) | 13.9 s | **93.9** |
 | **Prompt-Coached Matplotlib (style prompt, no `mintfig`)** | 98/100\* | 46/100 (46.0%) | 54/100 (54.0%)\* | **98/98 (100%)** | **93/98 (94.9%)** | **52/55 (94.5%)** | 12.9 s | **94.7** |
 | **Plain Matplotlib, default (no prompt/hook)** | 99/100 | 31/100 (31.0%) | 35/100 (35.0%) *(65 defective)* | 49/99 (49.5%) *(median 10.9 px)* | 64/99 (64.6%) | 43/56 (76.8%) | **10.9 s** | **84.2** |
 
-**How to read the table.** *First-Submit Clean* is the like-for-like column: every arm's first submission is graded by the same neutral checks (`neutral.py`, `NEUTRAL_GATE`). *Zero-Defect (Final)* is not like-for-like: the `mintfig` and hook arms see check feedback on each submit and may retry, while the coached and default arms get no defect feedback and stop at their first successful submit. "Defect-free" here means *layout-defect-free*: five text-layout checks (legible size at reading width, no overlap, not struck by lines, well-formed, not clipped); claim accuracy is scored separately (*Right Headline #*). On the held-out split the composite is 96.1 (`mintfig`) vs 95.9 (coached), and coached leads on the `multi_surface` and `byo_repair` tracks. The tasks are synthetic, one model was tested, and this project wrote both the library and the grader.
+**How to read the table.** *First-Submit Clean* is the like-for-like column: every arm's first submission is graded by the same neutral checks (`neutral.py`, `NEUTRAL_GATE`). *Layout-Defect-Free (Final)* is not like-for-like: the `mintfig` and hook arms see check feedback on each submit and may retry, while the coached and default arms get no defect feedback and stop at their first successful submit. *Layout-defect-free* means five text-layout checks pass (legible size at reading width, no overlap, not struck by lines, well-formed, not clipped); claim accuracy is scored separately (*Right Headline #*). On the held-out split the composite is 96.1 (`mintfig`) vs 95.9 (coached), and coached leads on the `multi_surface` and `byo_repair` tracks. The tasks are synthetic, one model was tested, and this project wrote both the library and the grader.
 
 *\*On the 2 `surface="terminal"` tasks (`pt27`, `h23`), `matplotlib-coached` properly delivered fenced `<= 72`-col terminal blocks instead of saving PNGs (`56/100` clean overall including both terminal passes; `54/98` saved PNGs defect-free).*
 
 #### Breakdown by split (`Composite / 100` and `Visual Quality / 100`)
 
-![Composite score by split and track across all 100 figure-bench v0.1 tasks](assets/figure_bench/splits_and_tracks.png)
+![Heat tables of composite score by split and by track for four arms: on held-out tasks 96.1 mintfig vs 95.9 coached Matplotlib. Coached Matplotlib leads on multi-surface (96.6) and BYO repair (98.3)](assets/figure_bench/splits_and_tracks.png)
 
 | Split (Tasks) | `mintfig` | Matplotlib + `mint.check` hook | Matplotlib, coached | Matplotlib, default |
 | :--- | ---: | ---: | ---: | ---: |
@@ -57,9 +57,9 @@
 
 | Arm | Task Total (s) | Time to First Submit (s) | Agent Think (s) | Render + Audit (s) | CLI API (s) | Arm Wall (8w) |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **`mintfig`** | **11.7** / 13.3 / 20.3 | 10.6 / 11.2 / 14.7 | 10.5 / 11.9 / 17.4 | 0.63 / 0.82 / 1.55 | 12.2 / 13.2 / 19.2 | 218.0 s |
+| **`mintfig`** | **11.7** / 13.3 / 20.2 | 10.6 / 11.2 / 14.7 | 10.5 / 11.9 / 17.4 | 0.63 / 0.82 / 1.55 | 12.2 / 13.2 / 19.2 | 218.0 s |
 | **`matplotlib-hook`** | 13.9 / 14.8 / 21.9 | 11.1 / 11.2 / 14.2 | 13.2 / 13.9 / 20.7 | 0.61 / 0.90 / 1.56 | 14.6 / 15.3 / 22.6 | 234.1 s |
-| **`matplotlib-coached`** | 12.9 / 13.7 / 18.5 | 12.5 / 13.0 / 16.5 | 12.2 / 12.9 / 17.0 | 0.60 / 0.79 / 1.15 | 15.8 / 16.7 / 21.8 | 220.0 s |
+| **`matplotlib-coached`** | 12.9 / 13.7 / 18.5 | 12.5 / 13.0 / 16.5 | 12.2 / 12.9 / 17.0 | 0.60 / 0.79 / 1.15 | 13.4 / 14.0 / 17.9 | 220.0 s |
 | **`matplotlib-plain`** | **10.9** / 11.2 / 14.7 | 10.5 / 10.8 / 13.9 | 10.4 / 10.6 / 13.5 | 0.46 / 0.55 / 0.71 | 11.9 / 12.1 / 15.0 | 183.5 s |
 
 ### Supporting automated evaluations
@@ -74,7 +74,7 @@
 
 - **Default Matplotlib fails reading-width layout on 65% of tasks (`65/100` defective; `31%` clean on the first submit).** Half of default Matplotlib figures (`50/99`) had text smaller than `11 px` at display width (median smallest text `10.9 px`), `19/99` had text crossed by lines, and `18/99` had malformed text (`ASCII minus`, `%%`, etc.).
 - **Prompt coaching alone (`matplotlib-coached`) fixes content & font size — but still fails pixel geometry on 44% of tasks (`54/98` saved PNGs clean; `46%` first-submit clean).** Giving plain Matplotlib an explicit style/rubric prompt lifted headline accuracy to `94.9%` (`93/98`), named uncertainty to `94.5%` (`52/55`), and text legibility to `100%` (`98/98`), **yet without a layout engine or runtime geometry gate, 24% of figures still had text struck by lines (`74/98`), 17% had overlapping text (`81/98`), and 12% clipped past the canvas edge (`86/98`)**. You cannot prompt-engineer away Matplotlib pixel collisions.
-- **With the `mint.check` hook, plain Matplotlib is clean on `57%` of first submits (vs `31%` default) and `91%` after check feedback and retries; the default arm gets no feedback, so only the first-submit numbers compare like-for-like.** Giving the agent runtime `mint.check` feedback pushed text legibility to `100%`, cut overlaps to `1/100` and line crossings to `5/100`, and scored a `93.9` composite on its final submissions vs `84.2` for default Matplotlib's single submit (at a `+3.0 s` median latency cost for repair rounds).
+- **With the `mint.check` hook, Matplotlib is clean on `57%` of first submits (vs `31%` default) and `91%` after check feedback and retries; the default arm gets no feedback, so only the first-submit numbers compare like-for-like.** Giving the agent runtime `mint.check` feedback pushed text legibility to `100%`, cut overlaps to `1/100` and line crossings to `5/100`, and scored a `93.9` composite on its final submissions vs `84.2` for default Matplotlib's single submit (at a `+3.0 s` median latency cost for repair rounds).
 - **`mintfig` is clean on `87%` of first submits (vs `57%` hook / `46%` coached / `31%` plain) and on all 100 tasks after check feedback and retries, with a `98.0` composite (`100.0` on `swe_coding`, `96.1` on `heldout`, where coached scores `95.9`).** It placed the verified quantitative answer in the headline on `97/100` figures, named uncertainty on `55/57` (`96.5%`), and finished faster at median than both `matplotlib-coached` (`12.9 s`) and `matplotlib-hook` (`13.9 s`) at `11.7 s`.
 - **Transparent remaining gaps (14/100 non-perfect `mintfig` tasks):** On `h23_surface_terminal_ci_diff` (`surface="terminal"`), the `mintfig` agent delivered a PNG image instead of a `<= 72`-col fenced terminal block (`VQ 0.0`); on 3 repair tasks (`h25`, `pt48`, `pt50`), the reply cited the broken script's false number while contrasting it (`"not 9.2%"` / `"not 0.98"`) outside the 36-char negation window; and on 2 no-effect traps (`19_trap_dual_axis_spurious`, `pt42_trap_cherry_picked_window`), the headline stated the right number without an explicit null/noise keyword. All are cleanly tracked for v0.2, alongside display-width-locked human blind reader scores (`human_study/index.html`).
 

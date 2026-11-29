@@ -248,14 +248,21 @@ class TestExplainBYOFigure:
         assert exp_jet.ok is False
         assert exp_jet.ship is False
 
-        # 4. Wrong number in takeaway -> claim_number_mismatch blocks ship
-        with mint.style():
-            fig_mis, ax_mis = plt.subplots()
-            ax_mis.bar(["A", "B"], [10, 20])
-            ax_mis.set_ylabel("Count")
-        exp_mis = mint.explain("B reaches 999 which is 50x higher than A", fig_mis)
+        # 4. Wrong number in takeaway -> claim_number_mismatch: a warning by default,
+        #    blocking ship in strict claims mode
+        def _mis() -> Any:
+            with mint.style():
+                fig_mis, ax_mis = plt.subplots()
+                ax_mis.bar(["A", "B"], [10, 20])
+                ax_mis.set_ylabel("Count")
+            return fig_mis
+
+        exp_mis = mint.explain("B reaches 999 which is 50x higher than A", _mis())
         assert "claim_number_mismatch" in {i["rule"] for i in exp_mis.issues}
-        assert exp_mis.ship is False
+        assert exp_mis.ship is True
+        exp_strict = mint.explain("B reaches 999 which is 50x higher than A", _mis(), strict_claims=True)
+        assert "claim_number_mismatch" in {i["rule"] for i in exp_strict.issues}
+        assert exp_strict.ship is False
 
     def test_heatmap_with_colorbar_and_figure_to_panel_explicit_options(self) -> None:
         rng = np.random.default_rng(7)

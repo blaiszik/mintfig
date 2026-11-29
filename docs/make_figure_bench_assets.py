@@ -2,9 +2,12 @@
 
 Writes deterministic PNGs into ``docs/assets/figure_bench/``:
 - ``arms_overview.png``: 2-panel ``mint.explain`` figure of the measured 100-task × 4-arm
-  ``figure-bench v0.1`` Claude Sonnet 5.5 sweep (neutral pass rates + per-task timing).
+  ``figure-bench v0.1`` sweep: first-submit layout-clean rate in every arm (like-for-like),
+  then the final rate of the two arms that get check feedback and may retry.
 - ``splits_and_tracks.png``: 2-panel ``mint.explain`` figure of composite scores by split
   (dev / public-test / heldout) and by track across all 4 arms.
+Every number is read from ``evals/figure_bench/leaderboard/submissions/v01_all100_*.json``
+(plus the sweep's committed ``*_compare.md`` for final neutral counts); each figure must ship.
 - ``failure_line_struck_before.png``: rendered directly from the real
   ``pt30_repair_line_struck/data/broken_plot.py`` benchmark task.
 - ``failure_line_struck_after.png``: clean ``mint.explain`` render on the exact
@@ -15,6 +18,7 @@ from __future__ import annotations
 
 import csv
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -25,7 +29,6 @@ from mintfig.figcheck import check_script
 REPO_ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = REPO_ROOT / "docs" / "assets" / "figure_bench"
 SUB_DIR = REPO_ROOT / "evals" / "figure_bench" / "leaderboard" / "submissions"
-RUNS_DIR = REPO_ROOT / "evals" / "figure_bench" / "runs"
 PT30_DIR = (
     REPO_ROOT / "evals" / "figure_bench" / "public_test" / "pt30_repair_line_struck" / "data"
 )
@@ -42,79 +45,129 @@ ARM_COLORS = {
     "mpl + hook": "#1D619E",
     "coached": "#7B2466",
 }
+ARM_NAMES = {
+    "mintfig": "mintfig",
+    "mpl + hook": "Matplotlib + hook",
+    "coached": "coached Matplotlib",
+    "default": "default Matplotlib",
+}
+FIRST = "First submit"
+AFTER = "After check feedback and retries (mintfig and hook arms only)"
+CLEAN_ROW = "No layout or text defect (all five below)"
 
 
 def _load_v01_100() -> tuple[list[tuple[str, str, str]], dict[str, dict], dict[str, dict]]:
     arm_specs = [
-        ("mintfig", "v01_all100_mintfig_sonnet55.json", "v01_100_sonnet55_mintfig"),
-        ("mpl + hook", "v01_all100_matplotlib_hook_sonnet55.json", "v01_100_sonnet55_matplotlib_hook"),
-        ("coached", "v01_all100_matplotlib_coached_sonnet55.json", "v01_100_sonnet55_matplotlib_coached"),
-        ("default", "v01_all100_matplotlib_plain_sonnet55.json", "v01_100_sonnet55_matplotlib_plain"),
+        ("mintfig", "v01_all100_mintfig_sonnet55.json", "mintfig"),
+        ("mpl + hook", "v01_all100_matplotlib_hook_sonnet55.json", "matplotlib-hook"),
+        ("coached", "v01_all100_matplotlib_coached_sonnet55.json", "matplotlib-coached"),
+        ("default", "v01_all100_matplotlib_plain_sonnet55.json", "matplotlib-plain"),
     ]
     subs = {label: json.loads((SUB_DIR / sfile).read_text(encoding="utf-8")) for label, sfile, _ in arm_specs}
-    runs = {label: json.loads((RUNS_DIR / rdir / "results.json").read_text(encoding="utf-8")) for label, _, rdir in arm_specs}
-    return arm_specs, subs, runs
+    final = _final_neutral_rows(subs, {label: arm for label, _, arm in arm_specs})
+    return arm_specs, subs, final
+
+
+def _final_neutral_rows(subs: dict[str, dict], arm_of: dict[str, str]) -> dict[str, dict[str, str]]:
+    """Read the neutral first/final rows for each arm from the sweep's committed compare table.
+
+    The submission JSONs carry the first-submit clean rate but not the final neutral counts;
+    ``run_sweep.py`` writes those to ``<run-prefix>_compare.md`` from the same runs (the
+    per-run ``results.json`` files are git-ignored). The run prefix is read from each
+    submission's ``reproduce_command``, and the first-submit row is cross-checked against
+    ``provenance.first_submission_clean_rate``.
+    """
+    prefixes = {
+        re.search(r"--run-prefix\s+(\S+)", sub["provenance"]["reproduce_command"]).group(1)
+        for sub in subs.values()
+    }
+    if len(prefixes) != 1:
+        raise RuntimeError(f"submissions come from different sweeps: {sorted(prefixes)}")
+    table = REPO_ROOT / f"{prefixes.pop()}_compare.md"
+    rows: dict[str, dict[str, dict[str, str]]] = {}
+    section = header = None
+    for line in table.read_text(encoding="utf-8").splitlines():
+        if line.startswith("## "):
+            section, header = line[3:].strip(), None
+        elif line.startswith("|") and section in ("First submission", "Final submission"):
+            cells = [c.strip() for c in line.strip("|").split("|")]
+            if header is None:
+                header = [m.group(1) if (m := re.search(r"\(([^)]+)\)\s*$", c)) else c for c in cells]
+            elif not set(cells[0]) <= {":", "-", " "}:
+                rows.setdefault(section, {})[cells[0]] = dict(zip(header[1:], cells[1:]))
+    out: dict[str, dict[str, str]] = {}
+    for label, arm in arm_of.items():
+        first = rows["First submission"][CLEAN_ROW][arm]
+        if _pct_from_frac(first) != float(subs[label]["provenance"]["first_submission_clean_rate"]):
+            raise RuntimeError(f"{table.name} first-submit {first} disagrees with the {label} submission JSON")
+        out[label] = {measure: cols[arm] for measure, cols in rows["Final submission"].items()}
+    return out
+
+
+def _measured_version(subs: dict[str, dict]) -> str:
+    """The mintfig version at the commit(s) the submissions were measured on (via git)."""
+    versions = set()
+    for sub in subs.values():
+        commit = sub["provenance"]["commit"]
+        pyproject = subprocess.run(
+            ["git", "-C", str(REPO_ROOT), "show", f"{commit}:pyproject.toml"],
+            check=True, capture_output=True, text=True,
+        ).stdout
+        versions.add(re.search(r'^version\s*=\s*"([^"]+)"', pyproject, re.MULTILINE).group(1))
+    if len(versions) != 1:
+        raise RuntimeError(f"arms were measured on different mintfig versions: {sorted(versions)}")
+    return versions.pop()
 
 
 def render_arms_overview(out_path: Path) -> None:
-    """Plot the measured full 100-task v0.1 4-arm comparison & timing distribution with mintfig."""
-    arm_specs, subs, runs = _load_v01_100()
+    """Lead with the like-for-like first-submit layout-clean rate; final rates are secondary."""
+    arm_specs, subs, final = _load_v01_100()
+    labels = [lbl for lbl, _, _ in arm_specs]
+    models = {subs[lbl]["model"] for lbl in labels}
+    counts = {subs[lbl]["task_count"] for lbl in labels}
+    if len(models) != 1 or len(counts) != 1:
+        raise RuntimeError(f"arms differ in model or task count: {models}, {counts}")
+    model, n_tasks = models.pop(), counts.pop()
 
-    metrics = {
-        "Zero-defect (final)": {lbl: _pct_from_frac(runs[lbl]["neutral"]["final"]["clean"]) for lbl, _, _ in arm_specs},
-        "First-submit clean": {lbl: float(subs[lbl]["provenance"]["first_submission_clean_rate"]) for lbl, _, _ in arm_specs},
-        "Right headline #": {lbl: _pct_from_frac(runs[lbl]["neutral"]["final"]["headline_correct"]) for lbl, _, _ in arm_specs},
-        "Uncertainty named": {lbl: _pct_from_frac(runs[lbl]["neutral"]["final"]["uncertainty_named"]) for lbl, _, _ in arm_specs},
-        "Composite score": {lbl: float(subs[lbl]["scores"]["composite"]) for lbl, _, _ in arm_specs},
-    }
-    timings = {
-        lbl: [float(r["seconds"]) for r in subs[lbl]["per_task"] if isinstance(r.get("seconds"), (int, float))]
-        for lbl, _, _ in arm_specs
-    }
+    first = {lbl: float(subs[lbl]["provenance"]["first_submission_clean_rate"]) for lbl in labels}
+    last = {lbl: _pct_from_frac(final[lbl][CLEAN_ROW]) for lbl in labels}
+    # Only arms that see check feedback (hook_enabled) retry, so only they get a final bar.
+    retry = {lbl for lbl in labels if subs[lbl]["hook_enabled"]}
+    if retry != {"mintfig", "mpl + hook"}:
+        raise RuntimeError(f"the AFTER label names the mintfig and hook arms, but the retry arms are {retry}")
+    bars = {ARM_NAMES[lbl]: {FIRST: first[lbl], AFTER: last[lbl] if lbl in retry else None} for lbl in labels}
+    no_feedback = " and ".join(f"{last[lbl]:.0f}% {lbl}" for lbl in labels if lbl not in retry)
 
-    mf_comp = subs["mintfig"]["scores"]["composite"]
-    mf_med = subs["mintfig"]["scores"]["median_seconds"]
-    co_clean = metrics["Zero-defect (final)"]["coached"]
-    pl_clean = metrics["Zero-defect (final)"]["default"]
-
+    mf, hk, co, pl = (first[lbl] for lbl in labels)
     fig = mint.explain(
-        f"Across 100 tasks, mintfig ships 100% defect-free figures ({mf_comp:.1f}) in {mf_med:.1f} s vs {co_clean:.0f}% coached and {pl_clean:.0f}% default Matplotlib",
-        mint.compare(
-            metrics,
-            title="Neutral audit pass rates & composite (n = 100)",
-            label="Score / pass rate",
-            unit="%",
-            baseline="default",
-            highlight=["mintfig", "mpl + hook", "coached"],
-            sort=False,
+        f"On first submit, {mf:.0f}% of mintfig figures were layout-defect-free vs {hk:.0f}% "
+        f"with the mint.check hook, {co:.0f}% coached and {pl:.0f}% default Matplotlib",
+        mint.compare(bars, label="Layout-defect-free", unit="%", sort=False, legend=True),
+        subtitle=(
+            "Share of figures passing all five text-layout checks: legible at reading width, "
+            "no overlap, not struck by lines, well-formed, not clipped"
         ),
-        mint.distribution(
-            timings,
-            title="Task completion time",
-            label="Time",
-            unit="s",
-            stat="median",
-            baseline="default",
-            highlight=["mintfig", "mpl + hook", "coached"],
+        note=(
+            "Coached and default arms get no check feedback and stop at their first successful "
+            f"submit (final: {no_feedback}), so final rates are not comparable across arms."
         ),
-        subtitle="figure-bench v0.1 full 100-task sweep (25 dev · 50 public-test · 25 heldout · 400 isolated Claude Sonnet 5.5 runs)",
-        source="evals/figure_bench/leaderboard/submissions/v01_all100_*_sonnet55.json",
-        accent=MINT_ACCENT,
-        colors=ARM_COLORS,
-        layout=[["a", "a", "a", "b", "b"]],
-        width="slide",
+        source=(
+            f"figure-bench v0.1 · {model} · {n_tasks} tasks per arm · measured with mintfig "
+            f"{_measured_version(subs)} · synthetic tasks; grader written by this project"
+        ),
+        colors={FIRST: MINT_ACCENT, AFTER: "#9AA5B1"},
         density="compact",
     )
     out_path.parent.mkdir(parents=True, exist_ok=True)
     summary = fig.save(out_path)
     print(f"arms_overview.png: ship={summary['ship']} ok={summary['ok']} issues={summary['issues']}")
-    if not summary["ship"]:
-        raise RuntimeError(f"arms_overview.png failed ship: {summary['issues']}")
+    if not summary["ship"] or summary["issues"]:
+        raise RuntimeError(f"arms_overview.png must ship with no issues: {summary['issues']}")
 
 
 def render_splits_and_tracks(out_path: Path) -> None:
     """Plot composite scores across all 3 splits (dev/public-test/heldout) and all 6 tracks."""
-    arm_specs, subs, _runs = _load_v01_100()
+    arm_specs, subs, _final = _load_v01_100()
 
     def _avg_for(arm_lbl: str, key: str, val: str) -> float:
         rows = [r["composite"] for r in subs[arm_lbl]["per_task"] if r.get(key) == val]
@@ -131,56 +184,72 @@ def render_splits_and_tracks(out_path: Path) -> None:
     }
 
     track_labels = [
-        ("SWE & coding (22)", "swe_coding"),
-        ("Science & unc. (28)", "science_uncertainty"),
-        ("Multi-turn edit (11)", "multiturn_edit"),
-        ("Epistemic traps (18)", "epistemic_traps"),
-        ("Multi-surface (11)", "multi_surface"),
-        ("BYO repair (10)", "byo_repair"),
+        ("SWE & coding (22)", "swe_coding", "SWE and coding"),
+        ("Science & unc. (28)", "science_uncertainty", "science and uncertainty"),
+        ("Multi-turn edit (11)", "multiturn_edit", "multi-turn editing"),
+        ("Epistemic traps (18)", "epistemic_traps", "epistemic traps"),
+        ("Multi-surface (11)", "multi_surface", "multi-surface"),
+        ("BYO repair (10)", "byo_repair", "BYO repair"),
     ]
     tracks_data = {
         display: {lbl: _avg_for(lbl, "track", key) for lbl, _, _ in arm_specs}
-        for display, key in track_labels
+        for display, key, _ in track_labels
     }
+    prose = {display: name for display, _, name in track_labels}
 
-    mf_dev = splits_data["dev (25)"]["mintfig"]
-    mf_pt = splits_data["public-test (50)"]["mintfig"]
-    mf_held = splits_data["heldout (25)"]["mintfig"]
-    pl_held = splits_data["heldout (25)"]["default"]
+    held = splits_data["heldout (25)"]
+    runner_up = max((lbl for lbl in held if lbl != "mintfig"), key=held.get)
+    others_lead = [
+        (display, max(scores, key=scores.get))
+        for display, scores in tracks_data.items()
+        if max(scores, key=scores.get) != "mintfig"
+    ]
+    leaders = {leader for _, leader in others_lead}
+    # The wording below describes this shape of result; fail rather than mislabel new data.
+    if len(leaders) != 1 or held["mintfig"] < held[runner_up]:
+        raise RuntimeError(f"splits headline no longer matches the data: heldout={held}, others lead {others_lead}")
+    track_names = " and ".join(prose[display] for display, _ in others_lead)
+    cols = [ARM_NAMES[lbl] for lbl, _, _ in arm_specs]
 
     fig = mint.explain(
-        f"mintfig leads every split — {mf_dev:.1f} dev, {mf_pt:.1f} public-test, and {mf_held:.1f} heldout vs {pl_held:.1f} for default Matplotlib",
-        mint.compare(
-            splits_data,
-            title="Composite score by split",
+        f"On held-out tasks mintfig scores {held['mintfig']:.1f} vs {held[runner_up]:.1f} for "
+        f"{ARM_NAMES[runner_up]}, which leads on {track_names} tasks",
+        mint.matrix(
+            [list(scores.values()) for scores in splits_data.values()],
+            rows=list(splits_data),
+            cols=cols,
+            title="Composite by split",
             label="Composite",
             unit="/100",
-            baseline="default",
-            highlight=["mintfig", "mpl + hook", "coached"],
-            sort=False,
+            highlight=[("heldout (25)", ARM_NAMES["mintfig"]), ("heldout (25)", ARM_NAMES[runner_up])],
+            fmt=".1f",
         ),
-        mint.compare(
-            tracks_data,
-            title="Composite score by track",
+        mint.matrix(
+            [list(scores.values()) for scores in tracks_data.values()],
+            rows=list(tracks_data),
+            cols=cols,
+            title="Composite by track",
             label="Composite",
             unit="/100",
-            baseline="default",
-            highlight=["mintfig", "mpl + hook", "coached"],
-            sort=False,
+            highlight=[(display, ARM_NAMES[leader]) for display, leader in others_lead],
+            fmt=".1f",
         ),
-        subtitle="figure-bench v0.1 full 100-task 4-arm sweep · heldout tasks were never used to tune mintfig or SKILL.md (Claude Sonnet 5.5)",
-        source="evals/figure_bench/leaderboard/submissions/v01_all100_*_sonnet55.json",
-        accent=MINT_ACCENT,
-        colors=ARM_COLORS,
-        layout=[["a", "a", "b", "b", "b"]],
-        width="slide",
+        subtitle=(
+            "Composite = rubric score per task (visual quality, claim accuracy, uncertainty, delivery); "
+            "held-out tasks were never used to tune mintfig or SKILL.md"
+        ),
+        source=(
+            f"figure-bench v0.1 · {subs['mintfig']['model']} · {subs['mintfig']['task_count']} tasks per arm · "
+            f"measured with mintfig {_measured_version(subs)} · synthetic tasks; grader written by this project"
+        ),
+        layout=[["a"], ["b"]],
         density="compact",
     )
     out_path.parent.mkdir(parents=True, exist_ok=True)
     summary = fig.save(out_path)
     print(f"splits_and_tracks.png: ship={summary['ship']} ok={summary['ok']} issues={summary['issues']}")
-    if not summary["ship"]:
-        raise RuntimeError(f"splits_and_tracks.png failed ship: {summary['issues']}")
+    if not summary["ship"] or summary["issues"]:
+        raise RuntimeError(f"splits_and_tracks.png must ship with no issues: {summary['issues']}")
 
 
 def render_pt30_before_after(before_path: Path, after_path: Path) -> None:

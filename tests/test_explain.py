@@ -112,7 +112,8 @@ def test_every_form_renders_clean_at_chat_size(name: str) -> None:
     summary = result.summary()
     # a three-item slopegraph (6 values) at its natural height is flagged as sparse
     assert summary["issues"] == []
-    assert [i["rule"] for i in summary.get("advisories", [])] == (["low_density"] if name == "change" else [])
+    advisories = [i["rule"] for i in summary.get("advisories", []) if i["rule"] != "claim_number_unverified"]
+    assert advisories == (["low_density"] if name == "change" else [])  # unverified numbers are advisory
     assert summary["ok"] is True
     assert result.width_mm == pytest.approx(140.0, abs=0.01)
     assert summary["display"]["min_text_px"] >= explainer.MIN_TEXT_PX
