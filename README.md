@@ -9,13 +9,12 @@
 ![A 20-second loop on synthetic ablation data: an agent's reply as a paragraph of 32 numbers; the same reply with mintchip sparkline and interval chips and a shared-scale table; the mintfig figure headed by its takeaway, hovered and cited; and the same figure spec in a terminal through mintfig show --matrix](https://raw.githubusercontent.com/blaiszik/mintfig/main/gallery/output/readme_comparison/opener.gif)
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/blaiszik/mintfig/main/gallery/output/explain_science/dose_response.png" width="46.5%" alt="Two-panel dose-response figure on synthetic data, headed BX-204 inhibits the kinase near 10 nM, about 100x below the dose that kills cells">
-  <img src="https://raw.githubusercontent.com/blaiszik/mintfig/main/gallery/output/explain_science/knockout.png" width="49.8%" alt="Two-panel cell-migration figure on synthetic data, headed knocking out the gene cuts migration distance by about 40%, and the rescue restores it">
+  <img src="https://raw.githubusercontent.com/blaiszik/mintfig/main/gallery/output/palette_matching/npg_editorial_serif.png" width="100%" alt="Three-panel editorial figure plate (style='folio') on synthetic checkout latency data: log-scale ECDF, deterministic beeswarm raw traces, and a booktabs scorecard table with 95% CI whiskers, p99 bars, and 7-day sparklines">
 </p>
 <p align="center">
-  <img src="https://raw.githubusercontent.com/blaiszik/mintfig/main/gallery/output/terminal/01_trend_ci_band.png" width="78%" alt="2x4 dot-matrix terminal chart of synthetic training curves with translucent 95% confidence bands and a target line rendered via mintfig show --matrix">
+  <img src="https://raw.githubusercontent.com/blaiszik/mintfig/main/gallery/output/terminal/01_trend_ci_band.png" width="82%" alt="2x4 dot-matrix terminal chart of synthetic training curves with translucent 95% confidence bands and a target line rendered via mintfig show --matrix">
 </p>
-<p align="center"><sub>Top: editorial <code>mint.explain</code> figures from synthetic example data. Bottom: 2×4 dot-matrix terminal chart (<code>--matrix</code>) with 24-bit colour. <a href="https://github.com/blaiszik/mintfig/blob/main/gallery/README.md">More in the gallery</a>.</sub></p>
+<p align="center"><sub>Top: a three-panel editorial plate from one <code>mint.explain(..., style="folio")</code> call. Bottom: a 2×4 dot-matrix terminal chart (<code>--matrix</code>) with 24-bit colour. <a href="https://github.com/blaiszik/mintfig/blob/main/gallery/README.md">More in the gallery</a>.</sub></p>
 
 [Why `mintfig`?](#why-mintfig) · [Quickstart](#quickstart) · [Audit (`mint.check`)](#mintcheck-audit-a-figure-you-already-have) · [Explain (`mint.explain`)](#mintexplain-build-a-figure-from-data-and-one-sentence) · [For Agents](#for-ai-coding-agents) · [Benchmark](#measured-on-figure-bench-v01) · [Terminal & Publication](#beyond-chat-figures) · **[Live Demo →](https://blaiszik.github.io/mintfig/)** · **[Gallery →](https://github.com/blaiszik/mintfig/blob/main/gallery/README.md)**
 
