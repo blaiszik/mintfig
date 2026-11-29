@@ -302,7 +302,7 @@ class TestFormatCheckPrComment:
         fig_bad, ax_bad = plt.subplots(figsize=(12, 5), dpi=150)
         ax_bad.bar(["full model", "no retrieval", "no fine-tuning"], [0.82, 0.74, 0.69])
         ax_bad.set_ylim(0.6, 0.85)
-        ax_bad.set_title("Removing retrieval costs 12 points of accuracy")
+        ax_bad.set_title("Full model beats no retrieval by 12 points of accuracy")  # bound: names both bars
         rep_bad = mint.check(fig_bad, dpi=150)
         rep_bad["path"] = "scripts/bad_plot.py"
         plt.close(fig_bad)

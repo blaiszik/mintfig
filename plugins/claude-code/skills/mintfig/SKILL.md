@@ -1,11 +1,11 @@
 ---
 name: mintfig
-description: Use when showing a person five or more numbers (benchmarks, ablations, comparisons, trends, distributions, CSV/experiment outcomes, profiles, logs) so they get a message-first figure or table via mint.explain, mint.table, or `mintfig plot data.csv` with computed facts and a ship gate; before sharing any plain Matplotlib figure, script, or notebook (`mint.check`, `mintfig check plot.py`, `analysis.ipynb`); or for journal/manuscript plates (Nature, Science, Cell, PNAS, NeurIPS) needing exact mm geometry and preflight QA. Do NOT use for routine code edits, bug fixes, refactoring, unit tests, git operations, stack traces, architecture explanations, config/Docker changes, or replies with 1–3 scalar numbers (answer those in prose).
+description: Use when turning 5+ result numbers into a chart, plot, graph or table image in Python (pandas/DataFrame, CSV, benchmarks, ablations, trends, distributions); before sharing a Matplotlib/Seaborn figure, script or Jupyter notebook; or for Nature/Science/Cell/PNAS/NeurIPS plates. For word-sized inline chips or terminal/PR text tables use mintchip. Do NOT use for editing or fixing plotting code itself, non-Python charts, debugging output (test timings, logs, stack traces), or 1–3 scalars.
 ---
 
 # mintfig: figures that say one thing
 
-Install: `pip install mintfig`, `mintfig skill --install --global`, `mintfig mcp --install` (MCP + `ui://mintfig/figure` App), `mintfig hook --install`. Try `uvx mintfig demo`.
+Install: `pip install mintfig` (`"mintfig[pub]"` for publication bundles), `mintfig skill --install --global`, `mintfig mcp --install` (MCP + `ui://mintfig/figure` App), `mintfig hook --install`. Try `uvx mintfig demo`.
 
 | Task | Read |
 | :--- | :--- |
@@ -67,7 +67,9 @@ Zero-script CLI: `mintfig inspect data.csv` and `mintfig plot data.csv --kind au
 
 **4. Check summary, then ship.**
 - Read `summary["panels"][i]["facts"]` (ranks, baseline gaps, CI overlap, `P(A > B)`, slopes); takeaway must match them.
-- Ship when `summary["ship"]` is `true` (no errors, overlaps, clipping, or text < 11 px); ignore `low_density`. Else apply `fix_hint` (max 2 rounds).
+- Ship when `summary["ship"]` is `true` (no errors, overlaps, clipping, or text < 11 px); ignore `low_density`. Else apply `fix_hint` (max 2 rounds), issues with `blocks_ship` first.
+- Claims: a `claim_number_mismatch` is a warning naming the true value: write that number or remove the claim, and do not hedge to silence it (it blocks `ship` only with `strict_claims=True`). `claim_number_unverified` means not checked, so cite numbers the figure plots when you can, and name the item each number is about.
+- `summary["emphasis_inferred"]`: with no `highlight=`/`baseline=`, items the takeaway names were emphasised; pass `highlight=` (or `highlight=[]`) to choose.
 - `ExplainError` names its rule/fix; `strict=False` or `with mint.lenient():` auto-adjusts soft limits (`summary["adjustments"]`).
 - `print(summary)` is compact; `json.dumps(summary)` holds all keys (`narrative`, `alt_text`, `colors`, `display`).
 
@@ -85,7 +87,7 @@ Reply with takeaway, image, and caption — nothing more. Unsure of surface? Use
 
 ### Already drawn with Matplotlib (`mint.check`)
 
-Before sharing any Matplotlib figure, script, or notebook, run `mint.check(fig, "claim", dpi=...)` or `mintfig check plot.py|analysis.ipynb` (exit `0` ship, `1` fix, `2` error). Apply `fix_hint` until `ship` is `true`; `mintfig hook --install` automates this.
+Before sharing any Matplotlib figure, script, or notebook, run `mint.check(fig, "claim", dpi=...)` or `mintfig check plot.py|analysis.ipynb` (exit `0` ship, `1` fix, `2` error or unsupported file; `--python .venv/bin/python` when the script needs the project's packages). Fix what blocks `ship` until it is `true`, and correct any `claim_number_mismatch`. After a plot-script edit the hook (`mintfig hook --install`) runs nothing itself; when it suggests `mintfig check <file>`, run it. MCP `mint_check` executes the `.py`/`.ipynb` you name (in a subprocess with a timeout, not a sandbox), so call it only on files you would run yourself; `python` must be a Python interpreter, and unknown arguments are errors.
 
 ### Every argument (unknown args raise `ExplainError`)
 

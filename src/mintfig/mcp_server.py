@@ -116,7 +116,8 @@ _SERVER_INSTRUCTIONS = (
     "72-column 2x4 dot-matrix terminal summaries, high-DPI PNGs, and an interactive "
     "ui://mintfig/figure MCP App viewer. Use mint_explain for multi-panel specs, "
     "mint_plot_file for CSV/TSV/JSON/hyperfine/pytest/JUnit files, mint_card for PR/release "
-    "KPI cards, mint_check to audit Matplotlib scripts or notebooks (with PNG previews), "
+    "KPI cards, mint_check to run and audit Matplotlib scripts or notebooks (it executes the "
+    "file's code, so use it only on files you would run yourself), "
     "mint_edit to refine saved figures, mint_diff to compare benchmark runs, and mint_chip "
     "for inline word-sized graphics when mintchip is installed."
 )
@@ -150,6 +151,146 @@ def _figure_to_png_b64(fig: Any, *, facecolor: str = "#FFFFFF", dpi: int = 150) 
         edgecolor=facecolor,
     )
     return base64.b64encode(buf.getvalue()).decode("ascii")
+
+
+def _themed_png_b64(obj: Any) -> str:
+    """Render an Explanation or SummaryCard to base64 PNG inside its own theme context.
+
+    The figure was laid out under ``obj.theme.rc_context(obj.spec)`` (fonts, sizes); drawing
+    it outside that context swaps the font and pushes text past the canvas edge. This is
+    the same context ``Explanation._repr_png_`` and ``save()`` render in.
+    """
+    from ._explain.core import _GlyphCapture
+
+    with obj.theme.rc_context(obj.spec), _GlyphCapture():
+        return _figure_to_png_b64(
+            obj.fig,
+            facecolor=obj.theme.background,
+            dpi=int(getattr(obj.spec, "dpi_combo", 150) or 150),
+        )
+
+
+class ToolInputError(ValueError):
+    """A rejected tool call: carries a ``fix_hint`` and a ``rule`` for the error payload."""
+
+    def __init__(self, message: str, *, fix_hint: str, rule: str) -> None:
+        super().__init__(message)
+        self.fix_hint = fix_hint
+        self.rule = rule
+
+
+#: Seconds a ``mint_check`` script may run (in its own subprocess) before it is stopped.
+_CHECK_TIMEOUT_ENV = "MINTFIG_MCP_CHECK_TIMEOUT"
+_CHECK_TIMEOUT_DEFAULT_S = 60.0
+_CHECK_TIMEOUT_MAX_S = 600.0
+#: Largest preview PNG ``mint_check`` reads back and base64-encodes (larger ones are skipped).
+_MAX_PREVIEW_BYTES = 8 * 1024 * 1024
+#: Suffixes an ``out`` argument may name (figures and documents only).
+_OUT_SUFFIXES = frozenset({".png", ".svg", ".pdf", ".html", ".json", ".md", ".txt"})
+_PYTHON_NAME_RE = re.compile(r"^(?:python(?:\d+(?:\.\d+)*)?w?|pypy\d*(?:\.\d+)?)(?:\.exe)?$", re.IGNORECASE)
+_PYTHON_PROBE_TOKEN = "mintfig-python-probe-ok"
+_PYTHON_PROBE_TIMEOUT_S = 10.0
+
+
+def _check_timeout_s() -> float:
+    """``MINTFIG_MCP_CHECK_TIMEOUT`` if it is a finite number in (0, 600], else 60."""
+    import math
+
+    raw = os.environ.get(_CHECK_TIMEOUT_ENV, "").strip()
+    try:
+        value = float(raw) if raw else _CHECK_TIMEOUT_DEFAULT_S
+    except ValueError:
+        value = _CHECK_TIMEOUT_DEFAULT_S
+    if not math.isfinite(value) or not 0 < value <= _CHECK_TIMEOUT_MAX_S:
+        return _CHECK_TIMEOUT_DEFAULT_S
+    return value
+
+
+def _validate_python_arg(raw: Any) -> str:
+    """Resolve ``mint_check``'s ``python`` to a real Python interpreter, or raise ToolInputError.
+
+    The executable's name must look like a Python interpreter (``python``, ``python3.12``,
+    ``pypy3``) and it must answer a ``-c`` probe (stdin closed, 10 s timeout) as Python does.
+    """
+    import shutil
+    import subprocess
+
+    hint = (
+        "Pass the project's interpreter, e.g. /path/to/project/.venv/bin/python (check with "
+        "`/path/to/project/.venv/bin/python -c 'import sys; print(sys.executable)'`)."
+    )
+    if not isinstance(raw, str) or not raw.strip():
+        raise ToolInputError("mint_check 'python' must be a path to a Python interpreter.", fix_hint=hint, rule="invalid_python")
+    given = Path(raw.strip()).expanduser()
+    found = str(given) if given.is_file() else shutil.which(raw.strip())
+    if found is None:
+        raise ToolInputError(f"Python interpreter not found: {raw}", fix_hint=hint, rule="invalid_python")
+    cand = Path(found)
+    if not (_PYTHON_NAME_RE.match(cand.name) or _PYTHON_NAME_RE.match(cand.resolve().name)):
+        raise ToolInputError(
+            f"mint_check 'python' must name a Python interpreter, not {cand.name!r}.",
+            fix_hint=hint,
+            rule="invalid_python",
+        )
+    if not os.access(cand, os.X_OK):
+        raise ToolInputError(f"{cand} is not executable.", fix_hint=hint, rule="invalid_python")
+    from .figcheck import _run_capped
+
+    try:
+        # stdin closed, output capped at 4 KB, the probe's process group ended on timeout.
+        code, out, _, _ = _run_capped(
+            [str(cand), "-c", f"import sys; sys.stdout.write({_PYTHON_PROBE_TOKEN!r})"],
+            timeout=_PYTHON_PROBE_TIMEOUT_S,
+            capture_limit=4096,
+        )
+        ok = code == 0 and out[:64].decode("utf-8", "replace").strip() == _PYTHON_PROBE_TOKEN
+    except (OSError, subprocess.SubprocessError):
+        ok = False
+    if not ok:
+        raise ToolInputError(f"{cand} did not answer as a Python interpreter.", fix_hint=hint, rule="invalid_python")
+    return str(cand)
+
+
+def _validate_out(raw: Any, tool: str) -> str | None:
+    """Check an ``out`` argument and return the resolved path to write (None when absent).
+
+    Allowed: a figure/document suffix (``_OUT_SUFFIXES``); an existing target only if it is
+    a regular file with the same suffix (a symlink is judged by what it points to); a parent
+    folder that exists, or that will be created inside the working directory or the system
+    temp directory. Absolute paths into existing folders are fine.
+    """
+    if raw is None or (isinstance(raw, str) and not raw.strip()):
+        return None
+    allowed = ", ".join(sorted(_OUT_SUFFIXES))
+    if not isinstance(raw, str):
+        raise ToolInputError(f"{tool} 'out' must be a file path string.", fix_hint=f"Use a path ending in {allowed}.", rule="invalid_out")
+    given = Path(raw.strip()).expanduser()
+    if not given.is_absolute():
+        given = Path.cwd() / given
+    suffix = given.suffix.lower()
+    if suffix not in _OUT_SUFFIXES:
+        raise ToolInputError(
+            f"{tool} 'out' must end in one of {allowed}, not {given.name!r}.",
+            fix_hint="Save figures as .png/.svg/.pdf/.html (specs as .json).",
+            rule="invalid_out",
+        )
+    real = given.resolve()
+    if (real.exists() or given.is_symlink()) and (not real.is_file() or real.suffix.lower() != suffix):
+        raise ToolInputError(
+            f"{tool} will not overwrite {real} with a {suffix} file.",
+            fix_hint="Choose a new file name, or an existing file of the same type.",
+            rule="invalid_out",
+        )
+    parent = real.parent
+    if not parent.is_dir():
+        roots = [Path.cwd().resolve(), Path(tempfile.gettempdir()).resolve()]
+        if not any(parent == r or r in parent.parents for r in roots):
+            raise ToolInputError(
+                f"{tool} will not create the folder {parent} outside the working directory.",
+                fix_hint="Write into an existing folder, or a new one under the working directory.",
+                rule="invalid_out",
+            )
+    return str(real)
 
 
 def _safe_json_for_script(obj: Any) -> str:
@@ -924,6 +1065,24 @@ _PANEL_KINDS: list[str] = [
 ]
 
 
+@contextlib.contextmanager
+def _strict_claims_env(strict_claims: Any) -> Any:
+    """``strict_claims`` for one tool call, via ``MINTFIG_STRICT_CLAIMS`` (it reaches the
+    isolated subprocess mint_check runs scripts in); ``None`` leaves it as it is."""
+    if strict_claims is None:
+        yield
+        return
+    saved = os.environ.get("MINTFIG_STRICT_CLAIMS")
+    os.environ["MINTFIG_STRICT_CLAIMS"] = "1" if strict_claims else "0"
+    try:
+        yield
+    finally:
+        if saved is None:
+            os.environ.pop("MINTFIG_STRICT_CLAIMS", None)
+        else:
+            os.environ["MINTFIG_STRICT_CLAIMS"] = saved
+
+
 def _tool_definitions() -> list[dict[str, Any]]:
     """Return the 7 MCP tool definitions with live-synced JSON Schemas."""
     style_names, palette_names = _style_and_palette_enums()
@@ -940,7 +1099,7 @@ def _tool_definitions() -> list[dict[str, Any]]:
         "description": palette_desc,
     }
 
-    return [
+    tools: list[dict[str, Any]] = [
         {
             "name": "mint_explain",
             "title": "Explain Data with mintfig",
@@ -952,6 +1111,13 @@ def _tool_definitions() -> list[dict[str, Any]]:
             "inputSchema": {
                 "type": "object",
                 "properties": {
+                    "strict_claims": {
+                        "type": "boolean",
+                        "description": (
+                            "Make a takeaway/claim number the data contradicts block ship "
+                            "(default false: reported as a warning). Same as MINTFIG_STRICT_CLAIMS=1."
+                        ),
+                    },
                     "takeaway": {
                         "type": "string",
                         "description": "One-sentence conclusion stating the main finding and number.",
@@ -1028,7 +1194,7 @@ def _tool_definitions() -> list[dict[str, Any]]:
                     },
                     "out": {
                         "type": "string",
-                        "description": "Optional output file path (.png, .svg, .pdf, .html) to save on disk.",
+                        "description": _OUT_DESCRIPTION,
                     },
                 },
                 "required": ["takeaway", "panels"],
@@ -1039,13 +1205,23 @@ def _tool_definitions() -> list[dict[str, Any]]:
             "name": "mint_check",
             "title": "Audit Matplotlib Script or Notebook",
             "description": (
-                "Audit an existing Matplotlib .py script or .ipynb notebook against its own data "
-                "and visual legibility gates (text size, overlap, clipping, claim-number mismatch). "
+                "Run an existing Matplotlib .py script or .ipynb notebook and audit every figure it "
+                "draws against its own data and visual legibility gates (text size, overlap, "
+                "clipping, claim-number mismatch). This executes the file's code: it runs in a "
+                "subprocess with a timeout and closed stdin, but with this server's user "
+                "permissions, so it is not a sandbox. Only call it on files you would run yourself. "
                 "Returns ship status, issues, fix_hint, extracted data facts, and rendered PNG preview(s)."
             ),
             "inputSchema": {
                 "type": "object",
                 "properties": {
+                    "strict_claims": {
+                        "type": "boolean",
+                        "description": (
+                            "Make a takeaway/claim number the data contradicts block ship "
+                            "(default false: reported as a warning). Same as MINTFIG_STRICT_CLAIMS=1."
+                        ),
+                    },
                     "path": {
                         "type": "string",
                         "description": "Path to a .py Matplotlib script or .ipynb Jupyter notebook.",
@@ -1058,6 +1234,15 @@ def _tool_definitions() -> list[dict[str, Any]]:
                         "oneOf": [{"type": "string"}, {"type": "integer"}],
                         "description": "Target display width ('narrow', 'chat', 'slide', or CSS px).",
                         "default": "chat",
+                    },
+                    "python": {
+                        "type": "string",
+                        "description": (
+                            "Optional path to the project's Python interpreter (e.g. "
+                            "/path/to/project/.venv/bin/python). Use it when the script imports "
+                            "packages (pandas, seaborn, ...) that are not installed where mintfig runs. "
+                            "Must be a Python interpreter (python, python3.12, pypy3)."
+                        ),
                     },
                 },
                 "required": ["path"],
@@ -1074,6 +1259,13 @@ def _tool_definitions() -> list[dict[str, Any]]:
             "inputSchema": {
                 "type": "object",
                 "properties": {
+                    "strict_claims": {
+                        "type": "boolean",
+                        "description": (
+                            "Make a takeaway/claim number the data contradicts block ship "
+                            "(default false: reported as a warning). Same as MINTFIG_STRICT_CLAIMS=1."
+                        ),
+                    },
                     "path": {
                         "type": "string",
                         "description": "Path to CSV, TSV, JSON, JSONL, hyperfine, pytest, or JUnit XML file.",
@@ -1092,7 +1284,7 @@ def _tool_definitions() -> list[dict[str, Any]]:
                     "palette": dict(palette_prop),
                     "out": {
                         "type": "string",
-                        "description": "Optional output file path (.png, .svg, .pdf, .html) to save on disk.",
+                        "description": _OUT_DESCRIPTION,
                     },
                 },
                 "required": ["path"],
@@ -1110,6 +1302,13 @@ def _tool_definitions() -> list[dict[str, Any]]:
             "inputSchema": {
                 "type": "object",
                 "properties": {
+                    "strict_claims": {
+                        "type": "boolean",
+                        "description": (
+                            "Make a takeaway/claim number the data contradicts block ship "
+                            "(default false: reported as a warning). Same as MINTFIG_STRICT_CLAIMS=1."
+                        ),
+                    },
                     "takeaway": {
                         "type": "string",
                         "description": "Headline takeaway summarizing the PR/release impact.",
@@ -1135,7 +1334,7 @@ def _tool_definitions() -> list[dict[str, Any]]:
                     },
                     "out": {
                         "type": "string",
-                        "description": "Optional output path (.png, .svg, .pdf, .html) to save on disk.",
+                        "description": _OUT_DESCRIPTION,
                     },
                 },
                 "required": ["takeaway", "metrics"],
@@ -1153,6 +1352,13 @@ def _tool_definitions() -> list[dict[str, Any]]:
             "inputSchema": {
                 "type": "object",
                 "properties": {
+                    "strict_claims": {
+                        "type": "boolean",
+                        "description": (
+                            "Make a takeaway/claim number the data contradicts block ship "
+                            "(default false: reported as a warning). Same as MINTFIG_STRICT_CLAIMS=1."
+                        ),
+                    },
                     "figure": {
                         "oneOf": [{"type": "string"}, {"type": "object"}],
                         "description": "Path to a saved mintfig PNG or JSON spec file, or an inline spec dict.",
@@ -1220,7 +1426,7 @@ def _tool_definitions() -> list[dict[str, Any]]:
                     },
                     "out": {
                         "type": "string",
-                        "description": "Optional output file path (.png, .svg, .pdf, .html) to save on disk.",
+                        "description": _OUT_DESCRIPTION,
                     },
                     "write_spec": {
                         "type": "boolean",
@@ -1280,7 +1486,7 @@ def _tool_definitions() -> list[dict[str, Any]]:
                     },
                     "out": {
                         "type": "string",
-                        "description": "Optional output file path (.png, .svg, .pdf, .html) to save on disk.",
+                        "description": _OUT_DESCRIPTION,
                     },
                 },
                 "required": ["base", "head"],
@@ -1334,6 +1540,47 @@ def _tool_definitions() -> list[dict[str, Any]]:
             },
         },
     ]
+    # Unknown top-level arguments are rejected (see MCPServer._check_arguments), not ignored.
+    for tool in tools:
+        tool["inputSchema"]["additionalProperties"] = False
+        tool["annotations"] = {"title": tool["title"], **_TOOL_ANNOTATIONS[tool["name"]]}
+    return tools
+
+
+_OUT_DESCRIPTION = (
+    "Optional output file path (.png, .svg, .pdf, .html) to save on disk. Must be a figure or "
+    "document file; an existing file is overwritten only if it has the same suffix."
+)
+# MCP tool annotations. Tools with `out` may overwrite an existing file of the same type
+# (destructive); mint_check executes the target's code, which can do anything the server
+# user can, including reaching the network (open world).
+_WRITES_OUT = {"readOnlyHint": False, "destructiveHint": True, "idempotentHint": True, "openWorldHint": False}
+_TOOL_ANNOTATIONS: dict[str, dict[str, bool]] = {
+    "mint_explain": _WRITES_OUT,
+    "mint_check": {"readOnlyHint": False, "destructiveHint": True, "idempotentHint": False, "openWorldHint": True},
+    "mint_plot_file": _WRITES_OUT,
+    "mint_card": _WRITES_OUT,
+    "mint_edit": _WRITES_OUT,
+    "mint_diff": _WRITES_OUT,
+    "mint_chip": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
+}
+
+
+def _unknown_argument_error(tool: str, unknown: Sequence[str], valid: Sequence[str]) -> ToolInputError:
+    """Name the unknown argument(s), a did-you-mean, and the valid list (Python API style)."""
+    import difflib
+
+    hints: list[str] = []
+    for name in unknown:
+        close = difflib.get_close_matches(name, list(valid), n=1, cutoff=0.6)
+        hints.append(f"Did you mean {close[0]!r}?" if close else f"{tool} has no {name!r} argument.")
+    names = ", ".join(repr(n) for n in unknown)
+    plural = "arguments" if len(unknown) > 1 else "argument"
+    return ToolInputError(
+        f"{tool} got unexpected {plural} {names}.",
+        fix_hint=f"{' '.join(hints)} Valid arguments of {tool}: {', '.join(valid)}.",
+        rule="unknown_argument",
+    )
 
 
 # --------------------------------------------------------------------------- #
@@ -1543,12 +1790,16 @@ class MCPServer:
             "mint_chip": self._tool_mint_chip,
         }
         handler = dispatch[name]
-        # Isolate stdout so no Matplotlib or user-script print corrupts JSON-RPC framing.
+        # Isolate stdout so no Matplotlib print corrupts JSON-RPC framing (user scripts run
+        # in their own subprocess; see _tool_mint_check).
         capture_buf = io.StringIO()
         try:
-            with contextlib.redirect_stdout(capture_buf):
+            self._check_arguments(name, arguments)
+            with contextlib.redirect_stdout(capture_buf), _strict_claims_env(arguments.get("strict_claims")):
                 tool_result = handler(arguments)
-        except Exception as exc:  # noqa: BLE001 - surface clean tool error payload
+        except KeyboardInterrupt:
+            raise
+        except BaseException as exc:  # noqa: BLE001 - one bad call (even SystemExit) never ends the session
             hint = getattr(exc, "fix_hint", None)
             err_payload: dict[str, Any] = {
                 "ok": False,
@@ -1556,6 +1807,9 @@ class MCPServer:
                 "error": str(exc),
                 "error_type": type(exc).__name__,
             }
+            rule = getattr(exc, "rule", None)
+            if isinstance(rule, str) and rule:
+                err_payload["rule"] = rule
             if hint:
                 err_payload["fix_hint"] = str(hint)
             return self._result(
@@ -1573,6 +1827,14 @@ class MCPServer:
             )
         return self._result(msg_id, tool_result)
 
+    def _check_arguments(self, name: str, arguments: Mapping[str, Any]) -> None:
+        """Reject top-level argument keys the tool's input schema does not declare."""
+        schema = next(t["inputSchema"] for t in self._tools if t["name"] == name)
+        valid = list(schema.get("properties", {}))
+        unknown = [str(k) for k in arguments if k not in schema.get("properties", {})]
+        if unknown:
+            raise _unknown_argument_error(name, unknown, valid)
+
     # -- Tool implementations -------------------------------------------------
 
     def _render_explanation_result(
@@ -1587,11 +1849,7 @@ class MCPServer:
 
         braille_text = exp.to_terminal(width=72, color=False)
         facts = [fact for panel in exp.panels.values() for fact in panel.facts]
-        png_b64 = _figure_to_png_b64(
-            exp.fig,
-            facecolor=exp.theme.background,
-            dpi=int(getattr(exp.spec, "dpi_combo", 150) or 150),
-        )
+        png_b64 = _themed_png_b64(exp)
         html_fragment = render_html_fragment(exp, interactive=True, responsive=False)
 
         meta_block: dict[str, Any] = {
@@ -1674,8 +1932,8 @@ class MCPServer:
                 spec[key] = args[key]
 
         strict = bool(args["strict"]) if args.get("strict") is not None else True
-        out_path = args.get("out")
-        exp = explain_from_spec(spec, out=str(out_path) if out_path else None, strict=strict)
+        out_path = _validate_out(args.get("out"), "mint_explain")
+        exp = explain_from_spec(spec, out=out_path, strict=strict)
         try:
             extra = {"out": str(Path(out_path).resolve())} if out_path else None
             return self._render_explanation_result(exp, tool_name="mint_explain", extra_structured=extra)
@@ -1690,21 +1948,52 @@ class MCPServer:
         if not isinstance(raw_path, str) or not raw_path.strip():
             raise ValueError("mint_check requires a 'path' to a .py script or .ipynb notebook.")
         target = Path(raw_path).expanduser()
+        suffix = target.suffix.lower()
+        if suffix not in {".py", ".ipynb"}:
+            raise ToolInputError(
+                f"mint_check runs only .py scripts and .ipynb notebooks, not {target.name!r}.",
+                fix_hint=(
+                    "Pass the plotting script or notebook that draws the figure. To plot a data "
+                    "file (CSV, TSV, JSON, benchmark output) use mint_plot_file; to preflight a "
+                    "PDF figure run `mintfig check figure.pdf` in a shell."
+                ),
+                rule="unsupported_file_type",
+            )
         if not target.exists():
             raise FileNotFoundError(f"Target file does not exist: {target}")
+        # A symlink is judged (and run) by what it points to: plot.py -> notes.txt is refused.
+        real = target.resolve()
+        if real.suffix.lower() != suffix or not real.is_file():
+            raise ToolInputError(
+                f"mint_check runs only .py scripts and .ipynb notebooks; {target.name!r} resolves to {real.name!r}.",
+                fix_hint="Pass the real plotting script or notebook, not a link to another kind of file.",
+                rule="unsupported_file_type",
+            )
+        target = real
 
         claim = args.get("claim")
         width = args.get("width", "chat")
+        python = args.get("python")
+        if python is not None:
+            python = _validate_python_arg(python)
+        runner = check_notebook if suffix == ".ipynb" else check_script
         preview_images: list[str] = []
         with tempfile.TemporaryDirectory(prefix="mintfig-mcp-check-") as cap_dir:
-            if target.suffix.lower() == ".ipynb":
-                reports = check_notebook(target, claim=claim, width=width, capture_dir=cap_dir)
-            else:
-                reports = check_script(target, claim=claim, width=width, capture_dir=cap_dir)
+            # Always a subprocess with stdin closed and a timeout: a script's sys.exit(),
+            # os.write(1, ...), input() or endless loop must not reach this server.
+            reports = runner(
+                target,
+                claim=claim,
+                width=width,
+                python=python,
+                capture_dir=cap_dir,
+                isolated=True,
+                timeout=_check_timeout_s(),
+            )
             cap_path = Path(cap_dir)
             for idx in range(min(len(reports), 4)):
                 png_file = cap_path / f"figure_{idx}.png"
-                if png_file.is_file():
+                if png_file.is_file() and png_file.stat().st_size <= _MAX_PREVIEW_BYTES:
                     preview_images.append(base64.b64encode(png_file.read_bytes()).decode("ascii"))
 
         all_issues: list[dict[str, Any]] = []
@@ -1828,9 +2117,9 @@ class MCPServer:
             explain_kw["style"] = args["style"]
         if args.get("palette"):
             explain_kw["palette"] = args["palette"]
-        out_path = args.get("out")
+        out_path = _validate_out(args.get("out"), "mint_plot_file")
         if out_path:
-            explain_kw["out"] = str(out_path)
+            explain_kw["out"] = out_path
 
         exp = mint.explain(takeaway, panel, **explain_kw)
         try:
@@ -1862,19 +2151,15 @@ class MCPServer:
             if args.get(key) is not None:
                 spec[key] = args[key]
 
+        out_path = _validate_out(args.get("out"), "mint_card")
         summary_card = card_from_json(spec)
         try:
-            out_path = args.get("out")
             if out_path:
-                summary_card.save(str(out_path))
+                summary_card.save(out_path)
 
             card_summary = summary_card.summary()
             term_text = summary_card.to_terminal(width=72, color=False)
-            png_b64 = _figure_to_png_b64(
-                summary_card.fig,
-                facecolor=summary_card.theme.background,
-                dpi=int(getattr(summary_card.spec, "dpi_combo", 150) or 150),
-            )
+            png_b64 = _themed_png_b64(summary_card)
             html_fragment = _extract_card_fragment(summary_card.to_html())
 
             facts: list[str] = []
@@ -1989,9 +2274,11 @@ class MCPServer:
             if key in args:
                 edit_kw[key] = args[key]
 
-        out_path = args.get("out")
+        out_path = _validate_out(args.get("out"), "mint_edit")
         if out_path:
-            edit_kw["out"] = str(out_path)
+            edit_kw["out"] = out_path
+            if edit_kw.get("write_spec"):
+                _validate_out(str(Path(out_path).with_suffix(".json")), "mint_edit")
 
         exp = _edit(target, **edit_kw)
         try:
@@ -2036,12 +2323,12 @@ class MCPServer:
             if args.get(key) is not None:
                 diff_kw[key] = args[key]
 
+        out_path = _validate_out(args.get("out"), "mint_diff")
         diff_res = diff_runs(base_in, head_in, **diff_kw)
         exp = diff_res.explanation
         try:
-            out_path = args.get("out")
             if out_path:
-                exp.save(str(out_path))
+                exp.save(out_path)
             extra: dict[str, Any] = {
                 "metric": diff_res.metric,
                 "unit": diff_res.unit,

@@ -277,6 +277,68 @@ def rc_params(
     }
 
 
+_GENERIC_FAMILIES = frozenset({"serif", "sans-serif", "sans", "monospace", "cursive", "fantasy"})
+
+
+def _face_family_name(path: str, index: int) -> str | None:
+    """The family name Matplotlib's font list records for the face at ``path``."""
+    names = [
+        e.name
+        for e in font_manager.fontManager.ttflist
+        if e.fname == path and getattr(e, "index", 0) == index
+    ]
+    if not names:
+        names = [e.name for e in font_manager.fontManager.ttflist if e.fname == path]
+    return names[0] if names else None
+
+
+def pin_text_fonts(fig: Any) -> None:
+    """Swap generic font families ("sans-serif") on every text artist in ``fig`` for the
+    installed family names the current rcParams resolve them to.
+
+    Matplotlib resolves a generic family at draw time, from the rcParams in force then,
+    but caches text metrics by the unresolved family. A figure laid out inside a theme's
+    ``rc_context`` and drawn outside it (a raw ``fig.savefig``, an SVG export) would draw
+    in another font at the measured positions: overprinted runs, a clipped headline.
+    Called inside the context after layout, the figure draws the same anywhere: the
+    resolved name is put first and the original stack kept behind it."""
+    from matplotlib.text import Text
+
+    resolved: dict[tuple[Any, ...], list[str]] = {}
+    for text in fig.findobj(Text):
+        prop = text.get_fontproperties()
+        families = list(prop.get_family())
+        if not any(str(f).lower() in _GENERIC_FAMILIES for f in families):
+            continue
+        key = (
+            tuple(families),
+            prop.get_style(),
+            prop.get_variant(),
+            prop.get_weight(),
+            prop.get_stretch(),
+        )
+        if key not in resolved:
+            # The resolved names lead; the original stack follows, so glyph fallback and
+            # an SVG's CSS font-family list (expanded from rcParams on export) keep their
+            # order behind the primary font.
+            pinned: list[str] = []
+            for family in families:
+                if str(family).lower() not in _GENERIC_FAMILIES:
+                    continue
+                probe = prop.copy()
+                probe.set_family(family)
+                try:
+                    found = font_manager.findfont(probe, fallback_to_default=False)
+                except ValueError:
+                    continue
+                name = _face_family_name(str(found), int(getattr(found, "face_index", 0) or 0))
+                if name is not None:
+                    pinned.append(name)
+            resolved[key] = list(dict.fromkeys([*pinned, *families])) if pinned else []
+        if resolved[key]:
+            text.set_fontfamily(resolved[key])
+
+
 def use(
     journal: str | JournalSpec = "nature",
     *,

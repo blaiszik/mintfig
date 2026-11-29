@@ -130,9 +130,11 @@ def test_readme_documents_demo_mcp_and_extensions() -> None:
     for snippet in (
         "uvx mintfig demo",
         'claude mcp add mintfig -- uvx --from "mintfig[chip]" mintfig mcp',
-        "gemini extensions install https://github.com/blaiszik/mintfig",
         "mintfig mcp --install",
-        "npx skills add blaiszik/mintfig",
         "https://blaiszik.github.io/mintfig/",
+        "https://github.com/blaiszik/mintfig/blob/main/docs/agents.md",
     ):
         assert snippet in readme, f"Missing {snippet!r} in README.md"
+    # The unverified Gemini extension command lives in the agent guide, flagged as such.
+    agents = (REPO_ROOT / "docs" / "agents.md").read_text(encoding="utf-8")
+    assert "gemini extensions install https://github.com/blaiszik/mintfig" in agents

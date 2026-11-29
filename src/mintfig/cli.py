@@ -143,10 +143,22 @@ def _resolve_term_width(raw: str | int | None, default: int = 78) -> int:
 
 
 def _resolve_term_color(no_color: bool = False) -> bool:
-    """Return True unless ``--no-color`` or a non-empty ``NO_COLOR`` env var is set."""
-    if no_color:
+    """Colour for CLI terminal output: on for a TTY, off for a pipe (agents read pipes).
+
+    ``--no-color``, a non-empty ``NO_COLOR`` and ``TERM=dumb`` always turn it off; a
+    non-empty ``FORCE_COLOR`` (other than ``0``/``false``/``no``) turns it on for a pipe.
+    """
+    if no_color or os.environ.get("NO_COLOR"):
         return False
-    return not bool(os.environ.get("NO_COLOR"))
+    if os.environ.get("TERM", "").strip().lower() == "dumb":
+        return False
+    force = os.environ.get("FORCE_COLOR", "").strip().lower()
+    if force:
+        return force not in {"0", "false", "no"}
+    try:
+        return sys.stdout.isatty()
+    except (AttributeError, ValueError):
+        return False
 
 
 def _parse_targets_arg(raw_targets: Sequence[str] | None) -> list[str]:
@@ -391,6 +403,12 @@ def _build_parser() -> argparse.ArgumentParser:
         ),
     )
     check_parser.add_argument(
+        "--strict-claims",
+        action="store_true",
+        help="Make a takeaway number the data contradicts block ship (default: a warning). "
+        "Same as MINTFIG_STRICT_CLAIMS=1.",
+    )
+    check_parser.add_argument(
         "pdf_path",
         type=Path,
         metavar="path",
@@ -451,6 +469,12 @@ def _build_parser() -> argparse.ArgumentParser:
     explain_parser = subparsers.add_parser(
         "explain",
         help="Render a message-first chat figure from a JSON spec (takeaway + panels).",
+    )
+    explain_parser.add_argument(
+        "--strict-claims",
+        action="store_true",
+        help="Make a takeaway number the data contradicts block ship (default: a warning). "
+        "Same as MINTFIG_STRICT_CLAIMS=1.",
     )
     explain_parser.add_argument(
         "spec_path",
@@ -580,6 +604,12 @@ def _build_parser() -> argparse.ArgumentParser:
     plot_parser = subparsers.add_parser(
         "plot",
         help="Render a message-first figure directly from a CSV/TSV/JSON/JSONL file without writing Python.",
+    )
+    plot_parser.add_argument(
+        "--strict-claims",
+        action="store_true",
+        help="Make a takeaway number the data contradicts block ship (default: a warning). "
+        "Same as MINTFIG_STRICT_CLAIMS=1.",
     )
     plot_parser.add_argument("data_path", type=Path, help="Input .csv, .tsv, .json, or .jsonl file.")
     plot_parser.add_argument(
@@ -924,14 +954,17 @@ def _build_parser() -> argparse.ArgumentParser:
     # `mintfig hook [--install | --uninstall | --status | run] [--target ...] [--global] [--root .]`
     hook_parser = subparsers.add_parser(
         "hook",
-        help="Install, inspect, remove, or run automatic PostToolUse figure-audit hooks.",
+        help=(
+            "Install, inspect, remove, or run the PostToolUse hook that suggests `mintfig check` "
+            "after an agent edits a Matplotlib/Seaborn file (it runs nothing by default)."
+        ),
     )
     hook_parser.add_argument(
         "action",
         nargs="?",
         choices=("run",),
         default=None,
-        help="Use 'run' inside a PostToolUse hook to audit a plotting script from stdin JSON.",
+        help="Use 'run' inside a PostToolUse hook: reads the hook JSON on stdin and prints the note.",
     )
     hook_parser.add_argument(
         "--install",
@@ -959,6 +992,27 @@ def _build_parser() -> argparse.ArgumentParser:
         action="store_true",
         dest="global_install",
         help="Target user-home agent config directories (e.g. ~/.claude/settings.json).",
+    )
+    hook_parser.add_argument(
+        "--auto-run",
+        action="store_true",
+        dest="auto_run",
+        help=(
+            "With --install: let the hook run and check edited plotting files itself while "
+            "MINTFIG_HOOK_AUTORUN=1 is set in the agent's environment. Auto-run executes the file's "
+            "code with your permissions, in a subprocess with a timeout; a filter only skips obvious "
+            "non-plot scripts (other imports, file writers, dynamic code). Without this flag the hook "
+            "only suggests `mintfig check`."
+        ),
+    )
+    hook_parser.add_argument(
+        "--bash",
+        action="store_true",
+        dest="bash_events",
+        help=(
+            "With --install --auto-run: also match Bash tool calls, so a script is audited after "
+            "`python plot.py` when MINTFIG_HOOK_BASH=1 is set too. The default install never fires on Bash."
+        ),
     )
     hook_parser.add_argument(
         "--root",
@@ -2148,24 +2202,32 @@ def _doctor_hooks_status() -> dict[str, Any]:
         local_raw = hook_status(global_install=False)
         global_raw = hook_status(global_install=True)
     except Exception:  # noqa: BLE001
-        return {"installed": [], "local": [], "global": []}
+        return {"installed": [], "local": [], "global": [], "modes": {}}
 
-    def _active(raw: Any) -> list[str]:
+    modes: dict[str, str] = {}
+
+    def _active(raw: Any, scope: str) -> list[str]:
         if not isinstance(raw, dict):
             return []
-        targets = raw.get("targets") if isinstance(raw.get("targets"), dict) else raw
         out: list[str] = []
-        for k, v in targets.items():
-            if (isinstance(v, dict) and v.get("installed")) or v is True:
+        for k, v in raw.items():
+            if isinstance(v, dict) and v.get("installed"):
                 out.append(str(k))
+                mode = str(v.get("mode") or "suggest-only")
+                if v.get("bash_events"):
+                    mode += " + Bash"
+                if v.get("problems"):
+                    mode += ", needs `mintfig hook --install`"
+                modes[f"{k} ({scope})"] = mode
         return sorted(out)
 
-    local_found = _active(local_raw)
-    global_found = _active(global_raw)
+    local_found = _active(local_raw, "project")
+    global_found = _active(global_raw, "global")
     return {
         "installed": sorted(set(local_found) | set(global_found)),
         "local": local_found,
         "global": global_found,
+        "modes": modes,
     }
 
 
@@ -2304,7 +2366,7 @@ def _run_doctor(args: argparse.Namespace) -> int:
     )
     print(f"  agent skills:          {skills_str}")
     hooks_str = (
-        f"installed ({', '.join(hooks_info['installed'])})"
+        "installed (" + ", ".join(f"{k}: {v}" for k, v in hooks_info.get("modes", {}).items()) + ")"
         if hooks_info["installed"]
         else "none (run `mintfig hook --install --global`)"
     )
@@ -2360,6 +2422,20 @@ def _rerun_with_fixed_hash_seed() -> int | None:
 
 
 
+_CHECK_SUFFIXES = (".py", ".ipynb", ".pdf")
+
+
+def _check_error(args: argparse.Namespace, message: str, fix_hint: str) -> int:
+    """`mintfig check` usage/execution error: exit 2; under --json the error is JSON on stdout."""
+    if getattr(args, "as_json", False):
+        payload = {"schema_version": "0.2", "ok": False, "error": message, "fix_hint": fix_hint}
+        print(json.dumps(payload, indent=2, ensure_ascii=False))
+    else:
+        print(f"Error: {message}", file=sys.stderr)
+        print(f"Fix hint: {fix_hint}", file=sys.stderr)
+    return 2
+
+
 def _run_figure_check(args: argparse.Namespace) -> int:
     """`mintfig check plot.py` / `analysis.ipynb`: exit 0 when every figure ships, 1 when one
     needs a fix, 2 when the script/notebook fails or draws no figure."""
@@ -2370,20 +2446,35 @@ def _run_figure_check(args: argparse.Namespace) -> int:
         try:
             width = int(str(width).removesuffix("px"))
         except ValueError:
-            print(f"Error: --width must be one of {sorted(WIDTHS)} or pixels, not {args.width!r}", file=sys.stderr)
-            return 2
+            return _check_error(
+                args,
+                f"--width must be one of {sorted(WIDTHS)} or pixels, not {args.width!r}",
+                "Pass --width chat (or narrow, slide, or a pixel count such as 900).",
+            )
     runner = check_notebook if args.pdf_path.suffix.lower() == ".ipynb" else check_script
     try:
         reports = runner(args.pdf_path, claim=args.claim, width=width, python=getattr(args, "python", None))
     except FileNotFoundError as exc:
-        print(f"Error: {exc}", file=sys.stderr)
-        return 2
+        hint = getattr(exc, "fix_hint", None) or "Check the path, and --python if you passed one."
+        return _check_error(args, str(exc), str(hint))
     except Exception as exc:  # noqa: BLE001 - the script's own failure, reported as exit 2
-        print(f"[SCRIPT ERROR] {type(exc).__name__}: {exc}", file=sys.stderr)
-        return 2
+        hint = getattr(exc, "fix_hint", None)
+        if not getattr(args, "as_json", False):
+            print(f"[SCRIPT ERROR] {type(exc).__name__}: {exc}", file=sys.stderr)
+            if hint:
+                print(f"Fix hint: {hint}", file=sys.stderr)
+            return 2
+        return _check_error(
+            args,
+            f"the script failed: {type(exc).__name__}: {exc}",
+            str(hint) if hint else f"Run `python {args.pdf_path}` and fix the error, then check again.",
+        )
     if not reports:
-        print("Error: the script drew no figure.", file=sys.stderr)
-        return 2
+        return _check_error(
+            args,
+            "the script drew no figure",
+            "Check that it creates a Matplotlib figure (plt.figure / plt.subplots) at top level.",
+        )
     if args.as_json:
         print(json.dumps({"schema_version": "0.2", "figures": reports}, indent=2, ensure_ascii=False,
                          default=str))
@@ -2405,14 +2496,31 @@ def _needs_fixed_hash_seed(args: argparse.Namespace) -> bool:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    """Run the CLI. ``--strict-claims`` (check, plot, explain) sets
+    ``MINTFIG_STRICT_CLAIMS=1`` for the run, restored afterwards for in-process callers."""
+    tokens = list(argv) if argv is not None else sys.argv[1:]
+    if "--strict-claims" not in tokens:
+        return _main(argv)
+    saved = os.environ.get("MINTFIG_STRICT_CLAIMS")
+    os.environ["MINTFIG_STRICT_CLAIMS"] = "1"
+    try:
+        return _main(argv)
+    finally:
+        if saved is None:
+            os.environ.pop("MINTFIG_STRICT_CLAIMS", None)
+        else:
+            os.environ["MINTFIG_STRICT_CLAIMS"] = saved
+
+
+def _main(argv: Sequence[str] | None = None) -> int:
     """CLI entry point for `mintfig`."""
     # Ultra-fast path for `mintfig hook run` so non-plot PostToolUse events skip
     # full CLI parser setup and complete in pure stdlib (<25 ms).
     raw_argv = list(argv) if argv is not None else sys.argv[1:]
-    if raw_argv == ["hook", "run"]:
+    if raw_argv in (["hook", "run"], ["hook", "run", "--auto-run"]):
         from .hooks import run_hook
 
-        rc, output = run_hook()
+        rc, output = run_hook(auto_run=raw_argv[-1] == "--auto-run")
         if output:
             print(output)
         return rc
@@ -2458,17 +2566,45 @@ def main(argv: Sequence[str] | None = None) -> int:
                 print(_format_all_specs())
         return 0
 
-    if args.command == "check" and args.pdf_path.suffix.lower() in {".py", ".ipynb"}:
-        return _run_figure_check(args)
+    if args.command == "check":
+        suffix = args.pdf_path.suffix.lower()
+        if suffix not in _CHECK_SUFFIXES:
+            return _check_error(
+                args,
+                f"cannot check {args.pdf_path.name!r}: expected a .py script, .ipynb notebook or "
+                f".pdf figure, got {suffix or 'no suffix'!r}",
+                "For data files (CSV/TSV/JSON) run `mintfig plot "
+                f"{args.pdf_path}` or `mintfig inspect {args.pdf_path}`; "
+                "`mintfig check` takes plot.py, analysis.ipynb or figure.pdf.",
+            )
+        if not args.pdf_path.exists():
+            return _check_error(
+                args,
+                f"file not found: {args.pdf_path}",
+                "Check the path (relative paths resolve from the current directory).",
+            )
+        if suffix in {".py", ".ipynb"}:
+            return _run_figure_check(args)
 
     if args.command == "check":
-        from .preflight import preflight_pdf
-
         try:
+            from .preflight import preflight_pdf
+
             report = preflight_pdf(args.pdf_path, journal=args.journal)
-        except (FileNotFoundError, KeyError, ValueError) as exc:
-            print(f"Error: {exc}", file=sys.stderr)
-            return 1
+        except ImportError as exc:
+            return _check_error(args, str(exc), 'Install the PDF extra: pip install "mintfig[pub]"')
+        except KeyError as exc:
+            return _check_error(
+                args,
+                f"unknown journal {args.journal!r} ({exc})",
+                "List presets with `mintfig specs`, then pass --journal <name>.",
+            )
+        except Exception as exc:  # noqa: BLE001 - an unreadable PDF is an execution error (exit 2)
+            return _check_error(
+                args,
+                f"cannot read {args.pdf_path}: {exc}",
+                "Re-export the figure as PDF (fig.savefig('figure.pdf')) and check that file.",
+            )
 
         if args.as_json:
             print(json.dumps(report.to_dict(), indent=2))
@@ -2798,7 +2934,7 @@ def _run_hook(args: argparse.Namespace) -> int:
     )
 
     if args.action == "run":
-        rc, output = run_hook()
+        rc, output = run_hook(auto_run=args.auto_run)
         if output:
             print(output)
         return rc
@@ -2813,12 +2949,29 @@ def _run_hook(args: argparse.Namespace) -> int:
                 targets=targets,
                 global_install=args.global_install,
                 home=args.home,
+                bash_events=args.bash_events,
+                auto_run=args.auto_run,
             )
         except ValueError as exc:
             print(f"Error: {exc}", file=sys.stderr)
             return 1
         for path in written:
             print(f"Installed hook: {path}")
+        if args.auto_run:
+            print(
+                "Mode: auto-run. While MINTFIG_HOOK_AUTORUN=1 is set in the agent's environment"
+                + (" (Bash: also MINTFIG_HOOK_BASH=1)" if args.bash_events else "")
+                + ", edited plotting files that a filter does not skip as obvious non-plot scripts "
+                "are executed with your permissions and checked; otherwise the hook only suggests "
+                "`mintfig check`."
+            )
+        else:
+            print(
+                "Mode: suggest-only. After an agent edits a Matplotlib/Seaborn file, the hook asks it "
+                "to run `mintfig check <file>`; the hook itself runs nothing."
+            )
+        if any(".codex" in str(path) for path in written):
+            print("Codex: review and trust the new hook with /hooks before it runs.")
         return 0
 
     if args.uninstall:

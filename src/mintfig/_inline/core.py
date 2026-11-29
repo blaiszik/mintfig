@@ -194,13 +194,18 @@ def _extract_svg_markup(exp: Explanation) -> str:
     """Render an Explanation figure to a clean inline SVG string."""
     import io
 
+    import matplotlib as mpl
+
     buf = io.StringIO()
-    exp.fig.savefig(
-        buf,
-        format="svg",
-        facecolor=exp.theme.background,
-        edgecolor="none",
-    )
+    # The theme's rcParams, as save() draws; text stays glyph outlines so the chip
+    # expansion looks the same in any viewer.
+    with exp.theme.rc_context(exp.spec), mpl.rc_context({"svg.fonttype": "path"}):
+        exp.fig.savefig(
+            buf,
+            format="svg",
+            facecolor=exp.theme.background,
+            edgecolor="none",
+        )
     raw = buf.getvalue()
     raw = re.sub(r"^\s*<\?xml[^>]*\?>\s*", "", raw, count=1, flags=re.IGNORECASE)
     raw = re.sub(r"^\s*<!DOCTYPE[^>]*>\s*", "", raw, count=1, flags=re.IGNORECASE)

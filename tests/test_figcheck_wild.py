@@ -10,6 +10,7 @@ Validates the 50-figure Matplotlib & Seaborn-idiom corpus in
 from __future__ import annotations
 
 import importlib.util
+import os
 import sys
 from pathlib import Path
 from typing import Any
@@ -41,8 +42,17 @@ DEFECTIVE_CASES = tuple(c for c in WILD_50 if c.split == "defective")
 
 @pytest.fixture(scope="module")
 def wild_eval() -> dict[str, Any]:
-    """Run the Wild-50 corpus once per module for fast verification."""
-    return _RUNNER.run_eval(WILD_50)
+    """Run the Wild-50 corpus once per module for fast verification.
+
+    In strict claims mode: a defect is "caught" when it blocks ship, and a claim mismatch
+    blocks only with MINTFIG_STRICT_CLAIMS=1 (by default it is a warning).
+    """
+    mp = pytest.MonkeyPatch()
+    mp.setenv("MINTFIG_STRICT_CLAIMS", "1")
+    try:
+        return _RUNNER.run_eval(WILD_50)
+    finally:
+        mp.undo()
 
 
 @pytest.fixture(scope="module")
@@ -61,8 +71,9 @@ def test_wild_50_corpus_structure() -> None:
 
 
 def test_wild_50_runs_fast(wild_eval: dict[str, Any]) -> None:
-    assert wild_eval["elapsed_seconds"] < 15.0, (
-        f"Wild-50 took {wild_eval['elapsed_seconds']}s (budget < 15s)"
+    budget = 45.0 if (os.environ.get("PYTEST_XDIST_WORKER") or os.environ.get("CI")) else 15.0
+    assert wild_eval["elapsed_seconds"] < budget, (
+        f"Wild-50 took {wild_eval['elapsed_seconds']}s (budget < {budget:g}s)"
     )
 
 

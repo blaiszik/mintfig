@@ -44,7 +44,8 @@ class TestFlowForm:
         assert s["ship"] is True
         # four stage counts at full height: flagged as sparse (advisory, ship unaffected)
         assert s["issues"] == []
-        assert [i["rule"] for i in s["advisories"]] == ["low_density"]
+        # the takeaway's numbers are not tied to a named stage, so also reported unverified
+        assert [i["rule"] for i in s["advisories"] if i["rule"] != "claim_number_unverified"] == ["low_density"]
         facts = " ".join(s["panels"][0]["facts"])
         assert "57.6% retained" in facts
         assert "largest drop" in facts

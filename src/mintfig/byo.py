@@ -421,6 +421,7 @@ def figure_to_panel(
     describe: str | None = None,
     width: str | float = "chat",
     claim: str | None = None,
+    strict_claims: bool | None = None,
 ) -> Panel:
     """Wrap an existing Matplotlib ``Figure`` or ``Axes`` as a :class:`~mintfig.Panel`.
 
@@ -432,7 +433,7 @@ def figure_to_panel(
     """
     source_fig = _resolve_figure(fig_or_ax)
     check_width = _normalize_check_width(width)
-    report: FigureCheck = check(source_fig, claim=claim, width=check_width)
+    report: FigureCheck = check(source_fig, claim=claim, width=check_width, strict_claims=strict_claims)
     rgba, aspect = _render_source_figure(source_fig, dpi=300)
 
     facts: list[str] = []
@@ -464,10 +465,8 @@ def figure_to_panel(
     for raw in report.get("issues") or []:
         rule = str(raw.get("rule", "check_issue"))
         severity = str(raw.get("severity", "warning"))
-        # Propagate mint.check claim mismatches as blocking errors on wrapped figures
-        # without altering advisory claim semantics on built-in mint.explain forms.
-        if rule == "claim_number_mismatch":
-            severity = "error"
+        # A claim mismatch keeps mint.check's severity: a warning by default, an error
+        # that blocks ship in strict claims mode, as on built-in mint.explain forms.
         issues.append(
             _issue(
                 rule,
@@ -476,6 +475,12 @@ def figure_to_panel(
                 str(raw.get("fix_hint", "")),
             )
         )
+    # Numbers mint.check could not verify: advisory here too (layout routes the rule to
+    # summary["advisories"]), so explain(takeaway, fig) reports what check reports.
+    for raw in report.get("advisories") or []:
+        if raw.get("rule") == "claim_number_unverified":
+            issues.append(_issue("claim_number_unverified", "warning", str(raw.get("message", "")),
+                                 str(raw.get("fix_hint", ""))))
 
     def _height_mm(cell_w_mm: float, _m: Any, _s: Any, _t: Any) -> float:
         return max(24.0, min(105.0, float(cell_w_mm) * aspect))

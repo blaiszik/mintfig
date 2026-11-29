@@ -208,8 +208,10 @@ class TestSummaryCardToTerminal:
         parsed = json.loads(example_json)
         assert parsed["takeaway"] == EXAMPLE_CARD_SPEC["takeaway"]
 
-        # Pipe JSON into `mintfig card - --terminal`
+        # Pipe JSON into `mintfig card - --terminal` (captured stdout is a pipe, so force colour)
         monkeypatch.delenv("NO_COLOR", raising=False)
+        monkeypatch.setenv("FORCE_COLOR", "1")
+        monkeypatch.setenv("TERM", "xterm-256color")
         monkeypatch.setattr("sys.stdin", io.StringIO(example_json))
         rc = cli_main(["card", "-", "--terminal", "--width", "76"])
         out = capsys.readouterr().out
@@ -340,6 +342,9 @@ class TestCliMatrixShortcuts:
         capsys: pytest.CaptureFixture[str],
     ) -> None:
         monkeypatch.delenv("NO_COLOR", raising=False)
+        # Captured stdout is a pipe: CLI colour is off there unless FORCE_COLOR is set.
+        monkeypatch.setenv("FORCE_COLOR", "1")
+        monkeypatch.setenv("TERM", "xterm-256color")
         csv_path = tmp_path / "metrics.csv"
         csv_path.write_text(
             "step,model,accuracy\n"
@@ -411,6 +416,9 @@ class TestCliMatrixShortcuts:
         capsys: pytest.CaptureFixture[str],
     ) -> None:
         monkeypatch.delenv("NO_COLOR", raising=False)
+        # Captured stdout is a pipe: CLI colour is off there unless FORCE_COLOR is set.
+        monkeypatch.setenv("FORCE_COLOR", "1")
+        monkeypatch.setenv("TERM", "xterm-256color")
         fig = mint.explain(
             "Spearmint rises from 0.40 to 0.93 across 5 epochs",
             mint.trend(
@@ -444,6 +452,9 @@ class TestCliMatrixShortcuts:
         capsys: pytest.CaptureFixture[str],
     ) -> None:
         monkeypatch.delenv("NO_COLOR", raising=False)
+        # Captured stdout is a pipe: CLI colour is off there unless FORCE_COLOR is set.
+        monkeypatch.setenv("FORCE_COLOR", "1")
+        monkeypatch.setenv("TERM", "xterm-256color")
         spec_path = tmp_path / "spec.json"
         spec_path.write_text(json.dumps(EXAMPLE_SPEC), encoding="utf-8")
 
@@ -461,6 +472,9 @@ class TestCliMatrixShortcuts:
         capsys: pytest.CaptureFixture[str],
     ) -> None:
         monkeypatch.delenv("NO_COLOR", raising=False)
+        # Captured stdout is a pipe: CLI colour is off there unless FORCE_COLOR is set.
+        monkeypatch.setenv("FORCE_COLOR", "1")
+        monkeypatch.setenv("TERM", "xterm-256color")
         base_path = tmp_path / "base.json"
         head_path = tmp_path / "head.json"
         base_path.write_text(
@@ -520,6 +534,9 @@ class TestCliWatch:
         capsys: pytest.CaptureFixture[str],
     ) -> None:
         monkeypatch.delenv("NO_COLOR", raising=False)
+        # Captured stdout is a pipe: CLI colour is off there unless FORCE_COLOR is set.
+        monkeypatch.setenv("FORCE_COLOR", "1")
+        monkeypatch.setenv("TERM", "xterm-256color")
         csv_path = tmp_path / "train.csv"
         csv_path.write_text(
             "step,loss\n0,2.40\n100,1.65\n200,1.12\n300,0.78\n400,0.54\n",

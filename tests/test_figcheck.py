@@ -40,7 +40,7 @@ def _bad_bars():
     fig, ax = plt.subplots(figsize=(12, 5))
     ax.bar(VARIANTS, ACC, yerr=[0.02, 0.03, 0.03])
     ax.set_ylim(0.6, 0.85)
-    ax.set_title("Removing retrieval costs 12 points of accuracy")
+    ax.set_title("Full model beats no retrieval by 12 points of accuracy")  # bound: names both bars
     ax.set_ylabel("Test accuracy")
     return fig
 
@@ -48,7 +48,7 @@ def _bad_bars():
 def _good_bars():
     fig, ax = plt.subplots(figsize=(7, 3.6))
     ax.bar(VARIANTS, ACC, yerr=[0.02, 0.03, 0.03])
-    ax.set_title("Removing retrieval costs 8 points of accuracy", loc="left", fontsize=15)
+    ax.set_title("Full model beats no retrieval by 8 points of accuracy", loc="left", fontsize=15)
     ax.set_ylabel("Test accuracy (95% CI, 5 seeds)", fontsize=11)
     ax.tick_params(labelsize=11)
     fig.tight_layout()
@@ -545,9 +545,11 @@ def test_claim_hardening_ignores_model_precision_stats_and_converts_units() -> N
     assert ok["claim"]["numbers"][0]["found"] is True
 
     # Wrong converted value is STILL caught
-    bad = mint.check(fig, "INT4 cuts latency by 250 ms (p = 0.01)", dpi=100)
-    assert bad["ship"] is False
-    assert "claim_number_mismatch" in _rules(bad)
+    bad = mint.check(fig, "INT4 is 250 ms faster than FP16 (p = 0.01)", dpi=100)  # bound: names both
+    assert bad["ship"] is True and "claim_number_mismatch" in _rules(bad)  # default: a warning
+    strict = mint.check(fig, "INT4 is 250 ms faster than FP16 (p = 0.01)", dpi=100, strict_claims=True)
+    assert strict["ship"] is False
+    assert "claim_number_mismatch" in _rules(strict)
 
     # Magnitude suffix: 1.5k <-> 1500
     fig2, ax2 = plt.subplots(figsize=(6.8, 3.8))

@@ -39,6 +39,16 @@ LATENCY = {
     "auth": [300, 310, 305, 315, 300, 320, 305, 310],
 }
 TAKEAWAY = "Checkout is the slow service: its p99 is 4x the next worst"
+#: The stock headline's "4x" is true only of the checkout data; forms drawn from other data
+#: get a headline true of their own, so the audit has nothing to flag but layout.
+FORM_TAKEAWAYS = {
+    "compare_error": "B lifts conversion to 5.2%, 1.1 points above control",
+    "trend_dates": "Team A climbs from 1 to 5 while team B holds flat at 2",
+    "distribution": "After the change, request times spread wider and drift up",
+    "relate": "Throughput climbs steadily with batch size across every run",
+    "matrix": "Rust performance work is the weakest cell in the whole grid",
+    "histogram_groups": "After the change, session latency shifts right toward the SLO",
+}
 ALL_STYLES = (
     "mintfig",
     "mint",
@@ -219,7 +229,13 @@ def test_theme_aliases_and_unknown_style_rejection() -> None:
     assert "editorial" in err.value.fix_hint and "bold" in err.value.fix_hint
 
 
-def test_matrix_mode_and_cli_rejects_removed_braille(capsys: pytest.CaptureFixture[str]) -> None:
+def test_matrix_mode_and_cli_rejects_removed_braille(
+    capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Captured stdout is a pipe, where the CLI writes plain text unless colour is forced.
+    monkeypatch.delenv("NO_COLOR", raising=False)
+    monkeypatch.setenv("FORCE_COLOR", "1")
+    monkeypatch.setenv("TERM", "xterm-256color")
     exp = mint.explain(
         TAKEAWAY,
         mint.trend(WEEKS, LATENCY, label="p99 latency", unit="ms", x_label="Week"),
@@ -287,7 +303,7 @@ def test_every_theme_text_contrast_meets_wcag_aa_on_background(style_name: str) 
 @pytest.mark.parametrize(("style_name", "form_name"), _style_form_params())
 def test_every_form_renders_clean_across_all_styles(style_name: str, form_name: str) -> None:
     result = mint.explain(
-        TAKEAWAY,
+        FORM_TAKEAWAYS.get(form_name, TAKEAWAY),
         _all_forms()[form_name],
         source="synthetic example data",
         style=style_name,
@@ -297,7 +313,8 @@ def test_every_form_renders_clean_across_all_styles(style_name: str, form_name: 
     # low_density is the only advisory allowed: a three-item slopegraph (6 values) at its
     # natural height always gets it; others may, depending on the host's font metrics
     # (DejaVu Sans on Linux CI makes the editorial and paper compare panels taller).
-    advisories = {i["rule"] for i in summary.get("advisories", [])}
+    # a takeaway number not tied to a named item is reported unverified (advisory)
+    advisories = {i["rule"] for i in summary.get("advisories", [])} - {"claim_number_unverified"}
     assert summary["issues"] == []
     assert advisories <= {"low_density"}
     if form_name == "change":

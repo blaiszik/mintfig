@@ -2031,7 +2031,7 @@ def _place_event_labels(ctx: _Ctx, ax: Axes, events: Sequence[Any], avoid: Seque
     left_limit = min(frame.x0, gutter.x0) if gutter is not None else frame.x0
     y0, y1 = ax.get_ylim()
     ticks = [float(t) for t in ax.yaxis.get_majorticklocs() if min(y0, y1) < t < max(y0, y1)]
-    upper = sorted(ticks, reverse=y1 > y0)
+    upper = sorted(ticks, reverse=bool(y1 > y0))
     frac_top = None
     if upper:
         top_tick = upper[0]

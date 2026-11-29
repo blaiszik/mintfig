@@ -6,6 +6,10 @@ its 1:1 116-column 2×4 Braille counterpart, and four curated palette-matching
 editions (editorial serif, Nordic emerald & slate, deep pine dark, and warm
 monograph ivory).
 
+All data are synthetic (seeded lognormal draws). Every number shown is computed from
+those draws: percentiles, the share under the SLO, the p95 ratio in the headline, the
+bootstrap 95% CI on each p95, and the daily p95 sparklines (161 requests = 7 days × 23).
+
 Outputs:
 - ``gallery/output/readme_comparison/repo_header_hero.png``
 - ``gallery/output/readme_comparison/repo_header_braille.png``
@@ -36,6 +40,22 @@ OUT_PATH = GALLERY_DIR / "output" / "readme_comparison" / "repo_header_hero.png"
 BRAILLE_OUT_PATH = GALLERY_DIR / "output" / "readme_comparison" / "repo_header_braille.png"
 PALETTE_DIR = GALLERY_DIR / "output" / "palette_matching"
 
+KICKER = "SYNTHETIC EXAMPLE · CHECKOUT LATENCY"
+SUBTITLE = (
+    "Synthetic example data · n = 161 requests per deployment · log-scale ECDF and raw trace spread"
+)
+SOURCE = "Synthetic data (seeded lognormal), gallery/make_repo_header.py · generated in one mint.explain() call"
+INTERVAL_LABEL = "95% bootstrap CI, 2,000 resamples"
+SPARK_KEY = "Daily p95 (7 d)"
+N_BOOT = 2000
+
+
+def _p95_bootstrap_ci(values: np.ndarray, rng: np.random.Generator) -> tuple[float, float]:
+    """Percentile-bootstrap 95% CI of the 95th percentile."""
+    resamples = rng.choice(values, size=(N_BOOT, values.size), replace=True)
+    lo, hi = np.percentile(np.percentile(resamples, 95, axis=1), [2.5, 97.5])
+    return float(lo), float(hi)
+
 
 def build_repo_header() -> Path:
     rng = np.random.default_rng(42)
@@ -59,40 +79,25 @@ def build_repo_header() -> Path:
     swarm_idx = np.linspace(0, 160, 45, dtype=int)
     swarm_groups = {k: np.sort(v)[swarm_idx].tolist() for k, v in datasets.items()}
 
+    boot_rng = np.random.default_rng(7)
+    p95_ci = {k: _p95_bootstrap_ci(v, boot_rng) for k, v in datasets.items()}
     rows = [
         {
-            "Deployment": "v2 Cached",
-            "p50": round(p50["v2 Cached"], 1),
-            "p95": round(p95["v2 Cached"], 1),
-            "lo": round(p95["v2 Cached"] * 0.91, 1),
-            "hi": round(p95["v2 Cached"] * 1.09, 1),
-            "p99": round(p99["v2 Cached"], 0),
-            "Under SLO": under_slo["v2 Cached"],
-        },
-        {
-            "Deployment": "v2 Uncached",
-            "p50": round(p50["v2 Uncached"], 1),
-            "p95": round(p95["v2 Uncached"], 1),
-            "lo": round(p95["v2 Uncached"] * 0.92, 1),
-            "hi": round(p95["v2 Uncached"] * 1.08, 1),
-            "p99": round(p99["v2 Uncached"], 0),
-            "Under SLO": under_slo["v2 Uncached"],
-        },
-        {
-            "Deployment": "v1 Baseline",
-            "p50": round(p50["v1 Baseline"], 1),
-            "p95": round(p95["v1 Baseline"], 1),
-            "lo": round(p95["v1 Baseline"] * 0.92, 1),
-            "hi": round(p95["v1 Baseline"] * 1.08, 1),
-            "p99": round(p99["v1 Baseline"], 0),
-            "Under SLO": under_slo["v1 Baseline"],
-        },
+            "Deployment": k,
+            "p50": round(p50[k], 1),
+            "p95": round(p95[k], 1),
+            "lo": round(p95_ci[k][0], 1),
+            "hi": round(p95_ci[k][1], 1),
+            "p99": round(p99[k], 0),
+            "Under SLO": under_slo[k],
+        }
+        for k in datasets
     ]
 
-    spark_7d = {
-        "v2 Cached": [210, 206, 152, 74, 52, 46, round(p95["v2 Cached"], 1)],
-        "v2 Uncached": [208, 204, 174, 162, 158, 155, round(p95["v2 Uncached"], 1)],
-        "v1 Baseline": [224, 218, 228, 221, 226, 219, round(p95["v1 Baseline"], 1)],
+    # Requests are drawn in order; split each deployment's 161 into 7 days of 23.
+    spark_daily = {
+        k: [round(float(np.percentile(day, 95)), 1) for day in np.array_split(v, 7)]
+        for k, v in datasets.items()
     }
 
     ecdf_panel = mint.distribution(
@@ -127,11 +132,11 @@ def build_repo_header() -> Path:
         highlight=["v2 Cached", "v2 Uncached"],
         bold_best={"p50": "min", "p95": "min", "p99": "min", "Under SLO": "max"},
         interval={"p95": ("lo", "hi")},
-        interval_label="95% CI, 5 runs",
+        interval_label=INTERVAL_LABEL,
         bars="p99",
-        spark={"7-day p95": spark_7d},
+        spark={SPARK_KEY: spark_daily},
         fmt={"p50": ".1f", "p95": ".1f", "p99": ".0f", "Under SLO": ".1f"},
-        title="Deployment latency scorecard (p50, p95 with 95% CI, p99 bar, and 7-day rollout trend)",
+        title="Deployment latency scorecard (p50, p95 with bootstrap 95% CI, p99 bar, and daily p95)",
     )
 
     fig = mint.explain(
@@ -140,9 +145,9 @@ def build_repo_header() -> Path:
         swarm_panel,
         table_panel,
         layout=[["a", "b"], ["c", "c"]],
-        kicker="CHECKOUT LATENCY CANARY",
-        subtitle="Production canary telemetry · n = 161 requests per deployment · log-scale ECDF and raw trace spread",
-        source="prod/checkout_canary_2026-11 · generated in one mint.explain() call",
+        kicker=KICKER,
+        subtitle=SUBTITLE,
+        source=SOURCE,
         style="prism",
         density="compact",
         width="slide",
@@ -187,16 +192,16 @@ def build_repo_header() -> Path:
             highlight=["v2 Cached", "v2 Uncached"],
             bold_best={"p50": "min", "p95": "min", "p99": "min", "Under SLO": "max"},
             interval={"p95": ("lo", "hi")},
-            interval_label="95% CI, 5 runs",
+            interval_label=INTERVAL_LABEL,
             bars="p99",
-            spark={"7-day p95": spark_7d},
+            spark={SPARK_KEY: spark_daily},
             fmt={"p50": ".1f", "p95": ".1f", "p99": ".0f", "Under SLO": ".1f"},
             title="Deployment latency scorecard",
         ),
         layout=[["a", "b"], ["c", "c"]],
-        kicker="CHECKOUT LATENCY CANARY",
-        subtitle="Production canary telemetry · n = 161 requests per deployment",
-        source="prod/checkout_canary_2026-11",
+        kicker=KICKER,
+        subtitle="Synthetic example data · n = 161 requests per deployment",
+        source="Synthetic data (seeded lognormal), gallery/make_repo_header.py",
         style="obsidian",
         density="compact",
         width="slide",
@@ -205,7 +210,7 @@ def build_repo_header() -> Path:
     render_ansi_to_png(
         ansi,
         BRAILLE_OUT_PATH,
-        title="mintfig show checkout_canary.png --matrix --width 116",
+        title="mintfig show checkout_latency.png --matrix --width 116",
         badge="116-col 3-Panel · 2×4 Dot-Matrix",
         font_size=18,
         supersample=2,
@@ -255,16 +260,16 @@ def build_repo_header() -> Path:
                 highlight=["v2 Cached", "v2 Uncached"],
                 bold_best={"p50": "min", "p95": "min", "p99": "min", "Under SLO": "max"},
                 interval={"p95": ("lo", "hi")},
-                interval_label="95% CI, 5 runs",
+                interval_label=INTERVAL_LABEL,
                 bars="p99",
-                spark={"7-day p95": spark_7d},
+                spark={SPARK_KEY: spark_daily},
                 fmt={"p50": ".1f", "p95": ".1f", "p99": ".0f", "Under SLO": ".1f"},
-                title="Deployment latency scorecard (p50, p95 with 95% CI, p99 bar, and 7-day rollout trend)",
+                title="Deployment latency scorecard (p50, p95 with bootstrap 95% CI, p99 bar, and daily p95)",
             ),
             layout=[["a", "b"], ["c", "c"]],
-            kicker="CHECKOUT LATENCY CANARY",
-            subtitle="Production canary telemetry · n = 161 requests per deployment · log-scale ECDF and raw trace spread",
-            source="prod/checkout_canary_2026-11 · generated in one mint.explain() call",
+            kicker=KICKER,
+            subtitle=SUBTITLE,
+            source=SOURCE,
             style=style_name,
             density="compact",
             width="slide",

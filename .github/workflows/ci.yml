@@ -76,7 +76,9 @@ jobs:
           sdist = sdists[0]
           size = os.path.getsize(sdist)
           print(f"sdist: {sdist} ({size:,} bytes)")
-          assert size < 1_000_000, f"sdist too large: {size:,} bytes (limit 1,000,000)"
+          # Source plus tests only (see [tool.hatch.build.targets.sdist]); the leak check below
+          # guards gallery output. Raised from 1,000,000 when the claim-check and hook tests landed.
+          assert size < 1_250_000, f"sdist too large: {size:,} bytes (limit 1,250,000)"
           with tarfile.open(sdist, "r:gz") as tf:
               leaks = [m.name for m in tf.getmembers() if "gallery/output" in m.name]
           assert not leaks, f"sdist leaked gallery/output files: {leaks[:5]}"

@@ -104,8 +104,14 @@ def _build_cursor_mdc(skill_md: str) -> str:
     body = _strip_yaml_frontmatter(skill_md).rstrip() + "\n"
     frontmatter = (
         "---\n"
-        "description: Explain data with message-first chat figures and tables (mint.explain, mint.table), "
-        "or generate publication-ready Nature, Science, Cell, PNAS, and NeurIPS scientific figures with mintfig\n"
+        "description: Chat figures and table images from Python data with mintfig (mint.explain, "
+        "mint.table, mint.check). Use when turning 5+ result numbers into a chart, plot, graph or "
+        "table image in Python (pandas/DataFrame, CSV, benchmarks, ablations, trends, "
+        "distributions); before sharing a Matplotlib/Seaborn figure, script or Jupyter notebook; "
+        "or for Nature/Science/Cell/PNAS/NeurIPS plates. For word-sized inline chips or "
+        "terminal/PR text tables use mintchip. Do NOT use for editing or fixing plotting code "
+        "itself, non-Python charts, debugging output (test timings, logs, stack traces), or "
+        "1–3 scalars.\n"
         "alwaysApply: false\n"
         "---\n\n"
     )

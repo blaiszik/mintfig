@@ -1,9 +1,9 @@
 {
-  "description": "Automatically audit Matplotlib and Seaborn plotting scripts with mintfig check after Bash, Write, or Edit tool calls.",
+  "description": "After a Write, Edit, MultiEdit, or NotebookEdit of a .py or .ipynb file that imports Matplotlib or Seaborn, suggest that the agent run `mintfig check <file>`. The hook runs nothing itself, and Bash commands never trigger it.",
   "hooks": {
     "PostToolUse": [
       {
-        "matcher": "Bash|Write|Edit",
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit",
         "hooks": [
           {
             "type": "command",

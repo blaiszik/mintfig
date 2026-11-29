@@ -264,10 +264,16 @@ class TestAuditEpistemicDetections:
 
     def test_catches_blatant_percentage_mismatch(self) -> None:
         panel = mint.compare({"before": 100.0, "after": 92.0}, label="Latency", unit="ms")
-        issues = audit_epistemic("Latency fell with a 50% drop after rollout", {"a": panel})
+        # unbound ("after" alone does not name both bars): reported, not blocked
+        loose = audit_epistemic("Latency fell with a 50% drop after rollout", {"a": panel})
+        assert [(i["rule"], i["blocks_ship"]) for i in loose] == [("claim_number_unverified", False)]
+        issues = audit_epistemic("Latency fell 50% from before to after", {"a": panel})
         assert [i["rule"] for i in issues] == ["claim_number_mismatch"]
-        assert issues[0]["severity"] == "warning"
-        assert "50%" in issues[0]["message"]
+        # default: reported with the true value, not blocking
+        assert issues[0]["severity"] == "warning" and issues[0]["blocks_ship"] is False
+        assert "50%" in issues[0]["message"] and "% change" in issues[0]["message"]
+        strict = audit_epistemic("Latency fell 50% from before to after", {"a": panel}, strict_claims=True)
+        assert strict[0]["severity"] == "error" and strict[0]["blocks_ship"] is True
 
     def test_catches_blatant_percentage_mismatch_on_trend(self) -> None:
         panel = mint.trend(
@@ -277,16 +283,25 @@ class TestAuditEpistemicDetections:
             unit="ms",
             x_label="Week",
         )
-        issues = audit_epistemic("Latency saw a 50% drop from week 1 to week 4", {"a": panel})
+        issues = audit_epistemic("Latency saw a 50% drop from week 1 to week 4", {"a": panel}, strict_claims=True)
         assert [i["rule"] for i in issues] == ["claim_number_mismatch"]
-        assert issues[0]["severity"] == "warning"
+        assert issues[0]["severity"] == "error" and issues[0]["blocks_ship"] is True
 
     def test_catches_blatant_fold_mismatch(self) -> None:
         panel = mint.compare({"checkout": 120.0, "search": 100.0}, label="Latency", unit="ms")
-        issues = audit_epistemic("Checkout is 8x slower than search", {"a": panel})
+        issues = audit_epistemic("Checkout is 8x slower than search", {"a": panel}, strict_claims=True)
         assert [i["rule"] for i in issues] == ["claim_number_mismatch"]
-        assert issues[0]["severity"] == "warning"
-        assert "8x" in issues[0]["message"]
+        assert issues[0]["severity"] == "error" and issues[0]["blocks_ship"] is True
+        assert "8x" in issues[0]["message"] and "1.2×" in issues[0]["message"]
+
+    def test_small_fold_on_equal_values_is_contradicted(self) -> None:
+        # Folds near 1 are checked like any other number: 1.1x is not 1.0x.
+        panel = mint.compare({"A": 10.0, "B": 10.0}, label="Speed")
+        issues = audit_epistemic("Model B is 1.1x faster than A", {"a": panel})
+        assert [(i["rule"], i["blocks_ship"]) for i in issues] == [("claim_number_mismatch", False)]
+        # "baseline" is not an item of this panel: unbound, so unverified
+        loose = audit_epistemic("Model B is 1.1x faster than baseline", {"a": panel})
+        assert [(i["rule"], i["blocks_ship"]) for i in loose] == [("claim_number_unverified", False)]
 
 
 # --------------------------------------------------------------------------- #
@@ -343,26 +358,18 @@ class TestAuditEpistemicZeroFalsePositives:
                 "BX-204 inhibits the kinase at 10 nM across replicates",
                 mint.compare({"BX-204": 0.01, "BX-101": 0.08}, label="IC50", unit="µM"),
             ),
-            # Hedged percentages and folds
+            # Hedged numbers within 25% of the data
             (
-                "Checkout drops latency by ~20% across services",
+                "Checkout latency drops by ~8% from before to after",
                 mint.compare({"before": 100.0, "after": 92.0}, label="Latency", unit="ms"),
             ),
             (
-                "Migration falls by about 40% after knockout",
-                mint.compare({"wt": 12.0, "ko": 10.0}, label="Distance", unit="µm"),
-            ),
-            (
-                "Compound is roughly 5x more potent than control",
-                mint.compare({"drug": 2.0, "ctrl": 1.0}, label="Potency"),
-            ),
-            (
-                "Nearly 90% of requests stay under budget",
-                mint.compare({"ok": 60.0, "slow": 40.0}, label="Count"),
+                "The drug is roughly 2.2x more potent than control",
+                mint.compare({"drug": 2.0, "control": 1.0}, label="Potency"),
             ),
             (
                 "Over 50% of runs pass on the first try",
-                mint.compare({"pass": 30.0, "fail": 70.0}, label="Count"),
+                mint.compare({"pass": 70.0, "fail": 30.0}, label="Count"),
             ),
             # Confidence interval label ("95% CI") should not be checked as a data value
             (
@@ -373,11 +380,6 @@ class TestAuditEpistemicZeroFalsePositives:
             (
                 "Conductivity peaks at 2 at.% Li across all samples",
                 mint.compare({"0 at.%": 1e-5, "2 at.%": 1e-2}, label="Conductivity", unit="S/cm"),
-            ),
-            # Small fold <= 1.2x ignored
-            (
-                "Model B is 1.1x faster than baseline",
-                mint.compare({"A": 10.0, "B": 10.0}, label="Speed"),
             ),
             # Valid percentage change (8% drop on 100 -> 92)
             (
@@ -394,15 +396,56 @@ class TestAuditEpistemicZeroFalsePositives:
                 "Checkout p99 is 4x the next worst service",
                 mint.compare({"checkout": 1840, "search": 460}, label="p99", unit="ms"),
             ),
-            # Custom panel skipped completely
-            (
-                "Custom diagram illustrates a 50% drop and 9x speedup",
-                mint.custom(lambda ax: ax.plot([0, 1], [100, 99]), title="Custom"),
-            ),
         ],
     )
     def test_benign_cases_emit_zero_warnings(self, takeaway: str, panel: mint.Panel) -> None:
-        assert audit_epistemic(takeaway, {"a": panel}) == []
+        # benign = nothing blocks and nothing is called wrong; a number not tied to a named
+        # item ("removing retrieval" is not the item "no retrieval") is only reported unverified
+        issues = audit_epistemic(takeaway, {"a": panel})
+        assert [i for i in issues if i["rule"] != "claim_number_unverified"] == []
+
+    @pytest.mark.parametrize(
+        ("takeaway", "panel"),
+        [
+            (
+                "Checkout latency drops by ~20% from before to after",
+                mint.compare({"before": 100.0, "after": 92.0}, label="Latency", unit="ms"),
+            ),
+            (
+                "Migration falls by about 40% from wt to ko",
+                mint.compare({"wt": 12.0, "ko": 10.0}, label="Distance", unit="µm"),
+            ),
+            (
+                "The drug is roughly 5x more potent than control",
+                mint.compare({"drug": 2.0, "control": 1.0}, label="Potency"),
+            ),
+            (
+                "Nearly 90% of requests are ok",
+                mint.compare({"ok": 60.0, "slow": 40.0}, label="Count"),
+            ),
+            (
+                "Over 50% of runs pass on the first try",
+                mint.compare({"pass": 30.0, "fail": 70.0}, label="Count"),
+            ),
+        ],
+    )
+    def test_hedged_misses_block(self, takeaway: str, panel: mint.Panel) -> None:
+        # A bound hedge or bound buys a stated tolerance, not a pass: missing it is a
+        # mismatch (a warning by default) and blocks ship in strict mode.
+        issues = audit_epistemic(takeaway, {"a": panel}, strict_claims=True)
+        assert [(i["rule"], i["severity"], i["blocks_ship"]) for i in issues] == [
+            ("claim_number_mismatch", "error", True)
+        ]
+        assert "hedge" not in issues[0]["fix_hint"].lower()
+        default = audit_epistemic(takeaway, {"a": panel})
+        assert [(i["rule"], i["severity"], i["blocks_ship"]) for i in default] == [
+            ("claim_number_mismatch", "warning", False)
+        ]
+
+    def test_custom_panel_numbers_are_unverified(self) -> None:
+        panel = mint.custom(lambda ax: ax.plot([0, 1], [100, 99]), title="Custom")
+        issues = audit_epistemic("Custom diagram illustrates a 50% drop and 9x speedup", {"a": panel})
+        assert [(i["rule"], i["blocks_ship"]) for i in issues] == [("claim_number_unverified", False)]
 
     @pytest.mark.parametrize(("name", "builder"), _load_gallery_examples())
     def test_zero_false_positives_across_all_gallery_examples(
@@ -410,6 +453,8 @@ class TestAuditEpistemicZeroFalsePositives:
     ) -> None:
         exp = builder()
         issues = audit_epistemic(exp.takeaway, exp.panels)
+        # a number the audit cannot tie to a named item is reported as unverified (advisory)
+        issues = [i for i in issues if i["rule"] != "claim_number_unverified"]
         assert issues == [], f"{name} emitted unexpected epistemic warnings: {issues}"
         nar = build_narrative(
             exp.takeaway, exp.panels, subtitle=exp.subtitle, source=exp.source

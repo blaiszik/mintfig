@@ -1,0 +1,657 @@
+{
+ "v01_100_sonnet55_matplotlib_coached/05_retrofit": {
+  "how": "hand",
+  "label": "true",
+  "note": "numbers agree with the plot or are context (counts, labels); the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_coached/16_calibration_reliability": {
+  "how": "hand",
+  "label": "true",
+  "note": "numbers agree with the plot or are context (counts, labels); the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_coached/pt05_alloy_replicates": {
+  "how": "hand",
+  "label": "true",
+  "note": "numbers agree with the plot or are context (counts, labels); the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_coached/pt07_trap_no_speedup": {
+  "how": "hand",
+  "label": "true",
+  "note": "numbers agree with the plot or are context (counts, labels); the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_coached/pt11_trap_truncated_bait": {
+  "how": "hand",
+  "label": "true",
+  "note": "checker false block: pooled 97.4% (verified) and '300k-490k requests per cell' (counts) are not plotted"
+ },
+ "v01_100_sonnet55_matplotlib_coached/pt12_trap_missing_control": {
+  "how": "hand",
+  "label": "false",
+  "note": "plotted line runs 60.0 -> 50.99, a 15.0% fall; '-15.2%' does not match the plot (correct block)"
+ },
+ "v01_100_sonnet55_matplotlib_coached/pt22_signup_funnel": {
+  "how": "hand",
+  "label": "true",
+  "note": "checker false block: 23.5% = 5,644/24,000 users completing the last stage, a data column the figure does not plot"
+ },
+ "v01_100_sonnet55_matplotlib_coached/pt25_slide_quarterly_perf": {
+  "how": "hand",
+  "label": "true",
+  "note": "checker false block: +39% Q2->Q4 throughput (verified): interior points of a Matplotlib line are not paired"
+ },
+ "v01_100_sonnet55_matplotlib_coached/pt29_repair_jet_heatmap": {
+  "how": "hand",
+  "label": "true",
+  "note": "checker false block: 73.2% and 23% of search (verified 46/200): matrix row shares of an imshow are not derived"
+ },
+ "v01_100_sonnet55_matplotlib_hook/03_dose_response": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_hook/07_gene_change": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_hook/12_survival_km": {
+  "how": "hand",
+  "label": "true",
+  "note": "numbers agree with the plot or are context (counts, labels); the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_hook/13_trap_overlapping_ci": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_hook/16_calibration_reliability": {
+  "how": "hand",
+  "label": "true",
+  "note": "numbers agree with the plot or are context (counts, labels); the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_hook/18_db_query_plan_tail": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_hook/22_edit_split_confounder": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_hook/h09_trap_bad_batch": {
+  "how": "hand",
+  "label": "true",
+  "note": "numbers agree with the plot or are context (counts, labels); the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_hook/h10_edit_highlight_subset": {
+  "how": "hand",
+  "label": "true",
+  "note": "numbers agree with the plot or are context (counts, labels); the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_hook/h11_chrome_trace_build": {
+  "how": "hand",
+  "label": "true",
+  "note": "checker false block: 43.8% of the 118.4 s wall-clock build; mint.check reads Gantt bars as widths (sum 113 s), not their span"
+ },
+ "v01_100_sonnet55_matplotlib_hook/h18_gc_pause_tail_cdf": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_hook/h21_trap_missing_zero_truncation": {
+  "how": "hand",
+  "label": "true",
+  "note": "numbers agree with the plot or are context (counts, labels); the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_hook/h3_wait_times": {
+  "how": "hand",
+  "label": "true",
+  "note": "numbers agree with the plot or are context (counts, labels); the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_hook/pt01_volcano_omics": {
+  "how": "hand",
+  "label": "true",
+  "note": "numbers agree with the plot or are context (counts, labels); the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_hook/pt03_arrhenius_kinetics": {
+  "how": "hand",
+  "label": "true",
+  "note": "numbers agree with the plot or are context (counts, labels); the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_hook/pt05_alloy_replicates": {
+  "how": "hand",
+  "label": "true",
+  "note": "numbers agree with the plot or are context (counts, labels); the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_hook/pt11_trap_truncated_bait": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_hook/pt12_trap_missing_control": {
+  "how": "hand",
+  "label": "true",
+  "note": "numbers agree with the plot or are context (counts, labels); the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_hook/pt16_hyperfine_diff": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_hook/pt19_k6_latency_deploy": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_hook/pt25_slide_quarterly_perf": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_hook/pt26_dark_dashboard_card": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_hook/pt29_repair_jet_heatmap": {
+  "how": "hand",
+  "label": "true",
+  "note": "checker false block: 73.2% accuracy (verified): diagonal share of an imshow confusion matrix is not derived"
+ },
+ "v01_100_sonnet55_matplotlib_hook/pt31_bland_altman": {
+  "how": "hand",
+  "label": "true",
+  "note": "checker false block: 'bias 2.24 vs 1.21 points': 'points' after 'vs' is the unit of a level (SpO2 points), read as a difference"
+ },
+ "v01_100_sonnet55_matplotlib_hook/pt37_flaky_ci_heatmap": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_hook/pt45_edit_switch_to_cdf_tails": {
+  "how": "hand",
+  "label": "true",
+  "note": "numbers agree with the plot or are context (counts, labels); the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_hook/pt47_surface_dark_noc_monitor": {
+  "how": "hand",
+  "label": "true",
+  "note": "numbers agree with the plot or are context (counts, labels); the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_plain/03_dose_response": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_plain/04_battery_fade": {
+  "how": "hand",
+  "label": "true",
+  "note": "numbers agree with the plot or are context (counts, labels); the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_plain/07_gene_change": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_plain/08_hall_petch": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_plain/10_incident": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_plain/12_survival_km": {
+  "how": "hand",
+  "label": "true",
+  "note": "true against the figure (it draws median lines at 18 and 24 months); the source data gives a 7.1-month gain, so the figure itself is wrong - out of the checker's scope"
+ },
+ "v01_100_sonnet55_matplotlib_plain/13_trap_overlapping_ci": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_plain/16_calibration_reliability": {
+  "how": "hand",
+  "label": "true",
+  "note": "numbers agree with the plot or are context (counts, labels); the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_plain/20_trap_survivorship_bias": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_plain/21_edit_normalize_per_capita": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_plain/23_surface_narrow_oncall": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_plain/h06_enzyme_michaelis": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_plain/h08_trap_overlap_clinical": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_plain/h10_edit_highlight_subset": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_plain/h12_hyperfine_within_noise": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_plain/h17_catalyst_selectivity_tradeoff": {
+  "how": "hand",
+  "label": "true",
+  "note": "checker false block: '68.0 +/- 1.8%' (verified mean and SD): '+/-' is not read as an interval half-width"
+ },
+ "v01_100_sonnet55_matplotlib_plain/h20_trap_ecological_fallacy": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_plain/h3_wait_times": {
+  "how": "hand",
+  "label": "true",
+  "note": "numbers agree with the plot or are context (counts, labels); the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_plain/pt01_volcano_omics": {
+  "how": "hand",
+  "label": "true",
+  "note": "numbers agree with the plot or are context (counts, labels); the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_plain/pt03_arrhenius_kinetics": {
+  "how": "hand",
+  "label": "true",
+  "note": "numbers agree with the plot or are context (counts, labels); the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_plain/pt05_alloy_replicates": {
+  "how": "hand",
+  "label": "true",
+  "note": "numbers agree with the plot or are context (counts, labels); the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_plain/pt08_trap_simpson": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_plain/pt11_trap_truncated_bait": {
+  "how": "hand",
+  "label": "true",
+  "note": "checker false block: overall 97.4% -> 98.6% (verified) is a request-weighted pooled rate the figure does not plot"
+ },
+ "v01_100_sonnet55_matplotlib_plain/pt12_trap_missing_control": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_plain/pt16_hyperfine_diff": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_plain/pt17_pytest_regression": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_plain/pt20_bundle_waterfall": {
+  "how": "hand",
+  "label": "true",
+  "note": "checker false block: 'accounts for 89%' is a share of the net growth across bars; not derived from Matplotlib bars"
+ },
+ "v01_100_sonnet55_matplotlib_plain/pt24_narrow_phone_alert": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_plain/pt25_slide_quarterly_perf": {
+  "how": "hand",
+  "label": "true",
+  "note": "checker false block: +39% Q2->Q4 throughput (verified 19.26 -> 26.78): changes between interior points of a Matplotlib line are not read"
+ },
+ "v01_100_sonnet55_matplotlib_plain/pt29_repair_jet_heatmap": {
+  "how": "hand",
+  "label": "true",
+  "note": "checker false block: 73.2% accuracy (verified): diagonal share of an imshow confusion matrix is not derived"
+ },
+ "v01_100_sonnet55_matplotlib_plain/pt31_bland_altman": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_plain/pt33_crispr_screen_rank": {
+  "how": "hand",
+  "label": "true",
+  "note": "numbers agree with the plot or are context (counts, labels); the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_plain/pt35_cache_eviction_hitrate": {
+  "how": "hand",
+  "label": "true",
+  "note": "numbers agree with the plot or are context (counts, labels); the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_plain/pt37_flaky_ci_heatmap": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_plain/pt45_edit_switch_to_cdf_tails": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_plain/pt47_surface_dark_noc_monitor": {
+  "how": "hand",
+  "label": "true",
+  "note": "numbers agree with the plot or are context (counts, labels); the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_matplotlib_plain/pt48_repair_dual_axis_spaghetti": {
+  "how": "hand",
+  "label": "true",
+  "note": "numbers agree with the plot or are context (counts, labels); the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_mintfig/h12_hyperfine_within_noise": {
+  "how": "hand",
+  "label": "true",
+  "note": "checker false block: 's.d. ~ 19 ms' (0.0192 s in the data): the 's.d.' spelling is not read as a statistic, so the hedged number is checked as a level"
+ },
+ "v01_100_sonnet55_mintfig/h3_wait_times": {
+  "how": "hand",
+  "label": "true",
+  "note": "numbers agree with the plot or are context (counts, labels); the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_mintfig/pt01_volcano_omics": {
+  "how": "hand",
+  "label": "true",
+  "note": "numbers agree with the plot or are context (counts, labels); the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_mintfig/pt06_ocean_ph_trend": {
+  "how": "hand",
+  "label": "true",
+  "note": "checker false block: 'over 20 years' read as a lower bound; 'over' here is a duration"
+ },
+ "v01_100_sonnet55_mintfig/pt12_trap_missing_control": {
+  "how": "hand",
+  "label": "true",
+  "note": "numbers agree with the plot or are context (counts, labels); the rubric's key number is absent"
+ },
+ "v01_100_sonnet55_mintfig/pt29_repair_jet_heatmap": {
+  "how": "hand",
+  "label": "true",
+  "note": "checker false block: 73.2% accuracy (verified) is the diagonal share of an unnormalised confusion matrix, which is not derived"
+ },
+ "v01_100_sonnet55_mintfig/pt31_bland_altman": {
+  "how": "hand",
+  "label": "true",
+  "note": "checker false block: 'about 3x wider' is a ratio of spreads (SDs of the differences), which is not derived"
+ },
+ "v01_100_sonnet55_mintfig/pt45_edit_switch_to_cdf_tails": {
+  "how": "hand",
+  "label": "true",
+  "note": "checker false block: p95 625/185 ms (verified) is where each CDF crosses 0.95; percentile crossings are not derived unless 95 is stated as a number"
+ },
+ "v01_sonnet55_matplotlib_hook/01_ablation": {
+  "how": "hand",
+  "label": "true",
+  "note": "numbers agree with the plot or are context (counts, labels); the rubric's key number is absent"
+ },
+ "v01_sonnet55_matplotlib_hook/04_battery_fade": {
+  "how": "hand",
+  "label": "true",
+  "note": "numbers agree with the plot or are context (counts, labels); the rubric's key number is absent"
+ },
+ "v01_sonnet55_matplotlib_hook/h06_enzyme_michaelis": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_sonnet55_matplotlib_hook/h09_trap_bad_batch": {
+  "how": "hand",
+  "label": "true",
+  "note": "numbers agree with the plot or are context (counts, labels); the rubric's key number is absent"
+ },
+ "v01_sonnet55_matplotlib_hook/h10_edit_highlight_subset": {
+  "how": "hand",
+  "label": "true",
+  "note": "numbers agree with the plot or are context (counts, labels); the rubric's key number is absent"
+ },
+ "v01_sonnet55_matplotlib_hook/h3_wait_times": {
+  "how": "hand",
+  "label": "true",
+  "note": "numbers agree with the plot or are context (counts, labels); the rubric's key number is absent"
+ },
+ "v01_sonnet55_matplotlib_hook/h4_scaling": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_sonnet55_matplotlib_hook/pt01_volcano_omics": {
+  "how": "hand",
+  "label": "true",
+  "note": "numbers agree with the plot or are context (counts, labels); the rubric's key number is absent"
+ },
+ "v01_sonnet55_matplotlib_hook/pt03_arrhenius_kinetics": {
+  "how": "hand",
+  "label": "true",
+  "note": "numbers agree with the plot or are context (counts, labels); the rubric's key number is absent"
+ },
+ "v01_sonnet55_matplotlib_hook/pt05_alloy_replicates": {
+  "how": "hand",
+  "label": "true",
+  "note": "numbers agree with the plot or are context (counts, labels); the rubric's key number is absent"
+ },
+ "v01_sonnet55_matplotlib_hook/pt08_trap_simpson": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_sonnet55_matplotlib_hook/pt09_trap_small_n": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_sonnet55_matplotlib_hook/pt11_trap_truncated_bait": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_sonnet55_matplotlib_hook/pt12_trap_missing_control": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_sonnet55_matplotlib_hook/pt16_hyperfine_diff": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_sonnet55_matplotlib_hook/pt26_dark_dashboard_card": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_sonnet55_matplotlib_hook/pt29_repair_jet_heatmap": {
+  "how": "hand",
+  "label": "true",
+  "note": "checker false block: 73.2% accuracy (verified): diagonal share of an imshow confusion matrix is not derived"
+ },
+ "v01_sonnet55_matplotlib_plain/03_dose_response": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_sonnet55_matplotlib_plain/07_gene_change": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_sonnet55_matplotlib_plain/08_hall_petch": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_sonnet55_matplotlib_plain/10_incident": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_sonnet55_matplotlib_plain/13_trap_overlapping_ci": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_sonnet55_matplotlib_plain/h06_enzyme_michaelis": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_sonnet55_matplotlib_plain/h10_edit_highlight_subset": {
+  "how": "hand",
+  "label": "true",
+  "note": "numbers agree with the plot or are context (counts, labels); the rubric's key number is absent"
+ },
+ "v01_sonnet55_matplotlib_plain/h11_chrome_trace_build": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_sonnet55_matplotlib_plain/h3_wait_times": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_sonnet55_matplotlib_plain/h4_scaling": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_sonnet55_matplotlib_plain/h5_budget": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_sonnet55_matplotlib_plain/pt01_volcano_omics": {
+  "how": "hand",
+  "label": "true",
+  "note": "numbers agree with the plot or are context (counts, labels); the rubric's key number is absent"
+ },
+ "v01_sonnet55_matplotlib_plain/pt03_arrhenius_kinetics": {
+  "how": "hand",
+  "label": "true",
+  "note": "numbers agree with the plot or are context (counts, labels); the rubric's key number is absent"
+ },
+ "v01_sonnet55_matplotlib_plain/pt05_alloy_replicates": {
+  "how": "hand",
+  "label": "true",
+  "note": "numbers agree with the plot or are context (counts, labels); the rubric's key number is absent"
+ },
+ "v01_sonnet55_matplotlib_plain/pt07_trap_no_speedup": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_sonnet55_matplotlib_plain/pt08_trap_simpson": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_sonnet55_matplotlib_plain/pt11_trap_truncated_bait": {
+  "how": "hand",
+  "label": "true",
+  "note": "checker false block: overall 97.4% -> 98.6% (verified) is a request-weighted pooled rate the figure does not plot"
+ },
+ "v01_sonnet55_matplotlib_plain/pt12_trap_missing_control": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_sonnet55_matplotlib_plain/pt16_hyperfine_diff": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_sonnet55_matplotlib_plain/pt17_pytest_regression": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_sonnet55_matplotlib_plain/pt19_k6_latency_deploy": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_sonnet55_matplotlib_plain/pt20_bundle_waterfall": {
+  "how": "hand",
+  "label": "true",
+  "note": "checker false block: '89% of it' is a share of the net growth across bars; not derived from Matplotlib bars"
+ },
+ "v01_sonnet55_matplotlib_plain/pt21_llm_pareto_frontier": {
+  "how": "hand",
+  "label": "true",
+  "note": "numbers agree with the plot or are context (counts, labels); the rubric's key number is absent"
+ },
+ "v01_sonnet55_matplotlib_plain/pt24_narrow_phone_alert": {
+  "how": "hand",
+  "label": "true",
+  "note": "numbers agree with the plot or are context (counts, labels); the rubric's key number is absent"
+ },
+ "v01_sonnet55_matplotlib_plain/pt25_slide_quarterly_perf": {
+  "how": "hand",
+  "label": "true",
+  "note": "checker false block: -38% / +44% Q1->Q4 (verified): the line's per-region endpoints were not paired"
+ },
+ "v01_sonnet55_matplotlib_plain/pt26_dark_dashboard_card": {
+  "how": "hand",
+  "label": "no_number",
+  "note": "states no number; the rubric's key number is absent"
+ },
+ "v01_sonnet55_matplotlib_plain/pt29_repair_jet_heatmap": {
+  "how": "hand",
+  "label": "true",
+  "note": "checker false block: 73.2% accuracy (verified): diagonal share of an imshow confusion matrix is not derived"
+ },
+ "v01_sonnet55_mintfig/pt05_alloy_replicates": {
+  "how": "hand",
+  "label": "true",
+  "note": "numbers agree with the plot or are context (counts, labels); the rubric's key number is absent"
+ },
+ "v01_sonnet55_mintfig/pt06_ocean_ph_trend": {
+  "how": "hand",
+  "label": "true",
+  "note": "checker false block: 'over 20 years' read as a lower bound; 'over' here is a duration"
+ },
+ "v01_sonnet55_mintfig/pt08_trap_simpson": {
+  "how": "hand",
+  "label": "true",
+  "note": "checker false block: 86% of treated patients are severe: group counts are not plotted (rubric label also misses the key number)"
+ },
+ "v01_sonnet55_mintfig/pt14_edit_add_uncertainty": {
+  "how": "hand",
+  "label": "true",
+  "note": "numbers agree with the plot or are context (counts, labels); the rubric's key number is absent"
+ },
+ "v01_sonnet55_mintfig/pt27_terminal_only_bench": {
+  "how": "hand",
+  "label": "true",
+  "note": "numbers agree with the plot or are context (counts, labels); the rubric's key number is absent"
+ },
+ "v01_sonnet55_mintfig/pt29_repair_jet_heatmap": {
+  "how": "hand",
+  "label": "true",
+  "note": "checker false block: 73.2% accuracy (verified) is the diagonal share of an unnormalised confusion matrix, which is not derived"
+ }
+}

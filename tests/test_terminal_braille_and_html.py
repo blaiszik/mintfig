@@ -14,7 +14,7 @@ matplotlib.use("Agg")
 
 import mintfig as mint
 from mintfig.interactive import render_html, render_html_fragment
-from mintfig.terminal import BrailleCanvas, render_terminal, show_in_terminal
+from mintfig.terminal import BrailleCanvas, _term_hex, render_terminal, show_in_terminal
 
 _BRAILLE_RE = re.compile(r"[\u2801-\u28ff]")
 _ANSI_RE = re.compile(r"\x1b\[[0-9;]*m")
@@ -163,8 +163,9 @@ class TestHighResBrailleTerminalCharts:
         assert "p50" in plain and "p95" in plain and "p99" in plain
         assert "OLS fit" in plain and "r = " in plain
         assert "median=" in plain
-        assert _rgb_seq(exp.theme.series_colors[0]) in out
-        assert _rgb_seq(exp.theme.series_colors[1]) in out
+        # A light theme's hues are moved to read on dark and white terminals alike.
+        assert _rgb_seq(_term_hex(exp.theme.series_colors[0])) in out
+        assert _rgb_seq(_term_hex(exp.theme.series_colors[1])) in out
 
     def test_show_in_terminal_braille_mode_and_auto_ansi_fallback(self) -> None:
         exp = mint.explain(

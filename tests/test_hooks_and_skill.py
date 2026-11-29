@@ -5,7 +5,6 @@ from __future__ import annotations
 import io
 import json
 import os
-import stat
 import sys
 from pathlib import Path
 
@@ -16,7 +15,10 @@ matplotlib.use("Agg")
 
 from mintfig.cli import main as cli_main
 from mintfig.hooks import (
+    HOOK_AUTORUN_ENV,
+    HOOK_BASH_ENV,
     HOOK_COMMAND,
+    HOOK_MATCHER,
     HOOK_TARGETS,
     hook_status,
     install_hook,
@@ -267,7 +269,7 @@ class TestHookInstallManage:
         post_hooks = after1["hooks"]["PostToolUse"]
         assert len(post_hooks) == 2
         assert post_hooks[0] == pre_existing["hooks"]["PostToolUse"][0]
-        assert post_hooks[1]["matcher"] == "Bash|Write|Edit"
+        assert post_hooks[1]["matcher"] == HOOK_MATCHER == "Write|Edit|MultiEdit|NotebookEdit"
         assert post_hooks[1]["hooks"][0]["command"] == HOOK_COMMAND
 
         # Idempotent second install -> byte-identical
@@ -360,20 +362,18 @@ class TestHookInstallManage:
         install_hook(root=tmp_path, targets=("cursor",))
         assert cursor_hooks.read_text(encoding="utf-8") == cursor_after_raw
 
-        # Codex uses sidecar manifest + executable shell wrapper.
-        script = tmp_path / ".codex" / "hooks" / "mintfig-post-tool.sh"
-        manifest = tmp_path / ".codex" / "hooks" / "mintfig.json"
-        assert script.is_file()
-        assert manifest.is_file()
-        assert script.stat().st_mode & stat.S_IXUSR
-        data = json.loads(manifest.read_text(encoding="utf-8"))
-        assert data["command"] == HOOK_COMMAND
-        assert data["managed_by"] == "mintfig"
+        # Codex uses its documented hooks.json (same PostToolUse schema as Claude Code).
+        codex_hooks = tmp_path / ".codex" / "hooks.json"
+        entry = json.loads(codex_hooks.read_text(encoding="utf-8"))["hooks"]["PostToolUse"][0]
+        assert entry["matcher"] == "apply_patch|Edit|Write"
+        assert entry["hooks"] == [{"type": "command", "command": HOOK_COMMAND}]
+        assert not (tmp_path / ".codex" / "hooks" / "mintfig.json").exists()
 
         rc_status = cli_main(["hook", "--status", "--root", str(tmp_path), "--json"])
         status_json = json.loads(capsys.readouterr().out)
         assert rc_status == 0
         assert all(status_json[t]["installed"] is True for t in HOOK_TARGETS)
+        assert all(status_json[t]["mode"] == "suggest-only" for t in HOOK_TARGETS)
         assert status_json["cursor"]["path"].endswith(".cursor/hooks.json")
 
         rc_uninst = cli_main(
@@ -394,7 +394,7 @@ class TestHookInstallManage:
         rc = cli_main(["hook", "--install", "--global", "--home", str(home)])
         out = capsys.readouterr().out
         assert rc == 0
-        assert ".codex/hooks/mintfig.json" in out
+        assert ".codex/hooks.json" in out and "suggest-only" in out
         assert not (home / ".claude").exists()
 
 
@@ -436,28 +436,32 @@ def _write_defective_plot(path: Path) -> Path:
     return path
 
 
+def _post(tool: str, path: Path | str, **extra: object) -> str:
+    return json.dumps(
+        {"hook_event_name": "PostToolUse", "tool_name": tool, "tool_input": {"file_path": str(path)}, **extra}
+    )
+
+
+def _context(out: str) -> str:
+    return json.loads(out)["hookSpecificOutput"]["additionalContext"]
+
+
 class TestHookRuntime:
     def test_empty_and_broken_stdin_exit_zero_silently(self) -> None:
         assert run_hook("") == (0, "")
         assert run_hook("   \n") == (0, "")
         assert run_hook("{broken json") == (0, "")
         assert run_hook("[1, 2, 3]") == (0, "")
-        assert run_hook(json.dumps({"tool_name": "Write", "tool_input": {}})) == (0, "")
+        assert run_hook(json.dumps({"hook_event_name": "PostToolUse", "tool_name": "Write", "tool_input": {}})) == (0, "")
 
     def test_non_plot_and_explain_scripts_are_silent(self, tmp_path: Path) -> None:
-        # Plain markdown file
         md = tmp_path / "notes.md"
         md.write_text("# Notes\n", encoding="utf-8")
-        assert run_hook(
-            json.dumps({"tool_name": "Write", "tool_input": {"file_path": str(md)}})
-        ) == (0, "")
+        assert run_hook(_post("Write", md)) == (0, "")
 
-        # Non-matplotlib python script
         util = tmp_path / "utils.py"
         util.write_text("def add(a, b):\n    return a + b\n", encoding="utf-8")
-        assert run_hook(
-            json.dumps({"tool_name": "Write", "tool_input": {"file_path": str(util)}})
-        ) == (0, "")
+        assert run_hook(_post("Write", util)) == (0, "")
 
         # Self-auditing mint.explain script (even mentioning matplotlib in a comment)
         exp = tmp_path / "explain_fig.py"
@@ -467,71 +471,53 @@ class TestHookRuntime:
             "fig = mint.explain('B is 2x A', mint.compare({'A': 10, 'B': 20}))\n",
             encoding="utf-8",
         )
-        assert run_hook(
-            json.dumps({"tool_name": "Write", "tool_input": {"file_path": str(exp)}})
-        ) == (0, "")
+        assert run_hook(_post("Write", exp)) == (0, "")
 
-    def test_clean_plot_script_silent_exit_zero(self, tmp_path: Path) -> None:
+    def test_plot_edit_suggests_check_without_running(self, tmp_path: Path) -> None:
         script = _write_clean_plot(tmp_path / "clean_plot.py")
-        for payload in (
-            {"tool_name": "Write", "tool_input": {"file_path": str(script)}},
-            {
-                "tool_name": "Bash",
-                "tool_input": {"command": f"python {script.name}"},
-                "cwd": str(tmp_path),
-            },
-        ):
-            rc, out = run_hook(json.dumps(payload))
-            assert rc == 0
-            assert out == ""
+        rc, out = run_hook(_post("Write", script, cwd=str(tmp_path)))
+        assert rc == 0
+        assert "check clean_plot.py" in _context(out)
+        assert not (tmp_path / "clean.png").exists()  # the script never ran
 
-    def test_defective_plot_write_edit_and_bash_return_fix_hints(self, tmp_path: Path) -> None:
+    def test_autorun_clean_plot_is_silent_and_defective_plot_returns_fix_hints(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setenv(HOOK_AUTORUN_ENV, "1")
+        clean = _write_clean_plot(tmp_path / "clean_plot.py")
+        assert run_hook(_post("Write", clean), auto_run=True) == (0, "")
+        assert (tmp_path / "clean.png").exists()
+
         script = _write_defective_plot(tmp_path / "bad_plot.py")
-
-        # 1. Claude PostToolUse Write
-        payload_write = {
-            "hook_event_name": "PostToolUse",
-            "tool_name": "Write",
-            "tool_input": {"file_path": str(script)},
-        }
-        rc, out = run_hook(json.dumps(payload_write))
+        rc, out = run_hook(_post("Write", script), auto_run=True)
         assert rc == 0
         parsed = json.loads(out)
         assert parsed["hookSpecificOutput"]["hookEventName"] == "PostToolUse"
-        ctx = parsed["hookSpecificOutput"]["additionalContext"]
-        assert "bad_plot.py" in ctx
-        assert "fix_hint:" in ctx
+        ctx = _context(out)
+        assert "bad_plot.py" in ctx and "fix_hint:" in ctx
         assert ("claim_number_mismatch" in ctx) or ("text_too_small" in ctx)
 
-        # 2. Claude PostToolUse Edit with relative path + cwd
-        payload_edit = {
-            "tool_name": "Edit",
-            "tool_input": {"file_path": "bad_plot.py"},
-            "cwd": str(tmp_path),
-        }
-        rc_e, out_e = run_hook(json.dumps(payload_edit))
-        assert rc_e == 0
-        parsed_e = json.loads(out_e)
-        assert "fix_hint:" in parsed_e["hookSpecificOutput"]["additionalContext"]
+        # Relative path + cwd
+        rc_e, out_e = run_hook(_post("Edit", "bad_plot.py", cwd=str(tmp_path)), auto_run=True)
+        assert rc_e == 0 and "fix_hint:" in _context(out_e)
 
-        # 3. Claude PostToolUse Bash running the script
-        payload_bash = {
+        # Bash running the script: silent unless MINTFIG_HOOK_BASH=1 is set as well
+        payload_bash = json.dumps({
+            "hook_event_name": "PostToolUse",
             "tool_name": "Bash",
             "tool_input": {"command": "MPLCONFIGDIR=/tmp/mpl python3 bad_plot.py --fast"},
             "cwd": str(tmp_path),
-        }
-        rc_b, out_b = run_hook(json.dumps(payload_bash))
-        assert rc_b == 0
-        parsed_b = json.loads(out_b)
-        assert "fix_hint:" in parsed_b["hookSpecificOutput"]["additionalContext"]
+        })
+        monkeypatch.delenv(HOOK_BASH_ENV, raising=False)
+        assert run_hook(payload_bash, auto_run=True) == (0, "")
+        monkeypatch.setenv(HOOK_BASH_ENV, "1")
+        assert "fix_hint:" in _context(run_hook(payload_bash, auto_run=True)[1])
 
-        # 4. Non-Claude generic payload -> plain text fallback
-        rc_g, out_g = run_hook(json.dumps({"script": str(script)}))
-        assert rc_g == 0
-        assert not out_g.startswith("{")
-        assert "fix_hint:" in out_g
-
-    def test_bash_skips_test_runners_and_mintfig_commands(self, tmp_path: Path) -> None:
+    def test_bash_skips_test_runners_and_mintfig_commands(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setenv(HOOK_AUTORUN_ENV, "1")
+        monkeypatch.setenv(HOOK_BASH_ENV, "1")
         script = _write_defective_plot(tmp_path / "bad_plot.py")
         for cmd in (
             f"pytest {script.name}",
@@ -540,39 +526,30 @@ class TestHookRuntime:
             f"python -m pytest {script.name}",
         ):
             payload = {
+                "hook_event_name": "PostToolUse",
                 "tool_name": "Bash",
                 "tool_input": {"command": cmd},
                 "cwd": str(tmp_path),
             }
-            assert run_hook(json.dumps(payload)) == (0, "")
+            assert run_hook(json.dumps(payload), auto_run=True) == (0, "")
 
     def test_crashing_plot_script_and_disable_env_are_safe(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         crash = tmp_path / "crash_plot.py"
-        crash.write_text(
-            "import matplotlib.pyplot as plt\n"
-            "raise RuntimeError('script blew up')\n",
-            encoding="utf-8",
-        )
-        assert run_hook(
-            json.dumps({"tool_name": "Write", "tool_input": {"file_path": str(crash)}})
-        ) == (0, "")
+        crash.write_text("import matplotlib.pyplot as plt\nraise RuntimeError('script blew up')\n", encoding="utf-8")
+        rc, out = run_hook(_post("Write", crash))
+        assert rc == 0 and "mintfig check" in _context(out)
 
         exiter = tmp_path / "exit_plot.py"
-        exiter.write_text(
-            "import sys\nimport matplotlib.pyplot as plt\nsys.exit(2)\n",
-            encoding="utf-8",
-        )
-        assert run_hook(
-            json.dumps({"tool_name": "Write", "tool_input": {"file_path": str(exiter)}})
-        ) == (0, "")
+        exiter.write_text("import sys\nimport matplotlib.pyplot as plt\nsys.exit(2)\n", encoding="utf-8")
+        monkeypatch.setenv(HOOK_AUTORUN_ENV, "1")
+        rc, out = run_hook(_post("Write", exiter), auto_run=True)
+        assert rc == 0 and "Not auto-run: imports sys" in _context(out)
 
         bad = _write_defective_plot(tmp_path / "bad_disabled.py")
         monkeypatch.setenv("MINTFIG_DISABLE_HOOK", "1")
-        assert run_hook(
-            json.dumps({"tool_name": "Write", "tool_input": {"file_path": str(bad)}})
-        ) == (0, "")
+        assert run_hook(_post("Write", bad)) == (0, "")
         assert os.environ["MINTFIG_DISABLE_HOOK"] == "1"
 
     def test_cli_hook_run_reads_stdin(
@@ -582,15 +559,20 @@ class TestHookRuntime:
         capsys: pytest.CaptureFixture[str],
     ) -> None:
         script = _write_defective_plot(tmp_path / "cli_bad.py")
-        payload = json.dumps({"tool_name": "Write", "tool_input": {"file_path": str(script)}})
+        payload = _post("Write", script)
         monkeypatch.setattr(sys, "stdin", io.StringIO(payload))
-        rc = cli_main(["hook", "run"])
-        out = capsys.readouterr().out
-        assert rc == 0
-        parsed = json.loads(out)
-        assert "fix_hint:" in parsed["hookSpecificOutput"]["additionalContext"]
+        assert cli_main(["hook", "run"]) == 0
+        assert "mintfig check" in _context(capsys.readouterr().out)
 
-    def test_write_edit_never_executes_heavy_ml_or_cli_scripts(self, tmp_path: Path) -> None:
+        monkeypatch.setenv(HOOK_AUTORUN_ENV, "1")
+        monkeypatch.setattr(sys, "stdin", io.StringIO(payload))
+        assert cli_main(["hook", "run", "--auto-run"]) == 0
+        assert "fix_hint:" in _context(capsys.readouterr().out)
+
+    def test_write_edit_never_executes_heavy_ml_or_cli_scripts(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setenv(HOOK_AUTORUN_ENV, "1")
         side_effect = tmp_path / "executed.txt"
         train_py = tmp_path / "train.py"
         train_py.write_text(
@@ -602,15 +584,6 @@ class TestHookRuntime:
             "ax.plot([1, 2], [3, 4])\n",
             encoding="utf-8",
         )
-
-        for payload in (
-            {"tool_name": "Write", "tool_input": {"file_path": str(train_py)}},
-            {"tool_name": "Edit", "tool_input": {"file_path": str(train_py)}},
-            {"hook_event_name": "afterFileEdit", "file_path": str(train_py)},
-        ):
-            assert run_hook(json.dumps(payload)) == (0, "")
-            assert not side_effect.exists(), f"train.py was executed on {payload}!"
-
         cli_script = tmp_path / "cli_plot.py"
         cli_script.write_text(
             "from pathlib import Path\n"
@@ -620,17 +593,23 @@ class TestHookRuntime:
             "argparse.ArgumentParser().parse_args()\n",
             encoding="utf-8",
         )
-        assert run_hook(
-            json.dumps({"tool_name": "Write", "tool_input": {"file_path": str(cli_script)}})
-        ) == (0, "")
-        assert not side_effect.exists()
+        for script in (train_py, cli_script):
+            for payload in (
+                _post("Write", script),
+                _post("Edit", script),
+                json.dumps({"hook_event_name": "afterFileEdit", "file_path": str(script)}),
+            ):
+                for auto_run in (False, True):
+                    assert run_hook(payload, auto_run=auto_run)[0] == 0
+                    assert not side_effect.exists(), f"{script.name} was executed on {payload}!"
 
     def test_hook_run_noop_stays_pure_stdlib(self) -> None:
         import subprocess
 
         code = (
             "import io, sys; "
-            "sys.stdin = io.StringIO('{\"tool_name\": \"Write\", \"tool_input\": {\"file_path\": \"README.md\"}}'); "
+            "sys.stdin = io.StringIO('{\"hook_event_name\": \"PostToolUse\", \"tool_name\": \"Write\", "
+            "\"tool_input\": {\"file_path\": \"README.md\"}}'); "
             "from mintfig.cli import main; "
             "rc = main(['hook', 'run']); "
             "assert rc == 0; "
@@ -672,7 +651,8 @@ class TestClaudeCodePluginPackage:
         hooks_cfg = json.loads(hooks_path.read_text(encoding="utf-8"))
         post_entries = hooks_cfg["hooks"]["PostToolUse"]
         assert len(post_entries) == 1
-        assert post_entries[0]["matcher"] == "Bash|Write|Edit"
+        assert post_entries[0]["matcher"] == HOOK_MATCHER
+        assert "Bash" not in post_entries[0]["matcher"]
         assert post_entries[0]["hooks"][0]["command"] == HOOK_COMMAND
 
         marketplace_path = REPO_ROOT / ".claude-plugin" / "marketplace.json"

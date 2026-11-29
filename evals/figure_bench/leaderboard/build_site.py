@@ -119,10 +119,13 @@ def load_submissions(
 
         loaded.append(data)
 
+    # Full runs first: a 15-task seed must never outrank a 100-task run. Within a task
+    # count, rank by first-submit clean, the one metric graded the same way in every arm.
     loaded.sort(
         key=lambda item: (
+            -(item.get("task_count") or 0),
+            -(item.get("provenance", {}).get("first_submission_clean_rate") or 0.0),
             -(item.get("scores", {}).get("composite") or 0.0),
-            -(item.get("scores", {}).get("visual_quality") or 0.0),
             item.get("submission_id", ""),
         )
     )
@@ -323,8 +326,12 @@ def render_html(
     overflow: hidden;
   }}
   .table-scroll {{ overflow-x: auto; }}
-  table {{ width: 100%; border-collapse: collapse; font-size: 0.89rem; }}
+  /* Every column fits from about 1040 px of content; narrower, the card scrolls sideways. */
+  table {{ width: 100%; min-width: 1000px; border-collapse: collapse; font-size: 0.89rem; }}
   th, td {{ padding: 11px 12px; text-align: left; border-bottom: 1px solid var(--border); }}
+  th.num, td.num {{ padding-left: 7px; padding-right: 7px; }}
+  th.num {{ white-space: normal; line-height: 1.25; vertical-align: bottom; }}
+  .col-sub {{ min-width: 220px; }}
   th {{
     background: var(--surface-alt);
     font-size: 0.78rem;
@@ -338,12 +345,22 @@ def render_html(
   th.sortable:hover {{ color: var(--ink); }}
   th.num, td.num {{ text-align: right; font-variant-numeric: tabular-nums; }}
   tr.data-row:hover {{ background: var(--surface-alt); }}
+  tr.group-row td {{
+    background: var(--surface-alt);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--ink-muted);
+    padding: 7px 12px;
+  }}
+  .table-note {{ margin: 0 0 12px; font-size: 0.88rem; color: var(--ink-muted); }}
+  .table-note strong {{ color: var(--ink); }}
   .sub-name {{ font-weight: 600; color: var(--ink); }}
   .sub-meta {{ font-size: 0.8rem; color: var(--ink-muted); margin-top: 2px; }}
   .pill-row {{ display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }}
   .score-cell {{ display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }}
   .bar-track {{
-    width: 66px;
+    width: 52px;
     height: 5px;
     background: var(--surface-alt);
     border-radius: 99px;
@@ -490,8 +507,10 @@ def render_html(
 
   <div class="section-head">
     <h2>Open Leaderboard</h2>
-    <span class="hint" id="leaderboard-note">Includes full 100-task and 60-task v0.1 runs across 3 arms (Claude Sonnet 5.5) plus initial 15-task baseline seeds. Click any column header to sort; click a row for provenance.</span>
+    <span class="hint" id="leaderboard-note">Grouped by task count (full runs first, 15-task seed runs last), then ranked by first-submit clean. Column headers re-sort within each group; click a row for provenance.</span>
   </div>
+
+  <p class="table-note" id="feedback-note"><strong>Compare arms on first-submit clean</strong> (the same neutral layout checks for every arm): hook-on arms get check feedback and may retry, hook-off arms get none, so zero-defect final rates are not comparable across retry and no-feedback arms.</p>
 
   <div class="filters">
     <label>Split:
@@ -518,15 +537,16 @@ def render_html(
         <thead>
           <tr>
             <th>#</th>
-            <th>Submission</th>
+            <th class="col-sub">Submission</th>
             <th>Split</th>
-            <th class="num sortable" data-sort="composite">Composite</th>
-            <th class="num sortable" data-sort="visual_quality">Visual Quality</th>
-            <th class="num sortable" data-sort="claim_accuracy">Claim Accuracy</th>
-            <th class="num sortable" data-sort="uncertainty_calibration">Uncertainty</th>
-            <th class="num sortable" data-sort="reader_score">Reader Score</th>
-            <th class="num sortable" data-sort="delivery_rate">Delivery</th>
-            <th class="num sortable" data-sort="median_seconds">Median (s)</th>
+            <th class="num sortable" data-sort="first_submit_clean" title="First-submit clean: share of first submissions passing the five neutral layout checks (same in every arm)">First-submit clean</th>
+            <th class="num sortable" data-sort="composite" title="Composite score">Composite</th>
+            <th class="num sortable" data-sort="visual_quality" title="Visual quality">Visual</th>
+            <th class="num sortable" data-sort="claim_accuracy" title="Claim accuracy">Claim</th>
+            <th class="num sortable" data-sort="uncertainty_calibration" title="Uncertainty calibration">Uncert.</th>
+            <th class="num sortable" data-sort="reader_score" title="Reader score">Reader</th>
+            <th class="num sortable" data-sort="delivery_rate" title="Delivery rate">Delivery</th>
+            <th class="num sortable" data-sort="median_seconds" title="Median seconds per task">Median (s)</th>
           </tr>
         </thead>
         <tbody id="leaderboard-body"></tbody>
@@ -605,7 +625,7 @@ def render_html(
     opt.value = lb; opt.textContent = lb; libSel.appendChild(opt);
   }});
 
-  let sortKey = "composite";
+  let sortKey = "first_submit_clean";
   let sortDir = "desc";
   const expandedIds = new Set();
 
@@ -625,13 +645,27 @@ def render_html(
       }}
       return true;
     }}).sort((a, b) => {{
-      const av = a.scores[sortKey];
-      const bv = b.scores[sortKey];
+      // Task count always groups first, so a re-sort never lifts a seed run above a full run.
+      if ((b.task_count || 0) !== (a.task_count || 0)) return (b.task_count || 0) - (a.task_count || 0);
+      const av = metric(a, sortKey);
+      const bv = metric(b, sortKey);
       if (av == null && bv == null) return 0;
       if (av == null) return 1;
       if (bv == null) return -1;
       return sortDir === "asc" ? av - bv : bv - av;
     }});
+  }}
+
+  function metric(s, key) {{
+    if (key === "first_submit_clean") return (s.provenance || {{}}).first_submission_clean_rate;
+    return (s.scores || {{}})[key];
+  }}
+
+  function groupLabel(n, rows) {{
+    const maxN = Math.max(...submissions.map((s) => s.task_count || 0));
+    if (n === maxN) return `Full ${{n}}-task runs`;
+    if (rows.every((s) => s.work_in_progress)) return `${{n}}-task seed runs (work in progress)`;
+    return `${{n}}-task runs`;
   }}
 
   function scoreCellHtml(val, emphasize) {{
@@ -651,12 +685,21 @@ def render_html(
     }});
 
     if (!rows.length) {{
-      tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;color:var(--ink-muted);padding:24px;">No submissions match the current filters.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;color:var(--ink-muted);padding:24px;">No submissions match the current filters.</td></tr>';
       return;
     }}
 
-    tbody.innerHTML = rows.map((s, idx) => {{
+    let groupN = null;
+    let rank = 0;
+    tbody.innerHTML = rows.map((s) => {{
       const sc = s.scores || {{}};
+      let groupRow = "";
+      if (s.task_count !== groupN) {{
+        groupN = s.task_count;
+        rank = 0;
+        groupRow = `<tr class="group-row"><td colspan="11">${{esc(groupLabel(groupN, rows.filter((r) => r.task_count === groupN)))}}</td></tr>`;
+      }}
+      rank += 1;
       const isOpen = expandedIds.has(s.submission_id);
       const wipBadge = s.work_in_progress ? '<span class="badge badge-wip">WIP</span>' : "";
       const hookBadge = s.hook_enabled
@@ -665,7 +708,7 @@ def render_html(
       const prov = s.provenance || {{}};
       const mainRow = `
         <tr class="data-row" data-sub-id="${{esc(s.submission_id)}}" style="cursor:pointer;">
-          <td style="font-weight:600;color:var(--ink-muted);">${{idx + 1}}</td>
+          <td style="font-weight:600;color:var(--ink-muted);">${{rank}}</td>
           <td>
             <div class="sub-name">${{esc(s.model)}} · <code>${{esc(s.library)}}</code></div>
             <div class="sub-meta">${{esc(s.team)}} — ${{esc(s.skill_or_prompt)}}</div>
@@ -680,7 +723,8 @@ def render_html(
             <div><strong>${{esc(s.split)}}</strong></div>
             <div class="sub-meta">${{s.task_count}} tasks</div>
           </td>
-          ${{scoreCellHtml(sc.composite, true)}}
+          ${{scoreCellHtml(metric(s, "first_submit_clean"), true)}}
+          ${{scoreCellHtml(sc.composite, false)}}
           ${{scoreCellHtml(sc.visual_quality, false)}}
           ${{scoreCellHtml(sc.claim_accuracy, false)}}
           ${{scoreCellHtml(sc.uncertainty_calibration, false)}}
@@ -690,18 +734,18 @@ def render_html(
         </tr>`;
       const provRow = isOpen ? `
         <tr class="prov-row">
-          <td colspan="10">
+          <td colspan="11">
             <div class="prov-grid">
               <div><strong>Submission ID:</strong> <code>${{esc(s.submission_id)}}</code></div>
               <div><strong>Commit / Version:</strong> <code>${{esc(prov.commit)}}</code> (bench v${{esc(prov.bench_version)}})</div>
-              <div><strong>First-Submit Defect-Free:</strong> ${{prov.first_submission_clean_rate != null ? prov.first_submission_clean_rate.toFixed(1) + "%" : "—"}}</div>
+              <div><strong>First-Submit Layout-Clean:</strong> ${{prov.first_submission_clean_rate != null ? prov.first_submission_clean_rate.toFixed(1) + "%" : "—"}}</div>
               <div><strong>Source Report:</strong> <code>${{esc(prov.source_report || "—")}}</code></div>
             </div>
             <div style="margin-top:8px;"><strong>Reproduce:</strong> <code>${{esc(prov.reproduce_command)}}</code></div>
             ${{prov.notes ? `<div style="margin-top:6px;"><strong>Notes:</strong> ${{esc(prov.notes)}}</div>` : ""}}
           </td>
         </tr>` : "";
-      return mainRow + provRow;
+      return groupRow + mainRow + provRow;
     }}).join("");
 
     tbody.querySelectorAll("tr.data-row").forEach((tr) => {{

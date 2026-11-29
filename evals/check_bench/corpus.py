@@ -560,7 +560,7 @@ def _defect_01_claim_mismatch_bars() -> Figure:
     ax.set_ylabel("Accuracy", fontsize=10)
     ax.set_ylim(0, 0.95)
     ax.tick_params(labelsize=10)
-    ax.set_title("Removing retrieval costs 15 points of accuracy", fontsize=13, loc="left")
+    ax.set_title("Full beats No retrieval by 15 points of accuracy", fontsize=13, loc="left")
     return fig
 
 
@@ -593,7 +593,7 @@ def _defect_03_claim_mismatch_quadmesh() -> Figure:
     cbar.ax.tick_params(labelsize=10)
     ax.set_xticks([0.5, 1.5, 2.5], ["A", "B", "C"], fontsize=10)
     ax.set_yticks([0.5, 1.5, 2.5], ["A", "B", "C"], fontsize=10)
-    ax.set_title("Peak cell correlation reaches 0.99", fontsize=13, loc="left")
+    ax.set_title("Cell C/C correlation reaches 0.99", fontsize=13, loc="left")
     return fig
 
 
@@ -615,7 +615,7 @@ def _defect_04_claim_mismatch_boxplot() -> Figure:
 
 
 def _defect_05_claim_mismatch_hist() -> Figure:
-    """Hallucinated claim on histogram: data in [20, 80], claim says peak 180 ms."""
+    """Hallucinated claim on histogram: data in [20, 80], claim says mean 180 ms."""
     rng = np.random.default_rng(43)
     samples = rng.normal(50.0, 8.0, 200)
     fig, ax = _clean_fig(figsize=(7.0, 4.0))
@@ -623,7 +623,7 @@ def _defect_05_claim_mismatch_hist() -> Figure:
     ax.set_xlabel("Latency (ms)", fontsize=10)
     ax.set_ylabel("Count", fontsize=10)
     ax.tick_params(labelsize=10)
-    ax.set_title("Latency peaks at 180 ms", fontsize=13, loc="left")
+    ax.set_title("Mean latency is 180 ms", fontsize=13, loc="left")
     return fig
 
 

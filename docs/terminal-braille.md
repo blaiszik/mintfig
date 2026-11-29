@@ -1,6 +1,6 @@
 # Terminal Matrix (2×4 Dot-Matrix & 24-bit True-Color)
 
-`mintfig` and [`mintchip`](https://github.com/blaiszik/mintchip) render high-resolution **2×4 Unicode dot-matrix** charts (using the `U+2800..U+28FF` dot-pattern block) and **24-bit ANSI true-color** heatmaps directly in any modern terminal (Ghostty, Kitty, iTerm2, WezTerm, Alacritty, tmux, SSH sessions, and CI logs) — with zero inline-image protocol required, nice rounded y-axis ticks, automatic `width="auto"` sizing (clamped `56..132` columns), side-by-side 2-panel composition at `width >= 104`, and `NO_COLOR` / `FORCE_COLOR` support.
+`mintfig` and [`mintchip`](https://github.com/blaiszik/mintchip) render high-resolution **2×4 Unicode dot-matrix** charts (using the `U+2800..U+28FF` dot-pattern block) and **24-bit ANSI true-color** heatmaps directly in any modern terminal (Ghostty, Kitty, iTerm2, WezTerm, Alacritty, tmux, SSH sessions, and CI logs) — with zero inline-image protocol required, nice rounded y-axis ticks, automatic `width="auto"` sizing (clamped `56..132` columns), side-by-side 2-panel composition at `width >= 104`, a distinct legend glyph per series (`●` `■` `▲` `◆` …), and `NO_COLOR` / `FORCE_COLOR` support.
 
 > Every preview below was captured directly from the live `render_terminal(..., high_res=True, color=True)`, `SummaryCard.to_terminal(...)`, and `mintchip` (`matrix=True`, `theme="mint_dark"`) renderers by [`gallery/braille_terminal_gallery.py`](../gallery/braille_terminal_gallery.py). Inspect any raw ANSI capture in your own terminal with `cat gallery/output/terminal/01_trend_ci_band.txt`.
 
@@ -16,7 +16,9 @@
 | PR / Release KPI card | `mint.card(...).to_terminal(width=82, style="obsidian")` | `mintfig card spec.json --terminal --style obsidian` |
 | Inline dot-matrix `mintchip` table | `tbl.text(matrix=True, color=True, theme="mint_dark")` | `mintchip table rows.json --matrix --theme mint_dark --format ansi` |
 
-Set `NO_COLOR=1` (or pass `color=False` / `--no-color`) for clean monochrome dot-matrix output, or `mode="ascii"` / `--ascii` for pure 7-bit ASCII logs.
+The CLI colours output only when stdout is a TTY; set `FORCE_COLOR=1` to keep colour in a pipe, and `--no-color`, `NO_COLOR=1` or `TERM=dumb` always turn it off. In Python, `fig.to_text()` stays plain unless you pass `color=True`. In monochrome, series are told apart by their glyph and a dashed or dotted texture. Use `mode="ascii"` / `--ascii` for pure 7-bit ASCII logs.
+
+> The screenshots and raw ANSI captures below predate the current renderer (integer axis ticks, per-series legend glyphs, lighter series colours on light themes) and are pending regeneration.
 
 ---
 
@@ -27,7 +29,15 @@ Stippled 25%-dither confidence bands (`band=`), nice rounded y-axis ticks, verti
 ![Dot-matrix training curves with stippled 95% CI bands, LR decay event marker, and 0.85 target line](../gallery/output/terminal/01_trend_ci_band.png)
 
 ```python
+import numpy as np
 import mintfig as mint
+
+steps = list(range(0, 2001, 100))
+xs = np.asarray(steps, dtype=float)
+spearmint = (0.38 + 0.56 * (1.0 - np.exp(-xs / 460.0))).round(3).tolist()
+baseline = (0.37 + 0.39 * (1.0 - np.exp(-xs / 520.0))).round(3).tolist()
+ci_sp = (0.042 * np.exp(-xs / 1400.0) + 0.014).round(3).tolist()  # band half-widths
+ci_base = (0.046 * np.exp(-xs / 1800.0) + 0.018).round(3).tolist()
 
 fig = mint.explain(
     "Spearmint v3 clears the 0.85 target after step 800 with a tight 95% CI",
@@ -64,6 +74,16 @@ At `width >= 104`, two-panel rows (`layout=[["a", "b"]]`) compose side-by-side w
 ![Wide 116-column side-by-side dot-matrix ECDF and beeswarm latency briefing](../gallery/output/terminal/02_wide_ecdf_and_swarm.png)
 
 ```python
+import numpy as np
+import mintfig as mint
+
+rng = np.random.default_rng(19)  # synthetic latencies, 60 requests per tier
+groups = {
+    "Cache hit": np.clip(rng.normal(185.0, 28.0, size=60), 105.0, 275.0).tolist(),
+    "Warm miss": np.clip(rng.normal(415.0, 48.0, size=60), 295.0, 545.0).tolist(),
+    "Cold": np.clip(rng.normal(760.0, 82.0, size=60), 560.0, 950.0).tolist(),
+}
+
 fig = mint.explain(
     "Cache hits stay 100% under the 350 ms SLO while cold requests top 750 ms",
     mint.distribution(groups, mode="ecdf", highlight="Cache hit", reference=(350.0, "SLO"),
@@ -92,6 +112,15 @@ Grouped scatter points with a dashed ordinary-least-squares regression line (`fi
 ![Dot-matrix grouped scatter plot with OLS regression fit and Pareto frontier envelope](../gallery/output/terminal/03_relate_pareto_fit.png)
 
 ```python
+import mintfig as mint
+
+latencies = [11, 16, 22, 26, 31, 38, 44, 52, 60, 68, 76, 86]
+accuracies = [77.5, 83.4, 80.2, 87.6, 84.1, 90.4, 86.2, 88.9, 92.8, 90.5, 93.1, 94.6]
+names = ["Nano", "Mini", "Std-S", "Edge-Pro", "Std-M", "Mid-Pro",
+         "Base-L", "Std-L", "Ultra", "Heavy-A", "Heavy-B", "Max"]
+tiers = ["Edge", "Edge", "Base", "Edge", "Base", "Edge",
+         "Base", "Base", "Cloud", "Base", "Cloud", "Cloud"]
+
 fig = mint.explain(
     "Four models anchor the upper-left accuracy-latency Pareto frontier above SLA",
     mint.relate(
@@ -121,6 +150,8 @@ Angled dot-matrix trajectories linking two states (`v2.2` → `v2.3`) with colli
 ![Paired before-and-after dot-matrix slopegraph showing service p95 latency drops](../gallery/output/terminal/04_change_slopegraph.png)
 
 ```python
+import mintfig as mint
+
 fig = mint.explain(
     "Connection pooling cuts Checkout p95 by 35% and Auth by 27% in v2.3",
     mint.change(
@@ -151,6 +182,14 @@ Dashed vertical null line (`reference=0.0`), dot-matrix 95% CI whiskers and poin
 ![Dot-matrix A/B rollout forest plot with null line, 95% CI whiskers, pooled diamond, and tabular columns](../gallery/output/terminal/05_forest_ab_rollout.png)
 
 ```python
+import mintfig as mint
+
+effects = {"US-West": 2.7, "EU-Central": 2.2, "UK-London": 1.9, "APAC": 1.6, "Enterprise": 0.6}
+cis = {"US-West": (1.6, 3.8), "EU-Central": (1.1, 3.3), "UK-London": (0.6, 3.2),
+       "APAC": (0.2, 3.0), "Enterprise": (-0.6, 1.8)}
+sample_sizes = {"US-West": 18400, "EU-Central": 14200, "UK-London": 8800,
+                "APAC": 7400, "Enterprise": 5800}
+
 fig = mint.explain(
     "Checkout v3 lifts conversion +2.1 pp pooled across five rollout cohorts",
     mint.forest(
@@ -181,6 +220,8 @@ True-color ANSI background heatmap (`\x1b[48;2;r;g;bm`) interpolated from the ac
 ![24-bit ANSI true-color row-normalized confusion matrix with WCAG cell text and color legend](../gallery/output/terminal/06_matrix_confusion_truecolor.png)
 
 ```python
+import mintfig as mint
+
 fig = mint.explain(
     "Ticket router hits 86% macro recall; Auth-to-Infra (12%) is the main confusion",
     mint.matrix(
@@ -212,6 +253,21 @@ Rounded Unicode KPI tiles (`╭─╮` / `╰─╯`, auto-wrapping when narrow)
 ![Terminal PR KPI summary card with four rounded tiles, dot-matrix sparklines, and daily trend panel](../gallery/output/terminal/07_kpi_summary_card.png)
 
 ```python
+import mintfig as mint
+
+metrics = [
+    {"label": "p99 latency", "value": "248 ms", "delta": "-38%", "good": True,
+     "spark": [410, 405, 398, 385, 308, 268, 248], "note": "vs 400 ms base"},
+    {"label": "Availability", "value": "99.94%", "delta": "+0.02 pts", "good": True,
+     "spark": [99.91, 99.92, 99.92, 99.93, 99.93, 99.94, 99.94], "note": "SLO 99.90%"},
+    {"label": "Error rate", "value": "0.06%", "delta": "-0.04 pts", "good": True,
+     "spark": [0.11, 0.10, 0.10, 0.09, 0.08, 0.07, 0.06], "note": "5xx + timeouts"},
+    {"label": "Peak RSS", "value": "412 MB", "delta": "+18 MB", "good": False,
+     "spark": [392, 394, 395, 396, 406, 410, 412], "note": "pool warm-up"},
+]
+canary = [405, 398, 390, 308, 276, 258, 248]
+control = [402, 408, 399, 404, 401, 405, 400]
+
 card = mint.card(
     "PR #418 cuts checkout p99 latency 38% while holding 99.94% availability",
     metrics,
@@ -244,7 +300,22 @@ Companion inline micro-graphics from [`mintchip`](https://github.com/blaiszik/mi
 ![mintchip shared-scale dot-matrix benchmark table in mint_dark with spark, hist, bullet, heat, and status chips](../gallery/output/terminal/08_mintchip_braille_table.png)
 
 ```python
-import mintchip as mc
+import mintchip as mc  # pip install "mintfig[chip]"
+
+rows = [
+    {"service": "checkout", "loss": [1.84, 1.48, 1.15, 0.88, 0.68, 0.54, 0.46, 0.42],
+     "latency": [18, 19, 20, 20, 21, 22, 24, 26, 29, 31], "slo": [0.94, 0.90],
+     "load": [12, 22, 46, 82, 95, 76, 38, 18], "checks": [148, 0, 2]},
+    {"service": "search", "loss": [1.92, 1.65, 1.38, 1.16, 0.98, 0.84, 0.74, 0.68],
+     "latency": [22, 24, 25, 27, 28, 31, 34, 38, 42, 46], "slo": [0.84, 0.90],
+     "load": [18, 34, 58, 72, 68, 52, 30, 20], "checks": [142, 4, 4]},
+    {"service": "payments", "loss": [1.45, 1.24, 1.05, 0.89, 0.76, 0.64, 0.56, 0.51],
+     "latency": [16, 17, 18, 19, 19, 20, 22, 23, 25, 28], "slo": [0.97, 0.90],
+     "load": [10, 16, 28, 44, 52, 40, 22, 14], "checks": [150, 0, 0]},
+    {"service": "worker", "loss": [2.10, 1.88, 1.66, 1.48, 1.32, 1.18, 1.08, 0.98],
+     "latency": [28, 30, 32, 35, 39, 44, 48, 53, 58, 64], "slo": [0.68, 0.90],
+     "load": [24, 48, 76, 92, 88, 74, 60, 42], "checks": [132, 14, 4]},
+]
 
 tbl = mc.table(
     rows,

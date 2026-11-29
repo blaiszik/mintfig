@@ -808,7 +808,14 @@ def _guarded(
                     f"the data is a keyword. Valid arguments: {', '.join(valid)}.",
                     rule="unknown_argument",
                 ) from exc
-            return fn(*args, **kwargs)
+            result = fn(*args, **kwargs)
+            given = [k for k in ("highlight", "baseline") if kwargs.get(k) is not None]
+            if given and isinstance(result, Panel):
+                result.emphasis_given = True
+                if result.spec.get("highlight") is None and "highlight" in given:
+                    # highlight=[] ("emphasise nothing") survives to_spec() and load().
+                    result.spec["highlight"] = _jsonable(kwargs["highlight"])
+            return result
 
         return wrapper
 
@@ -1695,6 +1702,12 @@ class Panel:
     #: The facts the alt text reads out: every group or series the panel is about (or
     #: the highlighted ones plus the baseline), not just the first fact. None: facts[0].
     alt_facts: list[str] | None = None
+    #: True when the caller passed ``highlight=`` or ``baseline=`` (``highlight=[]``
+    #: included): explain() then never infers emphasis from the takeaway.
+    emphasis_given: bool = False
+    #: What explain() inferred from the takeaway for this panel ({"highlight": [...],
+    #: "baseline": name}); None when nothing was inferred.
+    inferred_emphasis: dict[str, Any] | None = None
 
     def __post_init__(self) -> None:
         issue = _long_unit_issue(self.unit)
@@ -2223,6 +2236,36 @@ def _cover_with_ticks(axis: Any, lo: float, hi: float) -> None:
         axis.axes.set_xlim(v0, v1)
     else:
         axis.axes.set_ylim(v0, v1)
+
+
+def _bracket_candidates(lo: float, hi: float, max_ticks: int) -> list[list[float]]:
+    """Round tick sets bracketing [lo, hi] (three to ``max_ticks`` ticks, the end ticks at
+    or beyond the data), the least widened axis first.
+
+    Position-encoded marks (dots, strips) need no zero, so the bracket is as tight as
+    round numbers allow: 45-151 ms gets 40/80/120/160, not 0-200. Steps are 1, 2, 2.5
+    and 5 times a power of ten, and 4 when it saves a tenth of the span or more; equal
+    widening keeps the finer step."""
+    span = (hi - lo) or abs(hi) or 1.0
+    base = 10.0 ** math.floor(math.log10(span / max_ticks))
+    found: list[tuple[float, float, list[float]]] = []
+    for k in (-1, 0, 1, 2):
+        for m in (1, 2, 2.5, 4, 5):
+            step = m * base * 10**k
+            k0 = math.floor(lo / step + 1e-9)
+            k1 = math.ceil(hi / step - 1e-9)
+            if k1 - k0 + 1 > max_ticks:
+                continue
+            while k1 - k0 + 1 < 3:  # one more round tick on the side with the less widening
+                if (lo - k0 * step) <= (k1 * step - hi) or (k0 - 1) * step < 0 <= lo:
+                    k1 += 1
+                else:
+                    k0 -= 1
+            ticks = [float(f"{j * step:.12g}") for j in range(k0, k1 + 1)]
+            widen = (lo - ticks[0]) + (ticks[-1] - hi) + (0.1 * span if m == 4 else 0.0)
+            found.append((round(widen / span, 6), step, ticks))
+    found.sort(key=lambda c: (c[0], c[1]))
+    return [ticks for _w, _s, ticks in found]
 
 
 def _facet_shape(

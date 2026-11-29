@@ -214,3 +214,47 @@ def test_no_stale_braille_flags_in_user_and_agent_docs() -> None:
             if bad in text:
                 hits.append(f"{path.relative_to(REPO_ROOT)} contains {bad}")
     assert not hits, f"Stale braille flags found in docs: {hits}"
+
+
+# Fenced ```python blocks in these docs must run as written. Mark a deliberate excerpt by
+# putting ``<!-- snippet: fragment -->`` on the line just above its opening fence.
+_SNIPPET_DOCS = ("README.md", "docs/terminal-braille.md")
+_FRAGMENT_MARKER = "<!-- snippet: fragment -->"
+_PY_FENCE_RE = re.compile(r"^```python[^\n]*\n(.*?)^```[ \t]*$", flags=re.DOTALL | re.MULTILINE)
+
+
+def _python_snippets(rel: str, text: str | None = None) -> list[tuple[str, str]]:
+    if text is None:
+        text = (REPO_ROOT / rel).read_text(encoding="utf-8")
+    out: list[tuple[str, str]] = []
+    for m in _PY_FENCE_RE.finditer(text):
+        before = text[: m.start()].rstrip("\n").rsplit("\n", 1)[-1].strip()
+        if before == _FRAGMENT_MARKER:
+            continue
+        line = text.count("\n", 0, m.start()) + 1
+        out.append((f"{rel}:{line}", m.group(1)))
+    return out
+
+
+_SNIPPETS = [s for rel in _SNIPPET_DOCS for s in _python_snippets(rel)]
+
+
+def test_snippet_docs_have_python_blocks() -> None:
+    for rel in _SNIPPET_DOCS:
+        assert _python_snippets(rel), f"no runnable ```python blocks found in {rel}"
+
+
+@pytest.mark.parametrize("where,code", _SNIPPETS, ids=[w for w, _ in _SNIPPETS])
+def test_doc_python_snippet_runs(where: str, code: str, tmp_path: Path, monkeypatch) -> None:
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    if re.search(r"^\s*import mintchip\b", code, flags=re.MULTILINE):
+        pytest.importorskip("mintchip")
+    monkeypatch.chdir(tmp_path)
+    try:
+        exec(compile(code, where, "exec"), {"__name__": "__snippet__"})  # noqa: S102 - repo docs
+    finally:
+        plt.close("all")

@@ -342,14 +342,13 @@ def _render_mintchip_section(*, width: int, color: bool, ascii_only: bool) -> st
     return "\n".join(_clamp_ansi_line(ln, width) for ln in str(rendered).splitlines())
 
 
-def _figure_png_b64(fig: Any, *, dpi: int = 180, facecolor: str | None = None) -> str:
-    """Render a Matplotlib Figure to a base64-encoded PNG string."""
+def _figure_png_b64(source: Any, *, dpi: int = 180) -> str:
+    """Render an Explanation or SummaryCard figure to a base64-encoded PNG string, inside
+    its theme's rcParams (as ``save()`` draws it) on the theme background."""
     buf = io.BytesIO()
-    kwargs: dict[str, Any] = {"format": "png", "dpi": dpi}
-    if facecolor is not None:
-        kwargs["facecolor"] = facecolor
-        kwargs["edgecolor"] = facecolor
-    fig.savefig(buf, **kwargs)
+    background = source.theme.background
+    with source.theme.rc_context(source.spec):
+        source.fig.savefig(buf, format="png", dpi=dpi, facecolor=background, edgecolor=background)
     return base64.b64encode(buf.getvalue()).decode("ascii")
 
 
@@ -444,7 +443,7 @@ def build_showcase_html(
     # 2. Surface 2: Chat PNG (style="mint")
     exp_mint = _build_ablation_explanation(style="mint")
     try:
-        mint_png_b64 = _figure_png_b64(exp_mint.fig, dpi=180, facecolor=exp_mint.theme.background)
+        mint_png_b64 = _figure_png_b64(exp_mint, dpi=180)
         # 6. Surface 6: Nature 89 mm single-column publication figure + auto-drafted LaTeX caption
         with tempfile.TemporaryDirectory(prefix="mintfig-showcase-pub-") as tmp_dir:
             pub_bundle = to_publication(
@@ -475,14 +474,14 @@ def build_showcase_html(
     # 3. Surface 3: Dark Mode PNG (style="obsidian")
     exp_dark = _build_ablation_explanation(style="obsidian")
     try:
-        dark_png_b64 = _figure_png_b64(exp_dark.fig, dpi=180, facecolor=exp_dark.theme.background)
+        dark_png_b64 = _figure_png_b64(exp_dark, dpi=180)
     finally:
         plt.close(exp_dark.fig)
 
     # 4. Surface 4: PR / Release KPI Summary Card PNG
     kpi_card = _build_ablation_card(style="mint", include_panel=True)
     try:
-        card_png_b64 = _figure_png_b64(kpi_card.fig, dpi=180, facecolor=kpi_card.theme.background)
+        card_png_b64 = _figure_png_b64(kpi_card, dpi=180)
     finally:
         plt.close(kpi_card.fig)
 

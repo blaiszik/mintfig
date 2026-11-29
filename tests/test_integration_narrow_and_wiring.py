@@ -186,7 +186,7 @@ def test_epistemic_audit_wired_into_explain_as_advisory() -> None:
 
     # 2) Blatant number mismatch emits advisory claim_number_mismatch
     fig_mis = mint.explain(
-        "Latency dropped 50% after the update",
+        "Latency dropped 50% from Before to After",  # bound: names both bars
         mint.compare(
             {"Before": 100, "After": 92},
             label="Latency",
@@ -196,7 +196,14 @@ def test_epistemic_audit_wired_into_explain_as_advisory() -> None:
         ),
     )
     assert "claim_number_mismatch" in [i["rule"] for i in fig_mis.issues]
+    # A bound, contradicted headline number is a warning by default (ship unaffected) and
+    # blocks ship in strict claims mode.
     assert fig_mis.ship is True
+    assert mint.explain(
+        "Latency dropped 50% from Before to After",
+        mint.compare({"Before": 100, "After": 92}, label="Latency", unit="ms", title="Only an 8% drop"),
+        strict_claims=True,
+    ).ship is False
 
 
 def test_public_exports_on_package_and_explainer() -> None:
@@ -217,7 +224,7 @@ def test_public_exports_on_package_and_explainer() -> None:
 def test_narrow_with_new_visual_science_forms() -> None:
     rng = np.random.default_rng(7)
     fig = mint.explain(
-        "Treated samples beat control by +9 points with 90% above target",
+        "Treated samples beat control by +9 points with over 90% above target",
         mint.distribution(
             {
                 "treated": rng.normal(62, 6, 40),
