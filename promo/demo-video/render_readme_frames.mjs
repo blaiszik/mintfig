@@ -10,7 +10,7 @@ const { selectComposition, renderFrames, openBrowser } = require("@remotion/rend
 const serveUrl = process.argv[2] || "/tmp/remotion_bundle";
 const openerOut = process.argv[3] || "/tmp/remotion_opener";
 const checkOut = process.argv[4] || "/tmp/remotion_check";
-const concurrency = Number(process.argv[5] || "4");
+const concurrency = Number(process.argv[5] || "2"); // at most 2: shared 24 GB machine
 
 const systemChrome = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const browserExecutable = existsSync(systemChrome) ? systemChrome : null;

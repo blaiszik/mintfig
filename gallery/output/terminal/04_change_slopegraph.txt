@@ -1,7 +1,7 @@
 [1;38;2;56;224;172m━━━━━━━━━[0m[2m───────────────────────────────────────────────────────────────────────────[0m
 [1;38;2;56;224;172mRELEASE DIFF[0m
 [1mConnection pooling cuts [0m[1;38;2;56;224;172mCheckout[0m[1m p95 by 35% and [0m[1;38;2;88;196;240mAuth[0m[1m by 27% in v2.3[0m
-[2mProduction canary comparison · 24h post-deploy[0m
+[2mSynthetic example · paired before/after comparison[0m
 [2m────────────────────────────────────────────────────────────────────────────────────[0m
 [1mService p95 latency before and after v2.3 rollout[0m[2m [p95 latency, ms][0m
   [2m  v2.2[0m                                  [1mv2.3[0m
@@ -18,4 +18,4 @@
          [38;2;148;172;163m⠃[0m⠀⠀⠀⠀⠀⠀⠀[38;2;78;102;94m⠈⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠑⠒⠒⠒⠒⠒⠒⠒⠂[0m [38;2;78;102;94mCatalog 145 → 122 ms (−16%)[0m
 [2m  • largest change: Checkout 520 ms → 340 ms (−180 ms, −35%)[0m
 [2m────────────────────────────────────────────────────────────────────────────────────[0m
-[2mSource: telemetry/v2.3-canary[0m
+[2mSource: Synthetic data · mintfig gallery[0m

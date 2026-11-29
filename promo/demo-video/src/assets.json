@@ -1,70 +1,80 @@
 {
   "before": {
-    "ship": false,
-    "report": "figure.png: FIX FIRST\n  read at 700 px wide; PNG 1800×750 px; smallest text 8.1 px\n  claim (headline): 'Removing retrieval costs 12 points of accuracy'\n    12 points: NOT FOUND (closest: full model vs no retrieval: 0.82 − 0.74 = 8 points)\n  error bar_baseline_nonzero: Bars start at zero but the value axis runs 0.6–0.85, so bar lengths overstate the differences.\n    fix: Let the value axis include 0 (drop set_ylim/set_xlim on it), or draw points (ax.plot(..., 'o')) if the differences are what matters.\n  warning claim_number_mismatch: The claim states '12 points', which matches no value, difference, ratio, percentage change or share in the plotted data. Closest in the data: '12 points' → full model vs no retrieval: 0.82 − 0.74 = 8 points.\n    fix: Recompute the number from the data and fix the claim (or the plot). If it comes from outside the figure, say where in a note, or hedge it ('about 8').\n  warning text_too_small: 11 text(s) under 11 px as read: 'full model' 8.1 px, 'no retrieval' 8.1 px, 'no fine-tuning' 8.1 px. The 1800 px PNG is shown 700 px wide, so text shrinks to 39% of its saved size.\n    fix: Draw at the size it is read: figsize width ≈ 4.7 in at dpi=150 (or the same width at a higher dpi), or set text to at least 14 pt.\n  warning interval_unlabelled: The figure draws error bars or bands but never says what they are.\n    fix: Name the interval where it is read: '95% CI, 5 seeds' or '±1 s.d., n = 12' in the axis label, title or legend.\n  facts read from the plotted data:\n    - highest full model 0.82, 0.08 above no retrieval (0.74), 1.11×; lowest no fine-tuning 0.69\n    - intervals of full model (0.8–0.84) and no retrieval (0.71–0.77) do not overlap",
-    "display": {
-      "png_px": [
-        1800,
-        750
-      ],
-      "dpi": 150.0,
-      "bbox_inches": null,
-      "width_px": 700,
-      "shown_px": [
-        700,
-        292
-      ],
-      "min_text_px": 8.1,
-      "texts": 11,
-      "legends": 0
-    },
-    "numbers": [
-      {
-        "text": "12 points",
-        "value": 12.0,
-        "kind": "points",
-        "found": false,
-        "how": null,
-        "nearest": "full model vs no retrieval: 0.82 − 0.74 = 8 points"
-      }
+    "script": "import matplotlib.pyplot as plt\n\nfig, ax = plt.subplots(figsize=(12, 5))\nax.bar(['full model', 'no retrieval', 'no fine-tuning'], [0.82, 0.74, 0.69], yerr=[0.02, 0.03, 0.03], color=[\"C0\", \"C1\", \"C2\"])\nax.set_ylim(0.6, 0.85)\nax.set_title('Full model beats no retrieval by 12 points of accuracy')\nax.set_ylabel(\"Test accuracy\")\nfig.savefig(\"figure.png\", dpi=150)\n",
+    "report": "figure.png: FIX FIRST\n  read at 700 px wide; PNG 1800×750 px; smallest text 8.1 px\n  claim (headline): 'Full model beats no retrieval by 12 points of accuracy'\n    12 points: NOT FOUND (closest: full model vs no retrieval: 0.82 − 0.74 = 8 points)\n  error bar_baseline_nonzero: Bars start at zero but the value axis runs 0.6–0.85, so bar lengths overstate the differences.\n    fix: Let the value axis include 0 (drop set_ylim/set_xlim on it), or draw points (ax.plot(..., 'o')) if the differences are what matters.\n  warning claim_number_mismatch: The claim says '12 points', read as a difference, but no difference in the data matches it at its printed precision; the closest is full model vs no retrieval: 0.82 − 0.74 = 8 points.\n    fix: Write the number the data shows (8 points), or remove '12 points' if it does not come from this figure (say where it comes from in note=).\n  warning text_too_small: 11 text(s) under 11 px as read: 'full model' 8.1 px, 'no retrieval' 8.1 px, 'no fine-tuning' 8.1 px. The 1800 px PNG is shown 700 px wide, so text shrinks to 39% of its saved size.\n    fix: Draw at the size it is read: figsize width ≈ 4.7 in at dpi=150 (or the same width at a higher dpi), or set text to at least 14 pt.\n  warning interval_unlabelled: The figure draws error bars or bands but never says what they are.\n    fix: Name the interval where it is read: '95% CI, 5 seeds' or '±1 s.d., n = 12' in the axis label, title or legend.\n  facts read from the plotted data:\n    - highest full model 0.82, 0.08 above no retrieval (0.74), 1.11×; lowest no fine-tuning 0.69\n    - intervals of full model (0.8–0.84) and no retrieval (0.71–0.77) do not overlap",
+    "screen": [
+      "figure.png: FIX FIRST",
+      "  read at 700 px wide; PNG 1800×750 px; smallest text 8.1 px",
+      "  claim (headline): 'Full model beats no retrieval by 12 points of accuracy'",
+      "    12 points: NOT FOUND (closest: full model vs no retrieval: 0.82 − 0.74 = 8 points)",
+      "  error bar_baseline_nonzero: Bars start at zero but the value axis runs 0.6–0.85, …",
+      "    fix: Let the value axis include 0 (drop set_ylim/set_xlim on it), or draw points …",
+      "  warning claim_number_mismatch: The claim says '12 points', read as a difference, …",
+      "    fix: Write the number the data shows (8 points), …",
+      "  warning text_too_small: 11 text(s) under 11 px as read: 'full model' 8.1 px, …",
+      "    fix: Draw at the size it is read: figsize width ≈ 4.7 in at dpi=150 …"
     ],
-    "rules": [
-      "bar_baseline_nonzero",
-      "claim_number_mismatch",
-      "text_too_small",
-      "interval_unlabelled"
-    ]
+    "exit": 1,
+    "marks": {
+      "claim": [
+        0.5599,
+        0.0943
+      ],
+      "axis": [
+        0.125,
+        0.89
+      ],
+      "text": [
+        0.7641,
+        0.9238
+      ]
+    }
   },
   "after": {
-    "ship": true,
-    "report": "figure.png: SHIP\n  read at 700 px wide; PNG 1400×720 px; smallest text 15.3 px\n  claim (headline): 'Removing retrieval costs 8 points of accuracy'\n    8 points: found (full model vs no retrieval: 0.82 − 0.74 = 8 points)\n  facts read from the plotted data:\n    - highest full model 0.82, 0.08 above no retrieval (0.74), 1.11×; lowest no fine-tuning 0.69\n    - intervals of full model (0.8–0.84) and no retrieval (0.71–0.77) do not overlap",
-    "display": {
-      "png_px": [
-        1400,
-        720
-      ],
-      "dpi": 200.0,
-      "bbox_inches": null,
-      "width_px": 700,
-      "shown_px": [
-        700,
-        360
-      ],
-      "min_text_px": 15.3,
-      "texts": 14,
-      "legends": 0
-    },
-    "numbers": [
-      {
-        "text": "8 points",
-        "value": 8.0,
-        "kind": "points",
-        "found": true,
-        "how": "full model vs no retrieval: 0.82 − 0.74 = 8 points"
-      }
-    ]
+    "script": "import matplotlib.pyplot as plt\n\nfig, ax = plt.subplots(figsize=(8, 3.1))\nax.bar(['full model', 'no retrieval', 'no fine-tuning'], [0.82, 0.74, 0.69], yerr=[0.02, 0.03, 0.03], color=[\"0.35\", \"#D1495B\", \"0.65\"])\nax.set_title('Full model beats no retrieval by 8 points of accuracy', loc=\"left\", fontsize=17)\nax.set_ylabel(\"Test accuracy\\n(95% CI, 5 seeds)\", fontsize=12)\nax.tick_params(labelsize=13)\nfor side in (\"top\", \"right\"):\n    ax.spines[side].set_visible(False)\nfig.tight_layout()\nfig.savefig(\"figure.png\", dpi=200)\n",
+    "report": "figure.png: SHIP\n  read at 700 px wide; PNG 1600×620 px; smallest text 14.6 px\n  claim (headline): 'Full model beats no retrieval by 8 points of accuracy'\n    8 points: found (full model vs no retrieval: 0.82 − 0.74 = 8 points)\n  facts read from the plotted data:\n    - highest full model 0.82, 0.08 above no retrieval (0.74), 1.11×; lowest no fine-tuning 0.69\n    - intervals of full model (0.8–0.84) and no retrieval (0.71–0.77) do not overlap",
+    "screen": [
+      "figure.png: SHIP",
+      "  read at 700 px wide; PNG 1600×620 px; smallest text 14.6 px",
+      "  claim (headline): 'Full model beats no retrieval by 8 points of accuracy'",
+      "    8 points: found (full model vs no retrieval: 0.82 − 0.74 = 8 points)"
+    ],
+    "exit": 0
   },
   "mintfig": {
-    "ship": true
+    "takeaway": "Full model beats no retrieval by 8 points and no fine-tuning by 13",
+    "ship": true,
+    "issues": []
+  },
+  "bench": {
+    "bench_version": "0.1",
+    "tasks": 100,
+    "model": "Claude Sonnet 5.5",
+    "arms": [
+      {
+        "key": "mintfig",
+        "label": "mintfig",
+        "first": 87.0,
+        "final": 100.0
+      },
+      {
+        "key": "hook",
+        "label": "Matplotlib + mint.check",
+        "first": 57.0,
+        "final": 91.0
+      },
+      {
+        "key": "coached",
+        "label": "coached Matplotlib",
+        "first": 46.0,
+        "final": null
+      },
+      {
+        "key": "default",
+        "label": "default Matplotlib",
+        "first": 31.0,
+        "final": null
+      }
+    ]
   }
 }

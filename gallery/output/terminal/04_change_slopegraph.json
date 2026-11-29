@@ -1,0 +1,42 @@
+{
+  "takeaway": "Connection pooling cuts Checkout p95 by 35% and Auth by 27% in v2.3",
+  "kicker": "Release Diff",
+  "subtitle": "Synthetic example · paired before/after comparison",
+  "source": "Synthetic data · mintfig gallery",
+  "style": "obsidian",
+  "layout": [
+    [
+      "a"
+    ]
+  ],
+  "panels": [
+    {
+      "kind": "change",
+      "before": {
+        "Checkout": 520.0,
+        "Auth": 310.0,
+        "Billing": 280.0,
+        "Search": 215.0,
+        "Catalog": 145.0
+      },
+      "after": {
+        "Checkout": 340.0,
+        "Auth": 225.0,
+        "Billing": 205.0,
+        "Search": 224.0,
+        "Catalog": 122.0
+      },
+      "labels": [
+        "v2.2",
+        "v2.3"
+      ],
+      "highlight": [
+        "Checkout",
+        "Auth"
+      ],
+      "title": "Service p95 latency before and after v2.3 rollout",
+      "label": "p95 latency",
+      "unit": "ms"
+    }
+  ]
+}

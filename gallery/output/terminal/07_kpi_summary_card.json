@@ -1,0 +1,118 @@
+{
+  "takeaway": "PR #418 cuts checkout p99 latency 38% while holding 99.94% availability",
+  "metrics": [
+    {
+      "label": "p99 latency",
+      "value": "248 ms",
+      "delta": "−38%",
+      "good": true,
+      "spark": [
+        410.0,
+        405.0,
+        398.0,
+        385.0,
+        308.0,
+        268.0,
+        248.0
+      ],
+      "note": "vs 400 ms base"
+    },
+    {
+      "label": "Availability",
+      "value": "99.94%",
+      "delta": "+0.02 pts",
+      "good": true,
+      "spark": [
+        99.91,
+        99.92,
+        99.92,
+        99.93,
+        99.93,
+        99.94,
+        99.94
+      ],
+      "note": "SLO 99.90%"
+    },
+    {
+      "label": "Error rate",
+      "value": "0.06%",
+      "delta": "−0.04 pts",
+      "good": true,
+      "spark": [
+        0.11,
+        0.1,
+        0.1,
+        0.09,
+        0.08,
+        0.07,
+        0.06
+      ],
+      "note": "5xx + timeouts"
+    },
+    {
+      "label": "Peak RSS",
+      "value": "412 MB",
+      "delta": "+18 MB",
+      "good": false,
+      "spark": [
+        392.0,
+        394.0,
+        395.0,
+        396.0,
+        406.0,
+        410.0,
+        412.0
+      ],
+      "note": "pool warm-up"
+    }
+  ],
+  "panel": {
+    "kind": "trend",
+    "x": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "series": {
+      "Canary": [
+        405.0,
+        398.0,
+        390.0,
+        308.0,
+        276.0,
+        258.0,
+        248.0
+      ],
+      "Control": [
+        402.0,
+        408.0,
+        399.0,
+        404.0,
+        401.0,
+        405.0,
+        400.0
+      ]
+    },
+    "x_label": "Day",
+    "highlight": [
+      "Canary"
+    ],
+    "events": {
+      "4": "PR #418"
+    },
+    "reference": [
+      300.0,
+      "target"
+    ],
+    "title": "Daily checkout p99 latency",
+    "label": "p99 latency",
+    "unit": "ms"
+  },
+  "subtitle": "Synthetic example · 7-day canary window",
+  "source": "Synthetic data · mintfig gallery",
+  "style": "obsidian"
+}

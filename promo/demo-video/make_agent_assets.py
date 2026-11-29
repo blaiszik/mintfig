@@ -11,8 +11,11 @@ Run from this folder with mintchip importable, e.g.
 from __future__ import annotations
 
 import json
+import os
 import re
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import matplotlib
@@ -21,6 +24,7 @@ matplotlib.use("Agg")
 
 import matplotlib.pyplot as plt
 import mintchip as mc
+from PIL import Image
 
 import mintfig as mint
 from mintfig.interactive import render_html_fragment
@@ -110,9 +114,27 @@ def chips() -> dict:
     }
 
 
-def _build_ablation_fig(*, style: str = "prism") -> mint.Explanation:
+# The README opener shows the terminal render this many columns wide: the narrowest width
+# at which mintfig keeps the two panels side by side.
+MATRIX_COLS = 104
+MATRIX_CMD = f"mintfig show ablation.png --matrix --style obsidian --width {MATRIX_COLS}"
+
+
+# The README opener scales the chat-width figure up to fill its window, so it drops the
+# kicker and uses a one-line headline: shorter, the figure scales further before it runs
+# out of height (its smallest labels must reach 18 px in the frame).
+README_HEADLINE = "Only retrieval gets loss under 0.48 and lifts accuracy +8 pts"
+
+
+def _build_ablation_fig(
+    *,
+    style: str = "prism",
+    headline: str = "Only retrieval gets validation loss under 0.48 (0.42) and lifts accuracy +8 pts",
+    kicker: str | None = "ABLATION STUDY · 5 SEEDS",
+) -> mint.Explanation:
+    extra = {"kicker": kicker} if kicker else {}
     return mint.explain(
-        "Only retrieval gets validation loss under 0.48 (0.42) and lifts accuracy +8 pts",
+        headline,
         mint.compare(
             ACC,
             error=ACC_CI,
@@ -135,20 +157,17 @@ def _build_ablation_fig(*, style: str = "prism") -> mint.Explanation:
             reference=(0.48, "target 0.48"),
             title="Crosses 0.48 target by step 6k",
         ),
-        kicker="ABLATION STUDY · 5 SEEDS",
-        source="runs/ablation_8k · 5 seeds per variant",
+        source="synthetic example data · 5 seeds per variant",
         style=style,
         color_names=True,
         density="compact",
+        **extra,
     )
 
 
-def figure() -> dict:
-    fig = _build_ablation_fig(style="prism")
-    summary = fig.save(HERE / "public" / "loss.png")
-    assert summary["ship"], summary
+def _interactive(fig: mint.Explanation) -> dict:
+    """The figure's HTML fragment without its script, plus the mark the video hovers."""
     frag = render_html_fragment(fig)
-    plt.close(fig.fig)
     script = re.search(r"<script>.*?</script>", frag, flags=re.DOTALL)
     marks = json.loads(
         re.search(r"var M=(\{.*?\}),SPEC=", script.group(0), flags=re.DOTALL).group(1)
@@ -158,29 +177,67 @@ def figure() -> dict:
     rec = marks[key]
     # The page script's cite(): FILE · panel · "name @ x = value".
     cite = f"{file} · {rec['panel']} · {rec['name']} @ {rec['x']} = {rec['value']}"
+    return {"fragment": frag.replace(script.group(0), ""), "hover_key": key, "cite": cite}
 
-    # Color-aligned 2×4 dot-matrix terminal version (style="obsidian", mode="matrix")
-    matrix_fig = _build_ablation_fig(style="obsidian")
-    matrix_ansi = matrix_fig.to_text(mode="matrix", color=True, width=108)
+
+def _matrix_via_cli(fig: mint.Explanation) -> tuple[str, dict]:
+    """Save the figure as ablation.png; return `mintfig show --matrix` output and its display."""
+    with tempfile.TemporaryDirectory(prefix="mintfig_matrix_") as tmp:
+        summary = fig.save(Path(tmp) / "ablation.png", write_spec=True)
+        assert summary["ship"], summary
+        env = {**os.environ, "FORCE_COLOR": "1", "COLUMNS": str(MATRIX_COLS)}
+        argv = MATRIX_CMD.split()[1:]
+        out = subprocess.run(
+            [
+                sys.executable,
+                "-c",
+                "import sys; from mintfig.cli import main; sys.exit(main())",
+                *argv,
+            ],
+            cwd=tmp,
+            env=env,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+    return out.stdout.rstrip("\n"), summary["display"]
+
+
+def figure() -> dict:
+    fig = _build_ablation_fig(style="prism")
+    summary = fig.save(HERE / "public" / "loss.png")
+    assert summary["ship"], summary
+    chat = _interactive(fig)
+    plt.close(fig.fig)
+
+    # README opener: the chat-width figure it scales up, and the same spec in a terminal.
+    readme = _build_ablation_fig(style="prism", headline=README_HEADLINE, kicker=None)
+    # Saved as ablation.png first, so click-to-cite names that file.
+    matrix_ansi, readme_display = _matrix_via_cli(readme)
+    readme_html = _interactive(readme)
+    plt.close(readme.fig)
     matrix_png = HERE / "public" / "ablation_matrix.png"
-    render_ansi_to_png(
-        matrix_ansi,
-        matrix_png,
-        title="mintfig show ablation.png --matrix --style obsidian --width 108",
-        badge="108-col 2-Panel · 2×4 Dot-Matrix + CI Ribbons",
-        font_size=17,
-        supersample=2,
-    )
-    plain_text = matrix_fig.to_text(width=72)
-    plt.close(matrix_fig.fig)
+    render_ansi_to_png(matrix_ansi, matrix_png, title="", badge="", font_size=19, supersample=2)
+    # Drop the renderer's transparent 14 px margin so the window is shown 1:1 in the frame;
+    # the video draws the command into the (empty) title bar itself.
+    with Image.open(matrix_png) as im:
+        im.crop((14, 14, im.width - 14, im.height - 14)).save(matrix_png)
+    with Image.open(matrix_png) as im:
+        matrix_px = list(im.size)
+
+    plain = _build_ablation_fig(style="obsidian")
+    plain_text = plain.to_text(width=72)
+    plt.close(plain.fig)
 
     return {
-        "fragment": frag.replace(script.group(0), ""),
-        "hover_key": key,
-        "cite": cite,
+        **chat,
         "caption": summary["deliver"]["caption"],
         "text": plain_text,
         "matrix_png": "ablation_matrix.png",
+        "matrix_px": matrix_px,
+        "readme": {**readme_html, "display": readme_display},
+        "matrix_cmd": MATRIX_CMD,
+        "matrix_rows": len(matrix_ansi.splitlines()),
     }
 
 

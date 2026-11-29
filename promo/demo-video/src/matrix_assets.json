@@ -1,0 +1,53 @@
+{
+  "trend": {
+    "src": "matrix/trend.png",
+    "w": 1088,
+    "h": 669,
+    "rows": 22,
+    "textTop": 72,
+    "rowH": 25.5,
+    "command": "mintfig show 01_trend_ci_band.json --matrix --width 84"
+  },
+  "scatter_narrow": {
+    "src": "matrix/scatter_narrow.png",
+    "w": 770,
+    "h": 696,
+    "rows": 24,
+    "textTop": 72,
+    "rowH": 24.5,
+    "command": "mintfig show 03_relate_pareto_fit.json --matrix --width 52"
+  },
+  "heatmap": {
+    "src": "matrix/heatmap.png",
+    "w": 1088,
+    "h": 516,
+    "rows": 16,
+    "textTop": 72,
+    "rowH": 25.5,
+    "command": "mintfig show 06_matrix_confusion_truecolor.json --matrix --width 84"
+  },
+  "scatter": {
+    "src": "matrix/scatter.png",
+    "w": 1112,
+    "h": 669,
+    "rows": 22,
+    "textTop": 72,
+    "rowH": 25.5,
+    "command": "mintfig show 03_relate_pareto_fit.json --matrix --width 86"
+  },
+  "scatter_mono": {
+    "src": "matrix/scatter_mono.png",
+    "w": 1112,
+    "h": 669,
+    "rows": 22,
+    "textTop": 72,
+    "rowH": 25.5,
+    "command": "mintfig show 03_relate_pareto_fit.json --matrix --width 86 --no-color"
+  },
+  "scatter_png": {
+    "src": "matrix/scatter_png.png",
+    "w": 898,
+    "h": 928,
+    "command": "mintfig explain 03_relate_pareto_fit.json --out pareto.png"
+  }
+}

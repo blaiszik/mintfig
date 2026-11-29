@@ -626,21 +626,21 @@ mint.explain(
 
 ## Terminal Matrix & True-Color Gallery
 
-High-resolution **2×4 Unicode dot-matrix** charts (`--matrix --style obsidian`), **24-bit ANSI true-color** heatmaps, side-by-side 2-panel layouts (`width >= 104`), rounded terminal KPI summary cards (`mint.card(...).to_terminal()`), and `mintchip --matrix --theme mint_dark` tables — rendered directly from live terminal outputs. **[Full guide with runnable Python & CLI snippets →](../docs/terminal-braille.md)**
+High-resolution **2×4 Unicode dot-matrix** charts (`--matrix`), **24-bit ANSI true-color** heatmaps, side-by-side 2-panel layouts (`width >= 104`), rounded terminal KPI summary cards (`mint.card(...).to_terminal()`), and `mintchip table --matrix --theme mint_dark` tables. Each capture is the real output of the command in its title bar, run from the repository root on the JSON spec beside it in `output/terminal/` (the long `mintchip table` command is shortened there; the guide has it in full); all data are synthetic. **[Full guide with runnable Python & CLI snippets →](../docs/terminal-matrix.md)**
 
-![Animated tour of mintfig 2x4 dot-matrix terminal charts, 24-bit true-color matrices, PR KPI cards, and mintchip tables](output/terminal/braille_showcase.gif)
+![Animated tour: a training-curve chart in a terminal, one spec as a PNG and as terminal text, a 24-bit colour heatmap, and a scatter switching to --no-color glyphs](output/terminal/matrix_showcase.gif)
 
-| 1. Training curves with stippled 95% CI bands (`mint.trend`) | 2. Wide 116-col 2-panel ECDF + beeswarm (`layout=[["a", "b"]]`) |
+| 1. Training curves with shaded 95% CI bands (`mint.trend`) | 2. Wide 116-col 2-panel ECDF + beeswarm (`layout=[["a", "b"]]`) |
 | :---: | :---: |
-| ![Dot-matrix training curves with stippled 95% CI bands](output/terminal/01_trend_ci_band.png) | ![Wide 116-column side-by-side dot-matrix ECDF and beeswarm](output/terminal/02_wide_ecdf_and_swarm.png) |
+| ![Dot-matrix training curves with shaded 95% CI bands](output/terminal/01_trend_ci_band.png) | ![Wide 116-column side-by-side dot-matrix ECDF and beeswarm](output/terminal/02_wide_ecdf_and_swarm.png) |
 | **3. Grouped scatter + OLS fit + Pareto hull (`mint.relate`)** | **4. Paired before/after slopegraph (`mint.change`)** |
 | ![Dot-matrix scatter with OLS fit and Pareto frontier](output/terminal/03_relate_pareto_fit.png) | ![Paired dot-matrix slopegraph with colored deltas](output/terminal/04_change_slopegraph.png) |
 | **5. A/B rollout forest plot with pooled `◆` (`mint.forest`)** | **6. 24-bit ANSI true-color confusion matrix (`mint.matrix`)** |
 | ![Dot-matrix A/B rollout forest plot with pooled diamond](output/terminal/05_forest_ab_rollout.png) | ![24-bit ANSI true-color row-normalized confusion matrix](output/terminal/06_matrix_confusion_truecolor.png) |
 | **7. PR / Release KPI summary card (`mint.card`)** | **8. Shared-scale `mintchip` dot-matrix table (`mint_dark`)** |
-| ![Terminal PR KPI summary card with dot-matrix sparklines and trend panel](output/terminal/07_kpi_summary_card.png) | ![mintchip shared-scale dot-matrix benchmark table in mint_dark](output/terminal/08_mintchip_braille_table.png) |
+| ![Terminal PR KPI summary card with block sparklines and a dot-matrix trend panel](output/terminal/07_kpi_summary_card.png) | ![mintchip shared-scale dot-matrix benchmark table in mint_dark](output/terminal/08_mintchip_matrix_table.png) |
 
-*Generator: [`braille_terminal_gallery.py`](braille_terminal_gallery.py) (also saves raw ANSI captures `output/terminal/01_trend_ci_band.txt` … `08_mintchip_braille_table.txt`).*
+*Generator: [`braille_terminal_gallery.py`](braille_terminal_gallery.py) (writes the JSON specs, runs each command and saves raw ANSI captures `output/terminal/01_trend_ci_band.txt` … `08_mintchip_matrix_table.txt`). Video: [`promo/demo-video/make_matrix_video.py`](../promo/demo-video/make_matrix_video.py).*
 
 ---
 

@@ -4,6 +4,16 @@
 
 mintfig is a Python library that checks a Matplotlib figure before anyone reads it, and draws figures built to pass that check.
 
+![A 20-second loop on synthetic ablation data: an agent's reply as a paragraph of 32 numbers; the same reply with mintchip sparkline and interval chips and a shared-scale table; the mintfig figure headed by its takeaway, hovered and cited; and the same figure spec in a terminal through mintfig show --matrix](https://raw.githubusercontent.com/blaiszik/mintfig/main/gallery/output/readme_comparison/opener.gif)
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/blaiszik/mintfig/main/gallery/output/explain_workflows/01_ablation_waterfall.png" width="49%" alt="mint.waterfall bridge on a synthetic ablation suite, from a 69.0% base model to an 81.2% shipped candidate, headed retrieval adds +8.2 points while int4 quantization costs only 1.5 points">
+  <img src="https://raw.githubusercontent.com/blaiszik/mintfig/main/gallery/output/explain_science/descriptor_correlations.png" width="49%" alt="Correlation matrix of five material descriptors on synthetic data, headed density and volume per atom carry the same information (r = −0.81)">
+  <img src="https://raw.githubusercontent.com/blaiszik/mintfig/main/gallery/output/explain_science/dose_response.png" width="49%" alt="Two-panel dose-response figure on synthetic data, headed BX-204 inhibits the kinase near 10 nM, about 100x below the dose that kills cells">
+  <img src="https://raw.githubusercontent.com/blaiszik/mintfig/main/gallery/output/explain_science/knockout.png" width="49%" alt="Two-panel cell-migration figure on synthetic data, headed knocking out the gene cuts migration distance by about 40%, and the rescue restores it">
+</p>
+<p align="center"><sub>Each drawn by one <code>mint.explain</code> call from synthetic example data. <a href="https://github.com/blaiszik/mintfig/blob/main/gallery/README.md">More in the gallery</a>.</sub></p>
+
 Coding agents now make most quick-look figures, and they rarely see them at the size a reader does. Text that looked fine in a 12-inch figure is 8 pixels tall in a 700-pixel chat column, bar axes start above zero, error bars never say what they are, and headlines quote numbers the plot does not contain. mintfig measures these defects on the figure itself, names a fix for each, and returns a single `ship` verdict an agent can act on before it sends the figure.
 
 [Live demo](https://blaiszik.github.io/mintfig/) · [Gallery](https://github.com/blaiszik/mintfig/blob/main/gallery/README.md) · [How the claim check works](https://github.com/blaiszik/mintfig/blob/main/docs/claim-check.md) · [Benchmark](https://github.com/blaiszik/mintfig/blob/main/docs/figure-bench.md) · [Changelog](https://github.com/blaiszik/mintfig/blob/main/CHANGELOG.md)
@@ -58,6 +68,8 @@ Every issue also carries a `fix_hint`. To try the terminal showcase without inst
 ## Two verbs
 
 ### `mint.check`: audit a figure you already have
+
+![A 19-second loop: a Matplotlib bar chart whose title claims 12 points where the data show 8, with a truncated axis and 8 px labels; the real mintfig check output for it; the fixed figure passing; the mint.explain version; and the benchmark results on 100 synthetic tasks](https://raw.githubusercontent.com/blaiszik/mintfig/main/gallery/output/readme_comparison/mintcheck.gif)
 
 `mint.check(fig, takeaway)` reads the plotted values back out of a Matplotlib or seaborn figure (bars, lines, error bars, scatter, heatmaps, histograms, bands, box plots), measures every text at the width it will be read (`width="chat"` is 700 px, `"narrow"` 450 px, `"slide"` 1280 px), and checks the takeaway's numbers against the data. With no takeaway it checks the figure's title. The same audit runs from the shell as `mintfig check plot.py` or `mintfig check analysis.ipynb`, which exit 0 when the figure can ship, 1 when it needs fixes, and 2 on an error such as an unsupported file. Fixing the quickstart figure means readable sizes, an axis from zero, named intervals and the right number:
 
@@ -135,9 +147,9 @@ After check feedback and retries, the two arms that see feedback reach 100% (min
 
 ## Beyond chat figures
 
-**Terminal.** Over SSH, in tmux or in a text-only agent, `--matrix` (or `mode="matrix"`) draws charts from 2×4 Braille dot cells with 24-bit colour, and a distinct glyph per series when colour is off. CLI colour switches off automatically when output is piped. [Eight terminal examples](https://github.com/blaiszik/mintfig/blob/main/docs/terminal-braille.md) · [CLI reference](https://github.com/blaiszik/mintfig/blob/main/docs/cli.md).
+**Terminal.** Over SSH, in tmux or in a text-only agent, `--matrix` (or `mode="matrix"`) draws charts as a 2×4 dot matrix in each character cell, with 24-bit colour and a distinct glyph per series. CLI colour switches off automatically when output is piped. [Eight terminal examples](https://github.com/blaiszik/mintfig/blob/main/docs/terminal-matrix.md) · [CLI reference](https://github.com/blaiszik/mintfig/blob/main/docs/cli.md).
 
-![Three-panel synthetic checkout-latency example rendered as a 116-column dot-matrix terminal chart](https://raw.githubusercontent.com/blaiszik/mintfig/main/gallery/output/readme_comparison/repo_header_braille.png)
+![A chart drawn in a plain terminal: training curves, one spec as a PNG and as terminal text, a 24-bit colour heatmap, and a scatter switching to --no-color glyphs](https://raw.githubusercontent.com/blaiszik/mintfig/main/gallery/output/terminal/matrix_showcase.gif)
 
 **Forms.** Fourteen forms, each with zero-based bars, direct labels and named intervals by default: compare, trend, change, distribution, histogram, relate, share, matrix, forest, table, card, waterfall, timeline and flow. [Form guide](https://github.com/blaiszik/mintfig/blob/main/docs/forms.md) · [Gallery with code](https://github.com/blaiszik/mintfig/blob/main/gallery/README.md).
 

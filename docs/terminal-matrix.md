@@ -1,30 +1,28 @@
 # Terminal Matrix (2×4 Dot-Matrix & 24-bit True-Color)
 
-`mintfig` and [`mintchip`](https://github.com/blaiszik/mintchip) render high-resolution **2×4 Unicode dot-matrix** charts (using the `U+2800..U+28FF` dot-pattern block) and **24-bit ANSI true-color** heatmaps directly in any modern terminal (Ghostty, Kitty, iTerm2, WezTerm, Alacritty, tmux, SSH sessions, and CI logs) — with zero inline-image protocol required, nice rounded y-axis ticks, automatic `width="auto"` sizing (clamped `56..132` columns), side-by-side 2-panel composition at `width >= 104`, a distinct legend glyph per series (`●` `■` `▲` `◆` …), and `NO_COLOR` / `FORCE_COLOR` support.
+`mintfig` and [`mintchip`](https://github.com/blaiszik/mintchip) render high-resolution **2×4 Unicode dot-matrix** charts (each cell is a Unicode Braille-pattern character, `U+2800..U+28FF`, so a font without those glyphs shows boxes instead of dots) and **24-bit ANSI true-color** heatmaps directly in any modern terminal (Ghostty, Kitty, iTerm2, WezTerm, Alacritty, tmux, SSH sessions, and CI logs) — with zero inline-image protocol required, nice rounded y-axis ticks, automatic `width="auto"` sizing (clamped `56..132` columns), side-by-side 2-panel composition at `width >= 104`, a distinct legend glyph per series (`●` `■` `▲` `◆` …), and `NO_COLOR` / `FORCE_COLOR` support.
 
-> Every preview below was captured directly from the live `render_terminal(..., high_res=True, color=True)`, `SummaryCard.to_terminal(...)`, and `mintchip` (`matrix=True`, `theme="mint_dark"`) renderers by [`gallery/braille_terminal_gallery.py`](../gallery/braille_terminal_gallery.py). Inspect any raw ANSI capture in your own terminal with `cat gallery/output/terminal/01_trend_ci_band.txt`.
+> Every preview below is the real output of the `bash` command in its section, run from the repository root on the JSON spec it names (colour on, as in a TTY); the Python snippet draws the same chart. [`gallery/braille_terminal_gallery.py`](../gallery/braille_terminal_gallery.py) writes those specs and captures. All example data are synthetic. Inspect any raw ANSI capture in your own terminal with `cat gallery/output/terminal/01_trend_ci_band.txt`.
 
 ## Quick Reference
 
 | Surface / Task | Python | CLI |
 | :--- | :--- | :--- |
 | High-res dot-matrix figure | `fig.to_text(mode="matrix", width="auto")` | `mintfig plot data.csv --matrix --style obsidian` |
-| Print directly to terminal | `fig.show(mode="matrix")` | `mintfig show fig.png --matrix --width auto` |
-| Render JSON spec in terminal | `mint.load("spec.json").show(mode="matrix")` | `mintfig explain spec.json --matrix --style obsidian` |
+| Print directly to terminal | `fig.show(mode="matrix")` | `mintfig show gallery/output/terminal/03_relate_pareto_fit.json --matrix --width auto` |
+| Render JSON spec in terminal | `mint.load("gallery/output/terminal/03_relate_pareto_fit.json").show(mode="matrix")` | `mintfig explain gallery/output/terminal/03_relate_pareto_fit.json --matrix` |
 | Benchmark diff slopegraph | `mint.explain(..., mint.change(...)).show(mode="matrix")` | `mintfig diff base.json head.json --matrix` |
 | Live-reloading file monitor | — | `mintfig watch train.csv --matrix --style obsidian` |
-| PR / Release KPI card | `mint.card(...).to_terminal(width=82, style="obsidian")` | `mintfig card spec.json --terminal --style obsidian` |
-| Inline dot-matrix `mintchip` table | `tbl.text(matrix=True, color=True, theme="mint_dark")` | `mintchip table rows.json --matrix --theme mint_dark --format ansi` |
+| PR / Release KPI card | `mint.card(...).to_terminal(width=82, style="obsidian")` | `mintfig card gallery/output/terminal/07_kpi_summary_card.json --terminal` |
+| Inline dot-matrix `mintchip` table | `tbl.text(matrix=True, color=True, theme="mint_dark")` | `mintchip table gallery/output/terminal/08_mintchip_matrix_table.json --matrix --theme mint_dark --format ansi` |
 
-The CLI colours output only when stdout is a TTY; set `FORCE_COLOR=1` to keep colour in a pipe, and `--no-color`, `NO_COLOR=1` or `TERM=dumb` always turn it off. In Python, `fig.to_text()` stays plain unless you pass `color=True`. In monochrome, series are told apart by their glyph and a dashed or dotted texture. Use `mode="ascii"` / `--ascii` for pure 7-bit ASCII logs.
-
-> The screenshots and raw ANSI captures below predate the current renderer (integer axis ticks, per-series legend glyphs, lighter series colours on light themes) and are pending regeneration.
+The CLI colours output only when stdout is a TTY; set `FORCE_COLOR=1` to keep colour in a pipe, and `--no-color`, `NO_COLOR=1` or `TERM=dumb` always turn it off. In Python, `fig.to_text()` stays plain unless you pass `color=True`. In monochrome, series are told apart by their glyph and a dashed or dotted texture. Use `mode="ascii"` / `--ascii` for pure 7-bit ASCII logs. In the table, `data.csv`, `base.json` / `head.json` and `train.csv` stand for your own files; the other commands run as written from the repository root.
 
 ---
 
 ## 1. Training Curves with Shaded 95% CI Bands (`mint.trend`)
 
-Stippled 25%-dither confidence bands (`band=`), nice rounded y-axis ticks, vertical `events=` markers, horizontal `reference=` target line, uppercase editorial `kicker=`, and direct colored end labels in `style="obsidian"`.
+Shaded 95% CI bands (`band=`: tinted cells in colour, a stipple without it), nice rounded y-axis ticks, vertical `events=` markers, horizontal `reference=` target line, uppercase editorial `kicker=`, and direct colored end labels in `style="obsidian"`.
 
 ![Dot-matrix training curves with stippled 95% CI bands, LR decay event marker, and 0.85 target line](../gallery/output/terminal/01_trend_ci_band.png)
 
@@ -53,14 +51,14 @@ fig = mint.explain(
         label="Accuracy",
         x_label="Step",
     ),
-    kicker="Training Telemetry",
+    kicker="Training Curves",
     style="obsidian",
 )
 fig.show(mode="matrix", width=84)
 ```
 
 ```bash
-mintfig plot training_runs.csv --matrix --style obsidian
+mintfig show gallery/output/terminal/01_trend_ci_band.json --matrix --width 84
 ```
 
 Raw ANSI: [`01_trend_ci_band.txt`](../gallery/output/terminal/01_trend_ci_band.txt)
@@ -79,9 +77,9 @@ import mintfig as mint
 
 rng = np.random.default_rng(19)  # synthetic latencies, 60 requests per tier
 groups = {
-    "Cache hit": np.clip(rng.normal(185.0, 28.0, size=60), 105.0, 275.0).tolist(),
-    "Warm miss": np.clip(rng.normal(415.0, 48.0, size=60), 295.0, 545.0).tolist(),
-    "Cold": np.clip(rng.normal(760.0, 82.0, size=60), 560.0, 950.0).tolist(),
+    "Cache hit": np.clip(rng.normal(185.0, 28.0, size=60), 105.0, 275.0).round(1).tolist(),
+    "Warm miss": np.clip(rng.normal(415.0, 48.0, size=60), 295.0, 545.0).round(1).tolist(),
+    "Cold": np.clip(rng.normal(760.0, 82.0, size=60), 560.0, 950.0).round(1).tolist(),
 }
 
 fig = mint.explain(
@@ -98,7 +96,7 @@ fig.show(mode="matrix", width=116)
 ```
 
 ```bash
-mintfig show latency_briefing.png --matrix --width 116 --style obsidian
+mintfig show gallery/output/terminal/02_wide_ecdf_and_swarm.json --matrix --width 116
 ```
 
 Raw ANSI: [`02_wide_ecdf_and_swarm.txt`](../gallery/output/terminal/02_wide_ecdf_and_swarm.txt)
@@ -136,7 +134,7 @@ fig.show(mode="matrix", width=86)
 ```
 
 ```bash
-mintfig plot models.csv --kind relate --matrix --style obsidian
+mintfig show gallery/output/terminal/03_relate_pareto_fit.json --matrix --width 86
 ```
 
 Raw ANSI: [`03_relate_pareto_fit.txt`](../gallery/output/terminal/03_relate_pareto_fit.txt)
@@ -145,7 +143,7 @@ Raw ANSI: [`03_relate_pareto_fit.txt`](../gallery/output/terminal/03_relate_pare
 
 ## 4. Paired Before/After Slopegraph (`mint.change`)
 
-Angled dot-matrix trajectories linking two states (`v2.2` → `v2.3`) with collision-free right-hand labels and inline colored percentage deltas.
+Angled dot-matrix trajectories linking two states (`v2.2` → `v2.3`) with right-hand labels carrying each before → after value and its percentage change.
 
 ![Paired before-and-after dot-matrix slopegraph showing service p95 latency drops](../gallery/output/terminal/04_change_slopegraph.png)
 
@@ -168,7 +166,7 @@ fig.show(mode="matrix", width=84)
 ```
 
 ```bash
-mintfig diff v2.2_bench.json v2.3_bench.json --matrix --style obsidian
+mintfig show gallery/output/terminal/04_change_slopegraph.json --matrix --width 84
 ```
 
 Raw ANSI: [`04_change_slopegraph.txt`](../gallery/output/terminal/04_change_slopegraph.txt)
@@ -206,7 +204,7 @@ fig.show(mode="matrix", width=90)
 ```
 
 ```bash
-mintfig explain ab_rollout.json --matrix --style obsidian
+mintfig show gallery/output/terminal/05_forest_ab_rollout.json --matrix --width 90
 ```
 
 Raw ANSI: [`05_forest_ab_rollout.txt`](../gallery/output/terminal/05_forest_ab_rollout.txt)
@@ -239,7 +237,7 @@ fig.show(mode="matrix", width=84)
 ```
 
 ```bash
-mintfig show confusion_matrix.png --matrix --style obsidian
+mintfig show gallery/output/terminal/06_matrix_confusion_truecolor.json --matrix --width 84
 ```
 
 Raw ANSI: [`06_matrix_confusion_truecolor.txt`](../gallery/output/terminal/06_matrix_confusion_truecolor.txt)
@@ -248,7 +246,7 @@ Raw ANSI: [`06_matrix_confusion_truecolor.txt`](../gallery/output/terminal/06_ma
 
 ## 7. PR & Release KPI Summary Card (`mint.card`)
 
-Rounded Unicode KPI tiles (`╭─╮` / `╰─╯`, auto-wrapping when narrow) with semantic green/crimson deltas, 2-row dot-matrix sparklines inside each tile, and a full attached dot-matrix chart panel underneath.
+Rounded Unicode KPI tiles (`╭─╮` / `╰─╯`, auto-wrapping when narrow) with semantic green/crimson deltas, a block sparkline inside each tile, and a full attached dot-matrix chart panel underneath.
 
 ![Terminal PR KPI summary card with four rounded tiles, dot-matrix sparklines, and daily trend panel](../gallery/output/terminal/07_kpi_summary_card.png)
 
@@ -278,15 +276,15 @@ card = mint.card(
         highlight="Canary", title="Daily checkout p99 latency",
         label="p99 latency", unit="ms", x_label="Day",
     ),
-    subtitle="checkout-service canary · 7-day window (n = 1.2M requests)",
-    source="perf-canary 2026-11 · 5 clusters",
+    subtitle="Synthetic example · 7-day canary window",
+    source="Synthetic data · mintfig gallery",
     style="obsidian",
 )
 print(card.to_terminal(width=82, color=True, style="obsidian"))
 ```
 
 ```bash
-mintfig card pr418_card.json --terminal --width 82 --style obsidian
+mintfig card gallery/output/terminal/07_kpi_summary_card.json --terminal --width 82
 ```
 
 Raw ANSI: [`07_kpi_summary_card.txt`](../gallery/output/terminal/07_kpi_summary_card.txt)
@@ -297,7 +295,7 @@ Raw ANSI: [`07_kpi_summary_card.txt`](../gallery/output/terminal/07_kpi_summary_
 
 Companion inline micro-graphics from [`mintchip`](https://github.com/blaiszik/mintchip) with `matrix=True` packing two samples/bins per character cell, full-height uniform-density 24-bit RGB `mint_dark` heat strips, row highlighting, and shared column scales — passing `theme="mint_dark"` directly to `tbl.text(...)`.
 
-![mintchip shared-scale dot-matrix benchmark table in mint_dark with spark, hist, bullet, heat, and status chips](../gallery/output/terminal/08_mintchip_braille_table.png)
+![mintchip shared-scale dot-matrix benchmark table in mint_dark with spark, hist, bullet, heat, and status chips](../gallery/output/terminal/08_mintchip_matrix_table.png)
 
 ```python
 import mintchip as mc  # pip install "mintfig[chip]"
@@ -327,7 +325,7 @@ tbl = mc.table(
         "load": {"chip": "heat", "header": "Load (%)", "unit": "%"},
         "checks": {"chip": "status", "header": "CI checks"},
     },
-    title="Production services · shared-scale dot-matrix micro-graphics (mint_dark)",
+    title="Synthetic services · shared-scale dot-matrix micro-graphics (mint_dark)",
     highlight=["checkout"],
     baseline="worker",
 )
@@ -335,16 +333,24 @@ print(tbl.text(matrix=True, color=True, theme="mint_dark", width=124))
 ```
 
 ```bash
-mintchip table services.json --matrix --theme mint_dark --format ansi
+mintchip table gallery/output/terminal/08_mintchip_matrix_table.json --matrix --format ansi \
+  --theme mint_dark --width 124 \
+  --title 'Synthetic services · shared-scale dot-matrix micro-graphics (mint_dark)' \
+  --highlight checkout --baseline worker \
+  --col service:text:Service --col loss:spark:Loss \
+  --col 'latency:hist:Latency (ms)' --set latency.bins=8 --set latency.unit=ms \
+  --col slo:bullet:SLO --set slo.ranges=0.6,0.85,1.0 \
+  --col 'load:heat:Load (%)' --set load.unit=% \
+  --col 'checks:status:CI checks'
 ```
 
-Raw ANSI: [`08_mintchip_braille_table.txt`](../gallery/output/terminal/08_mintchip_braille_table.txt)
+Raw ANSI: [`08_mintchip_matrix_table.txt`](../gallery/output/terminal/08_mintchip_matrix_table.txt)
 
 ---
 
 ## Live Terminal Monitoring (`mintfig watch`)
 
-Watch any evolving CSV, TSV, JSON, or JSONL log file (training metrics, benchmark runs, latency telemetry) and re-render cleanly on every file update:
+Point it at your own evolving CSV, TSV, JSON, or JSONL log file (training metrics, benchmark runs, latency logs) and it re-renders cleanly on every update; `--once` renders a single frame:
 
 ```bash
 mintfig watch train_metrics.csv --matrix --style obsidian --interval 1.0 --width auto

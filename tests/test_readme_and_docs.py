@@ -201,7 +201,7 @@ def test_no_stale_braille_flags_in_user_and_agent_docs() -> None:
         REPO_ROOT / "README.md",
         REPO_ROOT / "GEMINI.md",
         REPO_ROOT / "llms.txt",
-        REPO_ROOT / "docs" / "terminal-braille.md",
+        REPO_ROOT / "docs" / "terminal-matrix.md",
         REPO_ROOT / "gallery" / "README.md",
         REPO_ROOT / "plugins" / "claude-code" / "README.md",
         *sorted((REPO_ROOT / "src" / "mintfig" / "assets").rglob("*.md")),
@@ -218,7 +218,7 @@ def test_no_stale_braille_flags_in_user_and_agent_docs() -> None:
 
 # Fenced ```python blocks in these docs must run as written. Mark a deliberate excerpt by
 # putting ``<!-- snippet: fragment -->`` on the line just above its opening fence.
-_SNIPPET_DOCS = ("README.md", "docs/terminal-braille.md")
+_SNIPPET_DOCS = ("README.md", "docs/terminal-matrix.md")
 _FRAGMENT_MARKER = "<!-- snippet: fragment -->"
 _PY_FENCE_RE = re.compile(r"^```python[^\n]*\n(.*?)^```[ \t]*$", flags=re.DOTALL | re.MULTILINE)
 

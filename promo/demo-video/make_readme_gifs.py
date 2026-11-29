@@ -32,7 +32,7 @@ REPO_ROOT = HERE.parents[1]
 OUT_DIR = REPO_ROOT / "gallery" / "output" / "readme_comparison"
 
 
-def render_png_sequences(opener_dir: Path, check_dir: Path, *, concurrency: int = 4) -> None:
+def render_png_sequences(opener_dir: Path, check_dir: Path, *, concurrency: int = 2) -> None:
     """Bundle src/readme-index.ts and render both README compositions to lossless PNGs."""
     with tempfile.TemporaryDirectory(prefix="mintfig_remotion_bundle_") as bundle_dir:
         subprocess.run(
@@ -42,6 +42,7 @@ def render_png_sequences(opener_dir: Path, check_dir: Path, *, concurrency: int 
                 "src/readme-index.ts",
                 "--out-dir",
                 bundle_dir,
+                "--bundle-cache=false",
             ],
             cwd=HERE,
             check=True,
@@ -152,7 +153,7 @@ def main() -> int:
                 fps=args.fps,
                 width=args.width,
                 height=args.height,
-                hold_end_ms=1600,
+                hold_end_ms=0,  # its last frame is its first: no hold, so the loop is seamless
             )
             print(f"opener.gif ({args.width}x{args.height}): {raw} -> {kept} deduped frames, {kb:.1f} KB")
 

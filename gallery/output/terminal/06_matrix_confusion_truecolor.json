@@ -1,0 +1,69 @@
+{
+  "takeaway": "Ticket router hits 86% macro recall; Auth-to-Infra (12%) is the main confusion",
+  "kicker": "Classifier Audit",
+  "subtitle": "Synthetic example · n = 400 support tickets",
+  "source": "Synthetic data · mintfig gallery",
+  "style": "obsidian",
+  "layout": [
+    [
+      "a"
+    ]
+  ],
+  "panels": [
+    {
+      "kind": "matrix",
+      "values": [
+        [
+          88.0,
+          5.0,
+          4.0,
+          3.0
+        ],
+        [
+          4.0,
+          82.0,
+          12.0,
+          2.0
+        ],
+        [
+          3.0,
+          8.0,
+          86.0,
+          3.0
+        ],
+        [
+          2.0,
+          3.0,
+          5.0,
+          90.0
+        ]
+      ],
+      "rows": [
+        "Billing",
+        "Auth",
+        "Infra",
+        "Docs"
+      ],
+      "cols": [
+        "Billing",
+        "Auth",
+        "Infra",
+        "Docs"
+      ],
+      "normalize": "row",
+      "show_counts": true,
+      "highlight": [
+        [
+          "Auth",
+          "Infra"
+        ],
+        [
+          "Infra",
+          "Auth"
+        ]
+      ],
+      "title": "Row-normalized confusion matrix (true class vs predicted)",
+      "label": "Predicted share"
+    }
+  ]
+}

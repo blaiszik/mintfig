@@ -1,0 +1,88 @@
+{
+  "takeaway": "Four models anchor the upper-left accuracy-latency Pareto frontier above SLA",
+  "kicker": "Pareto Frontier",
+  "subtitle": "Synthetic example · 12 serving configurations",
+  "source": "Synthetic data · mintfig gallery",
+  "style": "obsidian",
+  "width": "narrow",
+  "layout": [
+    [
+      "a"
+    ]
+  ],
+  "panels": [
+    {
+      "kind": "relate",
+      "title": "Accuracy vs latency with OLS fit and Pareto envelope",
+      "unit": "%",
+      "x_unit": "ms",
+      "x": [
+        11.0,
+        16.0,
+        22.0,
+        26.0,
+        31.0,
+        38.0,
+        44.0,
+        52.0,
+        60.0,
+        68.0,
+        76.0,
+        86.0
+      ],
+      "y": [
+        77.5,
+        83.4,
+        80.2,
+        87.6,
+        84.1,
+        90.4,
+        86.2,
+        88.9,
+        92.8,
+        90.5,
+        93.1,
+        94.6
+      ],
+      "x_label": "p95 Latency",
+      "y_label": "Accuracy",
+      "names": [
+        "Nano",
+        "Mini",
+        "Std-S",
+        "Edge-Pro",
+        "Std-M",
+        "Mid-Pro",
+        "Base-L",
+        "Std-L",
+        "Ultra",
+        "Heavy-A",
+        "Heavy-B",
+        "Max"
+      ],
+      "groups": [
+        "Edge",
+        "Edge",
+        "Base",
+        "Edge",
+        "Base",
+        "Edge",
+        "Base",
+        "Base",
+        "Cloud",
+        "Base",
+        "Cloud",
+        "Cloud"
+      ],
+      "highlight": [
+        "Edge"
+      ],
+      "fit": true,
+      "frontier": "upper-left",
+      "reference": [
+        85.0,
+        "SLA"
+      ]
+    }
+  ]
+}

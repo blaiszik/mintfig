@@ -1,7 +1,7 @@
 [1;38;2;56;224;172m━━━━━━━━━[0m[2m───────────────────────────────────────────────────────────────────────────[0m
 [1;38;2;56;224;172mCLASSIFIER AUDIT[0m
 [1mTicket router hits 86% macro recall; Auth-to-Infra (12%) is the main confusion[0m
-[2mHeld-out support routing set · n = 400 tickets[0m
+[2mSynthetic example · n = 400 support tickets[0m
 [2m────────────────────────────────────────────────────────────────────────────────────[0m
 [1mRow-normalized confusion matrix (true class vs predicted)[0m[2m [Predicted share, %][0m
            [1m Billing  [0m [1m   Auth   [0m [1m  Infra   [0m [1m   Docs   [0m
@@ -12,4 +12,4 @@
            [2m0%[0m [48;2;23;36;32m  [0m[48;2;28;59;50m  [0m[48;2;31;88;73m  [0m[48;2;36;125;102m  [0m[48;2;44;168;136m  [0m[48;2;90;224;184m  [0m [2m100%[0m  [2mrow-normalized % (count)[0m
 [2m  • macro diagonal accuracy: 86.5% (overall 86.5%, 346/400)[0m
 [2m────────────────────────────────────────────────────────────────────────────────────[0m
-[2mSource: eval/router_v4_2026-11[0m
+[2mSource: Synthetic data · mintfig gallery[0m

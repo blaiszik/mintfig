@@ -10,6 +10,7 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
+import assets from "./assets.json";
 
 export const FPS = 30;
 
@@ -266,11 +267,13 @@ const Hook: React.FC = () => {
   );
 };
 
-// Positions on before.png (fractions of the image) for the three defects.
+// Positions on before.png (fractions of the image) for the three defects, measured by
+// make_assets.py on the figure it saved.
+const MARKS = assets.before.marks;
 const DEFECTS = [
-  { x: 0.51, y: 0.093, label: "Says 12 points. The data says 8.", color: C.red, at: 36 },
-  { x: 0.105, y: 0.89, label: "Axis starts at 0.6: bars exaggerate", color: C.red, at: 74 },
-  { x: 0.76, y: 0.925, label: "8 px text in a 700 px chat column", color: C.amber, at: 112 },
+  { x: MARKS.claim[0], y: MARKS.claim[1], label: "Says 12 points. The data says 8.", color: C.red, at: 36 },
+  { x: MARKS.axis[0], y: MARKS.axis[1], label: "Axis starts at 0.6: bars exaggerate", color: C.red, at: 74 },
+  { x: MARKS.text[0], y: MARKS.text[1], label: "8 px text in a 700 px chat column", color: C.amber, at: 112 },
 ];
 
 const Ring: React.FC<{ x: number; y: number; color: string; at: number; r: number }> = ({ x, y, color, at, r }) => {
@@ -361,22 +364,25 @@ const Before: React.FC = () => {
   );
 };
 
-const CHECK_LINES = (start: number, step: number): TermLine[] => {
-  const rows: Omit<TermLine, "at">[] = [
-    { text: "figure.png: FIX FIRST", color: C.red, bold: true },
-    { text: "  read at 700 px wide; PNG 1800×750 px; smallest text 8.1 px", color: C.muted },
-    { text: "  claim: 'Removing retrieval costs 12 points of accuracy'" },
-    { text: "    12 points: NOT FOUND", color: C.red, bold: true, bg: "rgba(255,93,108,0.12)" },
-    { text: "      closest: full model vs no retrieval: 0.82 − 0.74 = 8 points", color: C.mint, bold: true },
-    { text: "  error bar_baseline_nonzero: the value axis runs 0.6–0.85", color: C.red },
-    { text: "  warning text_too_small: 11 texts under 11 px as read", color: C.amber },
-    { text: "    fix: figsize width ≈ 4.7 in at dpi=150, or text ≥ 14 pt", color: C.mint },
-    { text: "  warning interval_unlabelled: the error bars never say what they are", color: C.amber },
-    { text: "  facts read from the plotted data:", color: C.muted },
-    { text: "    - intervals of full model and no retrieval do not overlap", color: C.blue },
-  ];
-  return rows.map((r, i) => ({ ...r, at: start + i * step }));
+// Colour a real `mintfig check` report line (from assets.json) by what it is.
+const reportLine = (text: string): Omit<TermLine, "at"> => {
+  const t = text.trim();
+  if (/: FIX FIRST$/.test(t)) return { text, color: C.red, bold: true };
+  if (/: SHIP$/.test(t)) return { text, color: C.mint, bold: true };
+  if (/NOT FOUND/.test(t)) return { text, color: C.red, bold: true, bg: "rgba(255,93,108,0.12)" };
+  if (/: found \(/.test(t)) return { text, color: C.mint, bold: true, bg: "rgba(52,216,160,0.12)" };
+  if (t.startsWith("error ")) return { text, color: C.red };
+  if (t.startsWith("warning ")) return { text, color: C.amber };
+  if (t.startsWith("fix:")) return { text, color: C.mint };
+  if (t.startsWith("read at")) return { text, color: C.muted };
+  return { text };
 };
+
+// The `mintfig check plot.py` transcript make_assets.py captured, lightly trimmed there.
+const CHECK_LINES = (start: number, step: number): TermLine[] =>
+  assets.before.screen.map((l, i) => ({ ...reportLine(l), at: start + i * step }));
+const AFTER_LINES = (start: number, step: number): TermLine[] =>
+  assets.after.screen.map((l, i) => ({ ...reportLine(l), at: start + i * step }));
 
 const Check: React.FC = () => {
   const { square } = useLayout();
@@ -488,15 +494,7 @@ const After: React.FC = () => {
               typeFrames={20}
               fontSize={square ? 19 : 22}
               width={square ? 980 : 760}
-              lines={[
-                { text: "figure.png: SHIP", color: C.mint, bold: true, at: 52 },
-                { text: "  smallest text 15.3 px at 700 px", color: C.muted, at: 62 },
-                { text: "  claim: 'Removing retrieval costs", at: 72 },
-                { text: "          8 points of accuracy'", at: 72 },
-                { text: "    8 points: found", color: C.mint, bold: true, at: 86, bg: "rgba(52,216,160,0.12)" },
-                { text: "    full model vs no retrieval:", color: C.mint, at: 92 },
-                { text: "    0.82 − 0.74 = 8 points", color: C.mint, at: 92 },
-              ]}
+              lines={AFTER_LINES(52, 12)}
             />
           </Rise>
         </div>
@@ -525,7 +523,7 @@ const Explain: React.FC = () => {
         </Rise>
         <Rise delay={22}>
           <div style={{ fontFamily: MONO, fontSize: square ? 22 : 27, color: C.ink, textAlign: "left", lineHeight: 1.5, whiteSpace: "pre" }}>
-            <span style={{ color: C.blue }}>mint.explain</span>(<span style={{ color: C.mint }}>"Removing retrieval costs 8 points…"</span>,
+            <span style={{ color: C.blue }}>mint.explain</span>(<span style={{ color: C.mint }}>"{assets.mintfig.takeaway}"</span>,
             <br />
             {"    "}
             <span style={{ color: C.blue }}>mint.compare</span>(acc, error=ci, error_label=
@@ -537,9 +535,12 @@ const Explain: React.FC = () => {
   );
 };
 
+const ARM_COLOR: Record<string, string> = { mintfig: C.mint, hook: C.blue, coached: C.amber, default: C.red };
+
+// figure-bench rates read by make_assets.py from the committed 100-task submissions.
 const StatRow: React.FC<{
   label: string;
-  rows: { name: string; n: number; color: string }[];
+  rows: { name: string; pct: number; color: string }[];
   at: number;
   width: number;
   square: boolean;
@@ -553,17 +554,16 @@ const StatRow: React.FC<{
       </Rise>
       {rows.map((r, i) => {
         const p = spring({ frame: frame - at - 10 - i * 8, fps, config: { damping: 22, mass: 0.8 } });
-        const shown = Math.round(r.n * p);
         return (
           <div key={r.name} style={{ display: "flex", alignItems: "center", gap: 22, marginBottom: 14, opacity: Math.min(1, p * 2) }}>
-            <div style={{ width: square ? 250 : 300, color: C.muted, fontSize: square ? 28 : 32, fontWeight: 600, textAlign: "right" }}>
+            <div style={{ width: square ? 300 : 360, color: C.muted, fontSize: square ? 28 : 32, fontWeight: 600, textAlign: "right" }}>
               {r.name}
             </div>
             <div style={{ flex: 1, height: square ? 44 : 52, background: "#18223B", borderRadius: 10, overflow: "hidden" }}>
-              <div style={{ width: `${(r.n / 15) * 100 * p}%`, height: "100%", background: r.color, borderRadius: 10 }} />
+              <div style={{ width: `${r.pct * p}%`, height: "100%", background: r.color, borderRadius: 10 }} />
             </div>
             <div style={{ width: square ? 130 : 150, color: r.color, fontSize: square ? 38 : 46, fontWeight: 800, fontVariantNumeric: "tabular-nums" }}>
-              {shown}/15
+              {Math.round(r.pct * p)}%
             </div>
           </div>
         );
@@ -575,35 +575,32 @@ const StatRow: React.FC<{
 const Stats: React.FC = () => {
   const { square, width } = useLayout();
   const w = square ? width - 120 : 1500;
+  const b = assets.bench;
+  const finals = b.arms.filter((a) => a.final !== null);
   return (
     <Scene dur={SCENES.stats[1] - SCENES.stats[0]}>
       <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", gap: square ? 40 : 50, fontFamily: SANS }}>
         <Rise delay={0}>
-          <Chip>figure-bench · 15 analysis tasks · AI agents, same data</Chip>
+          <Chip>
+            figure-bench v{b.bench_version} · {b.tasks} tasks · {b.model}
+          </Chip>
         </Rise>
         <StatRow
-          label="Figures shipped with a text or layout defect"
+          label="Figures free of layout defects on the first submit"
           at={8}
           width={w}
           square={square}
-          rows={[
-            { name: "plain Matplotlib", n: 13, color: C.red },
-            { name: "mintfig", n: 0, color: C.mint },
-          ]}
+          rows={b.arms.map((a) => ({ name: a.label, pct: a.first, color: ARM_COLOR[a.key] }))}
         />
-        <StatRow
-          label="Headline states the correct number"
-          at={40}
-          width={w}
-          square={square}
-          rows={[
-            { name: "plain Matplotlib", n: 4, color: C.red },
-            { name: "mintfig", n: 15, color: C.mint },
-          ]}
-        />
+        <Rise delay={60}>
+          <div style={{ color: C.muted, fontSize: square ? 24 : 28, textAlign: "center", maxWidth: w, lineHeight: 1.45 }}>
+            After check feedback and retries: {finals.map((a) => `${a.label} ${a.final}%`).join(", ")}. The other two
+            arms get no feedback, so their final rates are not comparable.
+          </div>
+        </Rise>
         <Rise delay={80}>
-          <div style={{ color: C.muted, fontSize: square ? 20 : 22, textAlign: "center", maxWidth: w }}>
-            Final submissions. Plain: agents told nothing about display width or checks. Method and data in evals/figure_bench.
+          <div style={{ color: C.muted, fontSize: square ? 20 : 22, fontFamily: MONO, textAlign: "center", maxWidth: w }}>
+            synthetic tasks · one model · grader written by this project
           </div>
         </Rise>
       </AbsoluteFill>

@@ -1,30 +1,36 @@
-"""Render the 8-example Dot-Matrix & 24-bit True-Color Terminal Showcase Gallery.
+"""Render the 8-example dot-matrix & 24-bit true-color terminal gallery.
 
-Writes crisp, Ghostty/obsidian-styled PNG previews and raw ANSI ``.txt`` captures into
-``gallery/output/terminal/`` using the live ``mintfig`` and ``mintchip`` terminal
-renderers:
+For each example this writes a JSON input into ``gallery/output/terminal/``, runs the
+real ``mintfig`` / ``mintchip`` command on it (``FORCE_COLOR=1`` standing in for a TTY),
+and saves that command's stdout as a raw ANSI ``.txt`` capture plus a PNG preview whose
+title bar shows the command. Every command runs as typed from the repository root:
 
 1. ``01_trend_ci_band`` — Training curves with stippled 95% CI ``band=``, ``reference=``, ``events=``
-2. ``02_wide_ecdf_and_swarm`` — Wide 2-panel side-by-side (``width=116``) ECDF + beeswarm briefing
+2. ``02_wide_ecdf_and_swarm`` — Wide 2-panel side-by-side (``--width 116``) ECDF + beeswarm briefing
 3. ``03_relate_pareto_fit`` — Grouped scatter + OLS ``fit=True`` + ``frontier=True`` Pareto hull
 4. ``04_change_slopegraph`` — Paired before/after dot-matrix slopegraph with colored deltas
 5. ``05_forest_ab_rollout`` — A/B rollout forest plot with null line, CI whiskers, and pooled ``◆``
 6. ``06_matrix_confusion_truecolor`` — 24-bit ANSI background row-normalized confusion matrix
 7. ``07_kpi_summary_card`` — PR / Release KPI Summary Card with rounded tiles, sparklines & panel
-8. ``08_mintchip_braille_table`` — ``mintchip`` shared-scale table (``spark``, ``hist``, ``bullet``, ``heat``, ``status``)
+8. ``08_mintchip_matrix_table`` — ``mintchip`` shared-scale table (``spark``, ``hist``, ``bullet``, ``heat``, ``status``)
 
-2×4 dot-matrix characters (``U+2800..U+28FF``) are rendered as crisp geometric 2×4 sub-pixel
-circles (never depending on ``DejaVu Sans Mono``, which lacks those glyphs), and
-24-bit ANSI background spans (``\\x1b[48;2;r;g;bm``) are painted as solid cell
-rectangles behind foreground glyphs.
+All example data are synthetic. The dot-matrix cells are Unicode Braille-pattern characters
+(``U+2800..U+28FF``); the PNG renderer draws them as geometric 2×4 dots (never depending on
+a font that has those glyphs), and 24-bit ANSI background spans (``\\x1b[48;2;r;g;bm``) are
+painted as solid cell rectangles behind foreground glyphs.
 """
 
 from __future__ import annotations
 
 import argparse
+import contextlib
+import io
+import json
+import os
 import re
+import shlex
 import shutil
-import sys
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -38,9 +44,11 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 import mintfig as mint
-from mintfig.terminal import render_terminal
 
-OUT_DIR = Path(__file__).resolve().parent / "output" / "terminal"
+REPO_ROOT = Path(__file__).resolve().parents[1]
+OUT_REL = "gallery/output/terminal"
+OUT_DIR = REPO_ROOT / OUT_REL
+SOURCE = "Synthetic data · mintfig gallery"
 
 # Pine dark terminal palette (harmonized with mintfig style="pine" and mintchip "mint_dark")
 TERM_BG = (15, 23, 21)          # #0F1715
@@ -196,15 +204,21 @@ def render_ansi_to_png(
     badge: str = "24-bit ANSI · 2×4 Matrix",
     font_size: int = 20,
     supersample: int = 2,
+    title_size: int | None = None,
+    prompt: bool = True,
 ) -> Path:
-    """Render ANSI text (including 24-bit bg spans and Braille dots) to a crisp PNG."""
+    """Render ANSI text (24-bit bg spans and Braille-pattern dot cells) to a crisp PNG.
+
+    ``title_size`` sets the title-bar font in pixels (default: 0.72 × ``font_size``);
+    ``prompt=False`` drops the ``$`` so the title reads as a window name.
+    """
     grid = _parse_ansi_grid(ansi_text)
     max_cols = max((len(r) for r in grid), default=60)
     n_rows = max(len(grid), 1)
 
     ss = supersample
     reg_font, bold_font = _load_mono_fonts(font_size * ss)
-    title_font, _ = _load_mono_fonts(round(font_size * 0.72) * ss)
+    title_font, _ = _load_mono_fonts((title_size or round(font_size * 0.72)) * ss)
     badge_font, _ = _load_mono_fonts(round(font_size * 0.62) * ss)
 
     cell_w = max(1, round(reg_font.getlength("M")))
@@ -285,12 +299,14 @@ def render_ansi_to_png(
 
     # Command title in titlebar
     prompt_x = outer_margin + 86 * ss
+    lead = "$ " if prompt else ""
     tb_bbox = title_font.getbbox("$ " + title)
     tb_text_h = tb_bbox[3] - tb_bbox[1]
     tb_y = dot_y - tb_text_h // 2 - tb_bbox[1]
-    draw.text((prompt_x, tb_y), "$", font=title_font, fill=(*PROMPT_FG, 255))
+    if prompt:
+        draw.text((prompt_x, tb_y), "$", font=title_font, fill=(*PROMPT_FG, 255))
     draw.text(
-        (prompt_x + round(title_font.getlength("$ ")), tb_y),
+        (prompt_x + round(title_font.getlength(lead)), tb_y),
         title,
         font=title_font,
         fill=(*TITLE_FG, 255),
@@ -298,7 +314,7 @@ def render_ansi_to_png(
 
     # Subtle right-side badge pill (only if it has comfortable breathing room)
     badge_w = round(badge_font.getlength(badge)) + 18 * ss
-    title_end_x = prompt_x + round(title_font.getlength("$ " + title))
+    title_end_x = prompt_x + round(title_font.getlength(lead + title))
     badge_x0 = outer_margin + inner_w - 18 * ss - badge_w
     if badge and badge_x0 > title_end_x + 24 * ss:
         badge_h = 22 * ss
@@ -385,12 +401,13 @@ def render_ansi_to_png(
     return out_path
 
 
+
 # --------------------------------------------------------------------------- #
-# The 8 Showcase Examples
+# The 8 Showcase Examples (all data synthetic)
 # --------------------------------------------------------------------------- #
 
 
-def example_01_trend_ci_band() -> tuple[str, str, str]:
+def example_01_trend_ci_band() -> Any:
     steps = list(range(0, 2001, 100))
     xs = np.asarray(steps, dtype=float)
     spearmint = (0.38 + 0.56 * (1.0 - np.exp(-xs / 460.0))).round(3).tolist()
@@ -398,7 +415,7 @@ def example_01_trend_ci_band() -> tuple[str, str, str]:
     ci_sp = (0.042 * np.exp(-xs / 1400.0) + 0.014).round(3).tolist()
     ci_base = (0.046 * np.exp(-xs / 1800.0) + 0.018).round(3).tolist()
 
-    exp = mint.explain(
+    return mint.explain(
         "Spearmint v3 clears the 0.85 target after step 800 with a tight 95% CI",
         mint.trend(
             steps,
@@ -412,30 +429,21 @@ def example_01_trend_ci_band() -> tuple[str, str, str]:
             label="Accuracy",
             x_label="Step",
         ),
-        kicker="Training Telemetry",
-        subtitle="Held-out benchmark suite · 5 seeds per run",
-        source="runs/spearmint_v3_2026-11",
+        kicker="Training Curves",
+        subtitle="Synthetic example · 5 seeds per run",
+        source=SOURCE,
         style="obsidian",
     )
-    try:
-        ansi = render_terminal(exp, width=84, color=True, high_res=True)
-    finally:
-        plt.close(exp.fig)
-    return (
-        ansi,
-        "mintfig plot training_runs.csv --matrix --style obsidian",
-        "24-bit ANSI · 2×4 Matrix",
-    )
 
 
-def example_02_wide_ecdf_and_swarm() -> tuple[str, str, str]:
+def example_02_wide_ecdf_and_swarm() -> Any:
     rng = np.random.default_rng(19)
     groups = {
-        "Cache hit": list(np.clip(rng.normal(185.0, 28.0, size=60), 105.0, 275.0)),
-        "Warm miss": list(np.clip(rng.normal(415.0, 48.0, size=60), 295.0, 545.0)),
-        "Cold": list(np.clip(rng.normal(760.0, 82.0, size=60), 560.0, 950.0)),
+        "Cache hit": np.clip(rng.normal(185.0, 28.0, size=60), 105.0, 275.0).round(1).tolist(),
+        "Warm miss": np.clip(rng.normal(415.0, 48.0, size=60), 295.0, 545.0).round(1).tolist(),
+        "Cold": np.clip(rng.normal(760.0, 82.0, size=60), 560.0, 950.0).round(1).tolist(),
     }
-    exp = mint.explain(
+    return mint.explain(
         "Cache hits stay 100% under the 350 ms SLO while cold requests top 750 ms",
         mint.distribution(
             groups,
@@ -457,23 +465,14 @@ def example_02_wide_ecdf_and_swarm() -> tuple[str, str, str]:
         ),
         layout=[["a", "b"]],
         kicker="Latency Briefing",
-        subtitle="60 sampled checkout requests per cache tier · side-by-side 116-col view",
-        source="prod-us-east · 1h window",
+        subtitle="Synthetic example · 60 requests per cache tier · side-by-side 116-col view",
+        source=SOURCE,
         style="obsidian",
     )
-    try:
-        ansi = render_terminal(exp, width=116, color=True, high_res=True)
-    finally:
-        plt.close(exp.fig)
-    return (
-        ansi,
-        "mintfig show latency_briefing.png --matrix --width 116 --style obsidian",
-        "116-col 2-Panel · Matrix",
-    )
 
 
-def example_03_relate_pareto_fit() -> tuple[str, str, str]:
-    exp = mint.explain(
+def example_03_relate_pareto_fit() -> Any:
+    return mint.explain(
         "Four models anchor the upper-left accuracy-latency Pareto frontier above SLA",
         mint.relate(
             [11, 16, 22, 26, 31, 38, 44, 52, 60, 68, 76, 86],
@@ -497,23 +496,15 @@ def example_03_relate_pareto_fit() -> tuple[str, str, str]:
             title="Accuracy vs latency with OLS fit and Pareto envelope",
         ),
         kicker="Pareto Frontier",
-        subtitle="12 evaluated serving configurations across Edge, Base, and Cloud tiers",
-        source="eval/pareto_2026-11",
+        subtitle="Synthetic example · 12 serving configurations",
+        source=SOURCE,
         style="obsidian",
-    )
-    try:
-        ansi = render_terminal(exp, width=86, color=True, high_res=True)
-    finally:
-        plt.close(exp.fig)
-    return (
-        ansi,
-        "mintfig plot models.csv --kind relate --matrix --style obsidian",
-        "OLS Fit + Pareto · Matrix",
+        width="narrow",  # the PNG export reads at sidebar size
     )
 
 
-def example_04_change_slopegraph() -> tuple[str, str, str]:
-    exp = mint.explain(
+def example_04_change_slopegraph() -> Any:
+    return mint.explain(
         "Connection pooling cuts Checkout p95 by 35% and Auth by 27% in v2.3",
         mint.change(
             {"Checkout": 520, "Auth": 310, "Billing": 280, "Search": 215, "Catalog": 145},
@@ -525,23 +516,14 @@ def example_04_change_slopegraph() -> tuple[str, str, str]:
             unit="ms",
         ),
         kicker="Release Diff",
-        subtitle="Production canary comparison · 24h post-deploy",
-        source="telemetry/v2.3-canary",
+        subtitle="Synthetic example · paired before/after comparison",
+        source=SOURCE,
         style="obsidian",
     )
-    try:
-        ansi = render_terminal(exp, width=84, color=True, high_res=True)
-    finally:
-        plt.close(exp.fig)
-    return (
-        ansi,
-        "mintfig diff v2.2_bench.json v2.3_bench.json --matrix --style obsidian",
-        "Slopegraph · 2×4 Matrix",
-    )
 
 
-def example_05_forest_ab_rollout() -> tuple[str, str, str]:
-    exp = mint.explain(
+def example_05_forest_ab_rollout() -> Any:
+    return mint.explain(
         "Checkout v3 lifts conversion +2.1 pp pooled across five rollout cohorts",
         mint.forest(
             {
@@ -574,23 +556,14 @@ def example_05_forest_ab_rollout() -> tuple[str, str, str]:
             unit="pp",
         ),
         kicker="Experiment Rollout",
-        subtitle="Fixed-effects A/B analysis · 14-day exposure window",
-        source="ab/checkout_v3 (n = 54,600 sessions)",
+        subtitle="Synthetic example · fixed-effects A/B analysis · n = 54,600 sessions",
+        source=SOURCE,
         style="obsidian",
     )
-    try:
-        ansi = render_terminal(exp, width=72, color=True, high_res=True)
-    finally:
-        plt.close(exp.fig)
-    return (
-        ansi,
-        "mintfig explain ab_rollout.json --matrix --style obsidian",
-        "Forest Plot · 2×4 Matrix",
-    )
 
 
-def example_06_matrix_confusion_truecolor() -> tuple[str, str, str]:
-    exp = mint.explain(
+def example_06_matrix_confusion_truecolor() -> Any:
+    return mint.explain(
         "Ticket router hits 86% macro recall; Auth-to-Infra (12%) is the main confusion",
         mint.matrix(
             [
@@ -607,23 +580,14 @@ def example_06_matrix_confusion_truecolor() -> tuple[str, str, str]:
             label="Predicted share",
         ),
         kicker="Classifier Audit",
-        subtitle="Held-out support routing set · n = 400 tickets",
-        source="eval/router_v4_2026-11",
+        subtitle="Synthetic example · n = 400 support tickets",
+        source=SOURCE,
         style="obsidian",
     )
-    try:
-        ansi = render_terminal(exp, width=84, color=True, high_res=True)
-    finally:
-        plt.close(exp.fig)
-    return (
-        ansi,
-        "mintfig show confusion_matrix.png --matrix --style obsidian",
-        "24-bit ANSI True-Color",
-    )
 
 
-def example_07_kpi_summary_card() -> tuple[str, str, str]:
-    card = mint.card(
+def example_07_kpi_summary_card() -> Any:
+    return mint.card(
         "PR #418 cuts checkout p99 latency 38% while holding 99.94% availability",
         [
             {
@@ -673,34 +637,15 @@ def example_07_kpi_summary_card() -> tuple[str, str, str]:
             unit="ms",
             x_label="Day",
         ),
-        subtitle="checkout-service canary · 7-day window (n = 1.2M requests)",
-        source="perf-canary 2026-11 · 5 clusters",
+        subtitle="Synthetic example · 7-day canary window",
+        source=SOURCE,
         style="obsidian",
     )
-    ansi = card.to_terminal(width=72, color=True, style="obsidian")
-    return (
-        ansi,
-        "mintfig card pr418_card.json --terminal --width 72 --style obsidian",
-        "KPI Card · 2×4 Matrix",
-    )
 
 
-def _import_mintchip() -> Any:
-    try:
-        import mintchip as mc
-        return mc
-    except ModuleNotFoundError:
-        sibling = Path(__file__).resolve().parents[2] / "mintchip" / "src"
-        if sibling.is_dir() and str(sibling) not in sys.path:
-            sys.path.insert(0, str(sibling))
-        import mintchip as mc
-        return mc
-
-
-def example_08_mintchip_braille_table() -> tuple[str, str, str]:
-    mc = _import_mintchip()
-
-    rows = [
+def example_08_mintchip_matrix_table() -> list[dict[str, Any]]:
+    """Rows for ``mintchip table``; the columns are given on the command line."""
+    return [
         {
             "service": "checkout",
             "loss": [1.84, 1.48, 1.15, 0.88, 0.68, 0.54, 0.46, 0.42],
@@ -734,69 +679,144 @@ def example_08_mintchip_braille_table() -> tuple[str, str, str]:
             "checks": [132, 14, 4],
         },
     ]
-    cols = {
-        "service": {"chip": "text", "header": "Service"},
-        "loss": {"chip": "spark", "header": "Loss"},
-        "latency": {"chip": "hist", "header": "Latency (ms)", "bins": 8, "unit": "ms"},
-        "slo": {"chip": "bullet", "header": "SLO", "ranges": (0.6, 0.85, 1.0)},
-        "load": {"chip": "heat", "header": "Load (%)", "unit": "%"},
-        "checks": {"chip": "status", "header": "CI checks"},
-    }
-    tbl = mc.table(
-        rows,
-        cols,
-        title="Production services · shared-scale dot-matrix micro-graphics (mint_dark)",
-        highlight=["checkout"],
-        baseline="worker",
-    )
-    ansi = tbl.text(matrix=True, color=True, theme="mint_dark", width=124)
-    return (
-        ansi,
-        "mintchip table services.json --matrix --theme mint_dark --format ansi",
-        "mintchip · 24-bit Matrix",
-    )
 
 
-EXAMPLES: tuple[tuple[str, Any, int], ...] = (
-    ("01_trend_ci_band", example_01_trend_ci_band, 20),
-    ("02_wide_ecdf_and_swarm", example_02_wide_ecdf_and_swarm, 17),
-    ("03_relate_pareto_fit", example_03_relate_pareto_fit, 20),
-    ("04_change_slopegraph", example_04_change_slopegraph, 20),
-    ("05_forest_ab_rollout", example_05_forest_ab_rollout, 19),
-    ("06_matrix_confusion_truecolor", example_06_matrix_confusion_truecolor, 20),
-    ("07_kpi_summary_card", example_07_kpi_summary_card, 20),
-    ("08_mintchip_braille_table", example_08_mintchip_braille_table, 18),
+# --------------------------------------------------------------------------- #
+# Captures: each example is written as a JSON file and rendered by running the
+# real CLI command on it, so the command in each title bar reproduces the capture.
+# --------------------------------------------------------------------------- #
+
+MINTCHIP_TABLE_ARGS: tuple[str, ...] = (
+    "--matrix", "--format", "ansi", "--theme", "mint_dark", "--width", "124",
+    "--title", "Synthetic services · shared-scale dot-matrix micro-graphics (mint_dark)",
+    "--highlight", "checkout", "--baseline", "worker",
+    "--col", "service:text:Service",
+    "--col", "loss:spark:Loss",
+    "--col", "latency:hist:Latency (ms)", "--set", "latency.bins=8", "--set", "latency.unit=ms",
+    "--col", "slo:bullet:SLO", "--set", "slo.ranges=0.6,0.85,1.0",
+    "--col", "load:heat:Load (%)", "--set", "load.unit=%",
+    "--col", "checks:status:CI checks",
 )
 
 
+@dataclass(frozen=True)
+class Example:
+    slug: str
+    build: Callable[[], Any]
+    tool: str  # "show" (mintfig spec), "card" (mintfig card spec) or "mintchip" (rows)
+    args: tuple[str, ...]  # CLI arguments after the JSON path
+    badge: str
+    font_size: int
+
+    @property
+    def json_rel(self) -> str:
+        return f"{OUT_REL}/{self.slug}.json"
+
+    def argv(self, *extra: str) -> list[str]:
+        """The command as typed from the repository root."""
+        if self.tool == "mintchip":
+            return ["mintchip", "table", self.json_rel, *self.args, *extra]
+        if self.tool == "card":
+            return ["mintfig", "card", self.json_rel, "--terminal", *self.args, *extra]
+        return ["mintfig", "show", self.json_rel, "--matrix", *self.args, *extra]
+
+
+EXAMPLES: tuple[Example, ...] = (
+    Example("01_trend_ci_band", example_01_trend_ci_band, "show", ("--width", "84"),
+            "24-bit ANSI · 2×4 Matrix", 20),
+    Example("02_wide_ecdf_and_swarm", example_02_wide_ecdf_and_swarm, "show", ("--width", "116"),
+            "116-col 2-Panel · Matrix", 17),
+    Example("03_relate_pareto_fit", example_03_relate_pareto_fit, "show", ("--width", "86"),
+            "OLS Fit + Pareto · Matrix", 20),
+    Example("04_change_slopegraph", example_04_change_slopegraph, "show", ("--width", "84"),
+            "Slopegraph · 2×4 Matrix", 20),
+    Example("05_forest_ab_rollout", example_05_forest_ab_rollout, "show", ("--width", "90"),
+            "Forest Plot · 2×4 Matrix", 19),
+    Example("06_matrix_confusion_truecolor", example_06_matrix_confusion_truecolor, "show",
+            ("--width", "84"), "24-bit ANSI True-Color", 20),
+    Example("07_kpi_summary_card", example_07_kpi_summary_card, "card", ("--width", "82"),
+            "KPI Card · 2×4 Matrix", 20),
+    Example("08_mintchip_matrix_table", example_08_mintchip_matrix_table, "mintchip",
+            MINTCHIP_TABLE_ARGS, "mintchip · 24-bit Matrix", 18),
+)
+
+
+def write_spec(example: Example) -> Path:
+    """Write the example's JSON input (figure spec, card spec, or table rows)."""
+    obj = example.build()
+    data = obj if isinstance(obj, list) else obj.to_spec()
+    if hasattr(obj, "fig"):
+        plt.close(obj.fig)
+    path = REPO_ROOT / example.json_rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return path
+
+
+def run_cli(argv: Sequence[str], *, cwd: Path = REPO_ROOT) -> str:
+    """Run ``mintfig …`` or ``mintchip …`` in-process from ``cwd`` and return stdout.
+
+    ``FORCE_COLOR=1`` stands in for the TTY a person would type the command into.
+    """
+    if argv[0] == "mintchip":
+        from mintchip.cli import main as cli_main
+    else:
+        from mintfig.cli import main as cli_main
+
+    saved_env = {k: os.environ.get(k) for k in ("FORCE_COLOR", "NO_COLOR", "TERM")}
+    saved_cwd = Path.cwd()
+    os.environ["FORCE_COLOR"] = "1"
+    os.environ.pop("NO_COLOR", None)
+    os.environ["TERM"] = "xterm-256color"
+    buf = io.StringIO()
+    try:
+        os.chdir(cwd)
+        with contextlib.redirect_stdout(buf):
+            code = cli_main(list(argv[1:]))
+    finally:
+        os.chdir(saved_cwd)
+        for key, val in saved_env.items():
+            if val is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = val
+        plt.close("all")
+    if code not in (0, None):
+        raise RuntimeError(f"{shlex.join(argv)} exited {code}")
+    return buf.getvalue().rstrip("\n")
+
+
 def build_all(out_dir: Path = OUT_DIR, *, copy_to: Path | None = None) -> list[Path]:
-    """Generate all 8 terminal gallery PNGs and raw ANSI ``.txt`` files."""
+    """Write each example's JSON, run its command, and save the PNG and raw ANSI ``.txt``."""
     out_dir.mkdir(parents=True, exist_ok=True)
     if copy_to is not None:
         copy_to.mkdir(parents=True, exist_ok=True)
 
     written: list[Path] = []
-    for slug, builder, font_size in EXAMPLES:
-        ansi_text, cmd_title, badge = builder()
-        txt_path = out_dir / f"{slug}.txt"
-        png_path = out_dir / f"{slug}.png"
-        txt_path.write_text(ansi_text + ("\n" if not ansi_text.endswith("\n") else ""), encoding="utf-8")
+    for ex in EXAMPLES:
+        write_spec(ex)
+        argv = ex.argv()
+        ansi_text = run_cli(argv)
+        txt_path = out_dir / f"{ex.slug}.txt"
+        png_path = out_dir / f"{ex.slug}.png"
+        txt_path.write_text(ansi_text + "\n", encoding="utf-8")
+        title = argv if ex.tool != "mintchip" else [*argv[:3], "--matrix", "--format", "ansi", "…"]
         render_ansi_to_png(
             ansi_text,
             png_path,
-            title=cmd_title,
-            badge=badge,
-            font_size=font_size,
+            title=" ".join(title),
+            badge=ex.badge,
+            font_size=ex.font_size,
         )
         if copy_to is not None:
             shutil.copy2(png_path, copy_to / png_path.name)
         written.append(png_path)
-        print(f"Rendered {png_path.relative_to(Path(__file__).resolve().parent.parent)}")
+        print(f"Rendered {png_path}  <-  {shlex.join(argv)}")
     return written
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Build the 8-example Braille & true-color terminal gallery.")
+    parser = argparse.ArgumentParser(description="Build the 8-example dot-matrix terminal gallery.")
     parser.add_argument("--out-dir", type=Path, default=OUT_DIR)
     parser.add_argument("--copy-to", type=Path, default=None)
     args = parser.parse_args(argv)
