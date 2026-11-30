@@ -71,9 +71,39 @@ def _ensure_sentence(text: str) -> str:
     return cleaned
 
 
-def _format_panel_key_for_journal(key: str, spec: JournalSpec) -> str:
-    k = str(key).strip()
-    return k.upper() if spec.panel_label_case == "upper" else k.lower()
+def _caption_text(text: str) -> str:
+    """Drawn text as the reader sees it: mathtext script runs become Unicode when every
+    character has a Unicode form ("cm⁻¹"), else inline text ("Rwp"); no markup survives."""
+    from ._explain.core import _DRAWN_SCRIPT, _TO_SUB, _TO_SUPER, _reader_text
+
+    def _run(m: re.Match[str]) -> str:
+        table = _TO_SUPER if m.group(1) == "^" else _TO_SUB
+        body = m.group(2).replace("{", "").replace("}", "")
+        return "".join(table[c] for c in body) if all(c in table for c in body) else body
+
+    return _reader_text(_DRAWN_SCRIPT.sub(_run, str(text)))
+
+
+def _format_panel_key_for_journal(key: str, spec: JournalSpec, legend_keys: str | None = None) -> str:
+    """The panel key as ``spec`` tags it, or as a legend writes it when ``legend_keys`` is
+    ``"comma"`` (``a``, followed by ", "), ``"paren"`` (``(a)``) or ``"close"`` (``a)``)."""
+    k = str(key).strip().strip("()")
+    k = k.upper() if spec.panel_label_case == "upper" else k.lower()
+    if legend_keys == "paren":
+        return f"({k})"
+    if legend_keys == "close":
+        return f"{k})"
+    if legend_keys == "comma":
+        return k
+    return f"({k})" if getattr(spec, "panel_label_style", "plain") == "paren" else k
+
+
+def _extension_panel_keys(explanation: Any | None) -> set[str]:
+    """Keys of panels of a registered extension kind (``ns.kind``): what they draw is their
+    own, so their fills are not read as uncertainty bands; they state one in their measure
+    note."""
+    panels = getattr(explanation, "panels", None) or {}
+    return {str(k).lower() for k, p in panels.items() if "." in str(getattr(p, "kind", ""))}
 
 
 def _detect_error_and_sample_info(
@@ -87,8 +117,11 @@ def _detect_error_and_sample_info(
     sample_counts: list[str] = []
     has_errorbars = False
     has_bands = False
+    extension = _extension_panel_keys(explanation)
 
     for _key, ax in panel_items:
+        if str(_key).lower() in extension:
+            continue
         for container in ax.containers:
             if isinstance(container, ErrorbarContainer):
                 has_errorbars = True
@@ -101,7 +134,7 @@ def _detect_error_and_sample_info(
             raw = txt.get_text().strip()
             if raw:
                 for m in _SAMPLE_N_RE.finditer(raw):
-                    val = m.group(1)
+                    val = m.group(1).rstrip(",")
                     if val not in sample_counts:
                         sample_counts.append(val)
 
@@ -109,13 +142,15 @@ def _detect_error_and_sample_info(
         if not text:
             continue
         for m in _SAMPLE_N_RE.finditer(text):
-            val = m.group(1)
+            val = m.group(1).rstrip(",")
             if val not in sample_counts:
                 sample_counts.append(val)
 
     if explanation is not None and hasattr(explanation, "panels"):
         for panel in explanation.panels.values():
             pspec = getattr(panel, "spec", {}) or {}
+            if "." in str(getattr(panel, "kind", "")):
+                continue  # an extension states its own intervals and n in its measure note
             err_lbl = pspec.get("error_label")
             band_lbl = pspec.get("band_label")
             if err_lbl:
@@ -144,7 +179,7 @@ def _detect_error_and_sample_info(
                         sample_counts.append(s)
             for fact in getattr(panel, "facts", ()) or ():
                 for m in _SAMPLE_N_RE.finditer(str(fact)):
-                    val = m.group(1)
+                    val = m.group(1).rstrip(",")
                     if val not in sample_counts:
                         sample_counts.append(val)
 
@@ -170,8 +205,13 @@ def _draft_caption(
     explanation: Any | None = None,
     source: str | None = None,
     note: str | None = None,
+    legend_keys: str | None = None,
 ) -> str:
-    """Auto-draft a crisp Nature/Science-style manuscript figure legend."""
+    """Auto-draft a crisp Nature/Science-style manuscript figure legend.
+
+    ``legend_keys`` names panels the way the journal's legends do (see
+    :func:`_format_panel_key_for_journal`); ``None`` follows the spec's tag style.
+    """
     from .preflight import _maps_data_to_color
 
     notes_lookup = {k.lower(): v.strip() for k, v in (panel_notes or {}).items() if v and v.strip()}
@@ -200,12 +240,12 @@ def _draft_caption(
     lead = (takeaway or "").strip()
     if not lead and panel_items:
         _first_key, first_ax = panel_items[0]
-        first_title = (first_ax.get_title() or first_ax.get_title(loc="left") or "").strip()
+        first_title = _caption_text(first_ax.get_title() or first_ax.get_title(loc="left") or "").strip()
         if first_title:
             lead = first_title
         else:
-            xl = first_ax.get_xlabel().strip()
-            yl = first_ax.get_ylabel().strip()
+            xl = _caption_text(first_ax.get_xlabel()).strip()
+            yl = _caption_text(first_ax.get_ylabel()).strip()
             if yl and xl:
                 lead = f"{yl} as a function of {xl}"
             elif yl:
@@ -226,7 +266,7 @@ def _draft_caption(
     multi = len(panel_items) > 1
     panel_clauses: list[str] = []
     for key, ax in panel_items:
-        disp_key = _format_panel_key_for_journal(key, spec)
+        disp_key = _format_panel_key_for_journal(key, spec, legend_keys)
         explicit_note = notes_lookup.get(str(key).lower())
         desc_bits: list[str] = []
 
@@ -234,11 +274,13 @@ def _draft_caption(
             desc_bits.append(explicit_note.rstrip("."))
         else:
             exp_panel = exp_panels.get(key) or exp_panels.get(str(key).lower())
-            title = (ax.get_title() or ax.get_title(loc="left") or "").strip()
+            # Axis text may carry mathtext scripts (R$_{\mathregular{wp}}$): read it as
+            # the reader sees it, so the caption never shows markup.
+            title = _caption_text(ax.get_title() or ax.get_title(loc="left") or "").strip()
             if not title and exp_panel is not None and getattr(exp_panel, "title", None):
                 title = str(exp_panel.title).strip()
-            xl = ax.get_xlabel().strip()
-            yl = ax.get_ylabel().strip()
+            xl = _caption_text(ax.get_xlabel()).strip()
+            yl = _caption_text(ax.get_ylabel()).strip()
             series = [
                 str(line.get_label()).strip()
                 for line in ax.get_lines()
@@ -282,7 +324,8 @@ def _draft_caption(
         if desc_bits:
             body = "; ".join(desc_bits)
             if multi:
-                panel_clauses.append(_ensure_sentence(f"{disp_key}, {body}"))
+                sep = " " if disp_key.endswith(")") else ", "
+                panel_clauses.append(_ensure_sentence(f"{disp_key}{sep}{body}"))
             elif body.lower() not in lead.lower():
                 panel_clauses.append(_ensure_sentence(body))
 
@@ -756,11 +799,11 @@ def _strip_chat_chrome_and_refit(
     for idx, t in enumerate(panel_tags):
         raw = t.get_text().strip()
         if raw:
-            t.set_text(raw.upper() if spec.panel_label_case == "upper" else raw.lower())
+            t.set_text(_format_panel_key_for_journal(raw, spec))
         t.set_fontsize(spec.panel_label_pt)
         t.set_fontweight(spec.panel_label_weight)
         t.set_color("#000000")
-        t._mintfig_panel_key = raw.lower() if raw else chr(ord("a") + idx)  # type: ignore[attr-defined]
+        t._mintfig_panel_key = raw.strip("()").lower() if raw else chr(ord("a") + idx)  # type: ignore[attr-defined]
         t.set_gid(f"panel-{str(t._mintfig_panel_key).lower()}/labels")  # type: ignore[attr-defined]
 
     # Measure tight vertical bounds of remaining visible figure content.
@@ -973,7 +1016,9 @@ def to_publication(
             bits.append(str(panel.title).strip().rstrip("."))
         if getattr(panel, "describe", None):
             desc = str(panel.describe).strip().rstrip(".")
-            if not bits or desc.lower() not in bits[0].lower():
+            if bits and bits[0].lower() in desc.lower():
+                bits[0] = desc  # the description already states the title: say it once
+            elif not bits or desc.lower() not in bits[0].lower():
                 bits.append(desc)
         if bits:
             panel_notes[str(key)] = "; ".join(bits)

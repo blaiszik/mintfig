@@ -76,8 +76,8 @@ class TestPdfMediaBoxAndFonts:
             ("nature", "single", 89.0),
             ("nature", "mid", 120.0),
             ("nature", "double", 183.0),
-            ("science", "single", 55.0),
-            ("science", "double", 120.0),
+            ("science", "single", 57.0),
+            ("science", "double", 121.0),
             ("science", "full", 184.0),
         ],
     )
@@ -185,7 +185,7 @@ class TestPlateLayoutAndPanelLabels:
             assert texts == ["A", "B", "C"]
             for txt in labels.values():
                 assert getattr(txt, "_mintfig_panel_label", False) is True
-                assert txt.get_fontsize() == pytest.approx(8.5)
+                assert txt.get_fontsize() == pytest.approx(10.0)
         finally:
             plt.close(plate.fig)
 

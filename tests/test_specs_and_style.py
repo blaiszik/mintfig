@@ -54,20 +54,24 @@ class TestJournalSpecs:
     def test_science_spec(self) -> None:
         spec = get_spec("science")
         assert spec.name == "science"
-        assert spec.widths_mm["single"] == pytest.approx(55.0)
-        assert spec.widths_mm["double"] == pytest.approx(120.0)
-        assert spec.widths_mm["2col"] == pytest.approx(120.0)
+        assert spec.widths_mm["single"] == pytest.approx(57.0)
+        assert spec.widths_mm["double"] == pytest.approx(121.0)
+        assert spec.widths_mm["2col"] == pytest.approx(121.0)
         assert spec.widths_mm["full"] == pytest.approx(184.0)
         assert spec.widths_mm["3col"] == pytest.approx(184.0)
+        assert spec.widths_mm["guide-1col"] == pytest.approx(90.0)
+        assert spec.widths_mm["guide-2col"] == pytest.approx(183.0)
         assert spec.max_height_mm == pytest.approx(180.0)
         assert spec.max_page_height_mm == pytest.approx(230.0)
         assert spec.font_min_pt == pytest.approx(6.0)
-        assert spec.font_max_pt == pytest.approx(8.0)
+        assert spec.font_max_pt == pytest.approx(9.0)
         assert spec.body_pt == pytest.approx(7.0)
         assert spec.tick_pt == pytest.approx(6.0)
         assert spec.legend_pt == pytest.approx(6.5)
-        assert spec.panel_label_pt == pytest.approx(8.5)
+        assert spec.panel_label_pt == pytest.approx(10.0)
         assert spec.panel_label_case == "upper"
+        assert spec.min_linewidth_pt == pytest.approx(0.5)
+        assert spec.last_verified == "2026-11-29"
         assert spec.default_palette == "science"
         assert spec.dpi_photo == 300
         assert spec.dpi_combo == 600
@@ -76,13 +80,20 @@ class TestJournalSpecs:
     def test_science_advances_spec(self) -> None:
         spec = get_spec("science_advances")
         assert spec.name == "science_advances"
-        assert spec.widths_mm["single"] == pytest.approx(84.0)
-        assert spec.widths_mm["mid"] == pytest.approx(120.0)
-        assert spec.widths_mm["double"] == pytest.approx(175.0)
-        assert spec.widths_mm["full"] == pytest.approx(175.0)
+        assert spec.widths_mm["single"] == pytest.approx(90.0)
+        assert spec.widths_mm["mid"] == pytest.approx(144.0)
+        assert spec.widths_mm["double"] == pytest.approx(184.0)
+        assert spec.widths_mm["full"] == pytest.approx(184.0)
+        assert spec.max_height_mm == pytest.approx(199.0)
+        assert spec.max_page_height_mm == pytest.approx(227.5)
         assert spec.panel_label_case == "upper"
+        assert spec.panel_label_pt == pytest.approx(9.0)
+        assert spec.body_pt == pytest.approx(8.0)
         assert spec.font_min_pt == pytest.approx(6.0)
         assert spec.font_max_pt == pytest.approx(8.0)
+        assert spec.min_linewidth_pt == pytest.approx(0.28)
+        assert spec.dpi_line == 1200
+        assert spec.last_verified == "2026-11-29"
 
     def test_get_spec_passthrough_and_errors(self) -> None:
         nature = JOURNALS["nature"]

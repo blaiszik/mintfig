@@ -15,6 +15,8 @@ Tools
 - ``mint_diff``: Compare two benchmark or evaluation runs with noise-gated regression checks.
 - ``mint_chip``: Render an inline ``mintchip`` chip or shared-scale table when installed.
 
+Installed packages add tools through the ``mintfig.mcp`` entry-point group (``register_tool``).
+
 CLI Entry Point
 ---------------
 - ``mintfig mcp``: Start the stdio JSON-RPC 2.0 MCP server.
@@ -37,7 +39,7 @@ import re
 import sys
 import tempfile
 import xml.etree.ElementTree as ET
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Any, TextIO
 
@@ -47,6 +49,7 @@ __all__ = [
     "APP_MIME_TYPE",
     "APP_RESOURCE_URI",
     "DEFAULT_PROTOCOL_VERSION",
+    "MCP_ENTRY_POINT_GROUP",
     "MCP_SERVER_ENTRY",
     "MCP_SERVER_ENTRY_NO_CHIP",
     "MCP_TARGETS",
@@ -54,9 +57,11 @@ __all__ = [
     "MCPServer",
     "cli_mcp",
     "default_mcp_config_paths",
+    "explanation_result",
     "install_mcp_config",
     "mcp_status",
     "print_mcp_config",
+    "register_tool",
     "run_stdio_server",
 ]
 
@@ -1065,6 +1070,15 @@ _PANEL_KINDS: list[str] = [
 ]
 
 
+def _explain_panel_kinds() -> list[str]:
+    """Built-in kinds plus every kind an installed ``mintfig.panels`` package registers."""
+    from ._explain.layout import _load_panel_namespace, registered_kinds
+
+    with contextlib.suppress(Exception):  # a broken plugin never hides the built-in kinds
+        _load_panel_namespace()
+    return [*_PANEL_KINDS, *(k for k in registered_kinds() if k not in _PANEL_KINDS)]
+
+
 @contextlib.contextmanager
 def _strict_claims_env(strict_claims: Any) -> Any:
     """``strict_claims`` for one tool call, via ``MINTFIG_STRICT_CLAIMS`` (it reaches the
@@ -1146,8 +1160,8 @@ def _tool_definitions() -> list[dict[str, Any]]:
                             "properties": {
                                 "kind": {
                                     "type": "string",
-                                    "enum": list(_PANEL_KINDS),
-                                    "description": "Panel chart form.",
+                                    "enum": _explain_panel_kinds(),
+                                    "description": "Panel chart form (extension kinds are namespaced, e.g. 'matter.xrd').",
                                 },
                                 "title": {"type": "string", "description": "Optional panel title."},
                                 "label": {"type": "string", "description": "Optional measured quantity label."},
@@ -1584,17 +1598,228 @@ def _unknown_argument_error(tool: str, unknown: Sequence[str], valid: Sequence[s
 
 
 # --------------------------------------------------------------------------- #
+# Extension tools (entry-point group ``mintfig.mcp``)
+# --------------------------------------------------------------------------- #
+
+#: Entry-point group through which an installed package adds MCP tools. Each entry point
+#: names a zero-argument callable (``mypkg.mcp:register``) that calls :func:`register_tool`.
+MCP_ENTRY_POINT_GROUP: str = "mintfig.mcp"
+#: Set to ``0`` (or ``false``/``no``/``off``) to serve the built-in tools only.
+_PLUGINS_ENV = "MINTFIG_MCP_PLUGINS"
+_BUILTIN_TOOL_NAMES: frozenset[str] = frozenset(_TOOL_ANNOTATIONS)
+_TOOL_NAME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_-]{0,63}$")
+# An extension tool that does not declare its behaviour is assumed to write files and
+# reach outside the server (the cautious reading for a host deciding whether to ask).
+_EXTENSION_ANNOTATION_DEFAULTS: dict[str, bool] = {
+    "readOnlyHint": False,
+    "destructiveHint": True,
+    "idempotentHint": False,
+    "openWorldHint": True,
+}
+ToolHandler = Callable[[Mapping[str, Any]], Mapping[str, Any]]
+_EXTENSION_TOOLS: dict[str, tuple[dict[str, Any], ToolHandler]] = {}
+_LOADED_TOOL_PLUGINS: set[str] = set()
+#: Entry points that failed to load or register, by name: ``"TypeError: ..."``.
+TOOL_PLUGIN_ERRORS: dict[str, str] = {}
+
+
+def register_tool(definition: Mapping[str, Any], handler: ToolHandler, *, replace: bool = False) -> None:
+    """Add an MCP tool to every :class:`MCPServer` built afterwards.
+
+    ``definition`` is an MCP tool definition: ``name`` (letters, digits, ``_``, ``-``; not a
+    built-in tool's name), ``description`` and ``inputSchema`` (a JSON Schema object), with
+    optional ``title``, ``annotations`` and ``_meta``. Undeclared annotations default to the
+    cautious reading (not read-only, destructive, open world), and unknown top-level
+    arguments are rejected before ``handler`` runs, as for the built-in tools.
+
+    ``handler(arguments)`` returns an MCP tool result (``{"content": [...],
+    "structuredContent": {...}}``); :func:`explanation_result` builds one from a
+    ``mintfig.Explanation``. A result whose ``structuredContent`` holds ``html`` and ``text``
+    (as that helper's does) also becomes the figure shown by ``ui://mintfig/figure``. An
+    exception raised by ``handler`` becomes an ``isError`` result carrying its message and
+    any ``fix_hint`` and ``rule`` attributes. Raises ``ValueError`` for a malformed
+    definition or a taken name (unless ``replace=True``), ``TypeError`` for a non-dict
+    definition or a handler that is not callable.
+    """
+    if not isinstance(definition, Mapping):
+        raise TypeError(f"register_tool() needs a tool definition dict, got {type(definition).__name__}.")
+    name = definition.get("name")
+    if not isinstance(name, str) or not _TOOL_NAME_RE.match(name):
+        raise ValueError(f"Tool name {name!r} must start with a letter and use only letters, digits, '_' or '-' (max 64).")
+    if name in _BUILTIN_TOOL_NAMES:
+        raise ValueError(f"{name!r} is a built-in mintfig tool; pick another name.")
+    if name in _EXTENSION_TOOLS and not replace:
+        raise ValueError(f"MCP tool {name!r} is already registered; pass replace=True to swap it.")
+    description = definition.get("description")
+    if not isinstance(description, str) or not description.strip():
+        raise ValueError(f"Tool {name!r} needs a non-empty 'description'.")
+    schema = definition.get("inputSchema")
+    if not isinstance(schema, Mapping) or schema.get("type") != "object":
+        raise ValueError(f"Tool {name!r} needs an 'inputSchema' JSON Schema with type 'object'.")
+    if not callable(handler):
+        raise TypeError(f"Tool {name!r} needs a callable handler(arguments) -> result.")
+    tool = json.loads(json.dumps(dict(definition)))  # a private, JSON-clean copy
+    tool.setdefault("title", name)
+    tool["inputSchema"].setdefault("properties", {})
+    tool["inputSchema"].setdefault("additionalProperties", False)
+    annotations = {**_EXTENSION_ANNOTATION_DEFAULTS, **dict(tool.get("annotations") or {})}
+    annotations.setdefault("title", tool["title"])
+    tool["annotations"] = annotations
+    _EXTENSION_TOOLS[name] = (tool, handler)
+
+
+def _plugins_enabled(plugins: bool | None) -> bool:
+    if plugins is not None:
+        return bool(plugins)
+    return os.environ.get(_PLUGINS_ENV, "").strip().lower() not in {"0", "false", "no", "off"}
+
+
+def _tool_entry_points() -> list[Any]:
+    from importlib.metadata import entry_points
+
+    return list(entry_points(group=MCP_ENTRY_POINT_GROUP))
+
+
+def _load_tool_plugins() -> None:
+    """Run each ``mintfig.mcp`` entry point's register hook once per process.
+
+    A plugin that fails to import or register is skipped whole (tools it registered before
+    failing are removed), reported on stderr and in :data:`TOOL_PLUGIN_ERRORS`; the server
+    and the other plugins carry on.
+    """
+    try:
+        eps = _tool_entry_points()
+    except Exception as exc:  # noqa: BLE001 - broken package metadata never stops the server
+        TOOL_PLUGIN_ERRORS["<entry points>"] = f"{type(exc).__name__}: {exc}"
+        return
+    for ep in eps:
+        if ep.name in _LOADED_TOOL_PLUGINS:
+            continue
+        _LOADED_TOOL_PLUGINS.add(ep.name)
+        before = dict(_EXTENSION_TOOLS)
+        try:
+            hook = ep.load()
+            if not callable(hook):
+                raise TypeError(f"{ep.value} is not callable")
+            with contextlib.redirect_stdout(sys.stderr):  # stdout is the JSON-RPC channel
+                hook()
+        except KeyboardInterrupt:
+            raise
+        except BaseException as exc:  # noqa: BLE001 - one broken plugin never ends the server
+            _EXTENSION_TOOLS.clear()
+            _EXTENSION_TOOLS.update(before)
+            TOOL_PLUGIN_ERRORS[ep.name] = f"{type(exc).__name__}: {exc}"
+            print(f"mintfig mcp: skipped the {MCP_ENTRY_POINT_GROUP} plugin {ep.name!r} ({ep.value}): {exc}", file=sys.stderr)
+
+
+def explanation_result(
+    exp: Any,
+    *,
+    tool_name: str,
+    extra_structured: Mapping[str, Any] | None = None,
+    summary: Mapping[str, Any] | None = None,
+    png_b64: str | None = None,
+) -> dict[str, Any]:
+    """The MCP result for an Explanation: text summary, PNG image, structured content.
+
+    The text is the 72-column rendering plus a JSON block (``summary`` when given, else the
+    takeaway, ship, facts, issues and ``extra_structured``). ``extra_structured`` is merged
+    into (and may override) ``structuredContent``; ``png_b64`` replaces the default PNG.
+    """
+    from .interactive import render_html_fragment
+
+    braille_text = exp.to_terminal(width=72, color=False)
+    facts = [fact for panel in exp.panels.values() for fact in panel.facts]
+    if png_b64 is None:
+        png_b64 = _themed_png_b64(exp)
+    html_fragment = render_html_fragment(exp, interactive=True, responsive=False)
+
+    if summary is not None:
+        meta_block: dict[str, Any] = dict(summary)
+    else:
+        meta_block = {
+            "takeaway": exp.takeaway,
+            "ship": bool(exp.ship),
+            "facts": facts,
+            "issues": list(exp.issues),
+        }
+        if extra_structured:
+            for k, v in extra_structured.items():
+                if k not in meta_block:
+                    meta_block[k] = v
+
+    text_content = (
+        f"{braille_text}\n\n"
+        f"```json\n{json.dumps(meta_block, indent=2, ensure_ascii=False, default=str)}\n```"
+    )
+    structured: dict[str, Any] = {
+        "tool": tool_name,
+        "takeaway": exp.takeaway,
+        "ship": bool(exp.ship),
+        "facts": facts,
+        "issues": list(exp.issues),
+        "html": html_fragment,
+        "text": braille_text,
+    }
+    if extra_structured:
+        structured.update(extra_structured)
+    return {
+        "isError": False,
+        "content": [
+            {"type": "text", "text": text_content},
+            {"type": "image", "data": png_b64, "mimeType": "image/png"},
+        ],
+        "structuredContent": structured,
+        "_meta": dict(_UI_META),
+    }
+
+
+def _viewer_figure(result: Mapping[str, Any], tool_name: str) -> dict[str, Any] | None:
+    """The ``ui://mintfig/figure`` payload of a tool result, if it carries a figure."""
+    sc = result.get("structuredContent")
+    if not isinstance(sc, Mapping) or not isinstance(sc.get("html"), str):
+        return None
+    facts = sc.get("facts") or []
+    if isinstance(facts, Mapping):  # facts per panel: flatten to sentences for the viewer
+        facts = [
+            str(f.get("sentence", "")) if isinstance(f, Mapping) else str(f)
+            for group in facts.values()
+            for f in (group or [])
+        ]
+    return {
+        "tool": sc.get("tool", tool_name),
+        "takeaway": sc.get("takeaway"),
+        "ship": bool(sc.get("ship")),
+        "facts": list(facts),
+        "issues": list(sc.get("issues") or []),
+        "html": sc["html"],
+        "text": str(sc.get("text", "")),
+    }
+
+
+# --------------------------------------------------------------------------- #
 # JSON-RPC 2.0 MCP Server
 # --------------------------------------------------------------------------- #
 
 
 class MCPServer:
-    """Stateful, zero-dependency JSON-RPC 2.0 MCP server for mintfig."""
+    """Stateful, zero-dependency JSON-RPC 2.0 MCP server for mintfig.
 
-    def __init__(self) -> None:
+    Serves the built-in tools plus any added through :func:`register_tool`, including those
+    of installed ``mintfig.mcp`` entry points (loaded once per process). ``plugins=False``
+    (or ``MINTFIG_MCP_PLUGINS=0``) serves the built-in tools only.
+    """
+
+    def __init__(self, *, plugins: bool | None = None) -> None:
         self._initialized: bool = False
         self._last_figure: dict[str, Any] | None = None
         self._tools: list[dict[str, Any]] = _tool_definitions()
+        self._extension_handlers: dict[str, ToolHandler] = {}
+        if _plugins_enabled(plugins):
+            _load_tool_plugins()
+            for ext_name, (definition, handler) in _EXTENSION_TOOLS.items():
+                self._tools.append(json.loads(json.dumps(definition)))
+                self._extension_handlers[ext_name] = handler
         self._tool_names: frozenset[str] = frozenset(t["name"] for t in self._tools)
 
     @property
@@ -1789,7 +2014,7 @@ class MCPServer:
             "mint_diff": self._tool_mint_diff,
             "mint_chip": self._tool_mint_chip,
         }
-        handler = dispatch[name]
+        handler = dispatch.get(name) or self._extension_handlers[name]
         # Isolate stdout so no Matplotlib print corrupts JSON-RPC framing (user scripts run
         # in their own subprocess; see _tool_mint_check).
         capture_buf = io.StringIO()
@@ -1797,6 +2022,8 @@ class MCPServer:
             self._check_arguments(name, arguments)
             with contextlib.redirect_stdout(capture_buf), _strict_claims_env(arguments.get("strict_claims")):
                 tool_result = handler(arguments)
+            if name in self._extension_handlers:
+                tool_result = self._extension_result(name, tool_result)
         except KeyboardInterrupt:
             raise
         except BaseException as exc:  # noqa: BLE001 - one bad call (even SystemExit) never ends the session
@@ -1835,6 +2062,17 @@ class MCPServer:
         if unknown:
             raise _unknown_argument_error(name, unknown, valid)
 
+    def _extension_result(self, name: str, result: Any) -> dict[str, Any]:
+        """Check an extension tool's result and show its figure (if any) in the App."""
+        if not isinstance(result, Mapping) or not isinstance(result.get("content"), list):
+            raise TypeError(f"MCP tool {name!r} returned {type(result).__name__}, not a result with a 'content' list.")
+        out = dict(result)
+        out.setdefault("isError", False)
+        figure = _viewer_figure(out, name)
+        if figure is not None and not out["isError"]:
+            self._last_figure = figure
+        return out
+
     # -- Tool implementations -------------------------------------------------
 
     def _render_explanation_result(
@@ -1845,59 +2083,9 @@ class MCPServer:
         extra_structured: Mapping[str, Any] | None = None,
     ) -> dict[str, Any]:
         """Build a unified Text + Image + structuredContent + MCP App result for an Explanation."""
-        from .interactive import render_html_fragment
-
-        braille_text = exp.to_terminal(width=72, color=False)
-        facts = [fact for panel in exp.panels.values() for fact in panel.facts]
-        png_b64 = _themed_png_b64(exp)
-        html_fragment = render_html_fragment(exp, interactive=True, responsive=False)
-
-        meta_block: dict[str, Any] = {
-            "takeaway": exp.takeaway,
-            "ship": bool(exp.ship),
-            "facts": facts,
-            "issues": list(exp.issues),
-        }
-        if extra_structured:
-            for k, v in extra_structured.items():
-                if k not in meta_block:
-                    meta_block[k] = v
-
-        text_content = (
-            f"{braille_text}\n\n"
-            f"```json\n{json.dumps(meta_block, indent=2, ensure_ascii=False, default=str)}\n```"
-        )
-        structured: dict[str, Any] = {
-            "tool": tool_name,
-            "takeaway": exp.takeaway,
-            "ship": bool(exp.ship),
-            "facts": facts,
-            "issues": list(exp.issues),
-            "html": html_fragment,
-            "text": braille_text,
-        }
-        if extra_structured:
-            structured.update(extra_structured)
-
-        self._last_figure = {
-            "tool": tool_name,
-            "takeaway": exp.takeaway,
-            "ship": bool(exp.ship),
-            "facts": facts,
-            "issues": list(exp.issues),
-            "html": html_fragment,
-            "text": braille_text,
-        }
-
-        return {
-            "isError": False,
-            "content": [
-                {"type": "text", "text": text_content},
-                {"type": "image", "data": png_b64, "mimeType": "image/png"},
-            ],
-            "structuredContent": structured,
-            "_meta": dict(_UI_META),
-        }
+        result = explanation_result(exp, tool_name=tool_name, extra_structured=extra_structured)
+        self._last_figure = _viewer_figure(result, tool_name)
+        return result
 
     def _tool_mint_explain(self, args: Mapping[str, Any]) -> dict[str, Any]:
         _ensure_agg_backend()

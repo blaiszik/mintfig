@@ -91,6 +91,8 @@ from ._explain.layout import (
     load,
     panel_from_spec,
     read_png_text,
+    register_kind,
+    registered_kinds,
     table,
 )
 from ._explain.matrix import matrix
@@ -188,6 +190,8 @@ __all__ = [
     "matrix",
     "panel_from_spec",
     "read_png_text",
+    "register_kind",
+    "registered_kinds",
     "relate",
     "render_html",
     "render_terminal",

@@ -15,9 +15,16 @@ Exit `0` means `out/preview.png` is ready, `1` means fix each `severity == "erro
 | Target | Width presets (mm) | Body / tick / panel label | Panel labels | Combination / line-art DPI |
 | :--- | :--- | :---: | :---: | :---: |
 | Nature (`nature`) | `single`: 89 · `mid`: 120 · `double`: 183 | 6.5 / 6.0 / 8.0 pt | `a, b, c` | 500 / 1000 |
-| Science (`science`) | `single`: 55 · `double`: 120 · `full`: 184 | 7.0 / 6.0 / 8.5 pt | `A, B, C` | 600 / 1200 |
+| Science (`science`) | `single`: 57 · `double`: 121 · `full`: 184 | 7.0 / 6.0 / 10.0 pt | `A, B, C` | 600 / 1200 |
+| Science Advances (`science_advances`) | `single`: 90 · `mid`: 144 · `double`: 184 | 8.0 / 7.0 / 9.0 pt | `A, B, C` | 600 / 1200 |
 | Cell (`cell`) | `single`: 85 · `mid`: 114 · `double`: 174 | 7.0 / 6.0 / 8.5 pt | `A, B, C` | 500 / 1000 |
 | PNAS (`pnas`) | `single`: 87 · `mid`: 114 · `double`: 178 | 7.0 / 6.5 / 9.0 pt | `A, B, C` | 600 / 1200 |
 | NeurIPS (`neurips`) | `single`: 67 · `mid`: 111.8 · `double`: 139.7 | 7.5 / 6.5 / 8.5 pt | `a, b, c` | 500 / 1000 |
+| ACS journals (`acs`) | `single`: 84.6 · `double`: 177.8 | 7.0 / 6.0 / 8.0 pt (min 4.5) | `(a), (b), (c)` | 600 / 1200 |
+| Advanced Materials, Wiley-VCH (`wiley`) | `single`: 85 · `double`: 178 | 10 / 10 / 12 pt (min 10) | `a, b, c` | 600 / 1200 |
+| RSC journals (`rsc`)\* | `single`: 83 · `double`: 171 | 7.0 / 6.0 / 8.0 pt | `(a), (b), (c)` | 600 / 1200 |
+| Physical Review, APS (`aps`) | `single`: 85.7 · `mid`: 128.6 · `double`: 179.3 | 9.0 / 8.0 / 9.0 pt (min 8) | `(a), (b), (c)` | 600 / 1200 |
 
-`science_advances` and `screen` are also accepted. [Nature, Science, Cell and NeurIPS plates in the gallery](https://github.com/blaiszik/mintfig/blob/main/gallery/README.md#publication-figures-mintfigure-mintplate-mintfig-run).
+\* RSC states no font sizes, so the `rsc` type scale is a house default; its widths and 600 dpi floor are RSC's. Science's HTML instructions give 5.7 / 12.1 / 18.4 cm columns, while its 2025 figure guide draws a 9 / 18.3 cm grid, available as the `guide-1col` (90) and `guide-2col` (183) presets. Each spec's `source_url` names the page its numbers come from, and `mintfig specs` shows the date it was last checked.
+
+`screen` is also accepted. [Nature, Science, Cell and NeurIPS plates in the gallery](https://github.com/blaiszik/mintfig/blob/main/gallery/README.md#publication-figures-mintfigure-mintplate-mintfig-run).

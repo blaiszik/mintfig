@@ -288,7 +288,7 @@ def _describe_panel_l1(panel: Any) -> str:
         stages = spec.get("stages")
         if isinstance(stages, Sequence) and not isinstance(stages, (str, bytes)):
             parts.append(f"{len(stages)} stages")
-    elif kind == "custom":
+    elif kind == "custom" or "." in kind:  # free-form: custom() or an extension kind
         desc = _pget(panel, "describe")
         if label:
             parts.append(str(label))
@@ -646,6 +646,8 @@ class _Pool:
         #: further axis units (a Matplotlib figure's other axes)
         self.extra_units: list[str] = []
         self.own_baseline = False
+        #: quantities an extension kind states (``Panel.quantities``), see ``_quantity_verdict``
+        self.quantities: list[_Quantity] = []
 
     def value(self, label: str, v: Any, unit: str | None = None) -> None:
         if _is_finite_number(v):
@@ -1517,6 +1519,8 @@ def _panel_pool(panel: Any) -> _Pool:
     pool.printed = _printed_numbers(prose)
     _fact_quantities(pool, _pfacts(panel))
     _log_fold(pool, words)
+    if "." in kind:  # an extension kind may state checkable quantities
+        pool.quantities = _panel_quantities(panel)
     return pool
 
 
@@ -2074,7 +2078,7 @@ _UNITLIKE_AFTER_RE = re.compile(r"^\s*((?:°\s?[CFK])|[A-Za-zµμ°%$·]+(?:/[A-
 
 class _Claim:
     __slots__ = (
-        "direction", "end", "foreign", "hedge", "hows", "kind", "of_extreme", "of_item", "raw", "shown",
+        "direction", "end", "foreign", "hedge", "hows", "kind", "of_extreme", "of_item", "raw", "scale", "shown",
         "start", "unit", "val",
     )  # fmt: skip
 
@@ -2095,6 +2099,33 @@ class _Claim:
         self.direction = 0
         #: the clause names a quantity the figure does not plot ("AUROC of 0.91")
         self.foreign = ""
+        #: 10**exponent of a number in scientific notation ("2.2 × 10⁻⁵"); its printed
+        #: precision is the mantissa's, so it is compared as mantissa = value / scale
+        self.scale = 1.0
+
+
+_SUP_EXP = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺", "0123456789-+")
+#: "2.2 × 10⁻⁵", "2.2x10^-5", "2.2 × 10^{-5}", "2.21e-05", "2.21E−5"
+_SCI_RE = re.compile(
+    r"(?<![\w.])(?P<m>\d+(?:\.\d+)?)\s*(?:[eE](?P<e>[+\-\N{MINUS SIGN}]?\d+)"
+    r"|[×xX·]\s*10\s*(?:\^\s*\{?(?P<c>[+\-\N{MINUS SIGN}]?\d+)\}?|(?P<u>[⁻⁺]?[⁰¹²³⁴⁵⁶⁷⁸⁹]+)))(?![\w.])"
+)
+
+
+def _sci_claims(text: str) -> list[_Claim]:
+    """Numbers written in scientific notation, as plain claims with their ``scale``."""
+    out = []
+    for m in _SCI_RE.finditer(text):
+        exp_txt = m.group("e") or m.group("c") or (m.group("u") or "").translate(_SUP_EXP)
+        try:
+            exp = int(exp_txt.replace("\N{MINUS SIGN}", "-"))
+            mant = float(m.group("m"))
+        except ValueError:
+            continue
+        c = _Claim("plain", mant * 10.0**exp, m.group(0), m.start(), m.end())
+        c.unit, c.scale, c.hows = None, 10.0**exp, ["value"]
+        out.append(c)
+    return out
 
 
 def _name_spans(text: str, pools: Sequence[_Pool]) -> list[tuple[int, int]]:
@@ -2102,12 +2133,22 @@ def _name_spans(text: str, pools: Sequence[_Pool]) -> list[tuple[int, int]]:
     spans: list[tuple[int, int]] = []
     lower = text.lower()
     for pool in pools:
-        for name in pool.names:
+        for name in [*pool.names, *(w for q in pool.quantities for w in (q.item, q.name) if w)]:
             n = name.strip().lower()
             if not any(ch.isdigit() for ch in n):
                 continue
             for m in re.finditer(re.escape(n), lower):
                 spans.append(m.span())
+        # a stated quantity's item written in part: its tokens that mix digits and
+        # letters ("2p" of "Ti⁴⁺ 2p", "(110)") name the item; they are not numbers
+        for item in {q.item for q in pool.quantities if q.item}:
+            # an item named in another word order ("At 1000 K Li⁺" for "Li⁺ 1000 K"): its
+            # numbers are part of the name too
+            whole = _item_named(item, text)
+            for tok in item.lower().split():
+                if re.search(r"\d", tok) and (whole or re.search(r"[^\d.,]", tok)):
+                    for m in re.finditer(rf"(?<![\w.]){re.escape(tok)}(?![\w]|[.,]\d)", lower):
+                        spans.append(m.span())
     return spans
 
 
@@ -2272,6 +2313,10 @@ def _extract_claims(text: str, pools: Sequence[_Pool]) -> list[_Claim]:
         by_start[start] = claim
 
     claims = [c for c in sorted(by_start.values(), key=lambda c: c.start) if not _within(c.start, names)]
+    if any(p.quantities for p in pools):  # scientific notation, read only for stated quantities
+        sci = _sci_claims(text)
+        spans = [(c.start, c.end) for c in sci]
+        claims = sorted([c for c in claims if not _within(c.start, spans)] + sci, key=lambda c: c.start)
     # "683 to 409 MB", "63–87%": a bare first number takes the second's unit (or "%").
     for a, b in itertools.pairwise(claims):
         if a.kind == "plain" and a.unit is None and b.kind == "fold" and re.fullmatch(r"\s*[–—-]\s*", text[a.end : b.start]):
@@ -3138,6 +3183,523 @@ def _derived_from_unverified(v: _Verdict, verdicts: Sequence[_Verdict], text: st
     return False
 
 
+# --------------------------------------------------------------------------- #
+# Stated quantities (extension kinds): a number the takeaway names is checked
+# against the quantity it names
+# --------------------------------------------------------------------------- #
+
+#: Prefix of a verdict reached through a stated quantity (kept out of the derived-number pass).
+_QTY_REASON = "stated quantity"
+_QTY_HOWS = frozenset({"value", "relative", "difference", "ratio"})
+_SUB_SUP_DIGITS = str.maketrans("₀₁₂₃₄₅₆₇₈₉⁰¹²³⁴⁵⁶⁷⁸⁹⁻₋⁺₊", "01234567890123456789--++")
+
+
+class _Quantity:
+    """One checkable quantity a panel states (``Panel.quantities``)."""
+
+    __slots__ = ("how", "item", "name", "provenance", "unit", "value", "words")
+
+    def __init__(self, name: str, value: float, unit: str, item: str | None, words: tuple[str, ...],
+                 provenance: str, how: str) -> None:  # fmt: skip
+        self.name, self.value, self.unit, self.item = name, value, unit, item
+        self.words, self.provenance, self.how = words, provenance, how
+
+    def label(self) -> str:
+        head = self.name + (f" of {self.item}" if self.item else "")
+        unit = "" if not self.unit else (self.unit if self.unit in {"%", "°"} else f" {self.unit}")
+        return f"{head} = {_fmt_quantity(self.value)}{unit}"
+
+
+def _fmt_quantity(v: float) -> str:
+    """Enough digits that a value never prints as a rounder number ("0.9997", not "1")."""
+    if v == round(v) and abs(v) < 1e7:
+        return f"{v:.0f}"
+    for digits in (3, 4, 5, 6):
+        text = f"{v:.{digits}g}"
+        if v == round(v) or float(text) != round(v):
+            return text
+    return f"{v:.6g}"
+
+
+def _panel_quantities(panel: Any) -> list[_Quantity]:
+    """``Panel.quantities`` as :class:`_Quantity`; malformed entries are skipped."""
+    out: list[_Quantity] = []
+    for q in _pget(panel, "quantities") or ():
+        if not isinstance(q, Mapping):
+            continue
+        name, value = q.get("name"), q.get("value")
+        if not isinstance(name, str) or not name.strip() or not _is_finite_number(value):
+            continue
+        aliases = q.get("aliases") or ()
+        if isinstance(aliases, str):
+            aliases = (aliases,)
+        words = tuple(dict.fromkeys(w.strip() for w in (name, *aliases) if isinstance(w, str) and w.strip()))
+        unit = q.get("unit") or ""
+        item = q.get("item")
+        how = q.get("how") if q.get("how") in _QTY_HOWS else "value"
+        prov = "supplied" if q.get("provenance") == "supplied" else "computed"
+        out.append(_Quantity(name.strip(), float(value), str(unit).strip(),
+                             str(item).strip() if isinstance(item, str) and item.strip() else None,
+                             words, prov, how))  # fmt: skip
+    return out
+
+
+def _qnorm(text: str) -> tuple[str, list[int]]:
+    """``text`` lowercased with markup and script forms flattened ("R_{wp}" -> "rwp",
+    "E½" -> "e1/2", "R²" -> "r2"), and the index in ``text`` of each output character."""
+    out: list[str] = []
+    where: list[int] = []
+    for i, ch in enumerate(text):
+        if ch in "_{}$\\^":
+            continue
+        rep = "1/2" if ch == "\N{VULGAR FRACTION ONE HALF}" else ch.translate(_SUB_SUP_DIGITS)
+        rep = re.sub("[\N{MINUS SIGN}\N{EN DASH}\N{EM DASH}]", "-", rep).lower()
+        for c in rep:
+            out.append(c)
+            where.append(i)
+    return "".join(out).replace("mathregular", " " * len("mathregular")), where
+
+
+def _quantity_mentions(text: str, quantities: Sequence[_Quantity]) -> list[tuple[int, int, _Quantity]]:
+    """Where ``text`` names each quantity: (start, end, quantity), by any of its words.
+    A one-letter word ("a", "n") counts only when an "=" follows it."""
+    norm, where = _qnorm(text)
+    out: list[tuple[int, int, _Quantity]] = []
+    for q in quantities:
+        for word in q.words:
+            w, _ = _qnorm(word)
+            w = w.strip()
+            if not w:
+                continue
+            tail = r"(?=\s*[=:])" if len(w) == 1 else ""
+            plural = "(?:e?s)?" if len(w) > 3 and w[-1].isalpha() else ""  # "distances", "losses"
+            for m in re.finditer(rf"(?<![a-z0-9]){re.escape(w)}{plural}(?![a-z0-9]){tail}", norm):
+                out.append((where[m.start()], where[m.end() - 1] + 1, q))
+    # a word inside a longer name is that name ("uptake" in "uptake ratio")
+    return [
+        (a, b, q) for a, b, q in out if not any(a2 <= a and b <= b2 and (b2 - a2) > (b - a) for a2, b2, _ in out)
+    ]
+
+
+_UNIT_PREFIX = {"p": 1e-12, "n": 1e-9, "u": 1e-6, "µ": 1e-6, "μ": 1e-6, "m": 1e-3, "c": 1e-2, "k": 1e3, "M": 1e6, "G": 1e9}
+_UNIT_BASE = {"eV": ("eV", 1.0), "V": ("V", 1.0), "A": ("A", 1.0), "Ω": ("Ω", 1.0), "ohm": ("Ω", 1.0),
+              "S": ("S", 1.0), "g": ("g", 1.0), "Hz": ("Hz", 1.0), "s": ("s", 1.0), "Pa": ("Pa", 1.0),
+              "J": ("J", 1.0), "W": ("W", 1.0), "m": ("m", 1.0), "Å": ("m", 1e-10), "L": ("L", 1.0),
+              "K": ("K", 1.0), "°C": ("°C", 1.0), "°": ("°", 1.0), "mol": ("mol", 1.0),
+              "at%": ("at%", 1.0), "at.%": ("at%", 1.0), "wt%": ("wt%", 1.0), "wt.%": ("wt%", 1.0),
+              "mol%": ("mol%", 1.0), "ppm": ("ppm", 1.0)}  # fmt: skip
+#: Composition units: what follows them names a component ("at% B"), not a unit factor.
+_COMPOSITION_BASES = frozenset({"at%", "wt%", "mol%"})
+_UNIT_REF_RE = re.compile(r"\s*\(?\s*vs\.?\s.*$|\s*\(STP\)", re.IGNORECASE)
+
+
+def _unit_head(token: str) -> tuple[str, float] | None:
+    """(base, scale) of one unit token: "meV" -> ("eV", 1e-3), "nm" -> ("m", 1e-9)."""
+    if token in _UNIT_BASE:
+        return _UNIT_BASE[token]
+    if len(token) > 1 and token[0] in _UNIT_PREFIX and token[1:] in _UNIT_BASE:
+        base, scale = _UNIT_BASE[token[1:]]
+        return base, scale * _UNIT_PREFIX[token[0]]
+    return None
+
+
+#: A unit written in words after "per" (or "/"), as the factor it stands for: "95 mV per
+#: decade" reads as "mV dec⁻¹". Keys are lowercase, singular.
+_PER_WORDS = {"decade": "dec", "dec": "dec", "atom": "atom", "gram": "g", "g": "g", "second": "s", "s": "s",
+              "cycle": "cycle", "formula unit": "f.u.", "f.u.": "f.u.", "fu": "f.u."}  # fmt: skip
+_PER_RE = re.compile(
+    r"\s+(?:(?:more|less|higher|lower)\s+|of\s+[a-z]+\s+)?per\s+"
+    r"(?P<w>formula[\s-]units?|f\.u\.|decades?|dec|atoms?|grams?|g|seconds?|s|cycles?|fu)(?![\w.])",
+    re.IGNORECASE,
+)
+
+
+def _per_word(word: str) -> str:
+    """The unit symbol for a word after "per": "decades" -> "dec", "formula unit" -> "f.u."."""
+    w = re.sub(r"[\s-]+", " ", word.lower())
+    return _PER_WORDS.get(w) or _PER_WORDS.get(w.removesuffix("s"), w)
+
+
+def _per_suffix(rest: str) -> tuple[str, int]:
+    """For the text right after a claim's unit: " dec⁻¹" and the characters it spans when it
+    starts with "per <unit word>" ("per decade", "of surface per gram"), else ("", 0)."""
+    m = _PER_RE.match(rest)
+    return (f" {_per_word(m.group('w'))}\N{SUPERSCRIPT MINUS}\N{SUPERSCRIPT ONE}", m.end()) if m else ("", 0)
+
+
+def _unit_parts(unit: str) -> tuple[str, float, str] | None:
+    """A unit as (base of its first factor, scale, the rest normalised): "meV/Å" ->
+    ("eV", 1e-3, "Å^-1"), "mS cm⁻¹" -> ("S", 1e-3, "cm^-1"), "mV/decade" -> ("V", 1e-3,
+    "dec^-1")."""
+    u = _UNIT_REF_RE.sub("", unit.strip()).replace("\N{MINUS SIGN}", "-").translate(_SUB_SUP_DIGITS)
+    u = re.sub(r"(?<=/)\s*(formula[\s-]units?|decades?|atoms?|grams?|seconds?|cycles?)\b",
+               lambda w: _per_word(w.group(1)), u, flags=re.IGNORECASE)
+    u = re.sub(r"(?<=[A-Za-zÅΩ.])\^?\{?(-?\d)\}?", r"^\1", u)  # "cm-1", "cm^{-1}", "f.u.-1" -> "cm^-1"
+    m = re.match(r"([^\s/·*^]+)(.*)$", u)
+    if not m:
+        return None
+    head = _unit_head(m.group(1))
+    if head is None:
+        return None
+    rest = "" if head[0] in _COMPOSITION_BASES else m.group(2).strip()
+    rest = re.sub(r"\s*/\s*([^\s/·*]+)", lambda r: f" {r.group(1)}^-1", rest)  # "/Å" -> "Å^-1"
+    rest = re.sub(r"\^-1\^-1", "^-1", rest)
+    return head[0], head[1], " ".join(rest.replace("·", " ").replace("*", " ").split())
+
+
+def _qty_unit_factor(q_unit: str, claim_unit: str) -> float | None:
+    """``f`` with ``1 q_unit == f claim_unit`` (prefix scaling of the first factor:
+    meV/eV, mV/V, mΩ/Ω, nm/Å), or None when the units differ in kind."""
+    qa, ca = q_unit.strip(), claim_unit.strip()
+    if _UNIT_REF_RE.sub("", qa) == _UNIT_REF_RE.sub("", ca):
+        return 1.0
+    known = unit_scale_factor(qa, ca)
+    if known is not None:
+        return known
+    qp, cp = _unit_parts(qa), _unit_parts(ca)
+    if qp is None or cp is None or qp[0] != cp[0]:
+        return None
+    if qp[2] != cp[2] and _unit_core(qp[2]) != _unit_core(cp[2]):
+        return None
+    return qp[1] / cp[1]
+
+
+def _unit_core(rest: str) -> str:
+    """The unit factors of a normalised unit tail, without qualifiers: "mg^-1 Pt" -> "mg^-1"
+    (the "Pt" of "A/mg Pt" names what is weighed, not a unit)."""
+    keep = [t for t in rest.split() if "^" in t or _unit_head(t) is not None]
+    return " ".join(keep)
+
+
+def _claim_unit_after(text: str, claim: _Claim) -> str | None:
+    """The unit written with a claim: its own, else the unit-like words right after it
+    ("99 meV/Å MAE" -> "meV/Å"; "45 Ω cm² Rct" -> "Ω cm²")."""
+    if claim.unit:
+        # "140 g mol⁻¹": the claim's own unit may continue past where it was cut
+        rest = re.match(r"((?:\s+[^\s\d,;:()]+){1,2})", text[claim.end :])
+        extra: list[str] = []
+        used = 0
+        for w in (rest.group(1).split() if rest else []):
+            w = w.rstrip(".,;:!?")
+            if re.search(r"[⁻^]|-1$", w) and _unit_head(re.sub(r"\^?\{?[-−⁻]?[0-9¹²³]+\}?$", "", w)) is not None:
+                extra.append(w)
+                used = text.index(w, claim.end + used) + len(w) - claim.end
+            else:
+                break
+        per, _ = _per_suffix(text[claim.end + used :])  # "95 mV per decade" -> "mV dec⁻¹"
+        return " ".join([claim.unit, *extra]) + per
+    after = re.sub(r"^(\s*\S+)\s*\(STP\)", r"\1", text[claim.end :])  # "cm³ (STP) g⁻¹"
+    toks = re.match(r"\s*((?:[^\s\d,;:()]+)(?:\s+[^\s\d,;:()]+){0,2})", after)
+    if not toks or not toks.group(1)[:1].strip():
+        return None
+    words = [w.rstrip(".,;:!?") for w in toks.group(1).split()]
+    if words[0] in {"%", "°"}:
+        return words[0]
+    if _unit_parts(words[0]) is None:
+        return words[0] if "%" in words[0] else None  # "at.%" unread is still not a bare number
+    k = 1
+    while k < len(words) and (re.sub(r"[⁻¹^\-1]+$", "", words[k]) in {"atom", "dec", "decade", "f.u.", "cycle"} or _unit_head(
+        re.sub(r"\^?\{?[-−⁻]?[0-9¹²³]+\}?$", "", words[k])
+    ) is not None):
+        k += 1  # "Ω cm²", "mA cm⁻²", "m² g⁻¹"
+    raw = toks.group(1).split()[:k]
+    head = re.match(r"\s*" + r"\s+".join(map(re.escape, raw)), after)
+    per, _ = _per_suffix(after[head.end() :]) if head and raw[-1] == words[k - 1] else ("", 0)
+    return " ".join(words[:k]) + per
+
+
+def _qty_factors(claim: _Claim, unit: str | None, q: _Quantity) -> list[float]:
+    """Factors putting ``q.value`` in the claim's terms; empty when they cannot agree."""
+    if claim.kind == "percent":
+        if q.unit == "%":
+            return [1.0]
+        return [100.0] if not q.unit and abs(q.value) <= 1.5 else []
+    if claim.kind in {"fold", "points"}:
+        return [1.0] if (claim.kind == "fold") == (q.how == "ratio") and not q.unit else []
+    if unit is None:  # in the quantity's unit; a fraction may be quoted as a percent and back
+        if q.unit == "" and abs(q.value) <= 1 and claim.val > 1:
+            return [1.0, 100.0]
+        return [1.0, 0.01] if q.unit == "%" and claim.val < 1 <= abs(q.value) else [1.0]
+    if not q.unit:
+        return []
+    f = _qty_unit_factor(q.unit, unit)
+    return [f] if f is not None else []
+
+
+def _qty_how_ok(claim: _Claim, q: _Quantity) -> bool:
+    """The claim reads the number the way the quantity is one: a level, a change, a ratio."""
+    if claim.hows == ["any"]:
+        return True  # an untyped number takes the reading of the quantity it names
+    if q.how == "value":
+        # "a gap of 1.73 eV", "38 meV/atom above the hull": the named quantity is itself
+        # a difference, so a difference reading with no direction is a level of it
+        return bool({"value", "share"} & set(claim.hows)) or ("difference" in claim.hows and not claim.direction)
+    if q.how == "ratio":
+        return "ratio" in claim.hows or "value" in claim.hows
+    if q.how == "difference":  # "the shift is 0.35°": a stated difference is a level of it
+        return "difference" in claim.hows or "value" in claim.hows
+    return q.how in claim.hows
+
+
+#: Why a number is not a reading of the quantity named beside it.
+_QTY_SKIP_BEFORE_RE = re.compile(r"(?:\bper\s+|\^\s*[+\-\N{MINUS SIGN}]?)$", re.IGNORECASE)
+
+
+def _qty_window(text: str, claim: _Claim, items: Sequence[str] = ()) -> tuple[int, int]:
+    """The claim's clause, extended back over a "Name:" or "Name =" label before it and
+    over an item name that holds a clause break ("Coated NMC811, cycle 100")."""
+    lo = _clause_start(text, claim.start)
+    hi = lo + len(_clause_text(text, claim))
+    if lo > 0 and re.search(r"[:=]\s*$", text[:lo]):
+        lo = _clause_start(text, max(0, lo - 2))
+    for item in items:
+        for m in re.finditer(re.escape(item), text, re.IGNORECASE):
+            if m.start() < lo < m.end():
+                lo = _clause_start(text, m.start())
+    return lo, hi
+
+
+def _item_named(item: str, text: str) -> bool:
+    """True when ``text`` names ``item``: as written (dashes and case aside: "Co–O",
+    "co-o"), or, for an item of several words, every one of its words in any order
+    ("At 1000 K Li⁺" names "Li⁺ 1000 K"; "In AIMD, Li–O" names "Li–O (AIMD)")."""
+    dash = "[\N{MINUS SIGN}\N{EN DASH}\N{EM DASH}]"
+    flat, it = re.sub(dash, "-", text), re.sub(dash, "-", item)
+    if _name_rx(it).search(flat):
+        return True
+    words = [w for w in re.findall(r"[^\s()\[\],;]+", it) if w.lower() not in _STOPWORDS]
+    return len(words) >= 2 and all(
+        re.search(rf"(?<![\w.-]){re.escape(w)}(?![\w-]|[.,]\d)", flat, 0 if len(w) < 3 else re.IGNORECASE)
+        for w in words
+    )
+
+
+#: A number stated as a condition of the measurement, not a reading of it: "at 0.90 V",
+#: "under 1 bar", "after 2 h", "at 25 °C", "at 10 mA cm⁻²" (a preposition before it and a
+#: unit of potential, temperature, gas pressure, current density, time or concentration after
+#: it; not Pa, which is as often a modulus or a stress as a pressure).
+_CONDITION_BEFORE_RE = re.compile(
+    r"\b(?:at|under|after|during|over|in|for|across|near|from)\s+(?:about\s+|approximately\s+|roughly\s+)?$",
+    re.IGNORECASE,
+)
+_CONDITION_UNIT_RE = re.compile(
+    r"^(?:[mµμk]?V\b|K\b|°C|°F|m?bar\b|atm\b|Torr\b|[mµμn]?A\s*(?:cm|m)\b|[mµμn]?A\s*(?:g|mg)\b|"
+    r"h\b|hours?\b|min\b|minutes?\b|s\b|seconds?\b|days?\b|cycles?\b|[mµμ]?M\b|mol\s*L|C\b|rpm\b)"
+)
+#: A number counting things ("30,000 components", "240,000 test structures"): it is the count,
+#: never a reading of a quantity named beside it.
+_COUNT_NOUN_AFTER_RE = re.compile(
+    r"^\s+(?:[A-Za-z-]+\s+){0,2}(?:components|structures|configurations|atoms|points|data\s+points|pairs|samples|"
+    r"cycles|compounds|molecules|materials|frames|predictions|systems|entries|candidates|images|particles|"
+    r"spectra|cells|grains|sites|snapshots)\b",
+    re.IGNORECASE,
+)
+_COUNT_QTY_RE = re.compile(
+    r"\b(?:n|count|number|points|pairs|structures|samples|atoms|compounds|components|candidates|"
+    r"configurations|particles|data\s+points)\b",
+    re.IGNORECASE,
+)
+
+
+def _is_condition(text: str, claim: _Claim, unit: str | None) -> bool:
+    """True for a number that states a condition ("at 0.90 V") rather than a result."""
+    return bool(unit) and bool(_CONDITION_BEFORE_RE.search(text[: claim.start])) and bool(
+        _CONDITION_UNIT_RE.match(str(unit).strip())
+    )
+
+
+def _is_count_claim(text: str, claim: _Claim) -> bool:
+    """True for a number followed by a count noun ("30,000 components")."""
+    return claim.val == round(claim.val) and bool(_COUNT_NOUN_AFTER_RE.match(text[claim.end :]))
+
+
+def _is_count_quantity(q: _Quantity) -> bool:
+    """A count a panel states (n, points compared, "2308 training points"): whole, and
+    unitless or counted in things."""
+    if q.value != round(q.value):
+        return False
+    if q.unit:
+        return bool(_COUNT_NOUN_AFTER_RE.match(" " + q.unit))
+    return bool(_COUNT_QTY_RE.search(" ".join([q.name, *q.words])))
+
+
+def _qty_bind(
+    text: str,
+    claims: Sequence[_Claim],
+    mentions: Sequence[tuple[int, int, _Quantity]],
+    quantities: Sequence[_Quantity] = (),
+) -> dict[int, list[_Quantity]]:
+    """Which quantities each claim (by index) is about.
+
+    1. A quantity named in the clause (by its label or a synonym) goes to the claim in the
+       clause whose unit fits it best, then the nearest one; a number stated as a condition
+       ("at 0.90 V") is chosen last.
+    2. Failing a name, a claim with a unit (or a percent) whose clause names an item the
+       panels know binds to the one computed quantity of that item its unit fits.
+    3. Failing that, it binds to the one computed quantity in the figure its unit fits,
+       when no other quantity shares that dimension.
+    A condition ("at 0.90 V", "after 2 h") never binds by unit alone (2, 3): it is not a
+    reading of an unrelated quantity of the same dimension. A count ("30,000 components")
+    binds only to a count the panels state (by name, else the one count in the figure),
+    never to a quantity named beside it.
+    Two or more candidates with nothing to choose between them bind nothing.
+    """
+    units = [_claim_unit_after(text, c) for c in claims]
+    cond = [_is_condition(text, c, units[i]) for i, c in enumerate(claims)]
+    count = [_is_count_claim(text, c) for c in claims]
+    # item names and quantity names that hold a clause break ("Ni and Co", "Plateau level, left")
+    items = list(dict.fromkeys(
+        w for q in quantities for w in (q.item, *q.words) if w and _CLAUSE_BREAK_RE.search(w)
+    ))  # fmt: skip
+    windows = [_qty_window(text, c, items) for c in claims]
+    bound: dict[int, list[_Quantity]] = {}
+    for start, end, q in mentions:
+        best: tuple[int, int, int] | None = None
+        for i, c in enumerate(claims):
+            lo, hi = windows[i]
+            if not (lo <= start < hi) or c.start <= start < c.end:
+                continue
+            if count[i] and not _is_count_quantity(q):
+                continue  # "30,000 components" reads a count, never the quantity named beside it
+            if not _qty_how_ok(c, q) or not _qty_factors(c, units[i], q):
+                continue
+            fit = 2 if (units[i] is not None or c.kind == "percent" or not q.unit) else 1
+            gap = c.start - end if end <= c.start else start - c.end
+            key = (-fit, int(cond[i]), max(gap, 0), i)
+            if best is None or key < best:
+                best = key
+        if best is not None and all(q is not b for b in bound.get(best[-1], [])):
+            bound.setdefault(best[-1], []).append(q)
+    counts = [q for q in quantities if _is_count_quantity(q) and q.provenance == "computed"]
+    for i, c in enumerate(claims):
+        if not count[i] or i in bound or not counts:
+            continue
+        if len({(q.name, q.item) for q in counts}) == 1:
+            bound[i] = list(counts)  # "on 30,000 components": the figure's count(s) of that name
+            continue
+        # several counts: the one the clause names, else the one(s) it equals
+        lo, hi = windows[i]
+        named = [q for q in counts if q.item and _item_named(q.item, text[lo:hi])]
+        equal = [q for q in counts if _qty_matches(c, q.value)]
+        if named or equal:
+            bound[i] = named or equal
+    for i, c in enumerate(claims):
+        if i in bound or cond[i] or count[i] or (units[i] is None and c.kind != "percent"):
+            continue  # a bare number, a condition or a count says too little to bind by unit
+        # by unit alone a percent is a percent: a unitless fraction is reached only by name
+        same_dim = [q for q in quantities if _qty_factors(c, units[i], q) and (c.kind != "percent" or q.unit == "%")]
+        lo, hi = windows[i]
+        named = {q.item for q in quantities if q.item and _item_named(q.item, text[lo:hi])}
+        # an item named is also every item that contains it ("Coated NMC811" names
+        # "Coated NMC811, cycle 300" too), so a partial name never picks one by default
+        of_item = [q for q in same_dim if q.item and any(_item_named(n, q.item) for n in named)]
+        for pool in (of_item, same_dim):
+            groups = {(q.name, q.item) for q in pool if q.provenance == "computed"}
+            if not groups:
+                continue
+            if len(groups) == 1 and all(_qty_how_ok(c, q) for q in pool if (q.name, q.item) in groups):
+                bound[i] = [q for q in pool if (q.name, q.item) in groups]
+            break  # an item named, or the whole figure: the first pool with candidates decides
+    return bound
+
+
+def _quantity_verdict(v: _Verdict, text: str, named: Sequence[_Quantity], unit: str | None) -> bool:
+    """Decide ``v`` against the stated quantities its clause names; False leaves it to
+    the general rules.
+
+    Among the named quantities, those of an item the clause names are kept. A computed
+    quantity outranks a supplied value of the same quantity and item, so a supplied
+    number the data contradicts cannot confirm a claim. The claim matches by
+    :func:`_matches` (printed precision, hedges, bounds); a quantity that is a change
+    must also run the way the claim says. No match against one quantity is a
+    contradiction naming its value; against several, unverified. A match against a
+    supplied value alone is unverified: the panel was told it, not shown it.
+    """
+    claim = v.claim
+    lo, hi = _qty_window(text, claim, [w for q in named for w in (q.item, *q.words) if w and _CLAUSE_BREAK_RE.search(w)])
+    clause = text[lo:hi]
+    items = [q for q in named if q.item and _item_named(q.item, clause)]
+    if items:
+        # the most specific item named ("MOF-5 / Activated carbon" over "MOF-5")
+        longest = max(len(q.item or "") for q in items)
+        named = [q for q in items if len(q.item or "") == longest]
+    elif any(q.item is None for q in named):
+        # no item named: the panel's overall quantity, not one of its per-item breakdowns
+        named = [q for q in named if q.item is None]
+    groups: dict[tuple[str, str | None], list[_Quantity]] = {}
+    for q in named:
+        groups.setdefault((q.name, q.item), []).append(q)
+    cands: list[tuple[_Quantity, float]] = []
+    supplied: list[tuple[_Quantity, float]] = []
+    for qs in groups.values():
+        computed = [q for q in qs if q.provenance == "computed"]
+        for q in qs:
+            for f in _qty_factors(claim, unit, q):
+                (supplied if computed and q.provenance == "supplied" else cands).append((q, q.value * f))
+    if not cands:
+        return False
+    if all(q.how == "value" for q, _ in cands):
+        claim.hows = ["value"]  # read as the level of the quantity it names
+    if unit and not claim.unit and claim.kind == "plain":
+        claim.unit = unit
+
+    def cand(q: _Quantity, val: float) -> _Cand:
+        label = q.label() + (" (computed from the plotted data)" if q.provenance == "computed" else " (supplied)")
+        others = [s for s, _ in supplied if (s.name, s.item) == (q.name, q.item)]
+        if others:
+            label += "; the supplied " + ", ".join(dict.fromkeys(_fmt_quantity(s.value) for s in others)) + " disagrees"
+        sign = _sign(q.value) if q.how in {"relative", "difference"} else 0
+        return ("value", label, val, sign)
+
+    hits = [(q, val) for q, val in cands if _qty_matches(claim, val)]
+    same_way = [(q, val) for q, val in hits if not (claim.direction and q.how != "value" and _sign(q.value) != claim.direction)]
+    if same_way:
+        q, val = same_way[0]
+        if q.provenance == "supplied":
+            v.reason = f"{_QTY_REASON}: matches only a value supplied to the panel, not one computed from its data"
+            return True
+        v.status, v.match, v.reason = "matched", cand(q, val), _QTY_REASON
+        return True
+    v.reason = _QTY_REASON
+    if hits:
+        v.status, v.opposite = "contradicted", cand(*hits[0])
+        return True
+    # several quantities named and no word saying which: unverified, unless they agree
+    distinct = {(q.name, q.item) for q, _ in cands}
+    values = [val for _, val in cands]
+    if len(distinct) > 1 and max(values) - min(values) > 1e-9 * max(abs(x) for x in values):
+        v.reason = f"{_QTY_REASON}: the clause names several quantities and no word says which"
+        return True
+    best = min(cands, key=lambda qv: abs(math.log(abs(qv[1]) / claim.val)) if qv[1] and claim.val > 0 else abs(abs(qv[1]) - claim.val))
+    v.status, v.closest = "contradicted", cand(*best)
+    return True
+
+
+def _qty_matches(claim: _Claim, value: float) -> bool:
+    """:func:`_matches`, at the mantissa's precision for a number in scientific notation."""
+    if claim.scale == 1.0:
+        return _matches(claim, value)
+    m = re.match(r"\d+(?:\.\d+)?", claim.raw)
+    twin = _Claim(claim.kind, claim.val / claim.scale, m.group(0) if m else claim.raw, claim.start, claim.end)
+    twin.hedge = claim.hedge
+    return _matches(twin, value / claim.scale)
+
+
+def _qty_claim_ok(text: str, claim: _Claim) -> bool:
+    """A number that may be a reading of a quantity: not negated, an interval bound,
+    a date, "per 100", an exponent, or a count of things."""
+    before, after = text[: claim.start], text[claim.end :]
+    if claim.hows == ["any"]:
+        return not (
+            _NEGATED_BEFORE_RE.search(before)
+            or _INTERVAL_BEFORE_RE.search(re.sub(r"[+\-\N{MINUS SIGN}]$", "", before))
+            or _DATE_BEFORE_RE.search(before)
+            or _DATE_AFTER_RE.match(after)
+            or _QTY_SKIP_BEFORE_RE.search(before)
+        )
+    return any(h in claim.hows for h in ("value", "relative", "difference", "ratio", "share"))
+
+
 def _verdicts(takeaway: str, pools: Sequence[_Pool], *, opaque: bool = False) -> list[_Verdict]:
     """A verdict for every number ``takeaway`` states, against the candidates in ``pools``.
 
@@ -3165,10 +3727,23 @@ def _verdicts(takeaway: str, pools: Sequence[_Pool], *, opaque: bool = False) ->
     ]
     # words of what the panels measure ("Peak RSS"): a statistic word there names the measure
     measure_words = {w for p in pools for w in re.findall(r"[a-z]+", p.label_text.lower())}
+    # Quantities extension kinds state: a number whose clause names one is judged by it.
+    quantities = [q for p in pools for q in p.quantities]
+    q_bound: dict[int, list[_Quantity]] = {}
+    if quantities:
+        eligible = [c for c in claims if _qty_claim_ok(text, c)]
+        by_index = _qty_bind(text, eligible, _quantity_mentions(text, quantities), quantities)
+        q_bound = {id(eligible[i]): qs for i, qs in by_index.items()}
     out: list[_Verdict] = []
     for claim in claims:
         v = _Verdict(claim)
         out.append(v)
+        named_qs = q_bound.get(id(claim))
+        if named_qs and _quantity_verdict(v, text, named_qs, _claim_unit_after(text, claim)):
+            continue
+        if claim.scale != 1.0:  # its precision is the mantissa's: only a stated quantity can judge it
+            v.reason = "scientific notation, not tied to a stated quantity"
+            continue
         any_kind = claim.hows == ["any"]
         hows = ["value", "difference", "ratio", "relative", "share", "count"] if any_kind else claim.hows
         keep = (
@@ -3260,7 +3835,7 @@ def _verdicts(takeaway: str, pools: Sequence[_Pool], *, opaque: bool = False) ->
         v.status = "contradicted"
         v.opposite = hits[0] if hits else None
         v.closest = _closest(claim, cands, text)
-    for v in [v for v in out if v.status == "contradicted" and v.opposite is None]:
+    for v in [v for v in out if v.status == "contradicted" and v.opposite is None and not v.reason.startswith(_QTY_REASON)]:
         derived = _derived_from_matched(v, out)
         if derived:  # "GPU inference added $34.8k, 84% of the $41.2k rise"
             v.status, v.match, v.closest = "matched", ("derived", derived, v.claim.val, 0), None
