@@ -348,6 +348,7 @@ class Plate:
         row's text (a colliding title or top tick label); if the row above's
         text is in the way, the inter-row gap is widened instead. Calling this
         again replaces the previous labels and reproduces the same layout.
+        A spec whose ``panel_label_style`` is ``"paren"`` draws ``(a)`` / ``(A)``.
         """
         # Remove any previously placed labels before re-computing positions.
         with style.use(self.spec, palette=self.palette):
@@ -387,7 +388,10 @@ class Plate:
             elif key.lower() in label_lookup:
                 resolved_labels[key] = label_lookup[key.lower()]
             else:
-                resolved_labels[key] = key.upper() if target_case == "upper" else key.lower()
+                tag = key.upper() if target_case == "upper" else key.lower()
+                if getattr(self.spec, "panel_label_style", "plain") == "paren":
+                    tag = f"({tag})"
+                resolved_labels[key] = tag
 
         # Approximate label physical footprint in mm.
         pt_to_mm = 25.4 / 72.0

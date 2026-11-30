@@ -232,7 +232,7 @@ class TestCLI:
         rc_one = cli_main(["specs", "--journal", "science"])
         out_one = capsys.readouterr().out
         assert rc_one == 0
-        assert "55" in out_one
+        assert "57" in out_one
         assert "184" in out_one
 
     def test_cli_entry_point_subprocess(self, tmp_path: Path) -> None:

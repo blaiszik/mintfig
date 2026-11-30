@@ -1625,6 +1625,9 @@ class _Ctx:
     uniform_color: str | None = None
     #: The figure's takeaway, for marks that point at a number it states (compare brackets).
     takeaway: str | None = None
+    #: The target spec the figure is laid out for (None outside ``explain``), so extension
+    #: panels can floor line widths at ``spec.min_linewidth_pt``.
+    spec: JournalSpec | None = None
 
     @property
     def default_color(self) -> str:
@@ -1708,6 +1711,14 @@ class Panel:
     #: What explain() inferred from the takeaway for this panel ({"highlight": [...],
     #: "baseline": name}); None when nothing was inferred.
     inferred_emphasis: dict[str, Any] | None = None
+    #: Checkable quantities an extension kind states (``matter.xrd`` ...), so the claim
+    #: check can test a takeaway number against them. Each is a mapping: ``name`` (the
+    #: words a takeaway uses for it, "band gap"), ``value`` (a finite number), and
+    #: optionally ``unit``, ``item`` (the phase, sample or series it describes),
+    #: ``aliases`` (more words: "Eg", "E_g"), ``provenance`` ("computed" or "supplied")
+    #: and ``how`` ("value", or "relative" for a percent change, "ratio", "difference").
+    #: See ``mintfig.epistemic._quantity_verdict``.
+    quantities: list[dict[str, Any]] = field(default_factory=list)
 
     def __post_init__(self) -> None:
         issue = _long_unit_issue(self.unit)

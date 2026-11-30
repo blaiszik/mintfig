@@ -666,7 +666,7 @@ _MIN_PLOT_MM = 20.0
 
 def _check_plot_width(fig: Figure, panel: Panel, ax: Axes, rect: Bbox, scale: float) -> None:
     """Refuse a panel whose labels leave a sliver of plot (end labels in a narrow cell)."""
-    if panel.kind in {"matrix", "custom", "table"}:
+    if panel.kind in {"matrix", "custom", "table"} or panel.kind in _EXTENSION_KINDS:
         return
     px_per_mm = float(fig.dpi) / 25.4
     plot_mm = ax.get_window_extent(fig.canvas.get_renderer()).width / px_per_mm
@@ -2444,7 +2444,12 @@ def _explain_impl(
         footer_gap = (2.5 if compact else 3.5) * s if footer_lines else 0.0
 
         multi = len(built) > 1
-        letter_pt = measure.width_pt("a", sizes.body, "bold") + sizes.body * 0.75 if multi else 0.0
+        paren_tags = getattr(spec, "panel_label_style", "plain") == "paren"
+        letter_pt = (
+            measure.width_pt("(a)" if paren_tags else "a", sizes.body, "bold") + sizes.body * 0.75
+            if multi
+            else 0.0
+        )
 
         # Per-row geometry (mm)
         row_plans: list[dict[str, Any]] = []
@@ -2576,7 +2581,7 @@ def _explain_impl(
                         [rule_y, rule_y],
                         transform=fig.transFigure,
                         color=theme.top_rule_color or theme.ink,
-                        linewidth=theme.top_rule_lw * s,
+                        linewidth=max(theme.top_rule_lw * s, spec.min_linewidth_pt),
                         solid_capstyle="butt",
                     )
                 )
@@ -2663,7 +2668,7 @@ def _explain_impl(
                     tag = fig.text(
                         _fx(cell["x"]),
                         _fy(y_mm),
-                        key,
+                        f"({key})" if paren_tags else key,
                         ha="left",
                         va="top",
                         fontsize=sizes.body,
@@ -2724,6 +2729,7 @@ def _explain_impl(
                     colors=panel_colors[keys.index(key)],
                     uniform_color=uniform_color,
                     takeaway=takeaway,
+                    spec=spec,
                 )
                 ax = ctx.tag(fig.add_axes([0.1, 0.1, 0.5, 0.5]))
                 _fit_axes(fig, ax, rect)
@@ -2807,7 +2813,7 @@ def _explain_impl(
                     [frule_y, frule_y],
                     transform=fig.transFigure,
                     color=theme.footer_rule_color or theme.grid,
-                    linewidth=theme.footer_rule_lw * s,
+                    linewidth=max(theme.footer_rule_lw * s, spec.min_linewidth_pt),
                     solid_capstyle="butt",
                 )
             )
@@ -3026,6 +3032,87 @@ _POSITIONAL: dict[str, tuple[str, ...]] = {
     "flow": ("stages",),
     "forest": ("data",),
 }
+_BUILTIN_KINDS: tuple[str, ...] = tuple(_BUILDERS)
+
+# --------------------------------------------------------------------------- #
+# Extension panel kinds (``register_kind``) and the ``mintfig.panels`` entry points
+# --------------------------------------------------------------------------- #
+
+#: Entry-point group a package uses to provide a panel namespace: an entry point named
+#: ``ns`` is imported the first time a spec names an ``ns.<kind>`` panel.
+PANEL_ENTRY_POINT_GROUP = "mintfig.panels"
+_EXTENSION_KINDS: set[str] = set()
+_LOADED_NAMESPACES: set[str] = set()
+_EXTENSION_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*\.[A-Za-z_][A-Za-z0-9_]*")
+
+
+def register_kind(
+    name: str,
+    builder: Callable[..., Panel],
+    *,
+    positional: Sequence[str] = (),
+    replace: bool = False,
+) -> None:
+    """Make ``builder`` a panel kind that specs, ``load``, ``edit`` and the MCP server accept.
+
+    ``name`` is namespaced with one dot (``"matter.xrd"``); ``positional`` names the
+    arguments a spec must carry. Extension panels are free-form like ``custom``: they
+    draw their own axes, and mintfig's per-form rules do not apply inside them.
+    """
+    if not isinstance(name, str) or not _EXTENSION_NAME.fullmatch(name):
+        raise ExplainError(
+            f"register_kind({name!r}): an extension kind is namespaced with one dot.",
+            fix_hint='Use "<namespace>.<kind>", e.g. register_kind("matter.xrd", xrd).',
+            rule="bad_kind_name",
+        )
+    if name in _BUILTIN_KINDS or name == "custom":
+        raise ExplainError(
+            f"register_kind({name!r}) would shadow a built-in kind.",
+            fix_hint="Pick a namespaced name such as 'mypkg.chart'.",
+            rule="bad_kind_name",
+        )
+    if not callable(builder):
+        raise ExplainError(
+            f"register_kind({name!r}) needs a callable builder that returns a Panel.",
+            fix_hint="Pass the function that builds the panel.",
+            rule="bad_kind_name",
+        )
+    if name in _BUILDERS and not replace:
+        raise ExplainError(
+            f"Panel kind {name!r} is already registered.",
+            fix_hint="Pass replace=True to swap in a new builder.",
+            rule="kind_taken",
+        )
+    _BUILDERS[name] = builder
+    _POSITIONAL[name] = tuple(str(p) for p in positional)
+    _EXTENSION_KINDS.add(name)
+
+
+def registered_kinds() -> tuple[str, ...]:
+    """Every kind a spec may name: the built-ins first, then extension kinds sorted."""
+    return (*_BUILTIN_KINDS, *sorted(_EXTENSION_KINDS))
+
+
+def _load_panel_namespace(namespace: str | None = None) -> None:
+    """Import the ``mintfig.panels`` entry point named ``namespace`` (all when None), once."""
+    from importlib.metadata import entry_points
+
+    for ep in entry_points(group=PANEL_ENTRY_POINT_GROUP):
+        if (namespace is not None and ep.name != namespace) or ep.name in _LOADED_NAMESPACES:
+            continue
+        _LOADED_NAMESPACES.add(ep.name)
+        try:
+            ep.load()
+        except Exception as exc:  # a broken plugin must not take mintfig down with it
+            if namespace is not None:
+                raise ExplainError(
+                    f"The {PANEL_ENTRY_POINT_GROUP} entry point {ep.name!r} ({ep.value}) failed "
+                    f"to import: {exc}.",
+                    fix_hint=f"Reinstall the package that provides {ep.value}, or fix the error above.",
+                    rule="panel_plugin_failed",
+                ) from exc
+    if namespace is not None:
+        _LOADED_NAMESPACES.add(namespace)
 
 
 def panel_from_spec(spec: Mapping[str, Any]) -> Panel:
@@ -3034,11 +3121,21 @@ def panel_from_spec(spec: Mapping[str, Any]) -> Panel:
     kind = options.pop("kind", None)
     if kind == "histogram" and "values" not in options and "groups" in options:
         options["values"] = options.pop("groups")
+    if (
+        kind not in _BUILDERS
+        and isinstance(kind, str)
+        and _EXTENSION_NAME.fullmatch(kind)
+        and kind.split(".")[0] not in _LOADED_NAMESPACES
+    ):
+        _load_panel_namespace(kind.split(".")[0])
     if kind not in _BUILDERS:
-        raise ExplainError(
-            f"Unknown panel kind {kind!r}.",
-            fix_hint=f"Use one of: {', '.join(KINDS)}.",
-        )
+        hint = f"Use one of: {', '.join(registered_kinds())}."
+        if isinstance(kind, str) and "." in kind:
+            hint = (
+                f"No installed package registers {kind!r} (entry-point group "
+                f"{PANEL_ENTRY_POINT_GROUP!r}, name {kind.split('.')[0]!r}). " + hint
+            )
+        raise ExplainError(f"Unknown panel kind {kind!r}.", fix_hint=hint)
     missing = [name for name in _POSITIONAL[kind] if name not in options]
     if missing:
         raise ExplainError(
@@ -3048,9 +3145,14 @@ def panel_from_spec(spec: Mapping[str, Any]) -> Panel:
     try:
         return _BUILDERS[kind](**options)
     except TypeError as exc:
+        where = (
+            f"help() of the {kind} builder"
+            if kind in _EXTENSION_KINDS
+            else f"`mintfig explain --example` or help(mintfig.{kind})"
+        )
         raise ExplainError(
             f"Invalid options for a {kind} panel: {exc}.",
-            fix_hint=f"See `mintfig explain --example` or help(mintfig.{kind}).",
+            fix_hint=f"See {where}.",
         ) from exc
 
 

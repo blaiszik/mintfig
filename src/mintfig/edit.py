@@ -14,7 +14,14 @@ from pathlib import Path
 from typing import Any
 
 from ._explain.core import ExplainError
-from ._explain.layout import Explanation, explain_from_spec, load
+from ._explain.layout import (
+    _BUILDERS,
+    _EXTENSION_KINDS,
+    Explanation,
+    _load_panel_namespace,
+    explain_from_spec,
+    load,
+)
 
 __all__ = ["edit"]
 
@@ -278,6 +285,20 @@ def _filter_panel_items(
             _prune_refs(pspec, {str(s[0]) for s in pspec["stages"]})
 
 
+def _extension_accepts(kind: str, name: str) -> bool:
+    """Whether the builder of extension ``kind`` takes a ``name`` argument."""
+    import inspect
+
+    builder = _BUILDERS.get(kind)
+    if builder is None:
+        return False
+    try:
+        params = inspect.signature(builder).parameters
+    except (TypeError, ValueError):
+        return False
+    return name in params or any(p.kind is inspect.Parameter.VAR_KEYWORD for p in params.values())
+
+
 def edit(
     figure: str | Path | Explanation | Mapping[str, Any],
     *,
@@ -289,6 +310,7 @@ def edit(
     palette: Any = _UNSET,
     accent: Any = _UNSET,
     width: str | float | None = None,
+    target: str | None = None,
     layout: Any = _UNSET,
     colors: Any = _UNSET,
     density: str | None = None,
@@ -313,7 +335,10 @@ def edit(
 
     Returns the freshly rendered and audited :class:`Explanation`. Pass ``out=``
     to save directly to PNG, SVG, PDF, or interactive HTML. ``density=`` ("regular" or
-    "compact") and ``color_names=`` set the same-named :func:`explain` arguments.
+    "compact"), ``color_names=`` and ``target=`` (a journal name) set the same-named
+    :func:`explain` arguments. A panel kind registered by an extension
+    (``mintfig.explainer.register_kind``) keeps its spec unchanged under panel edits it
+    does not take (``drop=``/``keep=``, or an option its builder has no argument for).
     """
     if isinstance(figure, Explanation):
         spec = copy.deepcopy(figure.to_spec())
@@ -349,6 +374,8 @@ def edit(
         spec["style"] = style
     if width is not None:
         spec["width"] = width
+    if target is not None:
+        spec["target"] = target
     if density is not None:
         spec["density"] = density
     if color_names is not None:
@@ -379,7 +406,11 @@ def edit(
     if has_panel_edits:
         p_idx = _resolve_panel_index(panels, panel)
         pspec = panels[p_idx]
-        if drop is not None or keep is not None:
+        pkind = str(pspec.get("kind"))
+        if "." in pkind and pkind not in _BUILDERS:
+            _load_panel_namespace(pkind.split(".")[0])
+        extension = pkind in _EXTENSION_KINDS
+        if (drop is not None or keep is not None) and not extension:
             _filter_panel_items(
                 pspec,
                 drop=set(_as_name_list(drop)),
@@ -396,6 +427,8 @@ def edit(
             ("show_delta", show_delta),
         ):
             if pval is _UNSET:
+                continue
+            if extension and not _extension_accepts(pkind, pkey):
                 continue
             if pval is None:
                 pspec.pop(pkey, None)

@@ -75,7 +75,8 @@ def test_initialize_echoes_protocol_and_advertises_mcp_apps() -> None:
 
 
 def test_tools_list_and_resources_list_and_read() -> None:
-    server = MCPServer()
+    # Built-ins only: an installed plugin (entry-point group mintfig.mcp) adds its own tools.
+    server = MCPServer(plugins=False)
     tools_resp = _rpc(server, "tools/list", {}, msg_id=10)
     assert tools_resp is not None
     tools = tools_resp["result"]["tools"]
@@ -773,6 +774,7 @@ def test_cli_mcp_stdio_roundtrip(monkeypatch: pytest.MonkeyPatch) -> None:
         ]
     ) + "\n"
     out = io.StringIO()
+    monkeypatch.setenv("MINTFIG_MCP_PLUGINS", "0")  # count the built-ins, not installed plugins
     monkeypatch.setattr(sys, "stdin", io.StringIO(req_lines))
     monkeypatch.setattr(sys, "stdout", out)
     assert cli_mcp([]) == 0

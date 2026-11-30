@@ -4,6 +4,18 @@ All notable changes to `mintfig` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once 1.0 is reached.
 
+## [0.5.0] - 2026-11-29
+
+### Added
+- **Extension panel API (`register_kind`, `registered_kinds`) & `mintfig.panels` entry points:** Third-party packages (such as `mintmatter`) can register namespaced panel kinds (`ns.kind`) that round-trip through JSON specs, PNG metadata, `mint.load`, `mint.edit`, `mint.pub.to_publication`, `Explanation.bundle`, and the MCP server.
+- **MCP tool plugin API (`register_tool`) & `mintfig.mcp` entry points:** Installed packages can register additional tools into `mintfig mcp` with isolated loading and rollback on failure; disable via `MINTFIG_MCP_PLUGINS=0` or `MCPServer(plugins=False)`.
+- **Extension quantity claim checking (`Panel.quantities`):** Extension panels can expose structured computed/supplied quantities that `mintfig.epistemic` checks against headline claims, including unit conversions (`eV`/`meV`, `V`/`mV`, `Å`/`nm`, `per`-phrase compound units), scientific notation, and item disambiguation.
+- **Verified chemistry & physics journal specs:** Added canonical `acs`, `wiley`, `rsc`, and `aps` entries to `mintfig.specs.JOURNALS` (verified against publisher guidelines with `source_url` and `last_verified`), refreshed `science` and `science_advances` specs, and added `JournalSpec.panel_label_style` (`"plain"` vs `"paren"` for `(a)`/`(A)` tags) honored across `explain`, `Plate.label_panels`, and bundle captions.
+
+### Changed
+- **`mint.edit` target & extension pass-through:** Added `target=` to `mint.edit()` and preserved extension panel specs unchanged for edits a builder does not accept.
+- **Extension-aware bundle captions:** Extension panels handle their own fills and sample-size notes without triggering spurious inferred uncertainty-band wording; captions render mathtext sub/superscripts as clean Unicode.
+
 ## [0.4.0] - 2026-11-28
 
 ### Behaviour changes

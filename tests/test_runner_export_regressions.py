@@ -269,8 +269,8 @@ class TestSaveFigureJournalArgument:
         ax.plot([0, 1], [0, 1])
         science = get_spec("science")
         nature = get_spec("nature")
-        expected_science = round(mm_to_in(55.0) * science.dpi_combo)
-        expected_nature = round(mm_to_in(55.0) * nature.dpi_combo)
+        expected_science = round(mm_to_in(57.0) * science.dpi_combo)
+        expected_nature = round(mm_to_in(57.0) * nature.dpi_combo)
         try:
             by_name = save_figure(fig, tmp_path / "name.png", journal="science")
             by_spec_obj = save_figure(fig, tmp_path / "specobj.png", journal=science)
@@ -315,12 +315,15 @@ class TestLastVerifiedDefault:
         assert custom.last_verified == ""
         assert "(unverified)" in _format_single_spec(custom)
 
-    @pytest.mark.parametrize("journal", ["nature", "science", "science_advances"])
-    def test_builtin_specs_keep_explicit_dates(self, journal: str) -> None:
+    @pytest.mark.parametrize(
+        ("journal", "date"),
+        [("nature", "2026-11-23"), ("science", "2026-11-29"), ("science_advances", "2026-11-29")],
+    )
+    def test_builtin_specs_keep_explicit_dates(self, journal: str, date: str) -> None:
         spec = get_spec(journal)
-        assert spec.last_verified == "2026-11-23"
-        assert "verified 2026-11-23" in _format_single_spec(spec)
-        assert "2026-11-23" in _format_all_specs()
+        assert spec.last_verified == date
+        assert f"verified {date}" in _format_single_spec(spec)
+        assert date in _format_all_specs()
 
 
 class TestProofScorecardRows:
