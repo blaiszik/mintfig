@@ -4,6 +4,12 @@ All notable changes to `mintfig` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once 1.0 is reached.
 
+## [0.5.1] - 2026-11-29
+
+### Fixed
+- **Cross-platform text wrapping under FreeType hinting (`_Measurer.width_pt`):** Measure text using the wider of 720 dpi (vector/print) and 150 dpi (canvas/preflight) metrics so Liberation Sans (Linux), Arial (Windows), and DejaVu Sans never overflow the right margin on narrow journal columns.
+- **Mathtext measure-line vertical spacing (`layout.py`):** Reserve extra vertical height for panel measure lines containing mathtext super/subscripts so wrapped lines do not overlap on Matplotlib 3.10.
+
 ## [0.5.0] - 2026-11-29
 
 ### Added

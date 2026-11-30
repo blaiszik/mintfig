@@ -1444,9 +1444,13 @@ class _Measure:
     """
 
     _DPI = 720
+    _CANVAS_DPI = 150
 
     def __init__(self, theme: Theme | None = None) -> None:
         self._renderer = FigureCanvasAgg(Figure(figsize=(1, 1), dpi=self._DPI)).get_renderer()
+        self._canvas_renderer = FigureCanvasAgg(
+            Figure(figsize=(1, 1), dpi=self._CANVAS_DPI)
+        ).get_renderer()
         self.theme = theme
         self._width_cache: dict[tuple[Any, ...], float] = {}
 
@@ -1481,8 +1485,13 @@ class _Measure:
         ismath = bool(cbook.is_math_text(shown))
         if not ismath:
             shown = shown.replace(r"\$", "$")
-        width, _, _ = self._renderer.get_text_width_height_descent(shown, prop, ismath=ismath)
-        out = float(width) * 72.0 / self._DPI
+        w_hi, _, _ = self._renderer.get_text_width_height_descent(shown, prop, ismath=ismath)
+        w_lo, _, _ = self._canvas_renderer.get_text_width_height_descent(
+            shown, prop, ismath=ismath
+        )
+        # Use the wider of high-DPI (vector/print) and 150-DPI (canvas/preflight) metrics so
+        # FreeType glyph hinting on Liberation Sans / Arial / DejaVu Sans never clips a line.
+        out = max(float(w_hi) * 72.0 / self._DPI, float(w_lo) * 72.0 / self._CANVAS_DPI)
         self._width_cache[cache_key] = out
         return out
 
