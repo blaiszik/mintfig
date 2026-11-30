@@ -374,20 +374,27 @@ def _dark_twin_style() -> Theme:
     )
 
 
-def _rebuild(exp: Explanation, **changes: Any) -> Explanation | None:
+def _rebuild(exp: Explanation, *, audit: bool = True, **changes: Any) -> Explanation | None:
     """The same figure with ``changes`` applied to its spec, or None if it cannot be rebuilt.
 
     A new width first keeps the figure's panel layout, then lets ``explain`` choose
-    one (two side-by-side panels stack at ``narrow``).
+    one (two side-by-side panels stack at ``narrow``). Pass ``audit=False`` when the
+    rebuilt figure is only needed for SVG export (e.g. responsive/dark HTML variants).
     """
+    from ._explain.layout import _SKIP_AUDIT
+
     spec = {**exp.to_spec(), **changes}
     tries = [spec, {k: v for k, v in spec.items() if k != "layout"}] if "width" in changes else [spec]
-    for attempt in tries:
-        try:
-            return explain_from_spec(attempt, strict=exp.strict)
-        except (ExplainError, TypeError, ValueError, KeyError):
-            continue
-    return None
+    tok = _SKIP_AUDIT.set(not audit)
+    try:
+        for attempt in tries:
+            try:
+                return explain_from_spec(attempt, strict=exp.strict)
+            except (ExplainError, TypeError, ValueError, KeyError):
+                continue
+        return None
+    finally:
+        _SKIP_AUDIT.reset(tok)
 
 
 #: Layout name of a figure laid out at a width given in mm (``width=110``).
@@ -428,10 +435,14 @@ def _small_layout(exp: Explanation) -> Explanation | None:
     Clean means it ships and its smallest text is at least 11 px at 360 px; otherwise
     the narrow layout is shown below 450 px (``data-mf-layouts`` then omits 360).
     """
+    import matplotlib.pyplot as plt
     from matplotlib.text import Text
 
     small = _rebuild(exp, width=_SMALL_MM, layout=[[k] for k in exp.panels])
-    if small is None or not small.ship:
+    if small is None:
+        return None
+    if not small.ship:
+        plt.close(small.fig)
         return None
     sizes = [
         float(t.get_fontsize())
@@ -439,7 +450,10 @@ def _small_layout(exp: Explanation) -> Explanation | None:
         if t.get_visible() and t.get_text().strip()
     ]
     px_per_pt = _SMALL_PX / (float(small.fig.get_figwidth()) * 72.0)
-    return small if min(sizes, default=0.0) * px_per_pt >= _MIN_TEXT_PX else None
+    if min(sizes, default=0.0) * px_per_pt >= _MIN_TEXT_PX:
+        return small
+    plt.close(small.fig)
+    return None
 
 
 def _ui_tokens(theme: Theme) -> dict[str, str]:
@@ -1339,6 +1353,9 @@ def render_html_fragment(
     omits the full ``spec`` JSON blob (~80% smaller, designed for fast inline chat embeds).
     ``caption`` is shown under the figure, above the ``data · svg · spec`` line.
     """
+    import matplotlib.pyplot as plt
+
+    exp_owned = not isinstance(exp_or_spec, Explanation)
     exp = _ensure_explanation(exp_or_spec)
     spec_dict = exp.to_spec()
     root_id = _root_id(spec_dict)
@@ -1349,46 +1366,55 @@ def render_html_fragment(
     own = _layout_widths(exp) if use_responsive else [_OWN]
     own_name = own[-1]
     variants: list[tuple[int, Explanation, Explanation | None]] = []
-    for name in own:
-        if name == "small":
-            light = _small_layout(exp)
-        else:
-            light = exp if name == own_name else _rebuild(exp, width=name)
-        if light is None:
-            continue
-        dark = _rebuild(light, style=twin_style) if twin_style is not None else None
-        if name == "small":
-            px = _SMALL_PX
-        else:
-            px = _own_px(exp) if light is exp else _LAYOUT_PX.get(name, light.display_width_px)
-        variants.append((px, light, dark))
-
-    palette = _Palette(exp.theme, variants[0][2].theme) if auto and variants[0][2] else None
-    marks: dict[str, Any] = {}
-    blocks: list[str] = []
-    swaps = False
-    for i, (_, light, dark) in enumerate(variants):
-        light_svg, light_marks = _render_svg(light, interactive=interactive)
-        # A layout that tagged its marks in another order gets its own key namespace.
-        ns = f"{i}/" if any(marks.get(k, v) != v for k, v in light_marks.items()) else ""
-        light_svg = light_svg.replace(' data-mf="', f' data-mf="{ns}')
-        marks.update({f"{ns}{k}": v for k, v in light_marks.items()})
-        body = _scope_ids(light_svg, f"{root_id}-{i}-")
-        if dark is not None and palette is not None:
-            dark_svg = _render_svg(dark, interactive=interactive)[0]
-            dark_svg = dark_svg.replace(' data-mf="', f' data-mf="{ns}')
-            themed = palette.themed(body, _scope_ids(dark_svg, f"{root_id}-{i}-"))
-            if themed is not None:
-                body = themed
+    temp_figs: list[Any] = [exp.fig] if exp_owned else []
+    try:
+        for name in own:
+            if name == "small":
+                light = _small_layout(exp)
             else:
-                swaps = True
-                body = (
-                    f'<div class="mf-light">{body}</div><div class="mf-dark">'
-                    f'{_scope_ids(dark_svg, f"{root_id}-{i}d-")}</div>'
-                )
-        if compact:
-            body = _minify_svg(body, theme=exp.theme)
-        blocks.append(f'<div class="mf-v mf-v{i}">{body}</div>')
+                light = exp if name == own_name else _rebuild(exp, audit=False, width=name)
+            if light is None:
+                continue
+            if light is not exp:
+                temp_figs.append(light.fig)
+            dark = _rebuild(light, audit=False, style=twin_style) if twin_style is not None else None
+            if dark is not None:
+                temp_figs.append(dark.fig)
+            if name == "small":
+                px = _SMALL_PX
+            else:
+                px = _own_px(exp) if light is exp else _LAYOUT_PX.get(name, light.display_width_px)
+            variants.append((px, light, dark))
+
+        palette = _Palette(exp.theme, variants[0][2].theme) if auto and variants[0][2] else None
+        marks: dict[str, Any] = {}
+        blocks: list[str] = []
+        swaps = False
+        for i, (_, light, dark) in enumerate(variants):
+            light_svg, light_marks = _render_svg(light, interactive=interactive)
+            # A layout that tagged its marks in another order gets its own key namespace.
+            ns = f"{i}/" if any(marks.get(k, v) != v for k, v in light_marks.items()) else ""
+            light_svg = light_svg.replace(' data-mf="', f' data-mf="{ns}')
+            marks.update({f"{ns}{k}": v for k, v in light_marks.items()})
+            body = _scope_ids(light_svg, f"{root_id}-{i}-")
+            if dark is not None and palette is not None:
+                dark_svg = _render_svg(dark, interactive=interactive)[0]
+                dark_svg = dark_svg.replace(' data-mf="', f' data-mf="{ns}')
+                themed = palette.themed(body, _scope_ids(dark_svg, f"{root_id}-{i}-"))
+                if themed is not None:
+                    body = themed
+                else:
+                    swaps = True
+                    body = (
+                        f'<div class="mf-light">{body}</div><div class="mf-dark">'
+                        f'{_scope_ids(dark_svg, f"{root_id}-{i}d-")}</div>'
+                    )
+            if compact:
+                body = _minify_svg(body, theme=exp.theme)
+            blocks.append(f'<div class="mf-v mf-v{i}">{body}</div>')
+    finally:
+        for fig_obj in temp_figs:
+            plt.close(fig_obj)
 
     light_ui = _ui_tokens(exp.theme)
     dark_ui = _ui_tokens(variants[0][2].theme) if auto and variants[0][2] else None

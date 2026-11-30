@@ -1999,6 +1999,7 @@ def _too_tall_issue(
 
 #: ``strict_claims=`` of the :func:`explain` call being built (``None``: the environment).
 _STRICT_CLAIMS: contextvars.ContextVar[bool | None] = contextvars.ContextVar("mintfig_strict_claims", default=None)
+_SKIP_AUDIT: contextvars.ContextVar[bool] = contextvars.ContextVar("mintfig_skip_audit", default=False)
 
 
 @_guarded("explain")
@@ -2937,64 +2938,65 @@ def _explain_impl(
         if missing:
             issues.append(_glyph_issue(missing))
 
-        from matplotlib.text import Text as _MplText
+        if not _SKIP_AUDIT.get():
+            from matplotlib.text import Text as _MplText
 
-        from ..audit import audit_figure, audit_to_issues
-        from ..preflight import preflight_figure
+            from ..audit import audit_figure, audit_to_issues
+            from ..preflight import preflight_figure
 
-        angled_headers = {
-            t.get_text()
-            for t in fig.findobj(_MplText)
-            if getattr(t, "_mintfig_angled_header", False) and t.get_text()
-        }
-        report = preflight_figure(fig, spec)
-        for check in report.issues:
-            if check.rule == "dimensions":
-                continue  # height is reported above as too_tall, in chat terms
-            if check.rule == "text_overlaps" and angled_headers:
-                ov = check.details.get("overlaps") or []
-                mod = check.details.get("moderate_overlaps") or []
-                real_ov = [
-                    o
-                    for o in (*ov, *mod)
-                    if not (o.get("text_a") in angled_headers and o.get("text_b") in angled_headers)
-                ]
-                if not real_ov:
-                    continue
-            issues.append(
-                {
-                    "rule": check.rule,
-                    "severity": "error" if check.status == "fail" else "warning",
-                    "panel": check.panel,
-                    "message": check.message,
-                    "fix_hint": _EXPLAIN_PREFLIGHT_HINTS.get(check.rule, check.fix_hint),
-                }
-            )
-        audit = audit_figure(fig, allow_ascii_minus=(theme.minus_sign == "-"))
-        if angled_headers and audit.get("overlaps"):
-            angled_pairs = {
-                f"{a!r} / {b!r}" for a in angled_headers for b in angled_headers
+            angled_headers = {
+                t.get_text()
+                for t in fig.findobj(_MplText)
+                if getattr(t, "_mintfig_angled_header", False) and t.get_text()
             }
-            audit["overlaps"] = [o for o in audit["overlaps"] if o not in angled_pairs]
-        existing_rules = {str(i.get("rule", "")) for i in issues}
-        issues.extend(audit_to_issues(audit, existing_rules=existing_rules))
+            report = preflight_figure(fig, spec)
+            for check in report.issues:
+                if check.rule == "dimensions":
+                    continue  # height is reported above as too_tall, in chat terms
+                if check.rule == "text_overlaps" and angled_headers:
+                    ov = check.details.get("overlaps") or []
+                    mod = check.details.get("moderate_overlaps") or []
+                    real_ov = [
+                        o
+                        for o in (*ov, *mod)
+                        if not (o.get("text_a") in angled_headers and o.get("text_b") in angled_headers)
+                    ]
+                    if not real_ov:
+                        continue
+                issues.append(
+                    {
+                        "rule": check.rule,
+                        "severity": "error" if check.status == "fail" else "warning",
+                        "panel": check.panel,
+                        "message": check.message,
+                        "fix_hint": _EXPLAIN_PREFLIGHT_HINTS.get(check.rule, check.fix_hint),
+                    }
+                )
+            audit = audit_figure(fig, allow_ascii_minus=(theme.minus_sign == "-"))
+            if angled_headers and audit.get("overlaps"):
+                angled_pairs = {
+                    f"{a!r} / {b!r}" for a in angled_headers for b in angled_headers
+                }
+                audit["overlaps"] = [o for o in audit["overlaps"] if o not in angled_pairs]
+            existing_rules = {str(i.get("rule", "")) for i in issues}
+            issues.extend(audit_to_issues(audit, existing_rules=existing_rules))
 
-        from ..epistemic import audit_epistemic
+            from ..epistemic import audit_epistemic
 
-        # A takeaway number the data contradicts is ``claim_number_mismatch``: a warning by
-        # default, an error that blocks ``ship`` with strict_claims; one the audit cannot
-        # check is ``claim_number_unverified``, an advisory.
-        issues.extend(audit_epistemic(takeaway, panel_map, strict_claims=_STRICT_CLAIMS.get()))
-        # Suggestions about the form and unchecked numbers, not defects: reported apart
-        # from ``issues`` in every mode, so a clean figure reads as clean.
-        result.advisories = [i for i in issues if i["rule"] in _ADVISORY_RULES]
-        issues[:] = [i for i in issues if i["rule"] not in _ADVISORY_RULES]
-        if not strict:
-            # a contradicted takeaway number is a finding even when it does not block
-            actionable = [i for i in issues if _blocks_ship(i) or i["rule"] == "claim_number_mismatch"]
-            advisory = [i for i in issues if i not in actionable]
-            result.issues = actionable
-            result.advisories = [*result.advisories, *advisory]
+            # A takeaway number the data contradicts is ``claim_number_mismatch``: a warning by
+            # default, an error that blocks ``ship`` with strict_claims; one the audit cannot
+            # check is ``claim_number_unverified``, an advisory.
+            issues.extend(audit_epistemic(takeaway, panel_map, strict_claims=_STRICT_CLAIMS.get()))
+            # Suggestions about the form and unchecked numbers, not defects: reported apart
+            # from ``issues`` in every mode, so a clean figure reads as clean.
+            result.advisories = [i for i in issues if i["rule"] in _ADVISORY_RULES]
+            issues[:] = [i for i in issues if i["rule"] not in _ADVISORY_RULES]
+            if not strict:
+                # a contradicted takeaway number is a finding even when it does not block
+                actionable = [i for i in issues if _blocks_ship(i) or i["rule"] == "claim_number_mismatch"]
+                advisory = [i for i in issues if i not in actionable]
+                result.issues = actionable
+                result.advisories = [*result.advisories, *advisory]
 
     if out is not None:
         result.save(out)

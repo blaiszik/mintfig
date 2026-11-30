@@ -1094,7 +1094,7 @@ def cmd_submit(a: argparse.Namespace) -> None:
                 src_dir,
             ],
             cwd=work, capture_output=True, text=True, timeout=TIMEOUT_S, check=False,
-            env={**__import__("os").environ, "MPLCONFIGDIR": "/tmp/mpl-figbench"},
+            env={**__import__("os").environ, "MPLCONFIGDIR": __import__("os").environ.get("MPLCONFIGDIR") or "/tmp/mpl-figbench"},
         )
         rc, err, out = proc.returncode, proc.stderr, proc.stdout
     except subprocess.TimeoutExpired:
