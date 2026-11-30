@@ -2345,6 +2345,9 @@ def _explain_impl(
         def _line_mm(size: float) -> float:
             return size * _LINE * PT_TO_MM
 
+        def _measure_line_mm(line: str) -> float:
+            return _line_mm(sizes.small) * (1.22 if "$" in _plain(line, theme) else 1.0)
+
         title_family = (
             _installed_font_stack(theme.title_family, require_bold=(theme.sketch is None))
             if theme.title_family is not None
@@ -2494,8 +2497,8 @@ def _explain_impl(
                     if measure_text
                     else []
                 )
-                head_mm = len(head_lines) * _line_mm(sizes.body) + len(measure_lines) * _line_mm(
-                    sizes.small
+                head_mm = len(head_lines) * _line_mm(sizes.body) + sum(
+                    _measure_line_mm(ln) for ln in measure_lines
                 )
                 if head_mm:
                     head_mm += (1.2 if compact else 2.2) * s
@@ -2702,7 +2705,7 @@ def _explain_impl(
                         fontsize=sizes.small,
                         color=theme.muted,
                     )
-                    y_mm += _line_mm(sizes.small)
+                    y_mm += _measure_line_mm(line)
 
                 plot_top = row_top + plan["head_mm"]
                 # Bar-like panels keep their own pitch instead of fattening to
