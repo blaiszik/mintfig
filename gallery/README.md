@@ -1,11 +1,11 @@
 # mintfig Visual Gallery
 
-Every primary function, visual theme, color palette, and publication plate in `mintfig`, rendered directly from the deterministic scripts in this folder (all datasets are synthetic).
+Every primary function, visual theme, color palette, and publication plate in `mintfig`, rendered directly from the deterministic scripts in this folder (synthetic datasets unless noted otherwise).
 
 | Section | Jump to |
 | :--- | :--- |
 | **Highlights** | [Editorial Masterpiece](#editorial-masterpiece-3-panel-briefing) · [Editorial × Terminal Matrix](#editorial--24-dot-matrix-terminal) · [Terminal Matrix & True-Color](#terminal-matrix--true-color-gallery) |
-| **Conversation Forms (`mint.explain`)** | [`mint.explain`](#mintexplain--multi-panel-arguments) · [`mint.compare`](#mintcompare--size-and-intervals) · [`mint.trend`](#minttrend--change-over-time-dose-or-scale) · [`mint.change`](#mintchange--paired-before-and-after) · [`mint.distribution`](#mintdistribution--raw-observations-and-spread) · [`mint.histogram`](#minthistogram--binned-distributions) · [`mint.relate`](#mintrelate--two-continuous-measures) · [`mint.share`](#mintshare--part-of-a-whole) · [`mint.matrix`](#mintmatrix--two-categorical-dimensions) · [`mint.forest`](#mintforest--effect-sizes-and-meta-analysis) · [`mint.table`](#minttable--exact-lookups-and-scorecards) · [`mint.card`](#mintcard--pr-and-release-kpi-summary-cards) · [Agent Workflow Forms & Briefings](#agent-workflow-forms--multi-turn-briefings) · [Visual-Science & Harness Delivery](#visual-science--harness-adaptive-delivery) · [Table-Graphics & Words on Marks](#table-graphics-words-on-marks--compact-density) · [Model Release Hero Charts](#model-release-hero-charts) |
+| **Conversation Forms (`mint.explain`)** | [`mint.explain`](#mintexplain--multi-panel-arguments) · [`mint.compare`](#mintcompare--size-and-intervals) · [`mint.trend`](#minttrend--change-over-time-dose-or-scale) · [`mint.change`](#mintchange--paired-before-and-after) · [`mint.distribution`](#mintdistribution--raw-observations-and-spread) · [`mint.histogram`](#minthistogram--binned-distributions) · [`mint.relate`](#mintrelate--two-continuous-measures) · [`mint.share`](#mintshare--part-of-a-whole) · [`mint.matrix`](#mintmatrix--two-categorical-dimensions) · [`mint.forest`](#mintforest--effect-sizes-and-meta-analysis) · [`mint.table`](#minttable--exact-lookups-and-scorecards) · [`mint.card`](#mintcard--pr-and-release-kpi-summary-cards) · [Agent Workflow Forms & Briefings](#agent-workflow-forms--multi-turn-briefings) · [Visual-Science & Harness Delivery](#visual-science--harness-adaptive-delivery) · [Table-Graphics & Words on Marks](#table-graphics-words-on-marks--compact-density) · [Model Release Hero Charts](#model-release-hero-charts) · [Model Launches & Terminal-Bench (Dec 2026)](#model-launches--terminal-bench-dec-2026) · [Editorial Launch Scorecards & Effort Curves](#editorial-launch-scorecards--effort-curves) |
 | **Themes, Palettes & CLI** | [Themes (`style=`)](#themes-style) · [Color Palettes (`palette=`)](#color-palettes-palette) · [Editing & CLI (`mint.load`)](#editing-returned-figures-and-cli) |
 | **Publication Plates** | [Before vs. After](#before-vs-after-default-matplotlib) · [Journal Switch](#one-line-journal-switch-nature-183-mm-vs-science-184-mm) · [Multi-Panel Plates](#multi-panel-publication-plates) · [CVD Proof Sheet](#automated-cvd--grayscale-proof-sheet-platebundle) |
 
@@ -621,6 +621,62 @@ mint.explain(
 ```
 
 *Generator: [`explain_release_examples.py`](explain_release_examples.py)*
+
+### Model Launches & Terminal-Bench (Dec 2026)
+
+Five ship-gated launch cards, confidence-interval leaderboards, and capability-vs-cost Pareto frontiers built from published December 2026 evaluation figures (Google DeepMind, Epoch AI, Artificial Analysis, `tbench.ai`, and `terminal-bench-science.ai`; the left panel of figure 04 uses published midpoint spend estimates). Each PNG sits beside its reproducible `.spec.json` in `output/model_launches_tbench/`.
+
+#### 1. Google Gemini 4 launch KPI card + benchmark profile (`mint.card`, `style="paper"`, `width="slide"`)
+
+![Google Gemini 4 launch KPI card and grouped benchmark comparison across Neon, Hydrogen, and Carbon tiers](output/model_launches_tbench/01_gemini4_launch_card.png)
+
+#### 2. Terminal-Bench 4.1 top-10 leaderboard with ±95% CIs + harness table (`style="paper"`, `width="slide"`)
+
+![Terminal-Bench 4.1 top-10 leaderboard with 95% confidence intervals and agent harness scorecard](output/model_launches_tbench/02_terminal_bench_4_1_leaderboard.png)
+
+#### 3. Gemini 4 / 3.x pricing-tier capability Pareto front + 1M-context batch routing (`style="obsidian"`, `width="slide"`)
+
+![Dark obsidian Gemini 4 and 3.x capability versus output-price Pareto frontier and batch routing table](output/model_launches_tbench/03_gemini_cost_pareto_dark.png)
+
+#### 4. Terminal-Bench-Science 0.1 resolution vs spend Pareto front + v0.1 baseline progression (`style="paper"`, `width="slide"`)
+
+![Terminal-Bench-Science 0.1 resolution versus published midpoint benchmark spend Pareto front and v0.1 baseline progression](output/model_launches_tbench/04_terminal_bench_science_pareto.png)
+
+#### 5. Cross-ecosystem frontier launch comparison (`style="obsidian"`, `width="slide"`)
+
+![Dark obsidian cross-ecosystem Terminal-Bench 4.1 executive launch comparison across GitHub Copilot, Anthropic, Google, and OpenAI](output/model_launches_tbench/05_tbench_launch_comparison_dark.png)
+
+*Generator: [`explain_model_launches_and_tbench.py`](explain_model_launches_and_tbench.py)*
+
+### Editorial Launch Scorecards & Effort Curves
+
+Six publication-grade editorial plates built natively with upgraded `mint.table` (`group_by=`, `sublabel_col=`, `highlight_col=`, conditional `row_best=` winner shading, multi-line rich cells, `grid="box"`) and `mint.relate` (`outlined_markers=`, `marker_colors=`, `legend="swatch"`, `right_label=`, `frame=True`, compact plain log ticks). Each PNG sits beside its reproducible `.spec.json` in `output/editorial_launches/`.
+
+#### 1. Google DeepMind-style grouped evaluation scorecard (`mint.table`, `style="prism"`, `width="slide"`)
+
+![Gemini 4 Neon 19-row grouped evaluation scorecard with blue hero border and conditional winner shading](output/editorial_launches/01_gemini4_neon_eval_table.png)
+
+#### 2. Anthropic-style framed cost-vs-score effort curve (`mint.relate`, `style="paper"`, `width="slide"`)
+
+![Terminal-Bench-Science 0.1 accuracy versus log-scale cost by effort level with dark-outlined pastel markers and square-swatch legend](output/editorial_launches/02_tbench_science_effort_curve.png)
+
+#### 3. Anthropic-style multi-line box-grid scorecard (`mint.table`, `grid="box"`, `style="paper"`, `width="slide"`)
+
+![Claude Fable 5.1 multi-line editorial launch scorecard with sage-olive bordered featured column](output/editorial_launches/03_claude_fable_5_1_scorecard.png)
+
+#### 4. Materials-science MLIP launch scorecard (`mint.table`, mixed max/min winners, `style="prism"`, `width="slide"`)
+
+![Synthetic illustrative Matbench-style MLIP launch scorecard comparing MACE-MP-0b, SevenNet-l3i5, MatterSim-v1, and CHGNet](output/editorial_launches/04_matbench_mlip_launch_table.png)
+
+#### 5. Synthetic 3-class effort & cost Pareto frontier (`mint.relate`, `frontier="upper-left"`, `style="paper"`, `width="slide"`)
+
+![Synthetic 3-class model family Pareto frontier across Limerick 4, Ballad 4, and Oratorio 4 effort tiers](output/editorial_launches/05_three_class_pareto_frontier.png)
+
+#### 6. Synthetic 3-class editorial launch scorecard (`mint.table`, `grid="box"`, `style="paper"`, `width="slide"`)
+
+![Synthetic 3-class editorial launch scorecard comparing Oratorio 4, Ballad 4, Limerick 4, and Granite-Max 5](output/editorial_launches/06_three_class_editorial_scorecard.png)
+
+*Generator: [`editorial_launch_showcase.py`](editorial_launch_showcase.py)*
 
 ---
 

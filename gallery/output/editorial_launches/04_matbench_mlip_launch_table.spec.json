@@ -1,0 +1,134 @@
+{
+  "takeaway": "MACE-MP-0b leads 6 of 9 universal MLIP benchmarks; SevenNet-l3i5 leads MD throughput",
+  "source": "Synthetic / illustrative Matbench-style MLIP benchmark (lower is better for MAE, RMSE, and κ SRME).",
+  "style": "prism",
+  "accent": "#0D9488",
+  "width": "slide",
+  "layout": [
+    [
+      "a"
+    ]
+  ],
+  "panels": [
+    {
+      "kind": "table",
+      "rows": [
+        [
+          "Thermodynamic\nStability",
+          "Discovery F1",
+          "Higher is better",
+          "0.812",
+          "0.788",
+          "0.804",
+          "0.742"
+        ],
+        [
+          "Thermodynamic\nStability",
+          "DAF",
+          "Discovery acceleration",
+          "4.68×",
+          "4.41×",
+          "4.59×",
+          "3.92×"
+        ],
+        [
+          "Thermodynamic\nStability",
+          "Precision",
+          "Stable crystal fraction",
+          "0.764",
+          "0.748",
+          "0.771",
+          "0.701"
+        ],
+        [
+          "Energy & Force\nAccuracy",
+          "Formation MAE",
+          "meV/atom (lower better)",
+          "28.4",
+          "33.2",
+          "30.6",
+          "48.5"
+        ],
+        [
+          "Energy & Force\nAccuracy",
+          "Force MAE",
+          "meV/Å (lower better)",
+          "41.2",
+          "45.8",
+          "44.1",
+          "69.4"
+        ],
+        [
+          "Energy & Force\nAccuracy",
+          "Stress RMSE",
+          "GPa (lower better)",
+          "0.34",
+          "0.39",
+          "0.36",
+          "0.62"
+        ],
+        [
+          "Phonon &\nThermal",
+          "κ SRME",
+          "Thermal cond. (lower better)",
+          "0.48",
+          "0.56",
+          "0.51",
+          "0.89"
+        ],
+        [
+          "Phonon &\nThermal",
+          "Phonon MAE",
+          "THz (lower better)",
+          "0.21",
+          "0.25",
+          "0.20",
+          "0.41"
+        ],
+        [
+          "Throughput",
+          "MD Throughput",
+          "Steps/s (1k atoms)",
+          "142",
+          "168",
+          "124",
+          "118"
+        ]
+      ],
+      "columns": [
+        " ",
+        "Benchmark",
+        "_Metric",
+        "MACE-MP-0b",
+        "SevenNet-l3i5",
+        "MatterSim-v1",
+        "CHGNet"
+      ],
+      "group_by": " ",
+      "highlight_col": "MACE-MP-0b",
+      "highlight_col_color": "#0D9488",
+      "row_best": {
+        "Discovery F1": "max",
+        "DAF": "max",
+        "Precision": "max",
+        "Formation MAE": "min",
+        "Force MAE": "min",
+        "Stress RMSE": "min",
+        "κ SRME": "min",
+        "Phonon MAE": "min",
+        "MD Throughput": "max"
+      },
+      "row_best_cols": [
+        "MACE-MP-0b",
+        "SevenNet-l3i5",
+        "MatterSim-v1",
+        "CHGNet"
+      ],
+      "row_best_fill": [
+        "#A7F3D0",
+        "#E3E8EE"
+      ],
+      "sublabel_col": "_Metric"
+    }
+  ]
+}

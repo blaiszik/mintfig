@@ -1,0 +1,80 @@
+{
+  "takeaway": "Oratorio 4, Ballad 4 & Limerick 4 — Three-Class Release Scorecard",
+  "source": "Synthetic illustrative 3-class release scorecard. ¹ Granite-Max 5 evaluated at max reasoning effort across 3 trials/task.",
+  "style": "paper",
+  "accent": "#4E7A5B",
+  "width": "slide",
+  "color_names": false,
+  "layout": [
+    [
+      "a"
+    ]
+  ],
+  "panels": [
+    {
+      "kind": "table",
+      "rows": [
+        [
+          "Scientific research\n~LabBench-Term 2.0",
+          "91.4%",
+          "79.8%",
+          "59.1%",
+          "82.6%¹"
+        ],
+        [
+          "Agentic coding\n~ShellCraft 4.0",
+          "86.2%\n~max effort\n78.5%\n~med effort",
+          "76.4%\n~max effort\n69.0%\n~med effort",
+          "58.4%\n~max effort\n51.2%\n~med effort",
+          "79.1%\n~max effort\n68.4%\n~med effort"
+        ],
+        [
+          "Knowledge work\n~Polymath Eval v3",
+          "1940",
+          "1815",
+          "1640",
+          "1860"
+        ],
+        [
+          "Computer use\n~DesktopGym 3.0",
+          "84.6%\n~partial\n52.4%\n~strict",
+          "76.8%\n~partial\n44.1%\n~strict",
+          "61.5%\n~partial\n31.8%\n~strict",
+          "77.2%\n~partial\n45.0%\n~strict"
+        ],
+        [
+          "Multidisciplinary QA\n~Frontier-HLE",
+          "74.8%\n~with tools\n68.2%\n~no tools",
+          "66.1%\n~with tools\n60.4%\n~no tools",
+          "49.5%\n~with tools\n44.0%\n~no tools",
+          "69.0%\n~with tools\n61.8%\n~no tools"
+        ],
+        [
+          "Speed & throughput\n~Output tok/s · TTFT",
+          "68 tok/s\n~0.62 s TTFT",
+          "145 tok/s\n~0.28 s TTFT",
+          "340 tok/s\n~0.11 s TTFT",
+          "54 tok/s\n~0.85 s TTFT"
+        ],
+        [
+          "API pricing\n~Input / Output per 1M",
+          "$5.00 / $25.00\n~1M context",
+          "$1.50 / $7.50\n~1M context",
+          "$0.25 / $1.25\n~512k context",
+          "$6.00 / $30.00\n~1M context"
+        ]
+      ],
+      "columns": [
+        " ",
+        "Oratorio 4",
+        "Ballad 4",
+        "Limerick 4",
+        "Granite-Max 5"
+      ],
+      "highlight_col": "Oratorio 4",
+      "highlight_col_color": "#4E7A5B",
+      "highlight_col_fill": "#D7E4D9",
+      "grid": "box"
+    }
+  ]
+}

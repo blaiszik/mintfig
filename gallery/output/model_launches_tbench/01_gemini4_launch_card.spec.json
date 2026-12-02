@@ -1,0 +1,72 @@
+{
+  "takeaway": "Gemini 4 Neon jumps to 39.0% on SWE-sweep while Hydrogen hits 96.8% on GPQA Diamond",
+  "metrics": [
+    {
+      "label": "Neon SWE-sweep",
+      "value": "39.0%",
+      "delta": "+29.4 pts vs Carbon",
+      "good": true,
+      "note": "$3/$15 per 1M \u00b7 1M ctx"
+    },
+    {
+      "label": "Hydrogen GPQA",
+      "value": "96.8%",
+      "delta": "+0.3 pts vs Carbon",
+      "good": true,
+      "note": "$1.50/$7.50 per 1M"
+    },
+    {
+      "label": "Carbon TBench 4.1",
+      "value": "64.5%",
+      "delta": "65.2% provider-adj",
+      "good": true,
+      "note": "$4/$20 per 1M"
+    },
+    {
+      "label": "OTIS AIME",
+      "value": "100.0%",
+      "delta": "all 3 Gemini 4 tiers",
+      "good": true,
+      "note": "1M context window"
+    }
+  ],
+  "panel": {
+    "kind": "compare",
+    "values": {
+      "GPQA Diamond": {
+        "Gemini 4 Neon": 96.3,
+        "Gemini 4 Hydrogen": 96.8,
+        "Gemini 4 Carbon": 96.5
+      },
+      "OTIS AIME": {
+        "Gemini 4 Neon": 100.0,
+        "Gemini 4 Hydrogen": 100.0,
+        "Gemini 4 Carbon": 100.0
+      },
+      "TBench 4.1 (adj)": {
+        "Gemini 4 Neon": 65.2,
+        "Gemini 4 Hydrogen": 57.0,
+        "Gemini 4 Carbon": 65.2
+      },
+      "SWE-sweep": {
+        "Gemini 4 Neon": 39.0,
+        "Gemini 4 Hydrogen": 13.5,
+        "Gemini 4 Carbon": 9.6
+      }
+    },
+    "highlight": [
+      "Gemini 4 Neon"
+    ],
+    "baseline": "Gemini 4 Carbon",
+    "sort": false,
+    "zero": true,
+    "title": "Gemini 4 benchmark profile across tiers",
+    "label": "Score",
+    "unit": "%"
+  },
+  "subtitle": "Google Gemini 4 launch family \u00b7 1M context \u00b7 Neon ($3/$15), Hydrogen ($1.50/$7.50), Carbon ($4/$20)",
+  "source": "Google DeepMind, Epoch AI, Artificial Analysis, tbench.ai (Dec 2026)",
+  "style": "paper",
+  "accent": "#2563EB",
+  "width": "slide"
+}

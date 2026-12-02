@@ -1,0 +1,89 @@
+{
+  "takeaway": "GPT-6.2 Astra reaches 77.6% on Terminal-Bench-Science while GPT-6.2 Sol hits 60.0% at $750",
+  "subtitle": "70 scientific research tasks (3 trials/task); left panel shows published midpoint spend estimates",
+  "source": "terminal-bench-science.ai, tbench.ai & Artificial Analysis midpoint estimates (Dec 2026)",
+  "style": "paper",
+  "accent": "#B45309",
+  "width": "slide",
+  "layout": [
+    [
+      "a",
+      "b"
+    ]
+  ],
+  "panels": [
+    {
+      "kind": "relate",
+      "title": "Resolution vs benchmark spend Pareto front",
+      "unit": "%",
+      "x": [
+        2400.0,
+        3200.0,
+        1600.0,
+        5800.0,
+        1100.0,
+        750.0,
+        6500.0,
+        4800.0
+      ],
+      "y": [
+        77.6,
+        68.1,
+        64.5,
+        63.3,
+        61.2,
+        60.0,
+        55.0,
+        30.0
+      ],
+      "x_label": "Total benchmark spend ($, 70 tasks \u00d7 3 trials)",
+      "y_label": "Resolution rate (%)",
+      "names": [
+        "GPT-6.2 Astra",
+        "GPT-6 Astra",
+        "Gemini 4 Carbon",
+        "Claude Opus 5.5",
+        "Gemini 4 Neon",
+        "GPT-6.2 Sol",
+        "Claude Fable 5.2",
+        "Claude Opus 5"
+      ],
+      "groups": [
+        "OpenAI",
+        "OpenAI",
+        "Google",
+        "Anthropic",
+        "Google",
+        "OpenAI",
+        "Anthropic",
+        "v0.1 baseline"
+      ],
+      "highlight": [
+        "OpenAI"
+      ],
+      "frontier": "upper-left",
+      "label_all": true,
+      "log_x": true
+    },
+    {
+      "kind": "compare",
+      "values": {
+        "Claude Opus 5": 30.0,
+        "GPT-5.6 Sol": 22.4,
+        "Claude Fable 5": 21.4,
+        "Claude Opus 4.8": 10.5,
+        "GLM 5.3 (open)": 8.1,
+        "GPT-5.6 Luna": 3.3
+      },
+      "highlight": [
+        "Claude Opus 5"
+      ],
+      "baseline": "GPT-5.6 Luna",
+      "sort": true,
+      "zero": true,
+      "title": "v0.1 initial launch baseline progression",
+      "label": "Resolution rate",
+      "unit": "%"
+    }
+  ]
+}

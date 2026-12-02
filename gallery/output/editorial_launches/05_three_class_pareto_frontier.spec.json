@@ -1,0 +1,91 @@
+{
+  "takeaway": "Limerick 4, Ballad 4, and Oratorio 4 tile the Pareto frontier from $0.45 (41.2%) to $39 (91.4%)",
+  "source": "Synthetic 3-class model benchmark data (Oratorio 4, Ballad 4, Limerick 4); accuracy by reasoning effort and log cost.",
+  "style": "paper",
+  "accent": "#4E7A5B",
+  "width": "slide",
+  "color_names": false,
+  "layout": [
+    [
+      "a"
+    ]
+  ],
+  "panels": [
+    {
+      "kind": "relate",
+      "title": "LabBench-Term 2.0  ·  Three-class effort scaling",
+      "right_label": "Accuracy vs Cost",
+      "unit": "%",
+      "x": [
+        0.45,
+        0.8,
+        1.4,
+        2.2,
+        2.6,
+        4.5,
+        7.8,
+        12.5,
+        11.0,
+        18.5,
+        28.0,
+        39.0
+      ],
+      "y": [
+        41.2,
+        49.5,
+        55.8,
+        59.1,
+        64.0,
+        71.2,
+        76.4,
+        79.8,
+        77.5,
+        84.2,
+        88.6,
+        91.4
+      ],
+      "x_label": "Mean cost per task (USD, log scale)",
+      "y_label": "Score (%)",
+      "names": [
+        "low",
+        "med",
+        "high",
+        "max",
+        "low",
+        "med",
+        "high",
+        "max",
+        "low",
+        "med",
+        "high",
+        "max"
+      ],
+      "groups": [
+        "Limerick 4",
+        "Limerick 4",
+        "Limerick 4",
+        "Limerick 4",
+        "Ballad 4",
+        "Ballad 4",
+        "Ballad 4",
+        "Ballad 4",
+        "Oratorio 4",
+        "Oratorio 4",
+        "Oratorio 4",
+        "Oratorio 4"
+      ],
+      "frontier": "upper-left",
+      "label_all": true,
+      "connect_groups": true,
+      "outlined_markers": true,
+      "marker_colors": {
+        "Oratorio 4": "#B9D4BE",
+        "Ballad 4": "#E8D19A",
+        "Limerick 4": "#B8CBE4"
+      },
+      "frame": true,
+      "log_x": true,
+      "legend": "swatch"
+    }
+  ]
+}

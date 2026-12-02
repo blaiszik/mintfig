@@ -117,8 +117,17 @@ def table(
     interval: Mapping[str, Any] | None = None,
     interval_label: str | None = None,
     spark: Mapping[str, Mapping[str, Sequence[Any]]] | None = None,
+    group_by: str | None = None,
+    highlight_col: str | None = None,
+    highlight_col_color: str | None = None,
+    highlight_col_fill: str | None = None,
+    row_best: str | Sequence[str] | Mapping[str, str] | None = None,
+    row_best_cols: Sequence[str] | None = None,
+    row_best_fill: tuple[str, str] | Sequence[str] | None = None,
+    sublabel_col: str | None = None,
+    grid: str = "booktabs",
 ) -> Panel:
-    """Exact lookup table or scorecard with booktabs rules, aligned figures and in-cell graphics."""
+    """Exact lookup table or scorecard with booktabs/box rules, editorial styling and in-cell graphics."""
     for arg_name, arg_val in (
         ("units", units),
         ("align", align),
@@ -149,6 +158,15 @@ def table(
         interval=interval,
         interval_label=interval_label,
         spark=spark,
+        group_by=group_by,
+        highlight_col=highlight_col,
+        highlight_col_color=highlight_col_color,
+        highlight_col_fill=highlight_col_fill,
+        row_best=row_best,
+        row_best_cols=row_best_cols,
+        row_best_fill=row_best_fill,
+        sublabel_col=sublabel_col,
+        grid=grid,
     )
 
 

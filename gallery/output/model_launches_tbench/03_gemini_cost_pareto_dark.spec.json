@@ -1,0 +1,137 @@
+{
+  "takeaway": "Gemini 4 Neon ($15/1M out) matches Carbon at 65.2% TBench while Hydrogen ($7.50/1M) hits 96.8% GPQA",
+  "subtitle": "Orchestrator\u2013Executor routing: Hydrogen / 3.8 Flash executors paired with Neon / Carbon orchestrators",
+  "source": "Google DeepMind pricing, Epoch AI, Artificial Analysis, tbench.ai (Dec 2026)",
+  "style": "obsidian",
+  "width": "slide",
+  "layout": [
+    [
+      "a",
+      "b"
+    ]
+  ],
+  "panels": [
+    {
+      "kind": "relate",
+      "title": "Agentic capability vs output price frontier",
+      "unit": "%",
+      "x": [
+        7.5,
+        15.0,
+        20.0,
+        7.5,
+        15.0,
+        20.0
+      ],
+      "y": [
+        57.0,
+        65.2,
+        65.2,
+        13.5,
+        39.0,
+        9.6
+      ],
+      "x_label": "Output price ($/1M tokens)",
+      "y_label": "Agentic benchmark score (%)",
+      "names": [
+        "Hydrogen \u00b7 TBench",
+        "Neon \u00b7 TBench",
+        "Carbon \u00b7 TBench",
+        "Hydrogen \u00b7 SWE",
+        "Neon \u00b7 SWE",
+        "Carbon \u00b7 SWE"
+      ],
+      "groups": [
+        "TBench 4.1 (adj)",
+        "TBench 4.1 (adj)",
+        "TBench 4.1 (adj)",
+        "SWE-sweep",
+        "SWE-sweep",
+        "SWE-sweep"
+      ],
+      "highlight": [
+        "TBench 4.1 (adj)"
+      ],
+      "frontier": "upper-left",
+      "label_all": true,
+      "connect_groups": true,
+      "log_x": true
+    },
+    {
+      "kind": "table",
+      "rows": [
+        [
+          "Gemini 4 Carbon",
+          4.0,
+          20.0,
+          10.0,
+          96.5,
+          "Orchestrator"
+        ],
+        [
+          "Gemini 4 Neon",
+          3.0,
+          15.0,
+          7.5,
+          96.3,
+          "Orchestrator"
+        ],
+        [
+          "Gemini 4 Hydrogen",
+          1.5,
+          7.5,
+          3.75,
+          96.8,
+          "Executor"
+        ],
+        [
+          "Gemini 3.8 Flash",
+          0.75,
+          3.75,
+          1.88,
+          null,
+          "Executor"
+        ],
+        [
+          "Gemini 3.5 Flash-Lite",
+          0.3,
+          2.5,
+          1.25,
+          null,
+          "Fast filter"
+        ]
+      ],
+      "columns": [
+        "Tier",
+        "Input",
+        "Output",
+        "Batch Out",
+        "GPQA",
+        "Role"
+      ],
+      "title": "Google 1M-context tiers & batch (-50%) routing",
+      "units": {
+        "Input": "$/1M",
+        "Output": "$/1M",
+        "Batch Out": "$/1M",
+        "GPQA": "%"
+      },
+      "highlight": [
+        "Gemini 4 Neon"
+      ],
+      "baseline": "Gemini 4 Carbon",
+      "bold_best": {
+        "Input": "min",
+        "Output": "min",
+        "Batch Out": "min",
+        "GPQA": "max"
+      },
+      "fmt": {
+        "Input": "${:.2f}",
+        "Output": "${:.2f}",
+        "Batch Out": "${:.2f}",
+        "GPQA": ".1f"
+      }
+    }
+  ]
+}

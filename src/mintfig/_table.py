@@ -10,10 +10,12 @@ from __future__ import annotations
 
 import math
 import numbers
+import re
 from collections.abc import Mapping, Sequence
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Literal
 
 from matplotlib.collections import LineCollection
+from matplotlib.colors import to_hex, to_rgb
 from matplotlib.patches import Rectangle
 
 from ._tabular import extract_table_data
@@ -24,13 +26,69 @@ if TYPE_CHECKING:
     from .explainer import Panel, _Ctx, _Measure, _Sizes
     from .themes import Theme
 
-MAX_TABLE_ROWS = 20
+MAX_TABLE_ROWS = 25
 MAX_TABLE_COLS = 8
 #: In-cell graphic width (pt at scale 1): the least that still reads, and the most it grows to.
 _GRAPHIC_MIN_PT = 16.0
 _GRAPHIC_PREF_PT = 44.0
 #: Gap between a cell's number and its graphic (pt at scale 1).
 _GRAPHIC_GAP_PT = 4.0
+_LEADING_NUM_RE = re.compile(r"^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?")
+_FOOTNOTE_STRIP = str.maketrans("", "", "¹²³⁴⁵⁶⁷⁸⁹⁰*†‡§")
+
+
+def _parse_cell_number(val: Any) -> float | None:
+    """Parse a leading numeric value from formatted editorial cells like ``'70.9%'`` or ``'31.4%²'``."""
+    if _is_missing(val) or isinstance(val, bool):
+        return None
+    if isinstance(val, numbers.Real):
+        f = float(val)
+        return f if math.isfinite(f) else None
+    if isinstance(val, str):
+        # Use the first non-muted line of a multi-line cell
+        lines = [ln.strip() for ln in val.split("\n") if ln.strip()]
+        primary = next((ln for ln in lines if not ln.startswith("~")), lines[0] if lines else "")
+        cleaned = primary.lstrip("~").strip().translate(_FOOTNOTE_STRIP)
+        if cleaned in {"-", "\N{EM DASH}", "\N{EN DASH}", "N/A", "n/a", "nan", "NaN"}:
+            return None
+        cleaned = cleaned.lstrip("$€£").replace(",", "").strip()
+        mt = _LEADING_NUM_RE.match(cleaned)
+        if mt is None:
+            return None
+        try:
+            f = float(mt.group(0))
+        except ValueError:
+            return None
+        return f if math.isfinite(f) else None
+    return None
+
+
+def _split_rich_lines(text: str) -> list[tuple[str, bool]]:
+    """Split a cell string on ``\\n`` into ``[(display_text, is_muted), ...]``."""
+    raw_lines = text.split("\n")
+    out: list[tuple[str, bool]] = []
+    for ln in raw_lines:
+        if ln.startswith("~"):
+            out.append((ln[1:], True))
+        else:
+            out.append((ln, False))
+    return out or [("", False)]
+
+
+def _blend_hex(fg: str, bg: str, alpha: float) -> str:
+    """Blend ``alpha * fg + (1 - alpha) * bg`` into a hex colour string."""
+    fr, fg_, fb = to_rgb(fg)
+    br, bg_, bb = to_rgb(bg)
+    return to_hex((
+        alpha * fr + (1.0 - alpha) * br,
+        alpha * fg_ + (1.0 - alpha) * bg_,
+        alpha * fb + (1.0 - alpha) * bb,
+    ))
+
+
+def _is_dark_bg(bg: str) -> bool:
+    r, g, b = to_rgb(bg)
+    return (0.2126 * r + 0.7152 * g + 0.0722 * b) < 0.35
 
 
 def _is_missing(val: Any) -> bool:
@@ -123,6 +181,15 @@ def table(
     interval: Mapping[str, Any] | None = None,
     interval_label: str | None = None,
     spark: Mapping[str, Mapping[str, Sequence[Any]]] | None = None,
+    group_by: str | None = None,
+    highlight_col: str | None = None,
+    highlight_col_color: str | None = None,
+    highlight_col_fill: str | None = None,
+    row_best: Literal["max", "min"] | Sequence[str] | Mapping[str, str] | None = None,
+    row_best_cols: Sequence[str] | None = None,
+    row_best_fill: tuple[str, str] | Sequence[str] | None = None,
+    sublabel_col: str | None = None,
+    grid: Literal["booktabs", "box"] = "booktabs",
 ) -> Panel:
     """Exact lookup table or multi-metric scorecard with booktabs rules and aligned figures.
 
@@ -140,6 +207,25 @@ def table(
     - ``sort`` sorts by a column name (``"col"`` ascending, ``"-col"`` descending).
     - ``units`` attaches per-column units (``{"GPQA": "%", "Cost": "$/M"}``).
     - ``fmt`` sets a global format string or ``{col: fmt_str}``.
+
+    Editorial model-launch and scorecard styling:
+
+    - ``group_by`` suppresses repeated consecutive category text in that column,
+      draws stronger category-boundary rules, and leaves intra-group category
+      space visually open.
+    - ``highlight_col`` wraps a column (header + all body rows) in a full-height
+      accent border box (``highlight_col_color`` defaults to ``theme.accent_colors[0]``).
+      When ``highlight_col_fill`` is set without ``row_best``, the entire column
+      receives that soft fill tint.
+    - ``row_best`` compares formatted numeric cells across each row (``"max"``,
+      ``"min"``, a per-row sequence, or a ``{row: "max"|"min"}`` mapping) across
+      ``row_best_cols``; shades winners with ``row_best_fill`` (featured vs
+      competitor tint) and bolds winning cells.
+    - ``sublabel_col`` styles a secondary metric/harness label column in muted
+      right-aligned ink; cells may also contain ``\\n``-separated rich lines
+      where ``~``-prefixed lines render in smaller muted ink.
+    - ``grid`` switches between ``"booktabs"`` (default) and ``"box"`` (outer +
+      inner hairline cell gridlines).
 
     Table-graphics (each drawn in the cell beside its number, on one scale per column):
 
@@ -433,8 +519,236 @@ def table(
         col_numeric.append(is_num)
         col_floats.append(parsed)
 
-    # Alignment per column
-    col_align: list[str] = ["right" if col_numeric[c] else "left" for c in range(n_cols)]
+    # Editorial styling validation (group_by, sublabel_col, highlight_col, row_best, grid)
+    if grid not in ("booktabs", "box"):
+        raise ExplainError(
+            f"table(grid={grid!r}) must be 'booktabs' or 'box'.",
+            fix_hint='Use grid="booktabs" (default) or grid="box".',
+        )
+
+    group_col: int | None = None
+    if group_by is not None:
+        if not isinstance(group_by, str) or group_by not in col_names:
+            raise ExplainError(
+                f"table(group_by={group_by!r}) names unknown column.",
+                fix_hint=_cols_hint(col_names),
+            )
+        group_col = col_names.index(group_by)
+
+    sub_col: int | None = None
+    if sublabel_col is not None:
+        if not isinstance(sublabel_col, str) or sublabel_col not in col_names:
+            raise ExplainError(
+                f"table(sublabel_col={sublabel_col!r}) names unknown column.",
+                fix_hint=_cols_hint(col_names),
+            )
+        sub_col = col_names.index(sublabel_col)
+        if group_col is not None and sub_col == group_col:
+            raise ExplainError(
+                f"table(sublabel_col={sublabel_col!r}) cannot be the same column as group_by.",
+                fix_hint="Pick a separate column for sublabel_col.",
+            )
+
+    hc_col: int | None = None
+    if highlight_col is not None:
+        if not isinstance(highlight_col, str) or highlight_col not in col_names:
+            raise ExplainError(
+                f"table(highlight_col={highlight_col!r}) names unknown column.",
+                fix_hint=_cols_hint(col_names),
+            )
+        hc_col = col_names.index(highlight_col)
+
+    def _validate_color(val: Any, arg: str) -> str:
+        if not isinstance(val, str):
+            raise ExplainError(
+                f"table({arg}={val!r}) must be a colour string.",
+                fix_hint='Pass a valid hex or CSS colour string like "#4285F4" or "#6B7F5E".',
+            )
+        try:
+            to_rgb(val)
+        except (ValueError, TypeError) as exc:
+            raise ExplainError(
+                f"table({arg}={val!r}) is not a valid colour.",
+                fix_hint='Pass a valid hex or CSS colour string like "#4285F4".',
+            ) from exc
+        return val
+
+    hc_color_opt = (
+        _validate_color(highlight_col_color, "highlight_col_color")
+        if highlight_col_color is not None
+        else None
+    )
+    hc_fill_opt = (
+        _validate_color(highlight_col_fill, "highlight_col_fill")
+        if highlight_col_fill is not None
+        else None
+    )
+
+    rb_fill_opt: tuple[str, str] | None = None
+    if row_best_fill is not None:
+        if (
+            isinstance(row_best_fill, (str, bytes))
+            or not isinstance(row_best_fill, Sequence)
+            or len(row_best_fill) != 2
+        ):
+            raise ExplainError(
+                "table(row_best_fill) must be a 2-tuple of (featured_fill, competitor_fill) colours.",
+                fix_hint='e.g. row_best_fill=("#9AD0FF", "#E3E8EE").',
+            )
+        rb_fill_opt = (
+            _validate_color(row_best_fill[0], "row_best_fill[0]"),
+            _validate_color(row_best_fill[1], "row_best_fill[1]"),
+        )
+
+    def _is_score_like_col(c: int) -> bool:
+        if (c == 0 and n_cols > 1) or c == group_col or c == sub_col:
+            return False
+        if col_numeric[c]:
+            return True
+        non_empty = [
+            raw_rows[r][c]
+            for r in range(n_rows)
+            if not _is_missing(raw_rows[r][c])
+            and str(raw_rows[r][c]).strip() not in {"-", "\N{EM DASH}", "\N{EN DASH}", "N/A", "n/a"}
+        ]
+        if not non_empty:
+            return False
+        parsed_cnt = sum(_parse_cell_number(v) is not None for v in non_empty)
+        return parsed_cnt * 2 >= len(non_empty)
+
+    rb_col_indices: list[int] = []
+    if row_best_cols is not None:
+        if (
+            isinstance(row_best_cols, (str, bytes))
+            or not isinstance(row_best_cols, Sequence)
+            or not row_best_cols
+        ):
+            raise ExplainError(
+                "table(row_best_cols) must be a non-empty list of column names.",
+                fix_hint=_cols_hint(col_names[1:] if n_cols > 1 else col_names),
+            )
+        for cname in row_best_cols:
+            cs = str(cname)
+            if cs not in col_names:
+                raise ExplainError(
+                    f"table(row_best_cols) names unknown column {cs!r}.",
+                    fix_hint=_cols_hint(col_names),
+                )
+            idx = col_names.index(cs)
+            if idx not in rb_col_indices:
+                rb_col_indices.append(idx)
+    elif row_best is not None:
+        rb_col_indices = [c for c in range(n_cols) if _is_score_like_col(c)]
+
+    row_best_dirs: list[str | None] = [None] * n_rows
+    if row_best is not None:
+        if isinstance(row_best, str):
+            d = row_best.strip().lower()
+            if d not in {"max", "min"}:
+                raise ExplainError(
+                    f"table(row_best={row_best!r}) must be 'max' or 'min'.",
+                    fix_hint='Use row_best="max", row_best="min", a per-row list, or {row: "max"|"min"}.',
+                )
+            row_best_dirs = [d] * n_rows
+        elif isinstance(row_best, Mapping):
+            # Match against col 0 row_keys, their first line, and col 1 when col 0 is group_by.
+            row_aliases: list[set[str]] = []
+            valid_row_names: list[str] = []
+            for r in range(n_rows):
+                aliases = {row_keys[r], row_keys[r].split("\n", 1)[0].strip()}
+                if group_col == 0 and n_cols > 1 and not _is_missing(raw_rows[r][1]):
+                    btxt = str(raw_rows[r][1])
+                    aliases.add(btxt)
+                    aliases.add(btxt.split("\n", 1)[0].strip())
+                    valid_row_names.append(btxt.split("\n", 1)[0].strip())
+                else:
+                    valid_row_names.append(row_keys[r].split("\n", 1)[0].strip())
+                row_aliases.append(aliases)
+            for k, v in row_best.items():
+                ks = str(k)
+                vs = "none" if v is None else str(v).strip().lower()
+                if vs not in {"max", "min", "none"}:
+                    raise ExplainError(
+                        f"table(row_best[{ks!r}]) must be 'max', 'min', or None, got {v!r}.",
+                        fix_hint='Use "max" (higher is better) or "min" (lower is better).',
+                    )
+                matched = [r for r, al in enumerate(row_aliases) if ks in al]
+                if not matched:
+                    if ks in untrimmed_keys:
+                        continue
+                    raise ExplainError(
+                        f"table(row_best) names unknown row {ks!r}.",
+                        fix_hint=f"Use row names from: {', '.join(map(repr, valid_row_names[:8]))}.",
+                    )
+                for r in matched:
+                    row_best_dirs[r] = None if vs == "none" else vs
+        elif isinstance(row_best, Sequence) and not isinstance(row_best, (str, bytes)):
+            if len(row_best) != n_rows:
+                raise ExplainError(
+                    f"table(row_best) has {len(row_best)} entries, expected {n_rows} (one per row).",
+                    fix_hint=f'Pass "max", "min", a dict {{row: "max"|"min"}}, or a {n_rows}-item list.',
+                )
+            for r, item in enumerate(row_best):
+                if item is None or str(item).strip().lower() in {"", "none"}:
+                    row_best_dirs[r] = None
+                else:
+                    d = str(item).strip().lower()
+                    if d not in {"max", "min"}:
+                        raise ExplainError(
+                            f"table(row_best[{r}]) must be 'max', 'min', or None, got {item!r}.",
+                            fix_hint='Use "max" or "min" for each row.',
+                        )
+                    row_best_dirs[r] = d
+        else:
+            raise ExplainError(
+                f"table(row_best={row_best!r}) is not valid.",
+                fix_hint='Use "max", "min", a per-row list, or {row: "max"|"min"}.',
+            )
+
+    row_winners: dict[int, set[int]] = {}
+    row_best_cells: set[tuple[int, int]] = set()
+    if row_best is not None and rb_col_indices:
+        min_needed = 1 if len(rb_col_indices) == 1 else 2
+        for r in range(n_rows):
+            direction = row_best_dirs[r]
+            if direction is None:
+                continue
+            finite_pairs = [
+                (c, val)
+                for c in rb_col_indices
+                if (val := _parse_cell_number(raw_rows[r][c])) is not None
+            ]
+            if len(finite_pairs) < min_needed:
+                continue
+            target_val = (
+                max(v for _, v in finite_pairs)
+                if direction == "max"
+                else min(v for _, v in finite_pairs)
+            )
+            winners = {
+                c
+                for c, v in finite_pairs
+                if math.isclose(v, target_val, rel_tol=1e-9, abs_tol=1e-12)
+            }
+            if winners:
+                row_winners[r] = winners
+                for c in winners:
+                    row_best_cells.add((r, c))
+
+    # Alignment per column (editorial features default model columns to center and sublabel_col to right)
+    editorial_align = any(
+        x is not None for x in (sub_col, hc_col, row_best)
+    ) or grid == "box"
+    col_align: list[str] = []
+    for c in range(n_cols):
+        if c == sub_col:
+            col_align.append("right")
+        elif editorial_align and (c == hc_col or c in rb_col_indices or _is_score_like_col(c)):
+            col_align.append("center")
+        elif col_numeric[c]:
+            col_align.append("right")
+        else:
+            col_align.append("left")
     if align is not None:
         if not isinstance(align, Mapping):
             raise ExplainError(
@@ -591,9 +905,13 @@ def table(
     if iv_bounds and not interval_label:
         panel_issues.append(_interval_issue("table", "interval", "interval_label"))
 
-    # Format headers (include per-column unit cleanly when not already in header)
+    # Format headers (include per-column unit cleanly when not already in header;
+    # a sublabel_col named with a leading "_" renders an intentionally blank header)
     header_labels: list[str] = []
     for c, cname in enumerate(col_names):
+        if c == sub_col and cname.startswith("_"):
+            header_labels.append("")
+            continue
         u = unit_map.get(cname)
         if u and f"({u})" not in cname and f"[{u}]" not in cname:
             header_labels.append(f"{cname} ({u})")
@@ -624,10 +942,29 @@ def table(
             for r in range(n_rows):
                 val = raw_rows[r][c]
                 if _is_missing(val):
-                    formatted[r][c] = "\N{EM DASH}"
-                    missing_count += 1
+                    # Allow blank continuation cells in group_by and optional empty sublabels
+                    if (
+                        c == sub_col
+                        or (c == group_col and r > 0 and not _is_missing(raw_rows[0][c]))
+                    ):
+                        formatted[r][c] = ""
+                    else:
+                        formatted[r][c] = "\N{EM DASH}"
+                        missing_count += 1
                 else:
                     formatted[r][c] = str(val)
+
+    # Determine group boundaries when group_by is active
+    group_starts: list[bool] = [True] * n_rows
+    if group_col is not None and n_rows > 0:
+        prev_group = formatted[0][group_col]
+        for r in range(1, n_rows):
+            cur_group = formatted[r][group_col]
+            if cur_group == "" or cur_group == prev_group:
+                group_starts[r] = False
+            else:
+                group_starts[r] = True
+                prev_group = cur_group
 
     def _cell_with_unit(val_str: str, u: str | None) -> str:
         if not u:
@@ -679,6 +1016,25 @@ def table(
     n_all = len(header_labels)
     col_title = [*col_names, *(t for t in spark_rows if t not in col_names)]
 
+    # Per-row relative heights (1.0 for single-line rows; expanded for multi-line rich cells)
+    _PRIMARY_LINE_U = 0.82
+    _MUTED_LINE_U = 0.72
+    _MULTILINE_PAD_U = 0.34
+    row_units: list[float] = []
+    for r in range(n_rows):
+        max_u = 1.0
+        for c in range(n_all):
+            if c == group_col and not group_starts[r]:
+                continue
+            rlines = _split_rich_lines(formatted[r][c])
+            if len(rlines) > 1:
+                u_need = _MULTILINE_PAD_U + sum(
+                    _MUTED_LINE_U if is_m else _PRIMARY_LINE_U for _, is_m in rlines
+                )
+                max_u = max(max_u, u_need)
+        row_units.append(max_u)
+    total_row_units = sum(row_units)
+
     # Compute facts
     facts: list[str] = [f"{n_rows} rows \N{MULTIPLICATION SIGN} {n_all} columns"]
     base_idx = row_keys.index(base) if base is not None else None
@@ -715,6 +1071,16 @@ def table(
                 else:
                     dtxt = sign + _cell_with_unit(fmt_fn(abs(diff)), u)
                 facts.append(f"{cname}: {row_keys[tr]} vs {base} is {dtxt}")
+    if row_winners:
+        evaluated = len(row_winners)
+        win_counts = {c: sum(1 for ws in row_winners.values() if c in ws) for c in rb_col_indices}
+        if hc_col is not None and hc_col in win_counts:
+            facts.append(f"{col_names[hc_col]} leads {win_counts[hc_col]} of {evaluated} rows")
+        leader_summary = ", ".join(
+            f"{col_names[c]} ({win_counts[c]})" for c in rb_col_indices if win_counts[c] > 0
+        )
+        if leader_summary:
+            facts.append(f"Row leaders across {evaluated} rows: {leader_summary}")
     for c, bounds in iv_bounds.items():
         rated = [(r, col_floats[c][r]) for r in range(n_rows) if bounds[r] is not None]
         if len(rated) < 2:
@@ -738,7 +1104,18 @@ def table(
     if missing_count:
         facts.append(f"{missing_count} empty cell(s) shown as \N{EM DASH}")
 
-    md_rows = [list(row) for row in formatted]
+    md_rows: list[list[str]] = []
+    for r in range(n_rows):
+        row_out: list[str] = []
+        for c in range(n_all):
+            if c == group_col and not group_starts[r]:
+                row_out.append("")
+                continue
+            txt = formatted[r][c]
+            if "\n" in txt or txt.startswith("~"):
+                txt = " / ".join(ln for ln, _ in _split_rich_lines(txt) if ln.strip())
+            row_out.append(txt)
+        md_rows.append(row_out)
     for c, g in graphics.items():
         if g["kind"] == "interval":
             for r, txt in enumerate(g["bounds_text"]):
@@ -746,21 +1123,24 @@ def table(
                     md_rows[r][c] = f"{formatted[r][c]} ({txt})"
     markdown_text = _format_cell_markdown(header_labels, col_align, md_rows)
 
-    # Height computation: proportional to row count + header height
+    # Height computation: proportional to summed row units + header height
     def _height_mm(cell_w_mm: float, measure: _Measure, sizes: _Sizes, theme: Theme) -> float:
         row_h = max(_line_mm(sizes.small) * 1.48, 5.2 * sizes.scale)
         # Estimate whether any header wraps to 2 lines
         head_lines = 1
         est_col_pt = (cell_w_mm / PT_TO_MM) / max(n_all, 1)
-        if any(measure.width_pt(h, sizes.small) > est_col_pt * 1.15 and " " in h for h in header_labels):
+        if any(
+            "\n" in h or (measure.width_pt(h, sizes.small) > est_col_pt * 1.15 and " " in h)
+            for h in header_labels
+        ):
             head_lines = 2
         head_h = max(_line_mm(sizes.small) * (1.25 * head_lines + 0.55), 6.2 * sizes.scale)
-        return head_h + n_rows * row_h + 2.2 * sizes.scale
+        return head_h + total_row_units * row_h + 2.2 * sizes.scale
 
     def _min_height_mm(cell_w_mm: float, measure: _Measure, sizes: _Sizes, theme: Theme) -> float:
         row_h = max(_line_mm(sizes.small) * 1.32, 4.6 * sizes.scale)
         head_h = max(_line_mm(sizes.small) * 1.7, 5.8 * sizes.scale)
-        return head_h + n_rows * row_h + 1.8 * sizes.scale
+        return head_h + total_row_units * row_h + 1.8 * sizes.scale
 
     def _draw(ctx: _Ctx, ax: Axes) -> Any:
         sz = ctx.sizes
@@ -773,20 +1153,39 @@ def table(
         gap_pt = _GRAPHIC_GAP_PT * sz.scale
         g_min = _GRAPHIC_MIN_PT * sz.scale
         g_pref = _GRAPHIC_PREF_PT * sz.scale
+        sub_fs = max(sz.foot, sz.small * 0.88)
+        muted_fs = max(sz.foot, sz.small * 0.86)
+        all_winners = best_cells | row_best_cells
 
-        # Measure natural column widths (a graphic column also needs its graphic)
-        data_widths = [
-            max(
-                (measure.width_pt(_plain(formatted[r][c], theme), sz.small) for r in range(n_rows)),
-                default=14.0,
-            )
-            for c in range(n_all)
-        ]
+        # Measure natural column widths across rich multi-line cells
+        data_widths: list[float] = []
+        for c in range(n_all):
+            max_w = 14.0
+            for r in range(n_rows):
+                if c == group_col and not group_starts[r]:
+                    continue
+                is_win = (r, c) in all_winners
+                for line_txt, is_m in _split_rich_lines(formatted[r][c]):
+                    if not line_txt:
+                        continue
+                    fs = muted_fs if is_m else (sub_fs if c == sub_col else sz.small)
+                    bold_mult = 1.05 if (not is_m and is_win) else 1.0
+                    w = measure.width_pt(_plain(line_txt, theme), fs) * bold_mult
+                    max_w = max(max_w, w)
+            data_widths.append(max_w)
         body_widths = [
             data_widths[c] + (gap_pt + g_min if c in graphics else 0.0) for c in range(n_all)
         ]
         head_widths_1 = [
-            measure.width_pt(_plain(header_labels[c], theme), sz.small) * 1.06
+            (
+                max(
+                    measure.width_pt(_plain(line, theme), sub_fs if c == sub_col else sz.small)
+                    * (1.0 if c == sub_col else 1.06)
+                    for line in header_labels[c].split("\n")
+                )
+                if header_labels[c]
+                else 0.0
+            )
             for c in range(n_all)
         ]
 
@@ -797,13 +1196,21 @@ def table(
         if sum(need_1) > cell_w_pt:
             # Try wrapping multi-word headers
             for c in range(n_all):
+                if not header_labels[c]:
+                    continue
                 target_w = max(body_widths[c], head_widths_1[c] * 0.58)
-                wrapped = _wrap_header(header_labels[c], target_w, measure, sz.small)
+                h_fs = sub_fs if c == sub_col else sz.small
+                wrapped = _wrap_header(header_labels[c], target_w, measure, h_fs)
                 drawn_headers[c] = wrapped
             head_widths_2 = [
-                max(
-                    measure.width_pt(_plain(line, theme), sz.small) * 1.06
-                    for line in drawn_headers[c].split("\n")
+                (
+                    max(
+                        measure.width_pt(_plain(line, theme), sub_fs if c == sub_col else sz.small)
+                        * (1.0 if c == sub_col else 1.06)
+                        for line in drawn_headers[c].split("\n")
+                    )
+                    if drawn_headers[c]
+                    else 0.0
                 )
                 for c in range(n_all)
             ]
@@ -822,7 +1229,7 @@ def table(
             )
 
         # Surplus width first lets each graphic grow to its preferred width, then is
-        # shared proportionally across columns (slightly favouring col 0)
+        # shared proportionally across columns (favouring col 0, and col 1 when col 0 is group_by)
         surplus = max(0.0, cell_w_pt - total_need)
         col_w = list(need)
         grow = {c: max(0.0, data_widths[c] + gap_pt + g_pref + 2 * pad_pt - need[c]) for c in graphics}
@@ -832,7 +1239,9 @@ def table(
             for c, extra in grow.items():
                 col_w[c] += extra * share
             surplus -= want * share
-        weights = [1.4 if c == 0 else 1.0 for c in range(n_all)]
+        weights = [
+            1.35 if (c == 0 or (group_col == 0 and c == 1)) else 1.0 for c in range(n_all)
+        ]
         w_sum = sum(weights)
         col_w = [col_w[c] + surplus * (weights[c] / w_sum) for c in range(n_all)]
         total_w = sum(col_w)
@@ -842,7 +1251,10 @@ def table(
 
         has_two_line_head = any("\n" in h for h in drawn_headers)
         head_units = 1.65 if has_two_line_head else 1.18
-        total_y = head_units + n_rows
+        row_y = [head_units]
+        for ru in row_units:
+            row_y.append(row_y[-1] + ru)
+        total_y = row_y[-1]
 
         _bare_axes(ax)
         ax.set_xticks([])
@@ -850,19 +1262,109 @@ def table(
         ax.set_xlim(0.0, 1.0)
         ax.set_ylim(total_y, 0.0)
 
+        # Resolve editorial accent colour and cell fills
+        hc_color = (
+            hc_color_opt
+            or (theme.accent_colors[0] if getattr(theme, "accent_colors", None) else theme.series_colors[0])
+        )
+        dark_bg = _is_dark_bg(theme.background)
+        featured_fill = (
+            rb_fill_opt[0]
+            if rb_fill_opt is not None
+            else (
+                hc_fill_opt
+                if hc_fill_opt is not None
+                else _blend_hex(hc_color, theme.background, 0.30 if dark_bg else 0.34)
+            )
+        )
+        competitor_fill = (
+            rb_fill_opt[1]
+            if rb_fill_opt is not None
+            else (_blend_hex(theme.ink, theme.background, 0.14) if dark_bg else "#E3E8EE")
+        )
+
+        # Column fill (full highlight_col tint when row_best is NOT overriding per-cell shading)
+        if hc_col is not None and hc_fill_opt is not None and row_best is None:
+            ax.add_patch(
+                Rectangle(
+                    (col_x[hc_col], 0.02),
+                    col_x[hc_col + 1] - col_x[hc_col],
+                    total_y - 0.04,
+                    facecolor=hc_fill_opt,
+                    edgecolor="none",
+                    zorder=1.2,
+                )
+            )
+
+        # Per-cell winner shading when row_best is active
+        if row_winners:
+            for r, winners in row_winners.items():
+                y0 = row_y[r]
+                rh = row_units[r]
+                if hc_col is not None:
+                    if hc_col in winners:
+                        ax.add_patch(
+                            Rectangle(
+                                (col_x[hc_col], y0),
+                                col_x[hc_col + 1] - col_x[hc_col],
+                                rh,
+                                facecolor=featured_fill,
+                                edgecolor="none",
+                                zorder=1.2,
+                            )
+                        )
+                        for wc in winners:
+                            if wc != hc_col:
+                                ax.add_patch(
+                                    Rectangle(
+                                        (col_x[wc], y0),
+                                        col_x[wc + 1] - col_x[wc],
+                                        rh,
+                                        facecolor=competitor_fill,
+                                        edgecolor="none",
+                                        zorder=1.2,
+                                    )
+                                )
+                    else:
+                        # Competitor won: leave highlight_col unshaded, shade winning competitor(s)
+                        for wc in winners:
+                            ax.add_patch(
+                                Rectangle(
+                                    (col_x[wc], y0),
+                                    col_x[wc + 1] - col_x[wc],
+                                    rh,
+                                    facecolor=competitor_fill,
+                                    edgecolor="none",
+                                    zorder=1.2,
+                                )
+                            )
+                else:
+                    for wc in winners:
+                        ax.add_patch(
+                            Rectangle(
+                                (col_x[wc], y0),
+                                col_x[wc + 1] - col_x[wc],
+                                rh,
+                                facecolor=featured_fill,
+                                edgecolor="none",
+                                zorder=1.2,
+                            )
+                        )
+
         # Crisp left accent stripes only (no muddy full-row background washes so the
         # booktabs surface stays airy and in-cell graphics / entity text carry the colour).
         stripe_w = min(0.009, 1.8 / max(total_w, 1.0))
         for r in range(n_rows):
-            y0 = head_units + r
+            y0 = row_y[r]
+            rh = row_units[r]
             rk = row_keys[r]
             if rk in hl:
                 accent = ctx.colors.get(rk, theme.series_colors[0])
                 ax.add_patch(
                     Rectangle(
-                        (0.0, y0 + 0.14),
+                        (0.0, y0 + 0.14 * rh),
                         stripe_w,
-                        0.72,
+                        0.72 * rh,
                         facecolor=accent,
                         edgecolor="none",
                         alpha=0.95,
@@ -872,9 +1374,9 @@ def table(
             elif base is not None and rk == base:
                 ax.add_patch(
                     Rectangle(
-                        (0.0, y0 + 0.14),
+                        (0.0, y0 + 0.14 * rh),
                         stripe_w,
-                        0.72,
+                        0.72 * rh,
                         facecolor=theme.ink,
                         edgecolor="none",
                         alpha=0.85,
@@ -882,13 +1384,94 @@ def table(
                     )
                 )
 
-        # Booktabs horizontal rules via hlines (LineCollection -> never trips struck-by-line)
-        ax.hlines(0.02, 0.0, 1.0, color=theme.ink, linewidth=0.9 * sz.scale, zorder=3)
-        ax.hlines(head_units, 0.0, 1.0, color=theme.ink, linewidth=0.8 * sz.scale, zorder=3)
+        # Grid rules via hlines / vlines (LineCollection -> never trips struck-by-line)
+        if grid == "box":
+            ax.add_patch(
+                Rectangle(
+                    (0.0, 0.02),
+                    1.0,
+                    total_y - 0.04,
+                    facecolor="none",
+                    edgecolor=theme.axis,
+                    linewidth=0.75 * sz.scale,
+                    zorder=3.2,
+                    clip_on=False,
+                )
+            )
+            ax.hlines(head_units, 0.0, 1.0, color=theme.ink, linewidth=0.75 * sz.scale, zorder=3)
+            if n_all > 1:
+                ax.vlines(
+                    col_x[1:-1],
+                    0.02,
+                    total_y - 0.02,
+                    color=theme.grid,
+                    linewidth=0.48 * sz.scale,
+                    zorder=2.5,
+                )
+        else:
+            ax.hlines(0.02, 0.0, 1.0, color=theme.ink, linewidth=0.9 * sz.scale, zorder=3)
+            ax.hlines(head_units, 0.0, 1.0, color=theme.ink, linewidth=0.8 * sz.scale, zorder=3)
+            ax.hlines(total_y - 0.02, 0.0, 1.0, color=theme.ink, linewidth=0.9 * sz.scale, zorder=3)
+
         if n_rows > 1:
-            inner_ys = [head_units + r for r in range(1, n_rows)]
-            ax.hlines(inner_ys, 0.0, 1.0, color=theme.grid, linewidth=0.45 * sz.scale, zorder=2)
-        ax.hlines(total_y - 0.02, 0.0, 1.0, color=theme.ink, linewidth=0.9 * sz.scale, zorder=3)
+            if group_col is not None:
+                group_ys = [row_y[r] for r in range(1, n_rows) if group_starts[r]]
+                intra_ys = [row_y[r] for r in range(1, n_rows) if not group_starts[r]]
+                if group_ys:
+                    ax.hlines(
+                        group_ys,
+                        0.0,
+                        1.0,
+                        color=theme.ink,
+                        alpha=0.55,
+                        linewidth=0.72 * sz.scale,
+                        zorder=3,
+                    )
+                if intra_ys:
+                    # Keep the category column visually open between rows of the same group
+                    if group_col > 0:
+                        ax.hlines(
+                            intra_ys,
+                            0.0,
+                            col_x[group_col],
+                            color=theme.grid,
+                            linewidth=0.4 * sz.scale,
+                            zorder=2,
+                        )
+                    if group_col + 1 < n_all:
+                        ax.hlines(
+                            intra_ys,
+                            col_x[group_col + 1],
+                            1.0,
+                            color=theme.grid,
+                            linewidth=0.4 * sz.scale,
+                            zorder=2,
+                        )
+            else:
+                inner_ys = [row_y[r] for r in range(1, n_rows)]
+                ax.hlines(
+                    inner_ys,
+                    0.0,
+                    1.0,
+                    color=theme.grid,
+                    linewidth=(0.48 if grid == "box" else 0.45) * sz.scale,
+                    zorder=2,
+                )
+
+        # Full-height accent border box around highlight_col (drawn on top of gridlines & fills)
+        if hc_col is not None:
+            ax.add_patch(
+                Rectangle(
+                    (col_x[hc_col], 0.02),
+                    col_x[hc_col + 1] - col_x[hc_col],
+                    total_y - 0.04,
+                    facecolor="none",
+                    edgecolor=hc_color,
+                    linewidth=1.5 * sz.scale,
+                    zorder=4.5,
+                    clip_on=False,
+                )
+            )
 
         pad_frac = pad_pt / max(total_w, 1.0)
         stripe_frac = stripe_pad_pt / max(total_w, 1.0)
@@ -912,6 +1495,8 @@ def table(
 
         # Column header text
         for c in range(n_all):
+            if not drawn_headers[c]:
+                continue
             al = "left" if c in graphics else col_align[c]
             left_x, right_x = _span(c)
             if al == "right":
@@ -920,15 +1505,16 @@ def table(
                 tx, ha = 0.5 * (left_x + right_x), "center"
             else:
                 tx, ha = left_x, "left"
+            is_sub_head = c == sub_col
             t = ax.text(
                 tx,
                 head_units * 0.52,
                 _plain(drawn_headers[c], theme),
                 ha=ha,
                 va="center",
-                fontsize=sz.small,
-                fontweight="bold",
-                color=theme.ink,
+                fontsize=sub_fs if is_sub_head else sz.small,
+                fontweight="normal" if is_sub_head else "bold",
+                color=theme.muted if is_sub_head else theme.ink,
                 zorder=4,
             )
             t._mintfig_heatmap_text = True  # type: ignore[attr-defined]
@@ -950,13 +1536,17 @@ def table(
                 rec["lo"], rec["hi"] = g["bounds"][r]
             return rec
 
-        # Data cell text
+        # Data cell text (supports group_by suppression, sublabel_col styling, and ~ rich lines)
         for r in range(n_rows):
-            yc = head_units + r + 0.5
+            y0 = row_y[r]
+            y1 = row_y[r + 1]
+            yc = 0.5 * (y0 + y1)
             rk = row_keys[r]
             is_hl = rk in hl
             is_base = base is not None and rk == base
             for c in range(n_all):
+                if c == group_col and not group_starts[r]:
+                    continue
                 al = col_align[c]
                 left_x, right_x = _span(c)
                 if c in graphics:
@@ -970,29 +1560,98 @@ def table(
 
                 cell_str = formatted[r][c]
                 is_dash = cell_str == "\N{EM DASH}"
-                is_winner = (r, c) in best_cells
-                weight = "bold" if (is_winner or (c == 0 and (is_hl or is_base))) else "normal"
-                if is_dash:
-                    color = theme.muted
-                elif c == 0 and is_hl:
-                    accent = ctx.colors.get(rk, theme.series_colors[0])
-                    color = _text_color(accent, background=theme.background, ink=theme.ink)
+                is_winner = (r, c) in all_winners
+                is_group_cell = c == group_col
+                is_sub_cell = c == sub_col
+                rich_lines = _split_rich_lines(cell_str)
+
+                if len(rich_lines) == 1:
+                    line_txt, is_m = rich_lines[0]
+                    if not line_txt:
+                        continue
+                    if is_m:
+                        weight = "normal"
+                        color = theme.muted
+                        fs = muted_fs
+                    else:
+                        weight = (
+                            "bold"
+                            if (
+                                is_winner
+                                or (c == 0 and not is_group_cell and (is_hl or is_base))
+                            )
+                            else "normal"
+                        )
+                        if is_dash or is_group_cell or is_sub_cell:
+                            color = theme.muted
+                        elif c == 0 and is_hl:
+                            accent = ctx.colors.get(rk, theme.series_colors[0])
+                            color = _text_color(accent, background=theme.background, ink=theme.ink)
+                        else:
+                            color = theme.ink
+                        fs = sub_fs if is_sub_cell else sz.small
+                    t = ax.text(
+                        tx,
+                        yc,
+                        _plain(line_txt, theme),
+                        ha=ha,
+                        va="center",
+                        fontsize=fs,
+                        fontweight=weight,
+                        color=color,
+                        zorder=5,
+                    )
+                    t._mintfig_heatmap_text = True  # type: ignore[attr-defined]
+                    if c > 0 and not is_dash:
+                        tag(ctx, t, **_record(r, c))
                 else:
-                    color = theme.ink
-                t = ax.text(
-                    tx,
-                    yc,
-                    _plain(cell_str, theme),
-                    ha=ha,
-                    va="center",
-                    fontsize=sz.small,
-                    fontweight=weight,
-                    color=color,
-                    zorder=4,
-                )
-                t._mintfig_heatmap_text = True  # type: ignore[attr-defined]
-                if c > 0 and not is_dash:
-                    tag(ctx, t, **_record(r, c))
+                    slot_hs = [_MUTED_LINE_U if is_m else _PRIMARY_LINE_U for _, is_m in rich_lines]
+                    block_h = sum(slot_hs)
+                    y_cur = yc - 0.5 * block_h
+                    tagged_cell = False
+                    for (line_txt, is_m), sh in zip(rich_lines, slot_hs):
+                        yl = y_cur + 0.5 * sh
+                        y_cur += sh
+                        if not line_txt.strip():
+                            continue
+                        if is_m:
+                            weight = "normal"
+                            color = theme.muted
+                            fs = muted_fs
+                        else:
+                            weight = (
+                                "bold"
+                                if (
+                                    is_winner
+                                    or (c == 0 and not is_group_cell and (is_hl or is_base))
+                                )
+                                else "normal"
+                            )
+                            if is_dash or is_group_cell or is_sub_cell:
+                                color = theme.muted
+                            elif c == 0 and is_hl:
+                                accent = ctx.colors.get(rk, theme.series_colors[0])
+                                color = _text_color(
+                                    accent, background=theme.background, ink=theme.ink
+                                )
+                            else:
+                                color = theme.ink
+                            fs = sub_fs if is_sub_cell else sz.small
+                        t = ax.text(
+                            tx,
+                            yl,
+                            _plain(line_txt, theme),
+                            ha=ha,
+                            va="center",
+                            fontsize=fs,
+                            fontweight=weight,
+                            color=color,
+                            zorder=5,
+                        )
+                        t._mintfig_heatmap_text = True  # type: ignore[attr-defined]
+                        if not tagged_cell and c > 0 and not is_dash:
+                            tag(ctx, t, **_record(r, c))
+                            tagged_cell = True
 
         # In-cell graphics, one scale per column
         def _row_color(rk: str, other: str) -> str:
@@ -1018,9 +1677,10 @@ def table(
                     if v is None or v == 0:
                         continue
                     x0, x1 = sorted((_bx(0.0), _bx(v)))
+                    yc_r = 0.5 * (row_y[r] + row_y[r + 1])
                     bar = ax.add_patch(
                         Rectangle(
-                            (x0, head_units + r + 0.32), x1 - x0, 0.36,
+                            (x0, yc_r - 0.18), x1 - x0, 0.36,
                             facecolor=_row_color(row_keys[r], theme.context_fill),
                             edgecolor="none", zorder=3,
                         )
@@ -1034,7 +1694,7 @@ def table(
                 for r, v in enumerate(g["values"]):
                     if v is None:
                         continue
-                    yc = head_units + r + 0.5
+                    yc = 0.5 * (row_y[r] + row_y[r + 1])
                     col = _row_color(row_keys[r], theme.axis)
                     if g["bounds"][r]:
                         b0, b1 = (_ix(b) for b in g["bounds"][r])
@@ -1050,7 +1710,7 @@ def table(
                 for r, series in enumerate(g["series"]):
                     if not series:
                         continue
-                    yc = head_units + r + 0.5
+                    yc = 0.5 * (row_y[r] + row_y[r + 1])
                     step = (g1 - g0) / max(len(series) - 1, 1)
                     segs: list[list[tuple[float, float]]] = [[]]
                     for i, v in enumerate(series):
@@ -1088,6 +1748,24 @@ def table(
         "interval_label": interval_label if iv_spec else None,
         "spark": _jsonable(spark_spec) or None,
     }
+    if group_by is not None:
+        spec["group_by"] = group_by
+    if highlight_col is not None:
+        spec["highlight_col"] = highlight_col
+    if highlight_col_color is not None:
+        spec["highlight_col_color"] = highlight_col_color
+    if highlight_col_fill is not None:
+        spec["highlight_col_fill"] = highlight_col_fill
+    if row_best is not None:
+        spec["row_best"] = _jsonable(row_best)
+    if row_best_cols is not None:
+        spec["row_best_cols"] = [str(c) for c in row_best_cols]
+    if row_best_fill is not None:
+        spec["row_best_fill"] = [str(row_best_fill[0]), str(row_best_fill[1])]
+    if sublabel_col is not None:
+        spec["sublabel_col"] = sublabel_col
+    if grid != "booktabs":
+        spec["grid"] = grid
     describe = f"Table of {n_rows} rows across {', '.join(col_title)}"
     drawn = [
         f"{word} in {', '.join(col_title[c] for c, g in graphics.items() if g['kind'] == kind)}"

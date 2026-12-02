@@ -1,0 +1,101 @@
+{
+  "takeaway": "GitHub Copilot leads the four ecosystems at 71.2%, followed by Anthropic (65.8%) and Google (64.5%)",
+  "subtitle": "Cross-ecosystem executive briefing \u00b7 peak Terminal-Bench 4.1 resolution with \u00b195% CIs",
+  "source": "tbench.ai Terminal-Bench 4.1 & Google DeepMind pricing (Dec 2026)",
+  "style": "obsidian",
+  "width": "slide",
+  "layout": [
+    [
+      "a",
+      "b"
+    ]
+  ],
+  "panels": [
+    {
+      "kind": "compare",
+      "values": {
+        "GitHub Copilot": 71.2,
+        "Anthropic": 65.8,
+        "Google": 64.5,
+        "OpenAI": 62.1
+      },
+      "highlight": [
+        "GitHub Copilot"
+      ],
+      "baseline": "OpenAI",
+      "sort": true,
+      "zero": true,
+      "error": {
+        "GitHub Copilot": 2.9,
+        "Anthropic": 3.1,
+        "Google": 3.2,
+        "OpenAI": 2.3
+      },
+      "error_label": "\u00b195% CI",
+      "title": "Peak Terminal-Bench 4.1 score by ecosystem",
+      "label": "Resolution rate",
+      "unit": "%"
+    },
+    {
+      "kind": "table",
+      "rows": [
+        [
+          "GitHub Copilot",
+          "Copilot Fusion",
+          "GitHub Copilot",
+          71.2,
+          2.9,
+          "Copilot plan"
+        ],
+        [
+          "Anthropic",
+          "Claude Opus 5.5",
+          "Claude Code",
+          65.8,
+          3.1,
+          "Frontier"
+        ],
+        [
+          "Google",
+          "Gemini 4 Carbon",
+          "Antigravity CLI",
+          64.5,
+          3.2,
+          "$4/$20 per 1M"
+        ],
+        [
+          "OpenAI",
+          "GPT-6.2 Astra",
+          "Codex",
+          62.1,
+          2.3,
+          "Frontier"
+        ]
+      ],
+      "columns": [
+        "Ecosystem",
+        "Flagship",
+        "Harness",
+        "TBench 4.1",
+        "\u00b195% CI",
+        "Cost Tier"
+      ],
+      "title": "Flagship model, harness, and cost tier",
+      "units": {
+        "TBench 4.1": "%",
+        "\u00b195% CI": "%"
+      },
+      "highlight": [
+        "GitHub Copilot"
+      ],
+      "bold_best": {
+        "TBench 4.1": "max",
+        "\u00b195% CI": "min"
+      },
+      "fmt": {
+        "TBench 4.1": ".1f",
+        "\u00b195% CI": ".1f"
+      }
+    }
+  ]
+}

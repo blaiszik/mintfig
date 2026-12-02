@@ -4,15 +4,19 @@ from __future__ import annotations
 
 import math
 import re
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
 import numpy as np
 from matplotlib.axes import Axes
 from matplotlib.lines import Line2D
+from matplotlib.patches import Patch, Rectangle
 from matplotlib.ticker import (
+    FixedLocator,
     FuncFormatter,
     MaxNLocator,
+    NullFormatter,
+    NullLocator,
 )
 from matplotlib.transforms import Bbox
 
@@ -125,6 +129,61 @@ def _pareto_indices(xs: np.ndarray, ys: np.ndarray, mode: str) -> list[int]:
     return keep
 
 
+_COMPACT_LOG_LADDERS: tuple[tuple[float, ...], ...] = (
+    (1.0, 1.5, 2.0, 3.0, 4.0, 5.0, 7.0),
+    (1.0, 2.0, 3.0, 5.0),
+    (1.0, 2.0, 5.0),
+)
+
+
+def _editorial_log_ticks(
+    axis: Any,
+    lo: float,
+    hi: float,
+    minus: str,
+    *,
+    data_lo: float,
+    data_hi: float,
+) -> tuple[float, float]:
+    """Human-readable log ticks for compact spans (< 2.5 decades), delegating wider spans to ``_narrow_log_ticks``."""
+    lo = lo if lo > 0 else hi / 10.0
+    if hi <= lo or math.log10(hi / lo) >= 2.5:
+        return _narrow_log_ticks(axis, lo, hi, minus, extend=False, data_hi=data_hi)
+
+    k0 = math.floor(math.log10(lo)) - 1
+    k1 = math.ceil(math.log10(hi)) + 1
+    chosen: list[float] = []
+    for ladder in _COMPACT_LOG_LADDERS:
+        cands = [m * (10.0**k) for k in range(k0, k1 + 1) for m in ladder]
+        in_range = [c for c in cands if lo * (1.0 - 1e-9) <= c <= hi * (1.0 + 1e-9)]
+        # Ensure at least one tick sits at or above data_hi and one at or below data_lo when close
+        if len(in_range) <= 7:
+            chosen = in_range
+            if len(chosen) < 3:
+                top_t = min((c for c in cands if c >= data_hi * (1.0 - 1e-9)), default=hi)
+                bot_t = max((c for c in cands if c <= data_lo * (1.0 + 1e-9)), default=lo)
+                lo = min(lo, bot_t * 0.96)
+                hi = max(hi, top_t * 1.04)
+                chosen = [c for c in cands if lo * (1.0 - 1e-9) <= c <= hi * (1.0 + 1e-9)]
+            break
+    if not chosen:
+        return _narrow_log_ticks(axis, lo, hi, minus, extend=False, data_hi=data_hi)
+
+    def _plain_log_label(v: float, _pos: Any) -> str:
+        if v <= 0 or not math.isfinite(v):
+            return ""
+        rounded = round(v)
+        if abs(v - rounded) <= 1e-9 * max(1.0, abs(v)):
+            return f"{rounded:,}" if abs(rounded) >= 10_000 else str(rounded)
+        return _tick_label(v, minus)
+
+    axis.set_major_locator(FixedLocator(chosen))
+    axis.set_major_formatter(FuncFormatter(_plain_log_label))
+    axis.set_minor_locator(NullLocator())
+    axis.set_minor_formatter(NullFormatter())
+    return lo, hi
+
+
 @_guarded("relate")
 def relate(
     x: Sequence[float] | str,
@@ -134,6 +193,7 @@ def relate(
     y_label: str,
     data: Any = None,
     title: str | None = None,
+    right_label: str | None = None,
     names: Sequence[str] | str | None = None,
     groups: Sequence[str] | str | None = None,
     highlight: str | Sequence[str] | None = None,
@@ -141,6 +201,10 @@ def relate(
     frontier: bool | str = False,
     label_all: bool = False,
     connect_groups: bool = False,
+    outlined_markers: bool = False,
+    line_color: str | None = None,
+    marker_colors: Mapping[str, str] | None = None,
+    frame: bool = False,
     log_x: bool = False,
     log_y: bool = False,
     reference: float | tuple[float, str] | None = None,
@@ -149,7 +213,7 @@ def relate(
     callouts: Sequence[tuple[Any, float, str]] | None = None,
     regions: Sequence[tuple[Any, Any, str]] | None = None,
     facet: bool = False,
-    legend: bool = False,
+    legend: bool | str = False,
 ) -> Panel:
     """Do two measures move together? A scatter with both axes named.
 
@@ -164,16 +228,61 @@ def relate(
     slope and intercept. ``frontier=True`` (or ``"upper-left"`` |
     ``"upper-right"`` | ``"lower-left"`` | ``"lower-right"``) draws the exact
     non-dominated Pareto frontier envelope and lists frontier items in ``facts``.
+    ``outlined_markers=True`` renders editorial dark-outlined pastel circles
+    connected by dark ink trajectories (``line_color=``, ``marker_colors=``)
+    with a top-right square-swatch legend (``legend="swatch"``) and curvature-aware
+    effort labels; ``right_label=`` adds a quiet top-right subtitle and
+    ``frame=True`` draws a crisp hairline border around the panel.
     ``reference=(value, "label")`` draws a horizontal line at that y.
     ``facet=True`` (with ``groups=``, 2-12 groups) draws one small scatter per group
     on shared x and y axes, the other groups' points in grey behind it; ``fit=True``
     then fits each facet.
     """
-    if not isinstance(legend, bool):
+    legend_mode: bool | str
+    if isinstance(legend, bool):
+        legend_mode = legend
+    elif isinstance(legend, str) and legend.strip().lower() == "swatch":
+        legend_mode = "swatch"
+    else:
         raise ExplainError(
-            f"relate(legend={legend!r}) must be True or False.",
-            fix_hint="Pass legend=True (with groups=) for a frameless legend, or legend=False (default) for direct group labels.",
+            f"relate(legend={legend!r}) must be True or False (or 'swatch').",
+            fix_hint="Pass legend=True for a top legend, legend='swatch' for outlined square swatches, or legend=False (default).",
         )
+    if not isinstance(outlined_markers, bool):
+        raise ExplainError(
+            f"relate(outlined_markers={outlined_markers!r}) must be True or False.",
+            fix_hint="Pass outlined_markers=True for dark-outlined pastel markers.",
+        )
+    if not isinstance(frame, bool):
+        raise ExplainError(
+            f"relate(frame={frame!r}) must be True or False.",
+            fix_hint="Pass frame=True for a hairline card border around the panel.",
+        )
+    if line_color is not None and (not isinstance(line_color, str) or not line_color.strip()):
+        raise ExplainError(
+            f"relate(line_color={line_color!r}) must be a non-empty colour string.",
+            fix_hint="Pass a hex or CSS colour string, e.g. line_color='#1E293B'.",
+        )
+    if right_label is not None and not isinstance(right_label, str):
+        raise ExplainError(
+            f"relate(right_label={right_label!r}) must be a string.",
+            fix_hint="Pass a short right-aligned header subtitle, e.g. right_label='Accuracy vs Cost'.",
+        )
+    right_label_clean = right_label.strip() if isinstance(right_label, str) and right_label.strip() else None
+    marker_color_map: dict[str, str] = {}
+    if marker_colors is not None:
+        if not isinstance(marker_colors, Mapping):
+            raise ExplainError(
+                f"relate(marker_colors) must be a mapping of name -> colour, got {type(marker_colors).__name__}.",
+                fix_hint='Pass a dict like marker_colors={"Fable 5.1": "#E9D985", "Fable 5": "#A8C3BC"}.',
+            )
+        for k, v in marker_colors.items():
+            if not isinstance(v, str) or not v.strip():
+                raise ExplainError(
+                    f"relate(marker_colors[{k!r}]={v!r}) must be a non-empty colour string.",
+                    fix_hint="Provide valid hex/CSS colour strings for every entry in marker_colors.",
+                )
+            marker_color_map[str(k)] = v.strip()
     if not x_label or not y_label:
         raise ExplainError(
             "relate() needs x_label and y_label.",
@@ -457,7 +566,13 @@ def relate(
         facts.append(
             f"{n_dropped} point{'s' if n_dropped > 1 else ''} with a missing value dropped"
         )
-    use_legend = bool(legend and group_names and not facet)
+    use_swatch_legend = bool(
+        group_names
+        and not facet
+        and (legend_mode == "swatch" or (outlined_markers and len(group_names) >= 2 and legend_mode is False))
+    )
+    use_legend = bool(group_names and not facet and (legend_mode is True or use_swatch_legend))
+    legend_above_axes = use_legend
     issues: list[dict[str, Any]] = []
     if fit and group_names:
         # One line per group: judge each drawn fit, and warn only when none is strong
@@ -520,7 +635,15 @@ def relate(
                 for name in ("left", "bottom"):
                     ax.spines[name].set_color(theme.axis)
                     ax.spines[name].set_linewidth(theme.axis_lw)
-                ax.grid(False)
+                if outlined_markers or frame:
+                    ax.grid(
+                        axis="y",
+                        color=theme.grid,
+                        linestyle="-",
+                        linewidth=max(0.4, float(theme.grid_lw) or 0.5),
+                    )
+                else:
+                    ax.grid(False)
         ax.set_axisbelow(True)
         if log_x:
             ax.set_xscale("log")
@@ -565,12 +688,12 @@ def relate(
         if group_names:
             if hl_groups:
                 for i, g in enumerate(hl_groups):
-                    group_color[g] = ctx.colors.get(g, theme.accent_colors[i])
+                    group_color[g] = marker_color_map.get(g) or ctx.colors.get(g, theme.accent_colors[i])
                 for g in group_names:
-                    group_color.setdefault(g, theme.axis)
+                    group_color.setdefault(g, marker_color_map.get(g) or theme.axis)
             else:
                 for i, g in enumerate(group_names):
-                    group_color[g] = ctx.colors.get(g, theme.series_colors[i])
+                    group_color[g] = marker_color_map.get(g) or ctx.colors.get(g, theme.series_colors[i])
             order = [g for g in group_names if g not in hl_groups] + hl_groups
             for g in order:
                 mask = group_masks[g] & ~is_focus
@@ -578,11 +701,20 @@ def relate(
                 if connect_groups and int(group_masks[g].sum()) >= 2:
                     g_idx = np.flatnonzero(group_masks[g])
                     g_idx = g_idx[np.argsort(fx[g_idx], kind="stable")]
+                    traj_color = (
+                        line_color
+                        if line_color is not None
+                        else (theme.ink if outlined_markers else group_color[g])
+                    )
                     traj_kw: dict[str, Any] = {
-                        "color": group_color[g],
-                        "linewidth": (1.25 if focus_group else 0.85) * sz.scale,
-                        "alpha": 0.7 if focus_group else 0.4,
-                        "zorder": 2,
+                        "color": traj_color,
+                        "linewidth": (
+                            (1.15 if focus_group else 0.85) * sz.scale
+                            if outlined_markers
+                            else (1.25 if focus_group else 0.85) * sz.scale
+                        ),
+                        "alpha": (0.95 if focus_group else 0.55) if outlined_markers else (0.7 if focus_group else 0.4),
+                        "zorder": 3 if outlined_markers else 2,
                         "label": "_trajectory",
                     }
                     if effects is not None:
@@ -591,39 +723,41 @@ def relate(
                 _point_marks(ctx, ax.scatter(
                     xs[mask],
                     ys[mask],
-                    s=(4.0 * sz.scale) ** 2,
+                    s=((6.8 if outlined_markers else 4.0) * sz.scale) ** 2,
                     color=group_color[g],
-                    alpha=alpha if focus_group else min(alpha, 0.6),
-                    edgecolor=theme.background,
-                    linewidth=0.4,
-                    zorder=3 if focus_group else 2,
+                    alpha=(1.0 if focus_group else 0.75) if outlined_markers else (alpha if focus_group else min(alpha, 0.6)),
+                    edgecolor=theme.ink if outlined_markers else theme.background,
+                    linewidth=0.9 if outlined_markers else 0.4,
+                    zorder=5 if outlined_markers else (3 if focus_group else 2),
                 ), mask)
         else:
             base_color = theme.axis if called else ctx.default_color
             _point_marks(ctx, ax.scatter(
                 xs[~is_focus],
                 ys[~is_focus],
-                s=(4.0 * sz.scale) ** 2,
+                s=((6.8 if outlined_markers else 4.0) * sz.scale) ** 2,
                 color=base_color,
-                alpha=alpha,
-                edgecolor=theme.background,
-                linewidth=0.4,
-                zorder=2,
+                alpha=1.0 if outlined_markers else alpha,
+                edgecolor=theme.ink if outlined_markers else theme.background,
+                linewidth=0.9 if outlined_markers else 0.4,
+                zorder=5 if outlined_markers else 2,
             ), ~is_focus)
         # Plot highlighted point markers before autoscale_view() so log-axis limits
         # never clip an extreme highlighted point off the canvas.
         called_points: list[tuple[str, int, str]] = []
         for i, name in enumerate(called):
             idx = point_names.index(name)  # type: ignore[union-attr]
-            col = ctx.colors.get(name, theme.accent_colors[i % len(theme.accent_colors)])
+            col = marker_color_map.get(name) or ctx.colors.get(
+                name, theme.accent_colors[i % len(theme.accent_colors)]
+            )
             _point_marks(ctx, ax.scatter(
                 [xs[idx]],
                 [ys[idx]],
-                s=(5.4 * sz.scale) ** 2,
+                s=((7.2 if outlined_markers else 5.4) * sz.scale) ** 2,
                 color=col,
-                edgecolor=theme.background,
-                linewidth=0.7,
-                zorder=5,
+                edgecolor=theme.ink if outlined_markers else theme.background,
+                linewidth=0.9 if outlined_markers else 0.7,
+                zorder=6 if outlined_markers else 5,
             ), [idx])
             called_points.append((name, idx, col))
         if ref is not None:
@@ -641,16 +775,24 @@ def relate(
                     color=theme.muted,
                     bbox=ctx.halo_bbox(0.1),
                 )
-        if label_all:
-            ax.margins(x=0.10, y=0.14)
+        if label_all or outlined_markers:
+            ax.margins(
+                x=0.12 if outlined_markers else 0.10,
+                y=0.18 if outlined_markers else 0.14,
+            )
         ax.autoscale_view()
         for axis, is_log in ((ax.xaxis, log_x), (ax.yaxis, log_y)):
             if is_log:
                 lo_v, hi_v = sorted(axis.get_view_interval())
-                data_hi = float((xs if axis is ax.xaxis else ys).max())
+                vals_arr = xs if axis is ax.xaxis else ys
+                data_lo = float(vals_arr.min())
+                data_hi = float(vals_arr.max())
                 if axis is ax.yaxis and ref is not None:
+                    data_lo = min(data_lo, ref[0])
                     data_hi = max(data_hi, ref[0])
-                lims = _narrow_log_ticks(axis, lo_v, hi_v, minus, extend=False, data_hi=data_hi)
+                lims = _editorial_log_ticks(
+                    axis, lo_v, hi_v, minus, data_lo=data_lo, data_hi=data_hi
+                )
                 (ax.set_xlim if axis is ax.xaxis else ax.set_ylim)(*lims)
         if region_items:
             saved_xlim, saved_ylim = ax.get_xlim(), ax.get_ylim()
@@ -715,7 +857,56 @@ def relate(
                 color=theme.muted,
                 bbox=ctx.halo_bbox(0.15, alpha=0.9),
             )
-        point_notes: list[tuple[Any, bool]] = []
+        prefer_below_map: dict[int, bool] = {}
+        if (outlined_markers or connect_groups) and label_all and point_names is not None:
+            if group_names:
+                overall_mean = float(np.mean(fy))
+                group_means = {g: float(np.mean(fy[group_masks[g]])) for g in group_names}
+                for g in group_names:
+                    g_idx = np.flatnonzero(group_masks[g])
+                    g_idx = g_idx[np.argsort(fx[g_idx], kind="stable")]
+                    for pos, raw_i in enumerate(g_idx):
+                        i_cur = int(raw_i)
+                        if 0 < pos < len(g_idx) - 1:
+                            i_prev = int(g_idx[pos - 1])
+                            i_next = int(g_idx[pos + 1])
+                            dx_c = float(fx[i_next] - fx[i_prev])
+                            if dx_c > 1e-12:
+                                t = float(fx[i_cur] - fx[i_prev]) / dx_c
+                                y_chord = float(fy[i_prev]) + t * float(fy[i_next] - fy[i_prev])
+                                prefer_below_map[i_cur] = bool(
+                                    float(fy[i_cur]) < y_chord - 1e-9
+                                    or float(fy[i_cur]) < float(fy[i_prev]) - 1e-9
+                                )
+                            else:
+                                prefer_below_map[i_cur] = bool(
+                                    len(group_names) >= 2 and group_means[g] < overall_mean
+                                )
+                        else:
+                            prefer_below_map[i_cur] = bool(
+                                len(group_names) >= 2 and group_means[g] < overall_mean
+                            )
+            else:
+                order_all = np.argsort(fx, kind="stable")
+                for pos, raw_i in enumerate(order_all):
+                    i_cur = int(raw_i)
+                    if 0 < pos < len(order_all) - 1:
+                        i_prev = int(order_all[pos - 1])
+                        i_next = int(order_all[pos + 1])
+                        dx_c = float(fx[i_next] - fx[i_prev])
+                        if dx_c > 1e-12:
+                            t = float(fx[i_cur] - fx[i_prev]) / dx_c
+                            y_chord = float(fy[i_prev]) + t * float(fy[i_next] - fy[i_prev])
+                            prefer_below_map[i_cur] = bool(
+                                float(fy[i_cur]) < y_chord - 1e-9
+                                or float(fy[i_cur]) < float(fy[i_prev]) - 1e-9
+                            )
+                        else:
+                            prefer_below_map[i_cur] = False
+                    else:
+                        prefer_below_map[i_cur] = False
+
+        point_notes: list[tuple[Any, bool, bool | None]] = []
         labeled_indices: set[int] = set()
         for name, idx, col in called_points:
             labeled_indices.add(idx)
@@ -729,11 +920,11 @@ def relate(
                 va="bottom",
                 fontsize=sz.small,
                 fontweight="bold",
-                color=ctx.text_color(col),
+                color=theme.ink if outlined_markers else ctx.text_color(col),
                 zorder=6,
                 bbox=ctx.halo_bbox(0.12),
             )
-            point_notes.append((note, right_half))
+            point_notes.append((note, right_half, prefer_below_map.get(idx)))
         if label_all and point_names is not None:
             # Label frontier points first so they claim the cleanest spots, then remaining points.
             ordered_idx = [i for i in frontier_idx if i not in labeled_indices] + [
@@ -745,67 +936,132 @@ def relate(
                 if point_groups is not None:
                     g = point_groups[idx]
                     focus_g = not hl_groups or g in hl_groups
-                    tcol = ctx.text_color(group_color[g]) if focus_g else theme.muted
+                    if outlined_markers:
+                        tcol = theme.ink if focus_g else theme.muted
+                    else:
+                        tcol = ctx.text_color(group_color[g]) if focus_g else theme.muted
                 else:
-                    tcol = theme.ink if idx in frontier_idx else theme.muted
+                    tcol = theme.ink if (outlined_markers or idx in frontier_idx) else theme.muted
+                pref = prefer_below_map.get(idx)
                 note = ax.annotate(
                     _plain(nm, theme),
                     (xs[idx], ys[idx]),
-                    xytext=(-6.0 if right_half else 6.0, 4.5),
+                    xytext=(0.0, -9.5 if pref else 9.5)
+                    if pref is not None
+                    else (-6.0 if right_half else 6.0, 4.5),
                     textcoords="offset points",
-                    ha="right" if right_half else "left",
-                    va="bottom",
+                    ha="center" if pref is not None else ("right" if right_half else "left"),
+                    va=("top" if pref else "bottom") if pref is not None else "bottom",
                     fontsize=sz.small,
                     fontweight="normal",
                     color=tcol,
-                    zorder=5,
+                    zorder=6 if outlined_markers else 5,
                     bbox=ctx.halo_bbox(0.10),
                 )
-                point_notes.append((note, right_half))
+                point_notes.append((note, right_half, pref))
+
+        right_lbl_art: Any = None
+        if right_label_clean is not None:
+            y_off_pt = (sz.small * 2.25 + 3.0) if use_swatch_legend else 5.0
+            right_lbl_art = ax.annotate(
+                _plain(right_label_clean, theme),
+                (1.0, 1.0),
+                xycoords="axes fraction",
+                xytext=(0.0, y_off_pt),
+                textcoords="offset points",
+                ha="right",
+                va="bottom",
+                fontsize=sz.small,
+                color=theme.muted,
+                annotation_clip=False,
+            )
 
         def _clear_point_notes(extra_boxes: Sequence[Bbox] = ()) -> None:
             if not point_notes:
                 return
             renderer = ctx.fig.canvas.get_renderer()
             ax_box = ax.get_window_extent(renderer)
+            pts_disp = ax.transData.transform(np.column_stack([xs, ys]))
+            marker_pad_px = ((4.2 if outlined_markers else 2.6) * sz.scale) * ctx.fig.dpi / 72.0
             avoid_paths = [
                 ln.get_transform().transform_path(ln.get_path())
                 for ln in ax.lines
                 if ln.get_visible() and ln.get_label() in {"_fit", "_frontier", "_trajectory"}
             ]
             placed: list[Bbox] = list(extra_boxes)
-            for note, right_half in point_notes:
-                cands = (
-                    (
-                        (-6.0, 5.0, "right", "bottom"),
-                        (-6.0, -5.0, "right", "top"),
-                        (-8.0, 0.0, "right", "center"),
-                        (0.0, 9.0, "center", "bottom"),
-                        (0.0, -9.0, "center", "top"),
-                        (6.0, -5.0, "left", "top"),
-                        (6.0, 5.0, "left", "bottom"),
-                        (8.0, 0.0, "left", "center"),
-                        (-8.0, 11.0, "right", "bottom"),
-                        (-8.0, -11.0, "right", "top"),
-                        (10.0, -9.0, "left", "top"),
+            if right_lbl_art is not None:
+                placed.append(right_lbl_art.get_window_extent(renderer))
+            for note, right_half, pref_below in point_notes:
+                if pref_below is True:
+                    cands: tuple[tuple[float, float, str, str], ...] = (
+                        (0.0, -9.5, "center", "top"),
+                        (7.5, -7.5, "left", "top"),
+                        (-7.5, -7.5, "right", "top"),
+                        (0.0, -13.0, "center", "top"),
+                        (0.0, 9.5, "center", "bottom"),
+                        (7.5, 7.5, "left", "bottom"),
+                        (-7.5, 7.5, "right", "bottom"),
+                        (9.5, 0.0, "left", "center"),
+                        (-9.5, 0.0, "right", "center"),
+                        (0.0, 13.0, "center", "bottom"),
                     )
-                    if right_half
-                    else (
-                        (6.0, 5.0, "left", "bottom"),
-                        (6.0, -5.0, "left", "top"),
-                        (8.0, 0.0, "left", "center"),
-                        (0.0, 9.0, "center", "bottom"),
-                        (0.0, -9.0, "center", "top"),
-                        (-6.0, 5.0, "right", "bottom"),
-                        (-6.0, -5.0, "right", "top"),
-                        (-8.0, 0.0, "right", "center"),
-                        (8.0, -10.0, "left", "top"),
-                        (8.0, 11.0, "left", "bottom"),
-                        (-8.0, 11.0, "right", "bottom"),
+                elif pref_below is False:
+                    cands = (
+                        (0.0, 9.5, "center", "bottom"),
+                        (-7.5, 7.5, "right", "bottom")
+                        if right_half
+                        else (7.5, 7.5, "left", "bottom"),
+                        (7.5, 7.5, "left", "bottom")
+                        if right_half
+                        else (-7.5, 7.5, "right", "bottom"),
+                        (0.0, 13.0, "center", "bottom"),
+                        (0.0, -9.5, "center", "top"),
+                        (-7.5, -7.5, "right", "top")
+                        if right_half
+                        else (7.5, -7.5, "left", "top"),
+                        (7.5, -7.5, "left", "top")
+                        if right_half
+                        else (-7.5, -7.5, "right", "top"),
+                        (-9.5, 0.0, "right", "center")
+                        if right_half
+                        else (9.5, 0.0, "left", "center"),
+                        (9.5, 0.0, "left", "center")
+                        if right_half
+                        else (-9.5, 0.0, "right", "center"),
+                        (0.0, -13.0, "center", "top"),
                     )
-                )
+                else:
+                    cands = (
+                        (
+                            (-6.0, 5.0, "right", "bottom"),
+                            (-6.0, -5.0, "right", "top"),
+                            (-8.0, 0.0, "right", "center"),
+                            (0.0, 9.0, "center", "bottom"),
+                            (0.0, -9.0, "center", "top"),
+                            (6.0, -5.0, "left", "top"),
+                            (6.0, 5.0, "left", "bottom"),
+                            (8.0, 0.0, "left", "center"),
+                            (-8.0, 11.0, "right", "bottom"),
+                            (-8.0, -11.0, "right", "top"),
+                            (10.0, -9.0, "left", "top"),
+                        )
+                        if right_half
+                        else (
+                            (6.0, 5.0, "left", "bottom"),
+                            (6.0, -5.0, "left", "top"),
+                            (8.0, 0.0, "left", "center"),
+                            (0.0, 9.0, "center", "bottom"),
+                            (0.0, -9.0, "center", "top"),
+                            (-6.0, 5.0, "right", "bottom"),
+                            (-6.0, -5.0, "right", "top"),
+                            (-8.0, 0.0, "right", "center"),
+                            (8.0, -10.0, "left", "top"),
+                            (8.0, 11.0, "left", "bottom"),
+                            (-8.0, 11.0, "right", "bottom"),
+                        )
+                    )
                 best = cands[0]
-                best_score = (999, 999, 999)
+                best_score: tuple[int, ...] = (999, 999, 999, 999)
                 for dx, dy, ha, va in cands:
                     note.set_position((dx, dy))
                     note.set_ha(ha)
@@ -821,16 +1077,56 @@ def relate(
                     )
                     n_other = sum(1 for pb in placed if bb.overlaps(pb))
                     n_line = sum(1 for p in avoid_paths if p.intersects_bbox(bb, filled=False))
-                    score = (outside, n_other, n_line)
+                    if pref_below is not None:
+                        n_marker = sum(
+                            1
+                            for j in range(xs.size)
+                            if (
+                                pts_disp[j, 0] + marker_pad_px > bb.x0
+                                and pts_disp[j, 0] - marker_pad_px < bb.x1
+                                and pts_disp[j, 1] + marker_pad_px > bb.y0
+                                and pts_disp[j, 1] - marker_pad_px < bb.y1
+                            )
+                        )
+                        score: tuple[int, ...] = (outside, n_other, n_marker, n_line)
+                    else:
+                        score = (outside, n_other, n_line, 0)
                     if score < best_score:
                         best_score = score
                         best = (dx, dy, ha, va)
-                    if score == (0, 0, 0):
+                    if score == (0, 0, 0, 0):
                         break
                 note.set_position((best[0], best[1]))
                 note.set_ha(best[2])
                 note.set_va(best[3])
                 placed.append(note.get_window_extent(renderer))
+
+        def _draw_card_frame() -> None:
+            if not frame:
+                return
+            card_rect: Bbox | None = getattr(ax, "_mintfig_frame_rect", None)
+            if card_rect is None:
+                renderer = ctx.fig.canvas.get_renderer()
+                card_rect = ax.get_tightbbox(renderer)
+            if card_rect is None:
+                return
+            inv = ctx.fig.transFigure.inverted()
+            p0 = inv.transform((card_rect.x0, card_rect.y0))
+            p1 = inv.transform((card_rect.x1, card_rect.y1))
+            ctx.fig.patches.append(
+                Rectangle(
+                    (float(p0[0]), float(p0[1])),
+                    float(p1[0] - p0[0]),
+                    float(p1[1] - p0[1]),
+                    fill=False,
+                    facecolor="none",
+                    edgecolor=theme.ink,
+                    linewidth=0.8,
+                    transform=ctx.fig.transFigure,
+                    clip_on=False,
+                    zorder=1,
+                )
+            )
 
         def _finish_annotations(extra_boxes: Sequence[Bbox] = ()) -> None:
             if point_notes:
@@ -839,16 +1135,17 @@ def relate(
                 _place_relate_regions(ctx, ax, region_items, xs, ys, log_x=log_x)
             if callout_items:
                 _place_relate_callouts(ctx, ax, callout_items, xs, ys)
+            _draw_card_frame()
 
         if not group_names:
             return (
                 _finish_annotations
-                if (point_notes or region_items or callout_items)
+                if (point_notes or region_items or callout_items or frame)
                 else None
             )
 
         # Group names sit at each group's right end (its fit line end when fitted),
-        # or in a frameless top legend when legend=True.
+        # or in a frameless top legend when legend=True / legend="swatch".
         anchors: list[tuple[str, float, float, str, bool]] = []
         for g in group_names:
             mask = group_masks[g]
@@ -866,6 +1163,52 @@ def relate(
             # Context groups keep a direct label in the muted colour, as grey context
             # lines in trend() do, so no cloud on the plot is left unidentified.
             anchors.append((g, ax_x, ax_y, group_color[g], focus_group))
+
+        if use_swatch_legend:
+            swatch_handles: list[Any] = []
+            swatch_weights: list[str] = []
+            swatch_colors: list[str] = []
+            for g, _px, _py, col, focus in anchors:
+                swatch_handles.append(
+                    Patch(
+                        facecolor=col,
+                        edgecolor=theme.ink,
+                        linewidth=0.8,
+                        label=_plain(g, theme),
+                    )
+                )
+                swatch_weights.append("bold" if (hl_groups and g in hl_groups) else "normal")
+                swatch_colors.append(theme.ink if focus else theme.muted)
+            leg = ax.legend(
+                handles=swatch_handles,
+                loc="lower right",
+                bbox_to_anchor=(1.0, 1.025),
+                ncol=len(swatch_handles),
+                frameon=False,
+                fontsize=sz.small,
+                handlelength=0.9,
+                handleheight=0.9,
+                handletextpad=0.45,
+                columnspacing=1.2,
+                borderpad=0.0,
+                borderaxespad=0.0,
+            )
+            for txt, wt, tc in zip(
+                leg.get_texts(), swatch_weights, swatch_colors, strict=True
+            ):
+                txt.set_fontweight(wt)
+                txt.set_color(tc)
+
+            def _finish_swatch_legend() -> None:
+                renderer = ctx.fig.canvas.get_renderer()
+                leg_boxes = [t.get_window_extent(renderer) for t in leg.get_texts()] if leg else []
+                _finish_annotations(extra_boxes=leg_boxes)
+
+            return (
+                _finish_swatch_legend
+                if (point_notes or region_items or callout_items or frame)
+                else None
+            )
 
         if use_legend:
             handles: list[Any] = []
@@ -904,7 +1247,11 @@ def relate(
                 leg_boxes = [t.get_window_extent(renderer) for t in leg.get_texts()] if leg else []
                 _finish_annotations(extra_boxes=leg_boxes)
 
-            return _finish_legend if (point_notes or region_items or callout_items) else None
+            return (
+                _finish_legend
+                if (point_notes or region_items or callout_items or frame)
+                else None
+            )
 
         notes = [
             ax.annotate(
@@ -939,8 +1286,23 @@ def relate(
 
         return _finish
 
+    def _card_frames(ctx: _Ctx, ax: Axes, rect: Bbox) -> list[tuple[Axes, Bbox]]:
+        ax._mintfig_frame_rect = rect  # type: ignore[attr-defined]
+        pad_x = 9.0 * ctx.fig.dpi / 72.0
+        pad_y = 8.0 * ctx.fig.dpi / 72.0
+        if rect.width > 2 * pad_x + 24 and rect.height > 2 * pad_y + 24:
+            inset = Bbox.from_extents(
+                rect.x0 + pad_x,
+                rect.y0 + pad_y,
+                rect.x1 - pad_x,
+                rect.y1 - pad_y,
+            )
+            return [(ax, inset)]
+        return [(ax, rect)]
+
     spec = {
         "title": title,
+        "right_label": right_label_clean,
         "unit": unit,
         "x_unit": x_unit_given,
         "x": spec_points["x"],
@@ -954,12 +1316,16 @@ def relate(
         "frontier": frontier_mode,
         "label_all": label_all or None,
         "connect_groups": connect_groups or None,
+        "outlined_markers": outlined_markers or None,
+        "line_color": line_color.strip() if line_color is not None else None,
+        "marker_colors": dict(marker_color_map) or None,
+        "frame": frame or None,
         "log_x": log_x or None,
         "log_y": log_y or None,
         "reference": list(ref) if ref else None,
         "regions": regions_spec or None,
         "callouts": callouts_spec or None,
-        "legend": legend or None,
+        "legend": legend_mode or None,
     }
     if facet:
         spec["facet"] = True
@@ -987,6 +1353,7 @@ def relate(
             style_axes=_style_axes,
         )
 
+    extra_chrome_mm = (5.5 if right_label_clean else 0.0) + (7.0 if frame else 0.0)
     return Panel(
         kind="relate",
         alt_facts=alt_facts,
@@ -999,11 +1366,14 @@ def relate(
         + (f" in {len(group_names)} groups" if group_names else ""),
         issues=issues,
         _height_mm=lambda w, m, s, _t: min(62.0, max(40.0, 0.6 * w))
-        + (_legend_extra_mm(group_names, w, m, s) if use_legend else 0.0),
+        + (_legend_extra_mm(group_names, w, m, s) if legend_above_axes else 0.0)
+        + extra_chrome_mm,
         _min_height_mm=lambda w, m, s, _t: 34.0
-        + (_legend_extra_mm(group_names, w, m, s) if use_legend else 0.0),
+        + (_legend_extra_mm(group_names, w, m, s) if legend_above_axes else 0.0)
+        + extra_chrome_mm,
         stretch=True,
         _draw=_draw,
+        _frames=_card_frames if frame else None,
         color_items=tuple(dict.fromkeys([*group_names, *(point_names or [])])),
         color_focus=tuple(hl_groups or [*group_names, *hl]),
         color_mode="highlight" if (hl_groups or hl) else ("series" if group_names else "uniform"),

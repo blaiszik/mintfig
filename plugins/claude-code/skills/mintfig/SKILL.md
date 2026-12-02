@@ -111,14 +111,17 @@ mint.distribution(groups, group=None, value=None, stat="median",
     mode="dots", quantiles=20, bins=None, log=False, reference=None, facet=False)  # dots|swarm|quantile|ecdf
 mint.histogram(values, group=None, value=None, bins="auto", stat="median", log=False, reference=None, facet=False)
 mint.relate(x, y, x_label=, y_label=, data=None, x_unit=None, names=None, groups=None,
-    fit=False, frontier=False, label_all=False, connect_groups=False,
+    fit=False, frontier=False, label_all=False, connect_groups=False, outlined_markers=False,
+    line_color=None, marker_colors=None, right_label=None, frame=False,
     regions=None, callouts=None, log_x=False, log_y=False, reference=None, facet=False, legend=False)
 mint.share(parts, name=None, value=None, top=7, kind="bars")  # bars|pie|donut (<=5)
 mint.matrix(values, rows=None, cols=None, value=None, diverging=False, center=0.0,
     normalize=None, show_counts=False, triangle=None, mask_diagonal=False, highlight=None)
 mint.forest(data, error=..., error_label=None, reference=0.0, pooled=None, n=None, log=False, sort=True)
 mint.table(rows, columns=None, units=None, highlight=None, baseline=None, bold_best=False,
-    sort=None, align=None, fmt=None, bars=None, interval=None, interval_label=None, spark=None)
+    sort=None, align=None, fmt=None, bars=None, interval=None, interval_label=None, spark=None,
+    group_by=None, highlight_col=None, highlight_col_color=None, highlight_col_fill=None,
+    row_best=None, row_best_cols=None, row_best_fill=None, sublabel_col=None, grid="booktabs")
 mint.waterfall(steps, name=None, value=None, start=None, total_label="Total", show_total=True, reference=None)
 mint.timeline(spans, name=None, start=None, end=None, group=None, x_label=None, sort=True, reference=None)
 mint.flow(stages, name=None, value=None, reason=None, show_pct=True)
@@ -127,7 +130,7 @@ mint.custom(draw_fn, height_mm=48.0, describe="...")
 
 ### Limits
 
-- **Strict** (`ExplainError`): `compare`/`timeline`/`table` ≤ 20, `change`/`waterfall` ≤ 14, `flow` ≤ 12, `distribution` ≤ 8 groups (≥ 3 obs), `matrix` ≤ 16×12, `table` ≤ 8 cols, `relate(groups=)` ≤ 4 (12 faceted), `trend` ≤ 4 series (12 faceted). Max 3 highlights, 4 colours, 6 panels; `too_tall` > 135 mm.
+- **Strict** (`ExplainError`): `compare`/`timeline` ≤ 20, `table` ≤ 25, `change`/`waterfall` ≤ 14, `flow` ≤ 12, `distribution` ≤ 8 groups (≥ 3 obs), `matrix` ≤ 16×12, `table` ≤ 8 cols, `relate(groups=)` ≤ 4 (12 faceted), `trend` ≤ 4 series (12 faceted). Max 3 highlights, 4 colours, 6 panels; `too_tall` > 135 mm.
 - `scales_differ`: merge into one `facet=` panel. Revise with `mint.edit("fig.png", ...)`, `mint.Session`, `mint.brief(...)` (`references/recipes.md`).
 
 ## Publication Figures

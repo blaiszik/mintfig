@@ -42,6 +42,11 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         action="store_true",
         help="Do not put the target's folder on sys.path (sibling files cannot shadow imports).",
     )
+    parser.add_argument(
+        "--checker",
+        default=None,
+        help="Optional 'module:callable' figure checker overriding mintfig.figcheck.check.",
+    )
     return parser.parse_args(argv)
 
 
@@ -67,11 +72,17 @@ def main(argv: list[str] | None = None) -> int:
 
     out_path = Path(args.output)
     # Preflight: nothing below may run user code.
+    has_mpl = False
     try:
         import matplotlib  # noqa: F401
-    except ImportError as exc:
-        _write(out_path, _preflight_error("MatplotlibMissing", str(exc)))
-        return 1
+        has_mpl = True
+    except ImportError as mpl_exc:
+        try:
+            import plotly  # noqa: F401
+        except ImportError:
+            _write(out_path, _preflight_error("MatplotlibMissing", str(mpl_exc)))
+            return 1
+    _ = has_mpl
     try:
         from mintfig.figcheck import WIDTHS, _run_notebook_in_process, _run_script_in_process
     except Exception as exc:  # noqa: BLE001
@@ -106,6 +117,7 @@ def main(argv: list[str] | None = None) -> int:
             capture_dir=args.capture_dir,
             source=source,
             script_dir_on_path=not args.no_script_path,
+            checker=args.checker,
         )
         payload = {"ok": True, "phase": "done", "reports": reports}
     except Exception as exc:  # noqa: BLE001 - propagate script/runner errors cleanly via JSON

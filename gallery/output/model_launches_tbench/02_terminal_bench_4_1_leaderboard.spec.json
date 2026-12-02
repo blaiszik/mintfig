@@ -1,0 +1,141 @@
+{
+  "takeaway": "Copilot Fusion leads Terminal-Bench 4.1 at 71.2%, ahead of Claude Opus 5.5 (65.8%) and Gemini 4 Carbon (64.5%)",
+  "subtitle": "Terminal-Bench 4.1 top 10 models with 95% confidence intervals",
+  "source": "tbench.ai Terminal-Bench 4.1 leaderboard (Dec 2026)",
+  "style": "paper",
+  "accent": "#0F766E",
+  "width": "slide",
+  "layout": [
+    [
+      "a",
+      "b"
+    ]
+  ],
+  "panels": [
+    {
+      "kind": "compare",
+      "values": {
+        "Copilot Fusion": 71.2,
+        "Claude Opus 5.5": 65.8,
+        "Claude Fable 5.2": 65.8,
+        "Gemini 4 Carbon": 64.5,
+        "Claude Sonnet 5.5": 63.9,
+        "GPT-6.2 Astra": 62.1,
+        "GPT-6.2 Sol": 61.5,
+        "Gemini 4 Neon": 61.2,
+        "GPT-6.1 Sol": 60.9,
+        "GPT-6 Astra": 60.3
+      },
+      "highlight": [
+        "Copilot Fusion",
+        "Gemini 4 Carbon"
+      ],
+      "baseline": "GPT-6 Astra",
+      "sort": true,
+      "zero": true,
+      "error": {
+        "Copilot Fusion": 2.9,
+        "Claude Opus 5.5": 3.1,
+        "Claude Fable 5.2": 2.8,
+        "Gemini 4 Carbon": 3.2,
+        "Claude Sonnet 5.5": 3.0,
+        "GPT-6.2 Astra": 2.3,
+        "GPT-6.2 Sol": 2.8,
+        "Gemini 4 Neon": 2.8,
+        "GPT-6.1 Sol": 3.0,
+        "GPT-6 Astra": 2.8
+      },
+      "error_label": "\u00b195% CI",
+      "title": "Top-10 resolution rates",
+      "label": "Resolution rate",
+      "unit": "%"
+    },
+    {
+      "kind": "table",
+      "rows": [
+        [
+          "Copilot Fusion",
+          "GitHub Copilot",
+          71.2,
+          2.9
+        ],
+        [
+          "Claude Opus 5.5",
+          "Claude Code",
+          65.8,
+          3.1
+        ],
+        [
+          "Claude Fable 5.2",
+          "Claude Code",
+          65.8,
+          2.8
+        ],
+        [
+          "Gemini 4 Carbon",
+          "Antigravity CLI",
+          64.5,
+          3.2
+        ],
+        [
+          "Claude Sonnet 5.5",
+          "Claude Code",
+          63.9,
+          3.0
+        ],
+        [
+          "GPT-6.2 Astra",
+          "Codex",
+          62.1,
+          2.3
+        ],
+        [
+          "GPT-6.2 Sol",
+          "Codex",
+          61.5,
+          2.8
+        ],
+        [
+          "Gemini 4 Neon",
+          "Antigravity CLI",
+          61.2,
+          2.8
+        ],
+        [
+          "GPT-6.1 Sol",
+          "Codex",
+          60.9,
+          3.0
+        ],
+        [
+          "GPT-6 Astra",
+          "Codex",
+          60.3,
+          2.8
+        ]
+      ],
+      "columns": [
+        "Model",
+        "Harness",
+        "Score",
+        "\u00b195% CI"
+      ],
+      "title": "Leaderboard and agent harness",
+      "units": {
+        "Score": "%",
+        "\u00b195% CI": "%"
+      },
+      "highlight": [
+        "Copilot Fusion"
+      ],
+      "bold_best": {
+        "Score": "max",
+        "\u00b195% CI": "min"
+      },
+      "fmt": {
+        "Score": ".1f",
+        "\u00b195% CI": ".1f"
+      }
+    }
+  ]
+}

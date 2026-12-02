@@ -1,0 +1,79 @@
+{
+  "takeaway": "Claude Fable 5.1",
+  "source": "Evaluated with production safeguards enabled. ¹ Terminal-Bench-Science 0.1 SE ±3.5–4.5 pts; re-run under matched conditions. ² AutomationBench & OSWorld 2.0 evaluated on Aug 2026 task release.",
+  "style": "paper",
+  "accent": "#6B7F5E",
+  "width": "slide",
+  "layout": [
+    [
+      "a"
+    ]
+  ],
+  "panels": [
+    {
+      "kind": "table",
+      "rows": [
+        [
+          "Agentic scientific research\n~Terminal-Bench-Science 0.1",
+          "52.6%",
+          "24.7%¹",
+          "29.0%¹",
+          "22.4%"
+        ],
+        [
+          "Agentic coding\n~Terminal-Bench 4.0",
+          "55.8%\n60.9%\n~Mythos 5.1",
+          "42.0%",
+          "52.3%",
+          "37.3%"
+        ],
+        [
+          "Knowledge work\n~GDPval-AA v2",
+          "1853",
+          "1723",
+          "1824",
+          "1711"
+        ],
+        [
+          "Computer use\n~OSWorld 2.0",
+          "77.9%\n~partial\n41.7%\n~strict",
+          "72.9%\n~partial\n36.1%\n~strict",
+          "75.4%\n~partial\n39.6%\n~strict",
+          "—"
+        ],
+        [
+          "Multidisciplinary reasoning\n~Humanity's Last Exam",
+          "60.9%\n~no tools\n65.0%\n~with tools",
+          "57.8%\n~no tools\n63.8%\n~with tools",
+          "56.6%\n~no tools\n63.6%\n~with tools",
+          "—"
+        ],
+        [
+          "Business workflows\n~AutomationBench",
+          "31.4%²",
+          "17.1%",
+          "26.9%",
+          "19.6%"
+        ],
+        [
+          "Agentic coding\n~CursorBench 3.2.0",
+          "73.4%",
+          "70.5%",
+          "70.0%",
+          "67.2%"
+        ]
+      ],
+      "columns": [
+        " ",
+        "Fable 5.1",
+        "Fable 5",
+        "Opus 5",
+        "GPT-5.6 Sol"
+      ],
+      "highlight_col": "Fable 5.1",
+      "highlight_col_color": "#6B7F5E",
+      "highlight_col_fill": "#CFD8C4",
+      "grid": "box"
+    }
+  ]
+}

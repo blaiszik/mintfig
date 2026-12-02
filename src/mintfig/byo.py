@@ -32,7 +32,7 @@ if TYPE_CHECKING:
 import matplotlib as mpl
 from cycler import cycler
 from matplotlib.axes import Axes
-from matplotlib.figure import Figure, SubFigure
+from matplotlib.figure import Figure
 
 from ._explain.core import Panel, _Ctx, _issue
 from .figcheck import WIDTHS, FigureCheck, _AggCanvas, _resolve_figure, check
@@ -414,8 +414,167 @@ def _render_source_figure(source_fig: Figure, *, dpi: int = 300) -> tuple[Any, f
     return rgba, aspect
 
 
+def _try_rasterize_plotly(fig: Any) -> tuple[Any, float] | None:
+    """Best-effort PNG rasterization for Plotly figures (requires optional kaleido)."""
+    to_image = getattr(fig, "to_image", None)
+    if not callable(to_image):
+        return None
+    try:
+        png_bytes = to_image(format="png", scale=2)
+        if not isinstance(png_bytes, (bytes, bytearray)):
+            return None
+        import numpy as np
+        from PIL import Image
+
+        with Image.open(io.BytesIO(png_bytes)) as im:
+            rgba = np.asarray(im.convert("RGBA"))
+        img_h, img_w = rgba.shape[:2]
+        return rgba, float(img_h) / float(max(1, img_w))
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _draw_summary_fallback(
+    ctx: _Ctx,
+    ax: Axes,
+    *,
+    heading: str,
+    facts: list[str],
+    subtitle: str,
+) -> None:
+    """Clean card fallback when a Plotly figure or MatterVizWidget has no rasterizer."""
+    ax.set_facecolor(ctx.theme.background)
+    ax.set_xlim(0.0, 1.0)
+    ax.set_ylim(0.0, 1.0)
+    ax.set_axis_off()
+    y = 0.86
+    ax.text(
+        0.04, y, heading[:90], transform=ax.transAxes,
+        fontsize=10.5, fontweight="bold", color=ctx.theme.ink, va="top", ha="left",
+    )
+    y -= 0.14
+    ax.text(
+        0.04, y, subtitle[:100], transform=ax.transAxes,
+        fontsize=8.5, color=ctx.theme.muted, va="top", ha="left",
+    )
+    y -= 0.14
+    for fact in facts[:5]:
+        if y < 0.10:
+            break
+        ax.text(
+            0.05, y, f"• {fact[:95]}", transform=ax.transAxes,
+            fontsize=8.5, color=ctx.theme.ink, va="top", ha="left",
+        )
+        y -= 0.13
+
+
+def _panel_from_non_mpl(
+    obj: Any,
+    *,
+    source: str,
+    report: FigureCheck,
+    rgba_aspect: tuple[Any, float] | None,
+    title: str | None,
+    describe: str | None,
+) -> Panel:
+    """Build a :class:`Panel` from an audited Plotly figure or MatterVizWidget."""
+    facts: list[str] = []
+    panel_kinds: list[str] = []
+    inferred_title: str | None = None
+    for p in report.get("panels") or []:
+        kind_str = str(p.get("kind") or "").strip()
+        if kind_str:
+            panel_kinds.append(kind_str)
+        if inferred_title is None and p.get("title"):
+            inferred_title = str(p["title"]).strip()
+        for f in p.get("facts") or []:
+            text = str(f).strip()
+            if text and text not in facts:
+                facts.append(text)
+
+    label_base = "Plotly figure" if source == "plotly" else "MatterViz widget"
+    if describe is not None:
+        panel_describe = str(describe).strip() or label_base
+    else:
+        unique_kinds = list(dict.fromkeys(panel_kinds))
+        panel_describe = f"{label_base} ({', '.join(unique_kinds)})" if unique_kinds else label_base
+        if inferred_title and title is None and inferred_title not in panel_describe:
+            panel_describe = f"{panel_describe}: {inferred_title}"
+
+    issues: list[dict[str, Any]] = []
+    for raw in report.get("issues") or []:
+        issues.append(
+            _issue(
+                str(raw.get("rule", "check_issue")),
+                str(raw.get("severity", "warning")),
+                str(raw.get("message", "")),
+                str(raw.get("fix_hint", "")),
+            )
+        )
+    for raw in report.get("advisories") or []:
+        if raw.get("rule") == "claim_number_unverified":
+            issues.append(
+                _issue(
+                    "claim_number_unverified",
+                    "warning",
+                    str(raw.get("message", "")),
+                    str(raw.get("fix_hint", "")),
+                )
+            )
+
+    aspect = rgba_aspect[1] if rgba_aspect is not None else 0.62
+
+    def _height_mm(cell_w_mm: float, _m: Any, _s: Any, _t: Any) -> float:
+        return max(24.0, min(105.0, float(cell_w_mm) * aspect))
+
+    def _min_height_mm(cell_w_mm: float, _m: Any, _s: Any, _t: Any) -> float:
+        return max(22.0, min(85.0, float(cell_w_mm) * aspect * 0.78))
+
+    def _draw(ctx: _Ctx, ax: Axes) -> None:
+        if rgba_aspect is not None:
+            ax.set_facecolor(ctx.theme.background)
+            ax.imshow(rgba_aspect[0], aspect="equal", interpolation="lanczos")
+            ax.set_axis_off()
+        else:
+            _draw_summary_fallback(
+                ctx,
+                ax,
+                heading=title or inferred_title or label_base,
+                subtitle=panel_describe,
+                facts=facts or ["Audited from figure specification."],
+            )
+
+    display_info = report.get("display") or {}
+    spec_data: dict[str, Any] = {
+        "source": source,
+        "title": title,
+        "describe": panel_describe,
+        "check_ship": bool(report.ship),
+        "check_min_text_px": display_info.get("min_text_px"),
+        "check_panels": [
+            {"kind": p.get("kind"), "title": p.get("title")}
+            for p in (report.get("panels") or [])
+        ],
+    }
+
+    return Panel(
+        kind="custom",
+        title=title,
+        label=None,
+        unit=None,
+        spec=spec_data,
+        facts=facts,
+        describe=panel_describe,
+        _height_mm=_height_mm,
+        _min_height_mm=_min_height_mm,
+        _draw=_draw,
+        issues=issues,
+        stretch=True,
+    )
+
+
 def figure_to_panel(
-    fig_or_ax: Figure | Axes | SubFigure,
+    fig_or_ax: Any,
     *,
     title: str | None = None,
     describe: str | None = None,
@@ -423,16 +582,39 @@ def figure_to_panel(
     claim: str | None = None,
     strict_claims: bool | None = None,
 ) -> Panel:
-    """Wrap an existing Matplotlib ``Figure`` or ``Axes`` as a :class:`~mintfig.Panel`.
+    """Wrap an existing Matplotlib ``Figure``/``Axes``, Plotly ``go.Figure``, or
+    ``MatterVizWidget`` as a :class:`~mintfig.Panel`.
 
     Runs :func:`mintfig.check` on the source figure to extract computed ``facts``
-    and audit issues, rasterizes the figure at 300 DPI with ``aspect="equal"``
-    and ``ax.set_axis_off()`` so arbitrary Matplotlib / Seaborn / 3D / colorbar
-    layouts render with zero artist-copy bugs, and propagates blocking issues
-    into ``Explanation.issues`` and ``Explanation.ship``.
+    and audit issues, rasterizes Matplotlib figures at 300 DPI (or Plotly figures
+    when optional Kaleido is available, falling back cleanly to a summary card),
+    and propagates blocking issues into ``Explanation.issues`` and ``Explanation.ship``.
     """
-    source_fig = _resolve_figure(fig_or_ax)
+    from ._plotly_check import check_matterviz_widget, is_matterviz_widget, is_plotly_figure
+
     check_width = _normalize_check_width(width)
+    if is_plotly_figure(fig_or_ax):
+        report = check(fig_or_ax, claim=claim, width=check_width, strict_claims=strict_claims)
+        return _panel_from_non_mpl(
+            fig_or_ax,
+            source="plotly",
+            report=report,
+            rgba_aspect=_try_rasterize_plotly(fig_or_ax),
+            title=title,
+            describe=describe,
+        )
+    if is_matterviz_widget(fig_or_ax):
+        report = check_matterviz_widget(fig_or_ax, claim=claim, width=check_width, strict_claims=strict_claims)
+        return _panel_from_non_mpl(
+            fig_or_ax,
+            source="matterviz",
+            report=report,
+            rgba_aspect=None,
+            title=title,
+            describe=describe,
+        )
+
+    source_fig = _resolve_figure(fig_or_ax)
     report: FigureCheck = check(source_fig, claim=claim, width=check_width, strict_claims=strict_claims)
     rgba, aspect = _render_source_figure(source_fig, dpi=300)
 
@@ -632,20 +814,48 @@ class _AutoCheckController:
         self.width = resolved_w
         self.reports: list[FigureCheck] = []
         self._block_seen: dict[int, int] = {}
+        self._plotly_captured: dict[int, tuple[Any, str | None]] = {}
+        self._widget_captured: dict[int, Any] = {}
+        self._extra_restorers: list[tuple[Any, str, Any]] = []
 
         _AUTO_STATE.enabled = self.enabled
         _AUTO_STATE.width = self.width
 
+    def check_figure(self, obj: Any, *, claim: str | None = None, emit: bool = True) -> FigureCheck:
+        """Audit a Matplotlib figure, Plotly ``go.Figure``, or ``MatterVizWidget`` right now."""
+        report = check(obj, claim=claim, width=self.width)
+        self.reports.append(report)
+        if emit:
+            print(format_badge(report))
+        return report
+
     def check_open(self, *, emit: bool = True) -> list[FigureCheck]:
-        """Check newly created open Matplotlib figures right now."""
+        """Check newly created open Matplotlib figures and captured Plotly/MatterViz outputs."""
         if not self.enabled:
             return []
         found = _check_new_figures(width=self.width, seen=self._block_seen, emit=emit)
+        for pfig, _ in list(self._plotly_captured.values()):
+            rep = check(pfig, width=self.width)
+            found.append(rep)
+            if emit:
+                print(format_badge(rep, label="plotly"))
+        self._plotly_captured.clear()
+        for widget in list(self._widget_captured.values()):
+            rep = check(widget, width=self.width)
+            found.append(rep)
+            if emit:
+                print(format_badge(rep, label=type(widget).__name__))
+        self._widget_captured.clear()
         self.reports.extend(found)
         return found
 
     def __enter__(self) -> Self:
+        from .figcheck import _install_plotly_and_widget_hooks
+
         self._block_seen = {num: id(fig) for num, fig in _open_pyplot_figures()}
+        self._plotly_captured.clear()
+        self._widget_captured.clear()
+        self._extra_restorers = _install_plotly_and_widget_hooks(self._plotly_captured, self._widget_captured)
         return self
 
     def __exit__(
@@ -658,6 +868,12 @@ class _AutoCheckController:
             if exc_type is None and self.enabled:
                 self.check_open(emit=True)
         finally:
+            import contextlib
+
+            for owner, attr_name, orig_val in reversed(self._extra_restorers):
+                with contextlib.suppress(Exception):
+                    setattr(owner, attr_name, orig_val)
+            self._extra_restorers.clear()
             _AUTO_STATE.enabled = self._prev_enabled
             _AUTO_STATE.width = self._prev_width
 
@@ -718,6 +934,17 @@ def _post_run_cell_hook(_result: Any = None) -> None:
     if not _AUTO_STATE.enabled:
         return
     _check_new_figures(width=_AUTO_STATE.width, seen=_AUTO_STATE.checked_ids, emit=True)
+    cell_val = getattr(_result, "result", None)
+    if cell_val is None:
+        return
+    from ._plotly_check import is_matterviz_widget, is_plotly_figure
+
+    if is_plotly_figure(cell_val):
+        rep = check(cell_val, width=_AUTO_STATE.width)
+        print(format_badge(rep, label="plotly"))
+    elif is_matterviz_widget(cell_val):
+        rep = check(cell_val, width=_AUTO_STATE.width)
+        print(format_badge(rep, label=type(cell_val).__name__))
 
 
 def load_ipython_extension(ipython: Any) -> None:

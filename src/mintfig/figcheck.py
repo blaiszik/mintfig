@@ -1622,6 +1622,19 @@ def check(
         A dict: ``ship``, ``claim``, ``issues``, ``advisories``, ``panels`` and
         ``display``. ``print(report)`` shows a compact view.
     """
+    if fig is not None and not (getattr(type(fig), "__module__", "") or "").startswith("matplotlib."):
+        from ._plotly_check import (
+            check_matterviz_widget,
+            check_plotly_figure,
+            is_matterviz_widget,
+            is_plotly_figure,
+        )
+
+        if is_plotly_figure(fig):
+            return check_plotly_figure(fig, claim=claim, width=width, strict_claims=strict_claims)
+        if is_matterviz_widget(fig):
+            return check_matterviz_widget(fig, claim=claim, width=width, strict_claims=strict_claims)
+
     import matplotlib as mpl
 
     figure = _resolve_figure(fig)
@@ -2152,6 +2165,78 @@ def _run_capped(
     return (None if timed_out else proc.returncode), bytes(out_buf), bytes(err_buf), timed_out
 
 
+def _resolve_checker(checker: Any = None) -> tuple[Any, dict[str, Any] | None]:
+    """Resolve an optional custom figure checker callable or ``'module:func'`` spec.
+
+    Returns ``(checker_fn, fallback_advisory)``. Falls back to :func:`check` with a
+    non-blocking ``checker_fallback`` advisory when ``MINTFIG_CHECK_FN`` names a module
+    unavailable in the running interpreter. Keeps ``mintfig`` free of any dependency on
+    extension packages such as ``mintmatter``.
+    """
+    if callable(checker):
+        return checker, None
+    explicit = isinstance(checker, str) and bool(checker.strip())
+    spec = checker.strip() if explicit else os.environ.get("MINTFIG_CHECK_FN", "").strip()
+    if not spec:
+        return check, None
+    import importlib
+
+    try:
+        mod_name, attr_name = spec.split(":", 1)
+        fn = getattr(importlib.import_module(mod_name.strip()), attr_name.strip())
+    except Exception as exc:
+        if explicit:
+            raise
+        advisory = _issue(
+            "checker_fallback",
+            "warning",
+            f"Custom checker {spec!r} could not be loaded in this Python environment ({type(exc).__name__}: {exc}); "
+            "fell back to mintfig.figcheck.check.",
+            "Install the extension package (e.g. mintmatter) in the target interpreter to enable domain rules.",
+        )
+        advisory["blocks_ship"] = False
+        return check, advisory
+    if not callable(fn):
+        if explicit:
+            raise TypeError(f"checker {spec!r} is not callable")
+        advisory = _issue(
+            "checker_fallback",
+            "warning",
+            f"Custom checker {spec!r} is not callable; fell back to mintfig.figcheck.check.",
+            "Point MINTFIG_CHECK_FN to a 'module:callable' function.",
+        )
+        advisory["blocks_ship"] = False
+        return check, advisory
+    return fn, None
+
+
+def _invoke_checker(
+    checker_fn: Any,
+    fig: Any,
+    claim: str | None,
+    *,
+    width: str | int = "chat",
+    dpi: float | None = None,
+    bbox_inches: str | None = None,
+) -> FigureCheck:
+    """Call ``checker_fn`` with only the keyword arguments its signature accepts."""
+    if checker_fn is check:
+        return check(fig, claim, width=width, dpi=dpi, bbox_inches=bbox_inches)
+    import inspect
+
+    params = inspect.signature(checker_fn).parameters
+    has_varkw = any(p.kind == inspect.Parameter.VAR_KEYWORD for p in params.values())
+    kw: dict[str, Any] = {}
+    if has_varkw or "width" in params:
+        kw["width"] = width
+    if dpi is not None and (has_varkw or "dpi" in params):
+        kw["dpi"] = dpi
+    if bbox_inches is not None and (has_varkw or "bbox_inches" in params):
+        kw["bbox_inches"] = bbox_inches
+    res = checker_fn(fig, claim, **kw)
+    return res if isinstance(res, FigureCheck) else FigureCheck(res)
+
+
 def _run_via_subprocess(
     interpreter: Any,
     target_path: Any,
@@ -2163,6 +2248,7 @@ def _run_via_subprocess(
     timeout: float | None = _SUBPROCESS_TIMEOUT_S,
     expected_sha256: str | None = None,
     isolated_paths: bool = False,
+    checker: str | None = None,
 ) -> list[FigureCheck]:
     """Execute ``_check_runner`` in a subprocess using ``interpreter`` (via :func:`_run_capped`).
 
@@ -2220,6 +2306,8 @@ def _run_via_subprocess(
             cmd.extend(["--claim", claim])
         if capture_dir is not None:
             cmd.extend(["--capture-dir", str(Path(capture_dir).resolve())])
+        if checker is not None:
+            cmd.extend(["--checker", str(checker)])
 
         returncode, out_bytes, err_bytes, timed_out = _run_capped(
             cmd, timeout=limit, env=env, cwd=work if isolated_paths else None
@@ -2283,6 +2371,75 @@ def _run_via_subprocess(
     raise RuntimeError(f"Subprocess check failed (exit {returncode}) with {interpreter}: {stderr}")
 
 
+def _install_plotly_and_widget_hooks(
+    plotly_captured: dict[int, tuple[Any, str | None]],
+    widget_captured: dict[int, Any],
+) -> list[tuple[Any, str, Any]]:
+    """Monkeypatch Plotly ``BaseFigure`` and ``pymatviz`` ``MatterVizWidget`` display methods if available.
+
+    Returns a list of ``(owner, attr_name, original_value)`` tuples to restore in ``finally:``.
+    Never requires ``plotly`` or ``pymatviz`` to be installed.
+    """
+    import importlib
+    import importlib.util
+
+    restorers: list[tuple[Any, str, Any]] = []
+
+    def _try_get_module(name: str) -> Any:
+        if name in sys.modules:
+            return sys.modules[name]
+        try:
+            if importlib.util.find_spec(name) is None:
+                return None
+            return importlib.import_module(name)
+        except Exception:  # noqa: BLE001
+            return None
+
+    # Hook plotly.basedatatypes.BaseFigure (show, write_image, write_html)
+    base_mod = _try_get_module("plotly.basedatatypes")
+    base_fig_cls = getattr(base_mod, "BaseFigure", None) if base_mod is not None else None
+    if base_fig_cls is not None:
+        orig_show = getattr(base_fig_cls, "show", None)
+        if callable(orig_show):
+            def _recording_plotly_show(self: Any, *args: Any, **kwargs: Any) -> None:
+                plotly_captured.setdefault(id(self), (self, None))
+
+            base_fig_cls.show = _recording_plotly_show
+            restorers.append((base_fig_cls, "show", orig_show))
+
+        for writer_name in ("write_image", "write_html"):
+            orig_writer = getattr(base_fig_cls, writer_name, None)
+            if callable(orig_writer):
+                def _make_writer(orig_fn: Any) -> Any:
+                    def _recording_writer(self: Any, file: Any, *args: Any, **kwargs: Any) -> Any:
+                        out = orig_fn(self, file, *args, **kwargs)
+                        if isinstance(file, (str, os.PathLike)):
+                            plotly_captured[id(self)] = (self, os.fspath(file))
+                        else:
+                            plotly_captured.setdefault(id(self), (self, None))
+                        return out
+                    return _recording_writer
+
+                setattr(base_fig_cls, writer_name, _make_writer(orig_writer))
+                restorers.append((base_fig_cls, writer_name, orig_writer))
+
+    # Hook pymatviz MatterVizWidget.show if pymatviz is installed or loaded
+    for mod_name in ("pymatviz.widgets.matterviz", "pymatviz.widgets"):
+        wmod = _try_get_module(mod_name)
+        wcls = getattr(wmod, "MatterVizWidget", None) if wmod is not None else None
+        if wcls is not None:
+            orig_wshow = getattr(wcls, "show", None)
+            if callable(orig_wshow):
+                def _recording_widget_show(self: Any, *args: Any, **kwargs: Any) -> None:
+                    widget_captured.setdefault(id(self), self)
+
+                wcls.show = _recording_widget_show
+                restorers.append((wcls, "show", orig_wshow))
+            break
+
+    return restorers
+
+
 def _run_with_savefig_hook(
     target_path: Any,
     exec_fn: Any,
@@ -2291,8 +2448,9 @@ def _run_with_savefig_hook(
     width: str | int = "chat",
     capture_dir: str | os.PathLike[str] | None = None,
     script_dir_on_path: bool = True,
+    checker: Any = None,
 ) -> list[FigureCheck]:
-    """Run ``exec_fn()`` under the Agg backend and ``Figure.savefig`` / ``plt.show`` hooks.
+    """Run ``exec_fn()`` under Agg/Matplotlib, Plotly, and MatterVizWidget capture hooks.
 
     ``script_dir_on_path=False`` leaves the script's folder off ``sys.path`` (so a sibling
     ``numpy.py`` cannot shadow an import); the script still runs from its own folder.
@@ -2301,18 +2459,29 @@ def _run_with_savefig_hook(
     import sys
     from pathlib import Path
 
-    import matplotlib
+    from ._plotly_check import check_matterviz_widget, is_matterviz_widget, is_plotly_figure
 
-    matplotlib.use("Agg", force=True)
-    import matplotlib.pyplot as plt
-    from matplotlib.figure import Figure
+    has_mpl = True
+    try:
+        import matplotlib
+
+        matplotlib.use("Agg", force=True)
+        import matplotlib.pyplot as plt
+        from matplotlib.figure import Figure
+    except ImportError:
+        has_mpl = False
+        plt = None  # type: ignore[assignment]
+        Figure = None  # type: ignore[assignment,misc]
 
     target = Path(target_path).resolve()
     cap_root = Path(capture_dir).resolve() if capture_dir is not None else None
     if cap_root is not None:
         cap_root.mkdir(parents=True, exist_ok=True)
     saves: dict[int, tuple[Any, str, dict[str, Any]]] = {}
-    original_save, original_show = Figure.savefig, plt.show
+    plotly_captured: dict[int, tuple[Any, str | None]] = {}
+    widget_captured: dict[int, Any] = {}
+    original_save = Figure.savefig if has_mpl else None
+    original_show = plt.show if has_mpl else None
     busy = False
 
     def _recording_save(self: Any, fname: Any, *args: Any, **kwargs: Any) -> Any:
@@ -2326,7 +2495,7 @@ def _run_with_savefig_hook(
         return out
 
     def _capture_preview(fig: Any, idx: int, *, dpi: float | None = None, bbox: str | None = None) -> None:
-        if cap_root is None:
+        if cap_root is None or original_save is None:
             return
         save_kw: dict[str, Any] = {"format": "png", "dpi": int(dpi) if dpi else 150}
         if bbox is not None:
@@ -2334,41 +2503,84 @@ def _run_with_savefig_hook(
         with contextlib.suppress(Exception):
             original_save(fig, str(cap_root / f"figure_{idx}.png"), **save_kw)
 
+    def _capture_plotly_preview(pfig: Any, idx: int) -> None:
+        if cap_root is None:
+            return
+        write_img = getattr(pfig, "write_image", None)
+        if callable(write_img):
+            with contextlib.suppress(Exception):
+                write_img(str(cap_root / f"figure_{idx}.png"))
+
     reports: list[FigureCheck] = []
     cwd, argv = os.getcwd(), sys.argv
-    Figure.savefig = _recording_save  # type: ignore[method-assign]
-    plt.show = lambda *a, **k: None  # type: ignore[assignment]
+    if has_mpl:
+        Figure.savefig = _recording_save  # type: ignore[method-assign]
+        plt.show = lambda *a, **k: None  # type: ignore[assignment]
+    extra_restorers = _install_plotly_and_widget_hooks(plotly_captured, widget_captured)
     if script_dir_on_path:
         sys.path.insert(0, str(target.parent))
     try:
         os.chdir(target.parent)
         sys.argv = [str(target)]
-        plt.close("all")
-        exec_fn(target)
+        if has_mpl:
+            plt.close("all")
+        exec_ns = exec_fn(target)
         busy = True
-        for fig, name, kw in saves.values():
-            dpi = kw["dpi"] if isinstance(kw["dpi"], (int, float)) else None
-            bbox = kw["bbox_inches"] if isinstance(kw["bbox_inches"], str) else None
-            report = check(fig, claim, width=width, dpi=dpi, bbox_inches=bbox)
-            report["path"] = name
-            reports.append(report)
-            _capture_preview(fig, len(reports) - 1, dpi=dpi, bbox=bbox)
-        saved = {id(fig) for fig, _, _ in saves.values()}
-        for num in plt.get_fignums():
-            fig = plt.figure(num)
-            if id(fig) not in saved:
-                report = check(fig, claim, width=width)
-                report["path"] = None
+        checker_fn, checker_advisory = _resolve_checker(checker)
+        if has_mpl:
+            for fig, name, kw in saves.values():
+                dpi = kw["dpi"] if isinstance(kw["dpi"], (int, float)) else None
+                bbox = kw["bbox_inches"] if isinstance(kw["bbox_inches"], str) else None
+                report = _invoke_checker(checker_fn, fig, claim, width=width, dpi=dpi, bbox_inches=bbox)
+                report["path"] = name
+                if checker_advisory is not None:
+                    report.setdefault("advisories", []).append(dict(checker_advisory))
                 reports.append(report)
-                _capture_preview(fig, len(reports) - 1)
+                _capture_preview(fig, len(reports) - 1, dpi=dpi, bbox=bbox)
+            saved = {id(fig) for fig, _, _ in saves.values()}
+            for num in plt.get_fignums():
+                fig = plt.figure(num)
+                if id(fig) not in saved:
+                    report = _invoke_checker(checker_fn, fig, claim, width=width)
+                    report["path"] = None
+                    if checker_advisory is not None:
+                        report.setdefault("advisories", []).append(dict(checker_advisory))
+                    reports.append(report)
+                    _capture_preview(fig, len(reports) - 1)
+
+        # Also scan execution namespace for Plotly figures / MatterVizWidgets not explicitly shown
+        if isinstance(exec_ns, Mapping):
+            for val in exec_ns.values():
+                if id(val) not in plotly_captured and is_plotly_figure(val):
+                    plotly_captured[id(val)] = (val, None)
+                elif id(val) not in widget_captured and is_matterviz_widget(val):
+                    widget_captured[id(val)] = val
+
+        for pfig, pname in plotly_captured.values():
+            report = _invoke_checker(checker_fn, pfig, claim, width=width)
+            report["path"] = pname
+            if checker_advisory is not None:
+                report.setdefault("advisories", []).append(dict(checker_advisory))
+            reports.append(report)
+            _capture_plotly_preview(pfig, len(reports) - 1)
+
+        for widget in widget_captured.values():
+            report = check_matterviz_widget(widget, claim=claim, width=width)
+            report["path"] = None
+            reports.append(report)
     finally:
-        Figure.savefig = original_save  # type: ignore[method-assign]
-        plt.show = original_show  # type: ignore[assignment]
+        for owner, attr_name, orig_val in reversed(extra_restorers):
+            with contextlib.suppress(Exception):
+                setattr(owner, attr_name, orig_val)
+        if has_mpl:
+            Figure.savefig = original_save  # type: ignore[method-assign]
+            plt.show = original_show  # type: ignore[assignment]
         os.chdir(cwd)
         sys.argv = argv
         if script_dir_on_path and sys.path and sys.path[0] == str(target.parent):
             sys.path.pop(0)
-        plt.close("all")
+        if has_mpl:
+            plt.close("all")
     return reports
 
 
@@ -2380,6 +2592,7 @@ def _run_script_in_process(
     capture_dir: str | os.PathLike[str] | None = None,
     source: bytes | None = None,
     script_dir_on_path: bool = True,
+    checker: Any = None,
 ) -> list[FigureCheck]:
     """Run a script in this process; ``source`` runs those exact bytes instead of re-reading."""
     import builtins
@@ -2390,9 +2603,11 @@ def _run_script_in_process(
     if not script.is_file():
         raise FileNotFoundError(f"No such script: {script}")
 
-    def _exec_source(p: Path) -> None:
+    def _exec_source(p: Path) -> dict[str, Any]:
+        ns: dict[str, Any] = {"__name__": "__main__", "__file__": str(p), "__builtins__": builtins}
         code = compile(source or b"", str(p), "exec")
-        exec(code, {"__name__": "__main__", "__file__": str(p), "__builtins__": builtins})  # noqa: S102
+        exec(code, ns)  # noqa: S102
+        return ns
 
     return _run_with_savefig_hook(
         script,
@@ -2401,6 +2616,7 @@ def _run_script_in_process(
         width=width,
         capture_dir=capture_dir,
         script_dir_on_path=script_dir_on_path,
+        checker=checker,
     )
 
 
@@ -2479,6 +2695,7 @@ def _run_checked(
     capture_dir: str | os.PathLike[str] | None,
     isolated: bool,
     timeout: float | None,
+    checker: Any = None,
 ) -> list[FigureCheck]:
     """Shared body of :func:`check_script` / :func:`check_notebook`.
 
@@ -2491,12 +2708,23 @@ def _run_checked(
     interp = _resolve_python(target, python)
     if isolated and interp is None:
         interp = sys.executable
-    run_kw: dict[str, Any] = {"mode": mode, "claim": claim, "width": width, "capture_dir": capture_dir}
+    checker_spec: str | None = None
+    if isinstance(checker, str):
+        checker_spec = checker
+    elif callable(checker) and getattr(checker, "__module__", None) and getattr(checker, "__name__", None):
+        checker_spec = f"{checker.__module__}:{checker.__name__}"
+    run_kw: dict[str, Any] = {
+        "mode": mode,
+        "claim": claim,
+        "width": width,
+        "capture_dir": capture_dir,
+        "checker": checker_spec,
+    }
     if timeout is not None:
         run_kw["timeout"] = timeout
     try:
         if interp is None:
-            return in_process(target, claim=claim, width=width, capture_dir=capture_dir)
+            return in_process(target, claim=claim, width=width, capture_dir=capture_dir, checker=checker)
         try:
             return _run_via_subprocess(interp, target, **run_kw)
         except _InterpreterLacksMatplotlib:
@@ -2505,7 +2733,7 @@ def _run_checked(
             _MPL_PROBE_CACHE[_interp_cache_key(interp)] = False
             interp = sys.executable if isolated else None
             if interp is None:
-                return in_process(target, claim=claim, width=width, capture_dir=capture_dir)
+                return in_process(target, claim=claim, width=width, capture_dir=capture_dir, checker=checker)
             return _run_via_subprocess(interp, target, **run_kw)
     except Exception as exc:
         if getattr(exc, "fix_hint", None) is None:
@@ -2549,6 +2777,7 @@ def check_script(
     isolated: bool = False,
     timeout: float | None = None,
     strict_claims: bool | None = None,
+    checker: Any = None,
 ) -> list[FigureCheck]:
     """Run a plotting script and :func:`check` every figure it saves (or leaves open).
 
@@ -2575,7 +2804,7 @@ def check_script(
     with _strict_claims_env(strict_claims):
         return _run_checked(
             script, mode="script", in_process=_run_script_in_process, claim=claim, width=width,
-            python=python, capture_dir=capture_dir, isolated=isolated, timeout=timeout,
+            python=python, capture_dir=capture_dir, isolated=isolated, timeout=timeout, checker=checker,
         )
 
 
@@ -2615,6 +2844,7 @@ def _run_notebook_in_process(
     capture_dir: str | os.PathLike[str] | None = None,
     source: bytes | None = None,
     script_dir_on_path: bool = True,
+    checker: Any = None,
 ) -> list[FigureCheck]:
     """Run a notebook's code cells in this process; ``source`` uses those exact bytes."""
     from pathlib import Path
@@ -2628,15 +2858,16 @@ def _run_notebook_in_process(
     except ValueError as exc:
         raise TypeError(f"Invalid notebook ({exc}): {nb_path}") from exc
 
-    def _exec_nb(target: Path) -> None:
+    def _exec_nb(target: Path) -> dict[str, Any]:
         ns: dict[str, Any] = {"__name__": "__main__", "__file__": str(target)}
         for idx, cleaned in code_cells:
             code_obj = compile(cleaned, f"{target.name}#cell-{idx}", "exec")
             exec(code_obj, ns)  # noqa: S102 - executing user notebook cells like runpy
+        return ns
 
     return _run_with_savefig_hook(
         nb_path, _exec_nb, claim=claim, width=width, capture_dir=capture_dir,
-        script_dir_on_path=script_dir_on_path,
+        script_dir_on_path=script_dir_on_path, checker=checker,
     )
 
 
@@ -2681,6 +2912,7 @@ def check_notebook(
     isolated: bool = False,
     timeout: float | None = None,
     strict_claims: bool | None = None,
+    checker: Any = None,
 ) -> list[FigureCheck]:
     """Execute a Jupyter notebook's code cells in order and :func:`check` every figure.
 
@@ -2697,7 +2929,7 @@ def check_notebook(
     with _strict_claims_env(strict_claims):
         return _run_checked(
             nb_path, mode="notebook", in_process=_run_notebook_in_process, claim=claim, width=width,
-            python=python, capture_dir=capture_dir, isolated=isolated, timeout=timeout,
+            python=python, capture_dir=capture_dir, isolated=isolated, timeout=timeout, checker=checker,
         )
 
 
