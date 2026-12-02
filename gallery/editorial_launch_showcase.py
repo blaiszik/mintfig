@@ -764,6 +764,190 @@ def build_09_stanza_labs_launch_card_dark(out_dir: Path) -> dict[str, Any]:
     return _save_card(_stanza_labs_launch_card("obsidian", "#34D399"), "09_stanza_labs_launch_card_dark", out_dir)
 
 
+def _stanza_vs_openish_scorecard(
+    style: str,
+    accent: str,
+    row_best_fill: tuple[str, str],
+    grid: str = "box",
+) -> mint.Explanation:
+    """Shared fictional Stanza Labs vs Openish AI editorial scorecard (light & dark)."""
+    rows = [
+        {
+            " ": "Scientific\nResearch",
+            "Benchmark": "LabNotebook-99",
+            "_Metric": "Autonomous lab runs",
+            "Oratorio 4": "91.4%",
+            "Ballad 4": "79.8%",
+            "Limerick 4": "59.1%",
+            "o9-pro-max-preview": "84.2%",
+            "OmniChat-7o-mini": "66.5%",
+        },
+        {
+            " ": "Scientific\nResearch",
+            "Benchmark": "BeakerSim v2",
+            "_Metric": "Simulation fidelity",
+            "Oratorio 4": "88.0%",
+            "Ballad 4": "81.4%",
+            "Limerick 4": "63.2%",
+            "o9-pro-max-preview": "85.7%",
+            "OmniChat-7o-mini": "70.1%",
+        },
+        {
+            " ": "Agentic\nCoding",
+            "Benchmark": "BenchPress 4.0",
+            "_Metric": "Sandboxed CLI tasks",
+            "Oratorio 4": "86.2%",
+            "Ballad 4": "76.4%",
+            "Limerick 4": "58.4%",
+            "o9-pro-max-preview": "83.9%",
+            "OmniChat-7o-mini": "64.0%",
+        },
+        {
+            " ": "Agentic\nCoding",
+            "Benchmark": "MergeConflict-Hard",
+            "_Metric": "Multi-repo fixes",
+            "Oratorio 4": "72.8%",
+            "Ballad 4": "64.5%",
+            "Limerick 4": "48.2%",
+            "o9-pro-max-preview": "74.1%",
+            "OmniChat-7o-mini": "55.3%",
+        },
+        {
+            " ": "Math &\nLogic",
+            "Benchmark": "ProofWeave",
+            "_Metric": "Formal theorems",
+            "Oratorio 4": "88.6%",
+            "Ballad 4": "75.2%",
+            "Limerick 4": "54.0%",
+            "o9-pro-max-preview": "90.3%",
+            "OmniChat-7o-mini": "68.4%",
+        },
+        {
+            " ": "Math &\nLogic",
+            "Benchmark": "RiddleVault 3",
+            "_Metric": "Multi-step puzzles",
+            "Oratorio 4": "84.5%",
+            "Ballad 4": "77.0%",
+            "Limerick 4": "61.3%",
+            "o9-pro-max-preview": "81.8%",
+            "OmniChat-7o-mini": "65.9%",
+        },
+        {
+            " ": "Multimodal &\nContext",
+            "Benchmark": "PixelMaze v3",
+            "_Metric": "Diagram reasoning",
+            "Oratorio 4": "83.5%",
+            "Ballad 4": "77.1%",
+            "Limerick 4": "63.8%",
+            "o9-pro-max-preview": "79.4%",
+            "OmniChat-7o-mini": "69.2%",
+        },
+        {
+            " ": "Multimodal &\nContext",
+            "Benchmark": "ScrollKeeper 1M",
+            "_Metric": "1M-token needle F1",
+            "Oratorio 4": "94.8%",
+            "Ballad 4": "88.2%",
+            "Limerick 4": "74.5%",
+            "o9-pro-max-preview": "82.1%",
+            "OmniChat-7o-mini": "—",
+        },
+        {
+            " ": "Speed &\nEconomics",
+            "Benchmark": "Throughput",
+            "_Metric": "Output tok/s (higher)",
+            "Oratorio 4": "68",
+            "Ballad 4": "145",
+            "Limerick 4": "340",
+            "o9-pro-max-preview": "42",
+            "OmniChat-7o-mini": "260",
+        },
+        {
+            " ": "Speed &\nEconomics",
+            "Benchmark": "First-token latency",
+            "_Metric": "Median s (lower)",
+            "Oratorio 4": "0.62 s",
+            "Ballad 4": "0.28 s",
+            "Limerick 4": "0.11 s",
+            "o9-pro-max-preview": "1.45 s",
+            "OmniChat-7o-mini": "0.19 s",
+        },
+        {
+            " ": "Speed &\nEconomics",
+            "Benchmark": "Output price",
+            "_Metric": "$/1M tokens (lower)",
+            "Oratorio 4": "$25.00",
+            "Ballad 4": "$7.50",
+            "Limerick 4": "$1.25",
+            "o9-pro-max-preview": "$40.00",
+            "OmniChat-7o-mini": "$2.40",
+        },
+    ]
+    model_cols = [
+        "Oratorio 4",
+        "Ballad 4",
+        "Limerick 4",
+        "o9-pro-max-preview",
+        "OmniChat-7o-mini",
+    ]
+    panel = mint.table(
+        rows,
+        group_by=" ",
+        sublabel_col="_Metric",
+        highlight_col="Oratorio 4",
+        highlight_col_color=accent,
+        row_best={
+            "LabNotebook-99": "max",
+            "BeakerSim v2": "max",
+            "BenchPress 4.0": "max",
+            "MergeConflict-Hard": "max",
+            "ProofWeave": "max",
+            "RiddleVault 3": "max",
+            "PixelMaze v3": "max",
+            "ScrollKeeper 1M": "max",
+            "Throughput": "max",
+            "First-token latency": "min",
+            "Output price": "min",
+        },
+        row_best_cols=model_cols,
+        row_best_fill=row_best_fill,
+        grid=grid,
+    )
+    return mint.explain(
+        "Stanza Labs Verse 4 vs. Openish AI — Oratorio 4 wins 6 of 8 capability evals; Limerick 4 sweeps speed & cost",
+        panel,
+        subtitle="Fictional release scorecard · Stanza Labs (Oratorio 4, Ballad 4, Limerick 4) vs. Openish AI (o9-pro-max-preview, OmniChat-7o-mini)",
+        style=style,
+        accent=accent,
+        color_names=False,
+        density="compact",
+        width="slide",
+        source="Fictional Stanza Labs vs. Openish AI scorecard — all company, model, and benchmark names are invented. Bold cells mark each row's top performer.",
+    )
+
+
+def build_10_stanza_vs_openish_scorecard_light(out_dir: Path) -> dict[str, Any]:
+    """Light warm-paper fictional Stanza Labs vs Openish AI scorecard (bold winners per row)."""
+    exp = _stanza_vs_openish_scorecard(
+        style="paper",
+        accent="#4E7A5B",
+        row_best_fill=("#CFE3D4", "#E6E4DC"),
+        grid="booktabs",
+    )
+    return _save_and_verify(exp, "10_stanza_vs_openish_scorecard_light", out_dir)
+
+
+def build_11_stanza_vs_openish_scorecard_dark(out_dir: Path) -> dict[str, Any]:
+    """Dark obsidian fictional Stanza Labs vs Openish AI scorecard (bold winners per row)."""
+    exp = _stanza_vs_openish_scorecard(
+        style="obsidian",
+        accent="#34D399",
+        row_best_fill=("#173B2E", "#1F2B28"),
+        grid="booktabs",
+    )
+    return _save_and_verify(exp, "11_stanza_vs_openish_scorecard_dark", out_dir)
+
+
 def main() -> int:
     builders = (
         build_01_gemini4_neon_eval_table,
@@ -775,6 +959,8 @@ def main() -> int:
         build_07_three_class_pareto_square,
         build_08_stanza_labs_launch_card_light,
         build_09_stanza_labs_launch_card_dark,
+        build_10_stanza_vs_openish_scorecard_light,
+        build_11_stanza_vs_openish_scorecard_dark,
     )
     for fn in builders:
         res = fn(OUT_DIR)

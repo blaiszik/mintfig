@@ -1,0 +1,170 @@
+{
+  "takeaway": "Stanza Labs Verse 4 vs. Openish AI — Oratorio 4 wins 6 of 8 capability evals; Limerick 4 sweeps speed & cost",
+  "subtitle": "Fictional release scorecard · Stanza Labs (Oratorio 4, Ballad 4, Limerick 4) vs. Openish AI (o9-pro-max-preview, OmniChat-7o-mini)",
+  "source": "Fictional Stanza Labs vs. Openish AI scorecard — all company, model, and benchmark names are invented. Bold cells mark each row's top performer.",
+  "style": "paper",
+  "accent": "#4E7A5B",
+  "width": "slide",
+  "color_names": false,
+  "density": "compact",
+  "layout": [
+    [
+      "a"
+    ]
+  ],
+  "panels": [
+    {
+      "kind": "table",
+      "rows": [
+        [
+          "Scientific\nResearch",
+          "LabNotebook-99",
+          "Autonomous lab runs",
+          "91.4%",
+          "79.8%",
+          "59.1%",
+          "84.2%",
+          "66.5%"
+        ],
+        [
+          "Scientific\nResearch",
+          "BeakerSim v2",
+          "Simulation fidelity",
+          "88.0%",
+          "81.4%",
+          "63.2%",
+          "85.7%",
+          "70.1%"
+        ],
+        [
+          "Agentic\nCoding",
+          "BenchPress 4.0",
+          "Sandboxed CLI tasks",
+          "86.2%",
+          "76.4%",
+          "58.4%",
+          "83.9%",
+          "64.0%"
+        ],
+        [
+          "Agentic\nCoding",
+          "MergeConflict-Hard",
+          "Multi-repo fixes",
+          "72.8%",
+          "64.5%",
+          "48.2%",
+          "74.1%",
+          "55.3%"
+        ],
+        [
+          "Math &\nLogic",
+          "ProofWeave",
+          "Formal theorems",
+          "88.6%",
+          "75.2%",
+          "54.0%",
+          "90.3%",
+          "68.4%"
+        ],
+        [
+          "Math &\nLogic",
+          "RiddleVault 3",
+          "Multi-step puzzles",
+          "84.5%",
+          "77.0%",
+          "61.3%",
+          "81.8%",
+          "65.9%"
+        ],
+        [
+          "Multimodal &\nContext",
+          "PixelMaze v3",
+          "Diagram reasoning",
+          "83.5%",
+          "77.1%",
+          "63.8%",
+          "79.4%",
+          "69.2%"
+        ],
+        [
+          "Multimodal &\nContext",
+          "ScrollKeeper 1M",
+          "1M-token needle F1",
+          "94.8%",
+          "88.2%",
+          "74.5%",
+          "82.1%",
+          "—"
+        ],
+        [
+          "Speed &\nEconomics",
+          "Throughput",
+          "Output tok/s (higher)",
+          "68",
+          "145",
+          "340",
+          "42",
+          "260"
+        ],
+        [
+          "Speed &\nEconomics",
+          "First-token latency",
+          "Median s (lower)",
+          "0.62 s",
+          "0.28 s",
+          "0.11 s",
+          "1.45 s",
+          "0.19 s"
+        ],
+        [
+          "Speed &\nEconomics",
+          "Output price",
+          "$/1M tokens (lower)",
+          "$25.00",
+          "$7.50",
+          "$1.25",
+          "$40.00",
+          "$2.40"
+        ]
+      ],
+      "columns": [
+        " ",
+        "Benchmark",
+        "_Metric",
+        "Oratorio 4",
+        "Ballad 4",
+        "Limerick 4",
+        "o9-pro-max-preview",
+        "OmniChat-7o-mini"
+      ],
+      "group_by": " ",
+      "highlight_col": "Oratorio 4",
+      "highlight_col_color": "#4E7A5B",
+      "row_best": {
+        "LabNotebook-99": "max",
+        "BeakerSim v2": "max",
+        "BenchPress 4.0": "max",
+        "MergeConflict-Hard": "max",
+        "ProofWeave": "max",
+        "RiddleVault 3": "max",
+        "PixelMaze v3": "max",
+        "ScrollKeeper 1M": "max",
+        "Throughput": "max",
+        "First-token latency": "min",
+        "Output price": "min"
+      },
+      "row_best_cols": [
+        "Oratorio 4",
+        "Ballad 4",
+        "Limerick 4",
+        "o9-pro-max-preview",
+        "OmniChat-7o-mini"
+      ],
+      "row_best_fill": [
+        "#CFE3D4",
+        "#E6E4DC"
+      ],
+      "sublabel_col": "_Metric"
+    }
+  ]
+}

@@ -686,6 +686,12 @@ Six publication-grade editorial plates built natively with upgraded `mint.table`
 | :---: | :---: |
 | ![Fictional Stanza Labs Verse 4 light launch card](output/editorial_launches/08_stanza_labs_launch_card_light.png) | ![Fictional Stanza Labs Verse 4 dark launch card](output/editorial_launches/09_stanza_labs_launch_card_dark.png) |
 
+#### 10–11. Fictional *Stanza Labs* vs. *Openish AI* Scorecards — Light (`paper`) & Dark (`obsidian`)
+
+| Light (`style="paper"`, `#4E7A5B`) | Dark (`style="obsidian"`, `#34D399`) |
+| :---: | :---: |
+| ![Fictional Stanza Labs vs Openish AI light scorecard](output/editorial_launches/10_stanza_vs_openish_scorecard_light.png) | ![Fictional Stanza Labs vs Openish AI dark scorecard](output/editorial_launches/11_stanza_vs_openish_scorecard_dark.png) |
+
 *Generator: [`editorial_launch_showcase.py`](editorial_launch_showcase.py)*
 
 ---
