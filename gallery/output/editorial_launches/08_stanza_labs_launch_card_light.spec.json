@@ -1,0 +1,77 @@
+{
+  "takeaway": "Stanza Labs Verse 4: Oratorio 4 reaches 91.4% on LabNotebook-99 while Limerick 4 hits 340 tok/s",
+  "metrics": [
+    {
+      "label": "Oratorio 4 · LabNotebook-99",
+      "value": "91.4%",
+      "delta": "+11.6 pts vs Ballad 4",
+      "good": true,
+      "note": "$5/$25 per 1M · 1M ctx"
+    },
+    {
+      "label": "Ballad 4 · BenchPress 4.0",
+      "value": "76.4%",
+      "delta": "3.3× cheaper than Oratorio",
+      "good": true,
+      "note": "$1.50/$7.50 per 1M"
+    },
+    {
+      "label": "Limerick 4 · Throughput",
+      "value": "340 tok/s",
+      "delta": "0.11 s TTFT · 5× faster",
+      "good": true,
+      "note": "$0.25/$1.25 per 1M"
+    },
+    {
+      "label": "ScrollKeeper 1M",
+      "value": "94.8%",
+      "delta": "Oratorio 4 · 1M retrieval",
+      "good": true,
+      "note": "Stanza Labs synthetic eval"
+    }
+  ],
+  "panel": {
+    "kind": "compare",
+    "values": {
+      "ScrollKeeper 1M": {
+        "Oratorio 4": 94.8,
+        "Ballad 4": 88.2,
+        "Limerick 4": 74.5
+      },
+      "LabNotebook-99": {
+        "Oratorio 4": 91.4,
+        "Ballad 4": 79.8,
+        "Limerick 4": 59.1
+      },
+      "ProofWeave": {
+        "Oratorio 4": 88.6,
+        "Ballad 4": 75.2,
+        "Limerick 4": 54.0
+      },
+      "BenchPress 4.0": {
+        "Oratorio 4": 86.2,
+        "Ballad 4": 76.4,
+        "Limerick 4": 58.4
+      },
+      "PixelMaze v3": {
+        "Oratorio 4": 83.5,
+        "Ballad 4": 77.1,
+        "Limerick 4": 63.8
+      }
+    },
+    "highlight": [
+      "Oratorio 4"
+    ],
+    "baseline": "Limerick 4",
+    "sort": false,
+    "zero": true,
+    "title": "Stanza Labs Verse 4 synthetic benchmark suite",
+    "label": "Score",
+    "unit": "%"
+  },
+  "subtitle": "Fictional release · Oratorio 4 (flagship), Ballad 4 (workhorse), Limerick 4 (compact)",
+  "source": "Fictional Stanza Labs release card — all company, model, and benchmark names are invented.",
+  "style": "paper",
+  "accent": "#4E7A5B",
+  "width": "slide"
+}

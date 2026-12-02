@@ -680,6 +680,12 @@ Six publication-grade editorial plates built natively with upgraded `mint.table`
 
 ![Compact near-square synthetic 3-class Pareto frontier across Limerick 4, Ballad 4, and Oratorio 4](output/editorial_launches/07_three_class_pareto_square.png)
 
+#### 8–9. Fictional *Stanza Labs* Verse 4 Launch Cards — Light (`paper`) & Dark (`obsidian`)
+
+| Light (`style="paper"`, `#4E7A5B`) | Dark (`style="obsidian"`, `#34D399`) |
+| :---: | :---: |
+| ![Fictional Stanza Labs Verse 4 light launch card](output/editorial_launches/08_stanza_labs_launch_card_light.png) | ![Fictional Stanza Labs Verse 4 dark launch card](output/editorial_launches/09_stanza_labs_launch_card_dark.png) |
+
 *Generator: [`editorial_launch_showcase.py`](editorial_launch_showcase.py)*
 
 ---

@@ -680,6 +680,90 @@ def build_07_three_class_pareto_square(out_dir: Path) -> dict[str, Any]:
     return _save_and_verify(exp, "07_three_class_pareto_square", out_dir)
 
 
+def _stanza_labs_launch_card(style: str, accent: str) -> mint.SummaryCard:
+    """Shared fictional Stanza Labs 3-class launch card (Oratorio 4, Ballad 4, Limerick 4)."""
+    metrics = [
+        {
+            "label": "Oratorio 4 · LabNotebook-99",
+            "value": "91.4%",
+            "delta": "+11.6 pts vs Ballad 4",
+            "good": True,
+            "note": "$5/$25 per 1M · 1M ctx",
+        },
+        {
+            "label": "Ballad 4 · BenchPress 4.0",
+            "value": "76.4%",
+            "delta": "3.3× cheaper than Oratorio",
+            "good": True,
+            "note": "$1.50/$7.50 per 1M",
+        },
+        {
+            "label": "Limerick 4 · Throughput",
+            "value": "340 tok/s",
+            "delta": "0.11 s TTFT · 5× faster",
+            "good": True,
+            "note": "$0.25/$1.25 per 1M",
+        },
+        {
+            "label": "ScrollKeeper 1M",
+            "value": "94.8%",
+            "delta": "Oratorio 4 · 1M retrieval",
+            "good": True,
+            "note": "Stanza Labs synthetic eval",
+        },
+    ]
+    benchmarks = {
+        "ScrollKeeper 1M": {"Oratorio 4": 94.8, "Ballad 4": 88.2, "Limerick 4": 74.5},
+        "LabNotebook-99": {"Oratorio 4": 91.4, "Ballad 4": 79.8, "Limerick 4": 59.1},
+        "ProofWeave": {"Oratorio 4": 88.6, "Ballad 4": 75.2, "Limerick 4": 54.0},
+        "BenchPress 4.0": {"Oratorio 4": 86.2, "Ballad 4": 76.4, "Limerick 4": 58.4},
+        "PixelMaze v3": {"Oratorio 4": 83.5, "Ballad 4": 77.1, "Limerick 4": 63.8},
+    }
+    return mint.card(
+        "Stanza Labs Verse 4: Oratorio 4 reaches 91.4% on LabNotebook-99 while Limerick 4 hits 340 tok/s",
+        metrics,
+        panel=mint.compare(
+            benchmarks,
+            highlight="Oratorio 4",
+            baseline="Limerick 4",
+            title="Stanza Labs Verse 4 synthetic benchmark suite",
+            label="Score",
+            unit="%",
+        ),
+        subtitle="Fictional release · Oratorio 4 (flagship), Ballad 4 (workhorse), Limerick 4 (compact)",
+        source="Fictional Stanza Labs release card — all company, model, and benchmark names are invented.",
+        style=style,
+        accent=accent,
+        width="slide",
+    )
+
+
+def _save_card(card: mint.SummaryCard, stem: str, out_dir: Path) -> dict[str, Any]:
+    """Assert card ship gate & save PNG + spec."""
+    summary = card.summary()
+    issues = list(summary.get("issues") or ())
+    blocking = [i for i in issues if i.get("blocks_ship")]
+    assert summary["ship"] is True, f"{stem}: ship=False; blocking={blocking}; all={issues}"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    png_path = out_dir / f"{stem}.png"
+    spec_path = out_dir / f"{stem}.spec.json"
+    card.save(png_path)
+    if hasattr(card, "to_spec"):
+        spec_path.write_text(json.dumps(card.to_spec(), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    plt.close(card.fig)
+    return {"png": png_path.name, "ship": summary["ship"], "issues": issues}
+
+
+def build_08_stanza_labs_launch_card_light(out_dir: Path) -> dict[str, Any]:
+    """Light warm-paper fictional Stanza Labs launch card (Oratorio 4, Ballad 4, Limerick 4)."""
+    return _save_card(_stanza_labs_launch_card("paper", "#4E7A5B"), "08_stanza_labs_launch_card_light", out_dir)
+
+
+def build_09_stanza_labs_launch_card_dark(out_dir: Path) -> dict[str, Any]:
+    """Dark obsidian fictional Stanza Labs launch card (Oratorio 4, Ballad 4, Limerick 4)."""
+    return _save_card(_stanza_labs_launch_card("obsidian", "#34D399"), "09_stanza_labs_launch_card_dark", out_dir)
+
+
 def main() -> int:
     builders = (
         build_01_gemini4_neon_eval_table,
@@ -689,6 +773,8 @@ def main() -> int:
         build_05_three_class_pareto_frontier,
         build_06_three_class_editorial_scorecard,
         build_07_three_class_pareto_square,
+        build_08_stanza_labs_launch_card_light,
+        build_09_stanza_labs_launch_card_dark,
     )
     for fn in builders:
         res = fn(OUT_DIR)
