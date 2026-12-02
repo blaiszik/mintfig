@@ -502,16 +502,16 @@ def build_05_three_class_pareto_frontier(out_dir: Path) -> dict[str, Any]:
     """Synthetic 3-class model family effort & cost Pareto frontier (Limerick, Ballad, Oratorio)."""
     data = [
         {"model": "Limerick 4", "effort": "low", "cost": 0.45, "score": 41.2},
-        {"model": "Limerick 4", "effort": "med", "cost": 0.80, "score": 49.5},
-        {"model": "Limerick 4", "effort": "high", "cost": 1.40, "score": 55.8},
-        {"model": "Limerick 4", "effort": "max", "cost": 2.20, "score": 59.1},
-        {"model": "Ballad 4", "effort": "low", "cost": 2.60, "score": 64.0},
-        {"model": "Ballad 4", "effort": "med", "cost": 4.50, "score": 71.2},
-        {"model": "Ballad 4", "effort": "high", "cost": 7.80, "score": 76.4},
-        {"model": "Ballad 4", "effort": "max", "cost": 12.50, "score": 79.8},
-        {"model": "Oratorio 4", "effort": "low", "cost": 11.00, "score": 77.5},
-        {"model": "Oratorio 4", "effort": "med", "cost": 18.50, "score": 84.2},
-        {"model": "Oratorio 4", "effort": "high", "cost": 28.00, "score": 88.6},
+        {"model": "Limerick 4", "effort": "med", "cost": 0.95, "score": 54.8},
+        {"model": "Limerick 4", "effort": "high", "cost": 2.10, "score": 59.6},
+        {"model": "Limerick 4", "effort": "max", "cost": 4.20, "score": 59.1},
+        {"model": "Ballad 4", "effort": "low", "cost": 2.30, "score": 63.4},
+        {"model": "Ballad 4", "effort": "med", "cost": 4.40, "score": 74.6},
+        {"model": "Ballad 4", "effort": "high", "cost": 8.60, "score": 79.2},
+        {"model": "Ballad 4", "effort": "max", "cost": 16.80, "score": 79.8},
+        {"model": "Oratorio 4", "effort": "low", "cost": 9.40, "score": 76.5},
+        {"model": "Oratorio 4", "effort": "med", "cost": 15.20, "score": 85.4},
+        {"model": "Oratorio 4", "effort": "high", "cost": 24.50, "score": 89.9},
         {"model": "Oratorio 4", "effort": "max", "cost": 39.00, "score": 91.4},
     ]
 
@@ -535,12 +535,12 @@ def build_05_three_class_pareto_frontier(out_dir: Path) -> dict[str, Any]:
         x_label="Mean cost per task (USD, log scale)",
         y_label="Score (%)",
         unit="%",
-        title="LabBench-Term 2.0  ·  Three-class effort scaling",
+        title="LabBench-Term 2.0  ·  Three-class effort scaling & diminishing returns",
         right_label="Accuracy vs Cost",
         frame=True,
     )
     exp = mint.explain(
-        "Limerick 4, Ballad 4, and Oratorio 4 tile the Pareto frontier from $0.45 (41.2%) to $39 (91.4%)",
+        "Switching model class beats maxing out effort: Limerick 4, Ballad 4, and Oratorio 4 span 41.2% to 91.4%",
         panel,
         style="paper",
         accent="#4E7A5B",
