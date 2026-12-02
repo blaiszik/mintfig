@@ -1,0 +1,90 @@
+{
+  "takeaway": "Switching model class beats maxing out effort across 41.2% to 91.4%",
+  "source": "Synthetic 3-class model benchmark data (Oratorio 4, Ballad 4, Limerick 4).",
+  "style": "paper",
+  "accent": "#4E7A5B",
+  "color_names": false,
+  "layout": [
+    [
+      "a"
+    ]
+  ],
+  "panels": [
+    {
+      "kind": "relate",
+      "title": "LabBench-Term 2.0  ·  Three-class effort scaling",
+      "right_label": "Accuracy vs Cost",
+      "unit": "%",
+      "x": [
+        0.45,
+        0.95,
+        2.1,
+        4.2,
+        2.3,
+        4.4,
+        8.6,
+        16.8,
+        9.4,
+        15.2,
+        24.5,
+        39.0
+      ],
+      "y": [
+        41.2,
+        54.8,
+        59.6,
+        59.1,
+        63.4,
+        74.6,
+        79.2,
+        79.8,
+        76.5,
+        85.4,
+        89.9,
+        91.4
+      ],
+      "x_label": "Mean cost per task (USD, log scale)",
+      "y_label": "Score (%)",
+      "names": [
+        "low",
+        "med",
+        "high",
+        "max",
+        "low",
+        "med",
+        "high",
+        "max",
+        "low",
+        "med",
+        "high",
+        "max"
+      ],
+      "groups": [
+        "Limerick 4",
+        "Limerick 4",
+        "Limerick 4",
+        "Limerick 4",
+        "Ballad 4",
+        "Ballad 4",
+        "Ballad 4",
+        "Ballad 4",
+        "Oratorio 4",
+        "Oratorio 4",
+        "Oratorio 4",
+        "Oratorio 4"
+      ],
+      "frontier": "upper-left",
+      "label_all": true,
+      "connect_groups": true,
+      "outlined_markers": true,
+      "marker_colors": {
+        "Oratorio 4": "#B9D4BE",
+        "Ballad 4": "#E8D19A",
+        "Limerick 4": "#B8CBE4"
+      },
+      "frame": true,
+      "log_x": true,
+      "legend": "swatch"
+    }
+  ]
+}

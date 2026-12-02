@@ -627,6 +627,59 @@ def build_06_three_class_editorial_scorecard(out_dir: Path) -> dict[str, Any]:
     return _save_and_verify(exp, "06_three_class_editorial_scorecard", out_dir)
 
 
+def build_07_three_class_pareto_square(out_dir: Path) -> dict[str, Any]:
+    """More square, compact (~4:3) synthetic 3-class Pareto frontier card."""
+    data = [
+        {"model": "Limerick 4", "effort": "low", "cost": 0.45, "score": 41.2},
+        {"model": "Limerick 4", "effort": "med", "cost": 0.95, "score": 54.8},
+        {"model": "Limerick 4", "effort": "high", "cost": 2.10, "score": 59.6},
+        {"model": "Limerick 4", "effort": "max", "cost": 4.20, "score": 59.1},
+        {"model": "Ballad 4", "effort": "low", "cost": 2.30, "score": 63.4},
+        {"model": "Ballad 4", "effort": "med", "cost": 4.40, "score": 74.6},
+        {"model": "Ballad 4", "effort": "high", "cost": 8.60, "score": 79.2},
+        {"model": "Ballad 4", "effort": "max", "cost": 16.80, "score": 79.8},
+        {"model": "Oratorio 4", "effort": "low", "cost": 9.40, "score": 76.5},
+        {"model": "Oratorio 4", "effort": "med", "cost": 15.20, "score": 85.4},
+        {"model": "Oratorio 4", "effort": "high", "cost": 24.50, "score": 89.9},
+        {"model": "Oratorio 4", "effort": "max", "cost": 39.00, "score": 91.4},
+    ]
+
+    panel = mint.relate(
+        "cost",
+        "score",
+        data=data,
+        names="effort",
+        groups="model",
+        connect_groups=True,
+        frontier="upper-left",
+        outlined_markers=True,
+        marker_colors={
+            "Oratorio 4": "#B9D4BE",
+            "Ballad 4": "#E8D19A",
+            "Limerick 4": "#B8CBE4",
+        },
+        legend="swatch",
+        label_all=True,
+        log_x=True,
+        x_label="Mean cost per task (USD, log scale)",
+        y_label="Score (%)",
+        unit="%",
+        title="LabBench-Term 2.0  ·  Three-class effort scaling",
+        right_label="Accuracy vs Cost",
+        frame=True,
+    )
+    exp = mint.explain(
+        "Switching model class beats maxing out effort across 41.2% to 91.4%",
+        panel,
+        style="paper",
+        accent="#4E7A5B",
+        color_names=False,
+        width="chat",
+        source="Synthetic 3-class model benchmark data (Oratorio 4, Ballad 4, Limerick 4).",
+    )
+    return _save_and_verify(exp, "07_three_class_pareto_square", out_dir)
+
+
 def main() -> int:
     builders = (
         build_01_gemini4_neon_eval_table,
@@ -635,6 +688,7 @@ def main() -> int:
         build_04_matbench_mlip_launch_table,
         build_05_three_class_pareto_frontier,
         build_06_three_class_editorial_scorecard,
+        build_07_three_class_pareto_square,
     )
     for fn in builders:
         res = fn(OUT_DIR)

@@ -676,6 +676,10 @@ Six publication-grade editorial plates built natively with upgraded `mint.table`
 
 ![Synthetic 3-class editorial launch scorecard comparing Oratorio 4, Ballad 4, Limerick 4, and Granite-Max 5](output/editorial_launches/06_three_class_editorial_scorecard.png)
 
+#### 7. Compact near-square 3-class Pareto card (`mint.relate`, `width="chat"`, `frame=True`)
+
+![Compact near-square synthetic 3-class Pareto frontier across Limerick 4, Ballad 4, and Oratorio 4](output/editorial_launches/07_three_class_pareto_square.png)
+
 *Generator: [`editorial_launch_showcase.py`](editorial_launch_showcase.py)*
 
 ---
