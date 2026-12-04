@@ -1473,6 +1473,7 @@ class Explanation:
             summ = self.summary()
             if log:
                 self._maybe_log_notebook(out, summ)
+                self._maybe_record_memory(out, summ, write_spec=write_spec)
             return summ
         if self.spec.name == "screen":
             dpi = round(self.display_width_px * float(scale) / float(self.fig.get_figwidth()))
@@ -1509,6 +1510,7 @@ class Explanation:
         summ = self.summary()
         if log:
             self._maybe_log_notebook(out, summ)
+            self._maybe_record_memory(out, summ, write_spec=write_spec)
         return summ
 
     def _maybe_log_notebook(self, saved: Path, summ: Summary) -> None:
@@ -1518,6 +1520,14 @@ class Explanation:
             from ..notebook import log_explanation
 
             log_explanation(self, saved, summary=summ)
+
+    def _maybe_record_memory(self, saved: Path, summ: Summary, *, write_spec: bool = False) -> None:
+        import contextlib
+
+        with contextlib.suppress(Exception):
+            from ..memory import record_explanation
+
+            record_explanation(self, saved, summary=summ, write_spec=write_spec)
 
     def preflight(self) -> Any:
         """Run mintfig's full preflight on the figure under the target's style."""

@@ -10,8 +10,9 @@ from pathlib import Path
 from typing import Any
 
 import matplotlib.pyplot as plt
-import mintfig as mint
 import pytest
+
+import mintfig as mint
 from mintfig._plotly_check import (
     is_matterviz_widget,
     is_plotly_figure,

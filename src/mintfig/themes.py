@@ -669,6 +669,81 @@ MONOGRAPH_THEME = replace(
     top_rule_color="#E2DACB",
 )
 
+# ink_paper: crisp technical pen on archival cotton paper without grid lines —
+# jet India ink contours, clean high-contrast scientific ink palette, hairline spines.
+INK_PAPER_THEME = Theme(
+    name="ink_paper",
+    description="Crisp technical ink pen on archival smooth paper with zero gridlines and hairline spines.",
+    background="#FDFCF9",
+    ink="#141619",
+    muted="#4E555E",
+    axis="#141619",
+    grid="#FDFCF9",
+    context_line="#8E969E",
+    context_fill="#E6E4DE",
+    zero_line="#141619",
+    halo_alpha=0.95,
+    series_colors=("#141619", "#1E4E8C", "#B83227", "#0F766E"),
+    accent_colors=("#1E4E8C", "#B83227", "#0F766E"),
+    seq_stops=("#F7F5EF", "#D9D6CE", "#ABA79E", "#75726B", "#3F3E3B", "#141619"),
+    div_low=("#153A6B", "#3B6DA8", "#A4BEDD"),
+    div_high=("#E8B0A9", "#C85A4E", "#8F221A"),
+    div_mid="#F5F3EC",
+    title_family=style.EDITORIAL_SERIF_FONTS,
+    body_family=style.EDITORIAL_SANS_FONTS,
+    allow_serif_title=True,
+    panel_tag_color="#141619",
+    grid_style="-",
+    grid_lw=0.0,
+    grid_both_axes=False,
+    hide_spines=False,
+    axis_lw=0.75,
+    zero_line_lw=0.75,
+    tick_length=3.0,
+    tick_width=0.75,
+    line_lw=1.45,
+    context_line_lw=0.8,
+    line_capstyle="butt",
+    bar_edgecolor="#141619",
+    bar_edge_lw=0.75,
+    top_rule=True,
+    top_rule_color="#141619",
+    top_rule_lw=0.9,
+    footer_rule=True,
+    footer_rule_color="#141619",
+    footer_rule_lw=0.55,
+)
+
+# starlight: deep celestial midnight (#080C18) evoking glowing stars & luminous ink on dark sky —
+# electric cyan starlight, warm stellar gold, nebula coral, and ultraviolet pearl.
+STARLIGHT_THEME = replace(
+    PINE_THEME,
+    name="starlight",
+    description="Deep celestial midnight ground with luminous starlight ink (cyan, stellar gold, nebula rose, pearl).",
+    background="#080C18",
+    ink="#EEF4FF",
+    muted="#93A6C8",
+    axis="#475D87",
+    grid="#141E36",
+    context_line="#3E5378",
+    context_fill="#1C2845",
+    zero_line="#C4D8FA",
+    series_colors=("#74E8FF", "#FFD166", "#FF6E94", "#A495F8"),
+    accent_colors=("#74E8FF", "#FFD166", "#FF6E94"),
+    seq_stops=("#0D1428", "#162A54", "#1D4985", "#2B78B8", "#50B5E6", "#9AF0FF"),
+    div_low=("#FF86A6", "#C84A73", "#5C1E38"),
+    div_high=("#1A406E", "#3489C4", "#7EEBFF"),
+    div_mid="#121A2E",
+    panel_tag_color="#74E8FF",
+    grid_lw=0.35,
+    top_rule=True,
+    top_rule_color="#283C66",
+    top_flag=True,
+    top_flag_color="#74E8FF",
+    footer_rule=True,
+    footer_rule_color="#1D2C4D",
+)
+
 THEMES: dict[str, Theme] = {
     "prism": PRISM_THEME,
     "folio": FOLIO_THEME,
@@ -685,6 +760,8 @@ THEMES: dict[str, Theme] = {
     "dark": DARK_THEME,
     "mono": MONO_THEME,
     "sketch": SKETCH_THEME,
+    "ink_paper": INK_PAPER_THEME,
+    "starlight": STARLIGHT_THEME,
 }
 
 THEME_ALIASES: dict[str, str] = {
@@ -699,6 +776,12 @@ THEME_ALIASES: dict[str, str] = {
     "warm": "paper",
     "print": "mono",
     "hand_drawn": "sketch",
+    "ink": "ink_paper",
+    "drafting": "ink_paper",
+    "graphless": "ink_paper",
+    "celestial": "starlight",
+    "constellation": "starlight",
+    "luminous": "starlight",
 }
 
 
@@ -1039,10 +1122,15 @@ def _read_pyproject_mintfig(cwd: Path | None = None) -> dict[str, Any]:
 
 
 def resolve_default_style(cwd: Path | None = None) -> str:
-    """Resolve the default style: ``MINTFIG_STYLE`` -> nearest ``pyproject.toml`` -> ``'mintfig'``."""
+    """Resolve the default style: ``MINTFIG_STYLE`` -> project/user ``mint.toml`` / ``pyproject.toml`` -> ``'mintfig'``."""
     env_val = os.environ.get("MINTFIG_STYLE", "").strip()
     if env_val:
         return env_val
+    from .config import load_config
+
+    resolved = load_config(cwd=cwd, include_env=False).get("defaults.style")
+    if isinstance(resolved, str) and resolved.strip():
+        return resolved.strip()
     cfg = _read_pyproject_mintfig(cwd=cwd)
     raw = cfg.get("style")
     if isinstance(raw, str) and raw.strip():
@@ -1051,10 +1139,15 @@ def resolve_default_style(cwd: Path | None = None) -> str:
 
 
 def resolve_default_palette(cwd: Path | None = None) -> str | None:
-    """Resolve the default palette: ``MINTFIG_PALETTE`` -> nearest ``pyproject.toml`` -> ``None``."""
+    """Resolve the default palette: ``MINTFIG_PALETTE`` -> project/user ``mint.toml`` / ``pyproject.toml`` -> ``None``."""
     env_val = os.environ.get("MINTFIG_PALETTE", "").strip()
     if env_val:
         return env_val
+    from .config import load_config
+
+    resolved = load_config(cwd=cwd, include_env=False).get("defaults.palette")
+    if isinstance(resolved, str) and resolved.strip():
+        return resolved.strip()
     cfg = _read_pyproject_mintfig(cwd=cwd)
     raw = cfg.get("palette")
     if isinstance(raw, str) and raw.strip():

@@ -10,7 +10,17 @@ import pytest
 from mintfig import mcp_server
 from mintfig.mcp_server import MCPServer, register_tool
 
-BUILTINS = ["mint_explain", "mint_check", "mint_plot_file", "mint_card", "mint_edit", "mint_diff", "mint_chip"]
+BUILTINS = [
+    "mint_explain",
+    "mint_check",
+    "mint_plot_file",
+    "mint_card",
+    "mint_edit",
+    "mint_diff",
+    "mint_chip",
+    "mint_config",
+    "mint_memory",
+]
 
 
 def _definition(name: str = "demo_echo", **extra: Any) -> dict[str, Any]:
@@ -50,7 +60,7 @@ def test_registered_tool_is_listed_after_the_builtins_and_called() -> None:
     register_tool(_definition(), _echo)
     server = MCPServer()
     names = [t["name"] for t in server._tools]
-    assert names[:7] == BUILTINS and names[7:] == ["demo_echo"]
+    assert names[: len(BUILTINS)] == BUILTINS and names[len(BUILTINS) :] == ["demo_echo"]
     tool = server._tools[-1]
     assert tool["inputSchema"]["additionalProperties"] is False
     assert tool["annotations"]["readOnlyHint"] is False and tool["annotations"]["openWorldHint"] is True

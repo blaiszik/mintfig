@@ -1553,6 +1553,101 @@ def _tool_definitions() -> list[dict[str, Any]]:
                 "required": ["kind"],
             },
         },
+        {
+            "name": "mint_config",
+            "title": "Read or Update mint User/Project Preferences",
+            "description": (
+                "Inspect, validate, or safely update persistent mint preferences (TOML config at "
+                "~/.config/mint/config.toml or project mint.toml) for favorite figure styles, "
+                "palettes, journal defaults, molecule/crystal render styles, and animations. "
+                "Strictly allowlist-validated against tampering and prompt injection."
+            ),
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "action": {
+                        "type": "string",
+                        "enum": ["get", "set", "unset", "validate", "schema", "set_favorite", "apply_favorite", "delete_favorite"],
+                        "description": "Config operation to perform (default: 'get').",
+                        "default": "get",
+                    },
+                    "key": {
+                        "type": "string",
+                        "description": "Dotted preference key for get/set/unset (e.g. 'defaults.style', 'matter.render_style', 'matter.molecule_style').",
+                    },
+                    "value": {
+                        "description": "New preference value for action='set'.",
+                    },
+                    "favorite": {
+                        "type": "string",
+                        "description": "Favorite preset slug for set_favorite / apply_favorite / delete_favorite.",
+                    },
+                    "settings": {
+                        "type": "object",
+                        "description": "Settings mapping for action='set_favorite' (e.g. {'style': 'ink_paper', 'render_style': 'ink', 'molecule_style': 'ink'}).",
+                    },
+                    "activate": {
+                        "type": "boolean",
+                        "description": "For set_favorite: also set defaults.favorite to this preset.",
+                        "default": False,
+                    },
+                    "scope": {
+                        "type": "string",
+                        "enum": ["user", "project"],
+                        "description": "Target config scope for writes ('user' = ~/.config/mint/config.toml, 'project' = ./mint.toml).",
+                        "default": "user",
+                    },
+                },
+            },
+        },
+        {
+            "name": "mint_memory",
+            "title": "Recall Recently Rendered mint Figures and Configs",
+            "description": (
+                "Recall the most recently rendered mintfig/mintmatter figures, cards, and animations, "
+                "including their styling configurations (theme, palette, journal, render_style, draw_style, "
+                "panel kinds, ship status) and the exact file path and working directory where each was rendered."
+            ),
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "action": {
+                        "type": "string",
+                        "enum": ["recent", "last", "get", "search", "clear"],
+                        "description": "Memory operation (default: 'recent').",
+                        "default": "recent",
+                    },
+                    "limit": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 100,
+                        "description": "Maximum number of recent entries to return (default: 10).",
+                        "default": 10,
+                    },
+                    "entry_id": {
+                        "type": "string",
+                        "description": "Figure ID, prefix, 'last', or negative offset ('-1', '-2') for action='get'.",
+                    },
+                    "kind": {
+                        "type": "string",
+                        "description": "Optional filter by kind ('explain', 'matter', 'card', 'animation').",
+                    },
+                    "style": {
+                        "type": "string",
+                        "description": "Optional filter by theme or render_style (e.g. 'starlight', 'ink_paper', 'ink').",
+                    },
+                    "query": {
+                        "type": "string",
+                        "description": "Substring search across takeaway, output path, panel kinds, and config.",
+                    },
+                    "existing_only": {
+                        "type": "boolean",
+                        "description": "If true, return only entries whose rendered output file still exists on disk.",
+                        "default": False,
+                    },
+                },
+            },
+        },
     ]
     # Unknown top-level arguments are rejected (see MCPServer._check_arguments), not ignored.
     for tool in tools:
@@ -1577,6 +1672,8 @@ _TOOL_ANNOTATIONS: dict[str, dict[str, bool]] = {
     "mint_edit": _WRITES_OUT,
     "mint_diff": _WRITES_OUT,
     "mint_chip": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
+    "mint_config": {"readOnlyHint": False, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
+    "mint_memory": {"readOnlyHint": False, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
 }
 
 
@@ -2013,6 +2110,8 @@ class MCPServer:
             "mint_edit": self._tool_mint_edit,
             "mint_diff": self._tool_mint_diff,
             "mint_chip": self._tool_mint_chip,
+            "mint_config": self._tool_mint_config,
+            "mint_memory": self._tool_mint_memory,
         }
         handler = dispatch.get(name) or self._extension_handlers[name]
         # Isolate stdout so no Matplotlib print corrupts JSON-RPC framing (user scripts run
@@ -2644,6 +2743,138 @@ class MCPServer:
             "isError": False,
             "content": [{"type": "text", "text": primary}],
             "structuredContent": rendered,
+        }
+
+    def _tool_mint_config(self, args: Mapping[str, Any]) -> dict[str, Any]:
+        from .config import (
+            apply_favorite,
+            delete_favorite,
+            load_config,
+            schema_summary,
+            set_favorite,
+            set_preference,
+            unset_preference,
+        )
+
+        action = str(args.get("action") or "get").strip().lower()
+        scope = str(args.get("scope") or "user").strip().lower()
+
+        if action == "schema":
+            payload: dict[str, Any] = {"tool": "mint_config", "action": "schema", "schema": schema_summary()}
+        elif action in ("get", "validate"):
+            rep = load_config()
+            key = args.get("key")
+            payload = {"tool": "mint_config", "action": action, **rep.diagnostics()}
+            if isinstance(key, str) and key.strip():
+                payload["key"] = key.strip()
+                payload["value"] = rep.get(key.strip())
+        elif action == "set":
+            key = args.get("key")
+            if not isinstance(key, str) or not key.strip():
+                raise ValueError("mint_config action='set' requires 'key' and 'value'.")
+            if "value" not in args:
+                raise ValueError("mint_config action='set' requires 'value'.")
+            written = set_preference(key.strip(), args["value"], scope=scope)
+            rep = load_config()
+            payload = {
+                "tool": "mint_config",
+                "action": "set",
+                "path": str(written),
+                "key": key.strip(),
+                "value": rep.get(key.strip()),
+                "config": rep.to_dict(),
+            }
+        elif action == "unset":
+            key = args.get("key")
+            if not isinstance(key, str) or not key.strip():
+                raise ValueError("mint_config action='unset' requires 'key'.")
+            written = unset_preference(key.strip(), scope=scope)
+            rep = load_config()
+            payload = {"tool": "mint_config", "action": "unset", "path": str(written), "key": key.strip(), "config": rep.to_dict()}
+        elif action == "set_favorite":
+            fav = args.get("favorite")
+            settings = args.get("settings")
+            if not isinstance(fav, str) or not fav.strip() or not isinstance(settings, Mapping):
+                raise ValueError("mint_config action='set_favorite' requires 'favorite' and 'settings'.")
+            written = set_favorite(fav.strip(), settings, activate=bool(args.get("activate", False)), scope=scope)
+            rep = load_config()
+            payload = {"tool": "mint_config", "action": "set_favorite", "path": str(written), "favorite": fav.strip(), "config": rep.to_dict()}
+        elif action == "apply_favorite":
+            fav = args.get("favorite")
+            if not isinstance(fav, str) or not fav.strip():
+                raise ValueError("mint_config action='apply_favorite' requires 'favorite'.")
+            written = apply_favorite(fav.strip(), scope=scope)
+            rep = load_config()
+            payload = {"tool": "mint_config", "action": "apply_favorite", "path": str(written), "favorite": fav.strip(), "config": rep.to_dict()}
+        elif action == "delete_favorite":
+            fav = args.get("favorite")
+            if not isinstance(fav, str) or not fav.strip():
+                raise ValueError("mint_config action='delete_favorite' requires 'favorite'.")
+            written = delete_favorite(fav.strip(), scope=scope)
+            rep = load_config()
+            payload = {"tool": "mint_config", "action": "delete_favorite", "path": str(written), "favorite": fav.strip(), "config": rep.to_dict()}
+        else:
+            raise ValueError(f"Unsupported mint_config action {action!r}.")
+
+        return {
+            "isError": False,
+            "content": [{"type": "text", "text": json.dumps(payload, indent=2, ensure_ascii=False)}],
+            "structuredContent": payload,
+        }
+
+    def _tool_mint_memory(self, args: Mapping[str, Any]) -> dict[str, Any]:
+        from .memory import clear, get, last, memory_path, recent
+
+        action = str(args.get("action") or "recent").strip().lower()
+        kind = args.get("kind") if isinstance(args.get("kind"), str) else None
+        style = args.get("style") if isinstance(args.get("style"), str) else None
+        query = args.get("query") if isinstance(args.get("query"), str) else None
+        existing_only = bool(args.get("existing_only", False))
+        limit = int(args.get("limit", 10))
+
+        if action in ("recent", "search"):
+            items = recent(limit=limit, kind=kind, style=style, query=query, existing_only=existing_only)
+            payload: dict[str, Any] = {
+                "tool": "mint_memory",
+                "action": action,
+                "memory_path": str(memory_path()),
+                "count": len(items),
+                "entries": [e.to_dict() for e in items],
+            }
+        elif action == "last":
+            entry = last(kind=kind, style=style, existing_only=existing_only)
+            payload = {
+                "tool": "mint_memory",
+                "action": "last",
+                "memory_path": str(memory_path()),
+                "entry": entry.to_dict() if entry is not None else None,
+            }
+        elif action == "get":
+            eid = str(args.get("entry_id") or "").strip()
+            if not eid:
+                raise ValueError("mint_memory action='get' requires 'entry_id' (or 'last' / '-1').")
+            entry = get(eid)
+            payload = {
+                "tool": "mint_memory",
+                "action": "get",
+                "entry_id": eid,
+                "entry": entry.to_dict() if entry is not None else None,
+            }
+        elif action == "clear":
+            removed = clear()
+            payload = {
+                "tool": "mint_memory",
+                "action": "clear",
+                "memory_path": str(memory_path()),
+                "removed": removed,
+            }
+        else:
+            raise ValueError(f"Unsupported mint_memory action {action!r}.")
+
+        return {
+            "isError": False,
+            "content": [{"type": "text", "text": json.dumps(payload, indent=2, ensure_ascii=False)}],
+            "structuredContent": payload,
         }
 
 

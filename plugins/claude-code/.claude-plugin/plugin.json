@@ -1,6 +1,6 @@
 {
   "name": "mintfig",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "description": "Message-first scientific figures for coding agents (mint.explain, mint.table), Matplotlib figure audits with mint.check (plus a PostToolUse hook that suggests running it after a plotting file is edited), and publication-ready journal plates.",
   "author": {
     "name": "Ben Blaiszik"

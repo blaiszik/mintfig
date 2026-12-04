@@ -53,7 +53,7 @@ def _ensure_writable_mplconfigdir() -> None:
 
 _ensure_writable_mplconfigdir()
 
-__version__ = "0.5.1"
+__version__ = "0.6.0"
 
 __all__ = [
     "Brief",
@@ -100,8 +100,10 @@ _LAZY_SUBMODULES: frozenset[str] = frozenset(
     {
         "audit",
         "byo",
+        "config",
         "inline",
         "interactive",
+        "memory",
         "notebook",
         "pub",
         "skill",

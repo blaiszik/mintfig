@@ -1,6 +1,6 @@
 {
   "name": "mintfig",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "description": "Message-first scientific figures, automatic Matplotlib figure auditing, 2x4 dot-matrix terminal charts, PR KPI cards, and interactive MCP App UI for coding agents.",
   "contextFileName": "GEMINI.md",
   "mcpServers": {

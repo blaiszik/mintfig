@@ -878,7 +878,9 @@ class SummaryCard:
             out.write_text(self.to_html(), encoding="utf-8")
             self.saved_path = out.resolve()
             self.saved_px = None
-            return self.summary()
+            summ = self.summary()
+            self._maybe_record_memory(out, summ)
+            return summ
 
         dpi = round(self.display_width_px * float(scale) / float(self.fig.get_figwidth()))
         with self.theme.rc_context(self.spec), _GlyphCapture() as glyph_log:
@@ -904,7 +906,24 @@ class SummaryCard:
                 )
         else:
             self.saved_px = None
-        return self.summary()
+        summ = self.summary()
+        self._maybe_record_memory(out, summ)
+        return summ
+
+    def _maybe_record_memory(self, saved: Path, summ: Mapping[str, Any]) -> None:
+        import contextlib
+
+        with contextlib.suppress(Exception):
+            from .memory import record
+
+            record(
+                saved,
+                kind="card",
+                takeaway=str(getattr(self, "takeaway", "") or ""),
+                style=getattr(getattr(self, "theme", None), "name", None),
+                ship=summ.get("ship") if isinstance(summ.get("ship"), bool) else None,
+                spec_path=saved if saved.suffix.lower() == ".png" else None,
+            )
 
     def save_pair(
         self,

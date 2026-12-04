@@ -6,9 +6,10 @@ import json
 
 import matplotlib.colors as mcolors
 import matplotlib.pyplot as plt
-import mintfig as mint
 import pytest
 from matplotlib.patches import Patch, Rectangle
+
+import mintfig as mint
 from mintfig import ExplainError
 
 

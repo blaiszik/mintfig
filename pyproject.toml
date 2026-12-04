@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "mintfig"
-version = "0.5.1"
+version = "0.6.0"
 description = "Message-first figures for coding agents and scientists: explain data, audit existing Matplotlib plots (mint.check), render 2×4 dot-matrix terminal charts, serve interactive MCP Apps, and build journal-ready plates."
 readme = "README.md"
 requires-python = ">=3.10"

@@ -95,7 +95,7 @@ Before sharing any Matplotlib figure, script, or notebook, run `mint.check(fig, 
 mint.explain(takeaway, *panels,
     kicker=None, subtitle=None, source=None, note=None,
     layout=None, colors=None, color_names=True, density="regular",
-    style="mintfig",        # prism|folio|nordic|obsidian|monograph|mintfig|mint|pine|botanical|editorial|paper|bold|dark|mono|sketch
+    style="mintfig",        # prism|folio|nordic|obsidian|monograph|mintfig|mint|pine|botanical|editorial|paper|bold|dark|mono|sketch|ink_paper|starlight
     palette=None,           # mint|spearmint|matcha|glacier|mineral|default|okabe_ito|tol|earth|ocean|berry
     accent=None, strict=True, width="chat")  # narrow|chat|slide
 

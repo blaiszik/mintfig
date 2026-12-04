@@ -1102,6 +1102,18 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Render a PR / release KPI summary card (terminal card, PNG, SVG, HTML, or light/dark pair).",
     )
 
+    # `mintfig config show|get|set|unset|validate|reset|path|schema|favorite ...`
+    subparsers.add_parser(
+        "config",
+        help="Inspect, validate, and safely edit mint preferences (mint.toml / ~/.config/mint/config.toml).",
+    )
+
+    # `mintfig memory list|last|show|clear|path ...`
+    subparsers.add_parser(
+        "memory",
+        help="Recall recently rendered figures, their styling configs, and output paths.",
+    )
+
     # `mintfig mcp [--install] [--status] [--print-config]`
     subparsers.add_parser(
         "mcp",
@@ -2530,6 +2542,12 @@ def _main(argv: Sequence[str] | None = None) -> int:
 
         return cli_card(raw_argv[1:])
 
+    if raw_argv[:1] == ["config"]:
+        return _cli_config(raw_argv[1:])
+
+    if raw_argv[:1] == ["memory"]:
+        return _cli_memory(raw_argv[1:])
+
     if raw_argv[:1] == ["mcp"]:
         from .mcp_server import cli_mcp
 
@@ -3196,6 +3214,330 @@ def _run_themes(args: argparse.Namespace) -> int:
         lines.append(f"Wrote visual swatch card -> {out_written.resolve()}")
 
     print("\n".join(lines))
+    return 0
+
+
+def _cli_config(argv: Sequence[str]) -> int:
+    """Fast-path CLI handler for ``mintfig config ...`` (pure stdlib, no Matplotlib import)."""
+    from .config import (
+        ConfigError,
+        apply_favorite,
+        delete_favorite,
+        dump_toml,
+        load_config,
+        reset_config,
+        resolve_config_path,
+        schema_summary,
+        set_favorite,
+        set_preference,
+        unset_preference,
+        validate_config_file,
+    )
+
+    parser = argparse.ArgumentParser(
+        prog="mintfig config",
+        description="Inspect, validate, and safely configure mint preferences.",
+    )
+    sub = parser.add_subparsers(dest="action")
+
+    def _add_scope(p: argparse.ArgumentParser) -> None:
+        p.add_argument("--project", action="store_true", help="Target project-local mint.toml instead of user config.")
+        p.add_argument("--user", action="store_true", help="Target user config (~/.config/mint/config.toml).")
+        p.add_argument("--path", type=Path, default=None, help="Explicit config file path.")
+        p.add_argument("--json", action="store_true", dest="as_json", help="Emit JSON output.")
+
+    p_show = sub.add_parser("show", help="Show resolved mint configuration, provenance hashes, and warnings.")
+    p_show.add_argument("--json", action="store_true", dest="as_json")
+    p_show.add_argument("--toml", action="store_true", dest="as_toml")
+
+    p_get = sub.add_parser("get", help="Get a single resolved preference (e.g. defaults.style, matter.render_style).")
+    p_get.add_argument("key")
+    p_get.add_argument("--json", action="store_true", dest="as_json")
+
+    p_set = sub.add_parser("set", help="Set a preference key (validated strictly before atomic write).")
+    p_set.add_argument("key")
+    p_set.add_argument("value")
+    _add_scope(p_set)
+
+    p_unset = sub.add_parser("unset", help="Remove a preference key from the target config.")
+    p_unset.add_argument("key")
+    _add_scope(p_unset)
+
+    p_val = sub.add_parser("validate", help="Validate a config file (or all discovered configs) for schema & security.")
+    p_val.add_argument("file", nargs="?", type=Path, default=None)
+    p_val.add_argument("--json", action="store_true", dest="as_json")
+
+    p_path = sub.add_parser("path", help="Print the target config path.")
+    _add_scope(p_path)
+
+    p_reset = sub.add_parser("reset", help="Reset the target config file to an empty schema_version=1 file.")
+    _add_scope(p_reset)
+
+    p_schema = sub.add_parser("schema", help="Print all supported mint config sections, keys, and security rules.")
+    p_schema.add_argument("--json", action="store_true", dest="as_json")
+
+    p_fav = sub.add_parser("favorite", help="Create, apply, or delete a named style favorite preset.")
+    p_fav.add_argument("op", choices=("set", "apply", "delete", "list"))
+    p_fav.add_argument("name", nargs="?", default=None)
+    p_fav.add_argument("pairs", nargs="*", help="key=value pairs for 'favorite set <name> style=ink_paper render_style=ink'")
+    p_fav.add_argument("--activate", action="store_true", help="Also set defaults.favorite to this preset.")
+    _add_scope(p_fav)
+
+    args = parser.parse_args(list(argv))
+    action = args.action or "show"
+    scope = "project" if getattr(args, "project", False) else "user"
+
+    try:
+        if action == "show":
+            rep = load_config()
+            if getattr(args, "as_json", False):
+                print(json.dumps(rep.diagnostics(), indent=2, ensure_ascii=False))
+            elif getattr(args, "as_toml", False):
+                print(dump_toml(rep.to_dict()), end="")
+            else:
+                print(dump_toml(rep.to_dict()), end="")
+                if rep.sources:
+                    print("\n# Sources:")
+                    for s in rep.sources:
+                        sha = f" sha256={s['sha256'][:12]}" if s.get("sha256") else ""
+                        print(f"#   [{s['scope']}] {s['path']}{sha}")
+                if rep.warnings:
+                    print("\n# Security/Validation Warnings:")
+                    for w in rep.warnings:
+                        print(f"#   [{w.code}] {w.field or w.path}: {w.message}")
+            return 0
+
+        if action == "get":
+            rep = load_config()
+            val = rep.get(args.key)
+            if args.as_json:
+                print(json.dumps({"key": args.key, "value": val}, indent=2, ensure_ascii=False))
+            elif val is not None:
+                print(json.dumps(val, ensure_ascii=False) if isinstance(val, (dict, list, bool)) else val)
+            return 0 if val is not None else 1
+
+        if action == "set":
+            written = set_preference(args.key, args.value, scope=scope, path=args.path)
+            if args.as_json:
+                print(json.dumps({"ok": True, "path": str(written), "key": args.key}, indent=2))
+            else:
+                print(f"Updated {args.key} in {written}")
+            return 0
+
+        if action == "unset":
+            written = unset_preference(args.key, scope=scope, path=args.path)
+            if args.as_json:
+                print(json.dumps({"ok": True, "path": str(written), "unset": args.key}, indent=2))
+            else:
+                print(f"Removed {args.key} from {written}")
+            return 0
+
+        if action == "validate":
+            rep = validate_config_file(args.file) if args.file is not None else load_config()
+            diag = rep.diagnostics()
+            if args.as_json:
+                print(json.dumps(diag, indent=2, ensure_ascii=False))
+            elif diag["valid"]:
+                print(f"OK: mint config valid ({len(rep.sources)} source(s)).")
+            else:
+                for w in rep.warnings:
+                    print(f"[{w.code}] {w.path} ({w.field}): {w.message}", file=sys.stderr)
+            return 0 if diag["valid"] else 1
+
+        if action == "path":
+            p = args.path if args.path is not None else resolve_config_path(scope=scope)
+            if args.as_json:
+                print(json.dumps({"scope": scope, "path": str(p), "exists": p.exists()}, indent=2))
+            else:
+                print(p)
+            return 0
+
+        if action == "reset":
+            written = reset_config(scope=scope, path=args.path)
+            if args.as_json:
+                print(json.dumps({"ok": True, "path": str(written)}, indent=2))
+            else:
+                print(f"Reset mint config: {written}")
+            return 0
+
+        if action == "schema":
+            print(json.dumps(schema_summary(), indent=2, ensure_ascii=False))
+            return 0
+
+        if action == "favorite":
+            if args.op == "list":
+                rep = load_config()
+                if args.as_json:
+                    print(json.dumps({"active": rep.defaults.get("favorite"), "favorites": rep.favorites}, indent=2))
+                else:
+                    for fname, fbody in sorted(rep.favorites.items()):
+                        mark = " *" if rep.defaults.get("favorite") == fname else ""
+                        print(f"{fname}{mark}: {json.dumps(fbody, ensure_ascii=False)}")
+                return 0
+            if not args.name:
+                print("Error: favorite name is required.", file=sys.stderr)
+                return 2
+            if args.op == "set":
+                settings: dict[str, Any] = {}
+                for pair in args.pairs:
+                    if "=" not in pair:
+                        raise ConfigError(f"Expected key=value pair, got {pair!r}.")
+                    k, v = pair.split("=", 1)
+                    k = k.strip()
+                    v_s = v.strip()
+                    if v_s.lower() in ("true", "false"):
+                        settings[k] = v_s.lower() == "true"
+                    else:
+                        try:
+                            settings[k] = int(v_s)
+                        except ValueError:
+                            try:
+                                settings[k] = float(v_s)
+                            except ValueError:
+                                settings[k] = v_s
+                written = set_favorite(args.name, settings, activate=args.activate, scope=scope, path=args.path)
+                if args.as_json:
+                    print(json.dumps({"ok": True, "favorite": args.name, "path": str(written)}, indent=2))
+                else:
+                    print(f"Saved favorite '{args.name}' in {written}")
+                return 0
+            if args.op == "apply":
+                written = apply_favorite(args.name, scope=scope, path=args.path)
+                if args.as_json:
+                    print(json.dumps({"ok": True, "active_favorite": args.name, "path": str(written)}, indent=2))
+                else:
+                    print(f"Activated favorite '{args.name}' in {written}")
+                return 0
+            if args.op == "delete":
+                written = delete_favorite(args.name, scope=scope, path=args.path)
+                if args.as_json:
+                    print(json.dumps({"ok": True, "deleted": args.name, "path": str(written)}, indent=2))
+                else:
+                    print(f"Deleted favorite '{args.name}' from {written}")
+                return 0
+    except ConfigError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+    return 0
+
+
+def _cli_memory(argv: Sequence[str]) -> int:
+    """Fast-path CLI handler for ``mintfig memory ...`` (pure stdlib, no Matplotlib import)."""
+    from .memory import clear, get, last, memory_path, recent
+
+    parser = argparse.ArgumentParser(
+        prog="mintfig memory",
+        description="Recall recently rendered mintfig/mintmatter figures, their configs, and output paths.",
+    )
+    sub = parser.add_subparsers(dest="action")
+
+    p_list = sub.add_parser("list", help="List recently rendered figures (newest first).")
+    p_list.add_argument("--limit", "-n", type=int, default=10)
+    p_list.add_argument("--kind", default=None, help="Filter by kind (explain, matter, card, animation).")
+    p_list.add_argument("--style", default=None, help="Filter by surface theme or render_style.")
+    p_list.add_argument("--query", "-q", default=None, help="Substring match on takeaway, path, or config.")
+    p_list.add_argument("--existing", action="store_true", help="Only include entries whose output file still exists.")
+    p_list.add_argument("--path", type=Path, default=None, help="Explicit memory JSONL path.")
+    p_list.add_argument("--json", action="store_true", dest="as_json")
+
+    p_last = sub.add_parser("last", help="Show the most recently rendered figure.")
+    p_last.add_argument("--kind", default=None)
+    p_last.add_argument("--style", default=None)
+    p_last.add_argument("--existing", action="store_true")
+    p_last.add_argument("--path", type=Path, default=None)
+    p_last.add_argument("--json", action="store_true", dest="as_json")
+
+    p_show = sub.add_parser("show", help="Inspect one remembered figure by ID, prefix, 'last', or '-1'.")
+    p_show.add_argument("entry_id")
+    p_show.add_argument("--path", type=Path, default=None)
+    p_show.add_argument("--json", action="store_true", dest="as_json")
+
+    p_clear = sub.add_parser("clear", help="Clear all entries from mint memory.")
+    p_clear.add_argument("--path", type=Path, default=None)
+    p_clear.add_argument("--json", action="store_true", dest="as_json")
+
+    p_path = sub.add_parser("path", help="Print the active mint memory JSONL path.")
+    p_path.add_argument("--path", type=Path, default=None)
+    p_path.add_argument("--json", action="store_true", dest="as_json")
+
+    args = parser.parse_args(list(argv))
+    action = args.action or "list"
+    mem_p = getattr(args, "path", None)
+
+    if action == "path":
+        resolved = memory_path(path=mem_p)
+        if getattr(args, "as_json", False):
+            print(json.dumps({"path": str(resolved), "exists": resolved.exists()}, indent=2))
+        else:
+            print(resolved)
+        return 0
+
+    if action == "clear":
+        removed = clear(path=mem_p)
+        if getattr(args, "as_json", False):
+            print(json.dumps({"ok": True, "removed": removed}, indent=2))
+        else:
+            print(f"Cleared {removed} remembered figure(s).")
+        return 0
+
+    if action == "last":
+        entry = last(
+            kind=args.kind,
+            style=args.style,
+            existing_only=args.existing,
+            path=mem_p,
+        )
+        if entry is None:
+            if args.as_json:
+                print(json.dumps({"entry": None}, indent=2))
+            else:
+                print("No remembered figures found.")
+            return 1
+        if args.as_json:
+            print(json.dumps(entry.to_dict(), indent=2, ensure_ascii=False))
+        else:
+            print(f"{entry.id}  [{entry.kind}]  {entry.timestamp}")
+            print(f"  path   : {entry.output_path} ({'exists' if entry.file_exists else 'missing'})")
+            print(f"  cwd    : {entry.cwd}")
+            if entry.takeaway:
+                print(f"  title  : {entry.takeaway}")
+            print(f"  style  : {entry.style or 'default'}  config={json.dumps(entry.config, ensure_ascii=False)}")
+        return 0
+
+    if action == "show":
+        entry = get(args.entry_id, path=mem_p)
+        if entry is None:
+            if args.as_json:
+                print(json.dumps({"entry": None, "error": f"Not found: {args.entry_id}"}, indent=2))
+            else:
+                print(f"Memory entry not found: {args.entry_id}", file=sys.stderr)
+            return 1
+        if args.as_json:
+            print(json.dumps(entry.to_dict(), indent=2, ensure_ascii=False))
+        else:
+            print(json.dumps(entry.to_dict(), indent=2, ensure_ascii=False))
+        return 0
+
+    # Default: list
+    items = recent(
+        limit=getattr(args, "limit", 10),
+        kind=getattr(args, "kind", None),
+        style=getattr(args, "style", None),
+        query=getattr(args, "query", None),
+        existing_only=getattr(args, "existing", False),
+        path=mem_p,
+    )
+    if getattr(args, "as_json", False):
+        print(json.dumps({"count": len(items), "entries": [e.to_dict() for e in items]}, indent=2, ensure_ascii=False))
+    elif not items:
+        print("No remembered figures yet.")
+    else:
+        for e in items:
+            flag = "ok" if e.file_exists else "missing"
+            st = e.style or "-"
+            print(f"{e.id}  {e.timestamp}  [{e.kind}/{st}]  {e.output_path} ({flag})")
+            if e.takeaway:
+                print(f"    {e.takeaway}")
     return 0
 
 

@@ -4,6 +4,14 @@ All notable changes to `mintfig` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once 1.0 is reached.
 
+## [0.6.0] - 2026-12-03
+
+### Added
+- **Tamper-resistant `mint` configuration (`mintfig.config`, `mintfig config`, `mint_config` MCP tool):** Pure TOML preferences (`~/.config/mint/config.toml` and project `mint.toml` / `[tool.mint]`) supporting favorite style presets, themes, palettes, journals, molecule/crystal styles, and animation defaults. Hardened with strict allowlist schema validation (no arbitrary `rcParams` or free-form text), `O_NOFOLLOW` symlink rejection, 64 KiB cap, world-writable rejection, owner UID verification, and atomic `0o600` writes.
+- **Persistent figure memory (`mintfig.memory`, `mintfig memory`, `mint_memory` MCP tool):** Automatically records recently rendered figures, cards, and animations with their styling configurations, ship verdicts, working directory, and output paths in a bounded, tamper-hardened JSONL store (`~/.config/mint/memory.jsonl`) for instant agent/user recall.
+- **New surface themes (`ink_paper` & `starlight`):** Added `ink_paper` (aliases `ink`, `drafting`, `graphless`) for crisp technical ink on smooth cotton paper without gridlines, and `starlight` (aliases `celestial`, `constellation`, `luminous`) for glowing luminous ink on deep celestial midnight.
+- **Plotly & editorial scorecard enhancements:** Duck-typed Plotly `go.Figure` / `MatterVizWidget` auditing (`_plotly_check.py`) and editorial effort-trajectory/scorecard layouts (`mint.relate`, `mint.table`).
+
 ## [0.5.1] - 2026-11-29
 
 ### Fixed

@@ -89,6 +89,8 @@ def test_tools_list_and_resources_list_and_read() -> None:
         "mint_edit",
         "mint_diff",
         "mint_chip",
+        "mint_config",
+        "mint_memory",
     ]
 
     by_name = {t["name"]: t for t in tools}
@@ -781,4 +783,4 @@ def test_cli_mcp_stdio_roundtrip(monkeypatch: pytest.MonkeyPatch) -> None:
     replies = [json.loads(line) for line in out.getvalue().strip().splitlines()]
     assert len(replies) == 2
     assert replies[0]["result"]["serverInfo"]["name"] == "mintfig"
-    assert len(replies[1]["result"]["tools"]) == 7
+    assert len(replies[1]["result"]["tools"]) == 9
