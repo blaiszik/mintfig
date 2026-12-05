@@ -1,0 +1,72 @@
+{
+  "takeaway": "Claude Fable 5.2 edges the incumbent on FrontierSWE at $169 a task, against $1,030 for GPT-6 Astra",
+  "subtitle": "The four models whose means fall inside Claude Fable 5.2's range of five runs",
+  "source": "FrontierSWE V2 leaderboard, frontierswe.com, via Epoch AI Benchmarking Hub, epoch.ai/benchmarks; retrieved 2026-12-05",
+  "note": "GPT-6 Astra led FrontierSWE until Claude Fable 5.2 was released, and its mean lies inside Claude Fable 5.2's range of runs. No per-task records are public, so there is no paired test.",
+  "style": "obsidian",
+  "layout": [
+    [
+      "a",
+      "b"
+    ]
+  ],
+  "panels": [
+    {
+      "kind": "compare",
+      "values": {
+        "Claude Fable 5.2": 69.94018470588233,
+        "GPT-6 Astra": 65.50757455882352,
+        "Gemini 4 Neon": 62.42778235294119,
+        "Claude Opus 5.5": 62.33098823529411
+      },
+      "highlight": [
+        "Claude Fable 5.2"
+      ],
+      "baseline": "GPT-6 Astra",
+      "sort": true,
+      "zero": false,
+      "error": {
+        "Claude Fable 5.2": [
+          62.05,
+          79.19
+        ],
+        "GPT-6 Astra": [
+          55.11000000000001,
+          73.0
+        ],
+        "Gemini 4 Neon": [
+          53.56000000000001,
+          70.3
+        ],
+        "Claude Opus 5.5": [
+          51.99,
+          71.52
+        ]
+      },
+      "error_label": "range of runs",
+      "show_delta": false,
+      "title": "Score",
+      "label": "Mean of five runs",
+      "unit": "%"
+    },
+    {
+      "kind": "compare",
+      "values": {
+        "Claude Fable 5.2": 168.78,
+        "GPT-6 Astra": 1029.65,
+        "Gemini 4 Neon": 96.13,
+        "Claude Opus 5.5": 98.87
+      },
+      "highlight": [
+        "Claude Fable 5.2"
+      ],
+      "baseline": "GPT-6 Astra",
+      "sort": false,
+      "zero": true,
+      "show_delta": false,
+      "title": "Cost per task",
+      "label": "Average",
+      "unit": "$"
+    }
+  ]
+}

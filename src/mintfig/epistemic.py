@@ -761,6 +761,15 @@ def _fill_compare(pool: _Pool, spec: Mapping[str, Any]) -> None:
                     by_series.setdefault(str(sk), []).append(float(sv))
     pool.pairs_of(flat)
     pool.measures.append(flat)
+    aside = spec.get("aside")
+    if isinstance(aside, Mapping):  # the quiet value column: a second quantity a headline may cite
+        a_label = str(spec.get("aside_label") or "aside")
+        a_unit = "$" if "$" in str(spec.get("aside_fmt") or "") else None
+        asides = [(f"{k} {a_label}", float(v)) for k, v in aside.items() if _is_finite_number(v)]
+        for n, v in asides:
+            pool.value(n, v, unit=a_unit)
+        pool.pairs_of(asides)
+        pool.measures.append(asides)
     parts = [(n, v) for n, v in flat if not n.endswith(" total")]
     if all(v >= 0 and float(v).is_integer() for _, v in parts):
         pool.shares_of(parts)  # counts (pass/fail, requests) split a whole; scores do not

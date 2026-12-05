@@ -102,22 +102,32 @@ mint.explain(takeaway, *panels,
 # Shared: title=, label=, unit=, highlight= (<=3), fmt= ; baseline= on compare/trend/distribution/table
 mint.compare(values, name=None, group=None, value=None, sort=True, zero=True, log=False,
     error=None, inner_error=None, error_label=None, boost=None, boost_label=None,
-    show_delta="auto", n=None, reference=None, facet=False, legend=False)
+    show_delta="auto", n=None, reference=None, facet=False, legend=False,
+    tie=False, tie_label=None,  # shade leader's interval; mark rows inside
+    aside=None, aside_label=None, aside_fmt=None,  # one quiet value column, e.g. cost
+    hollow=None, hollow_label=None)  # open marks for one category
 mint.trend(x, series=None, y=None, data=None, x_label=None, x_unit=None, log=False, log_x=False,
     zero=False, fit=False, band=None, band_label=None, points=None, points_label=None,
-    events=None, regions=None, callouts=None, reference=None, end_values=True, facet=False, legend=False)
-mint.change(before, after, data=None, name=None, labels=("Before", "After"))
+    events=None, regions=None, callouts=None, reference=None, end_values=True, facet=False, legend=False,
+    connect=True, point_labels=None, y_ticks=None,  # dots + whiskers; {x: "name"}; "duration"
+    fit_from=None)  # fit only points at or after this x
+mint.change(before, after, data=None, name=None, labels=("Before", "After"),
+    dumbbell=False, aside=None, aside_label=None, aside_fmt=None)  # a row per item + value column
 mint.distribution(groups, group=None, value=None, stat="median",
     mode="dots", quantiles=20, bins=None, log=False, reference=None, facet=False)  # dots|swarm|quantile|ecdf
 mint.histogram(values, group=None, value=None, bins="auto", stat="median", log=False, reference=None, facet=False)
 mint.relate(x, y, x_label=, y_label=, data=None, x_unit=None, names=None, groups=None,
     fit=False, frontier=False, label_all=False, connect_groups=False, outlined_markers=False,
     line_color=None, marker_colors=None, right_label=None, frame=False,
-    regions=None, callouts=None, log_x=False, log_y=False, reference=None, facet=False, legend=False)
+    regions=None, callouts=None, log_x=False, log_y=False, reference=None, facet=False, legend=False,
+    label_points=None,  # "frontier" or names: label these, mute the rest
+    frontier_before=None, frontier_labels=None,  # earlier vs current frontier
+    x_reference=None)  # vertical guide: value or (value, "label")
 mint.share(parts, name=None, value=None, top=7, kind="bars")  # bars|pie|donut (<=5)
 mint.matrix(values, rows=None, cols=None, value=None, diverging=False, center=0.0,
     normalize=None, show_counts=False, triangle=None, mask_diagonal=False, highlight=None)
-mint.forest(data, error=..., error_label=None, reference=0.0, pooled=None, n=None, log=False, sort=True)
+mint.forest(data, error=..., error_label=None, reference=0.0, pooled=None, n=None, n_label=None,
+    log=False, sort=True)                         # n may hold (n_a, n_b) pairs
 mint.table(rows, columns=None, units=None, highlight=None, baseline=None, bold_best=False,
     sort=None, align=None, fmt=None, bars=None, interval=None, interval_label=None, spark=None,
     group_by=None, highlight_col=None, highlight_col_color=None, highlight_col_fill=None,

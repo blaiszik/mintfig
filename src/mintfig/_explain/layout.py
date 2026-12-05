@@ -1559,6 +1559,7 @@ class Explanation:
         dark_style: str = "dark",
         include_facts: bool = True,
         include_reproduce: bool = True,
+        sep: str = ".",
     ) -> dict[str, Any]:
         """Render light + dark PNGs and ready-to-paste GitHub PR Markdown into ``out_dir``."""
         from ..pr_card import save_pr_card as _save_pr_card
@@ -1572,6 +1573,7 @@ class Explanation:
             dark_style=dark_style,
             include_facts=include_facts,
             include_reproduce=include_reproduce,
+            sep=sep,
         )
 
     def to_html(self, interactive: bool = True, *, compact: bool = False) -> str:
@@ -3128,8 +3130,13 @@ def registered_kinds() -> tuple[str, ...]:
 
 def _load_panel_namespace(namespace: str | None = None) -> None:
     """Import the ``mintfig.panels`` entry point named ``namespace`` (all when None), once."""
+    from importlib import import_module
     from importlib.metadata import entry_points
 
+    # Kinds mintfig's own modules register on import (diff.flip_ledger, audit.exhibit).
+    for ns, module in {"diff": "mintfig.diff", "audit": "mintfig._audit_card"}.items():
+        if namespace in (None, ns):
+            import_module(module)
     for ep in entry_points(group=PANEL_ENTRY_POINT_GROUP):
         if (namespace is not None and ep.name != namespace) or ep.name in _LOADED_NAMESPACES:
             continue

@@ -1,0 +1,58 @@
+{
+  "files": {
+    "epoch/README.md": {
+      "archive_member": "README.md",
+      "credit": "Epoch AI, 'Capabilities & benchmarking', epoch.ai/benchmarks",
+      "license": "CC BY 4.0",
+      "snapshot_sha256": "a93c1f87f12536180b0a83658d67844b3b4a40146e90b06f0abb71a5800c5e3a",
+      "source_url": "https://epoch.ai/data/benchmark_data.zip",
+      "transform": "verbatim copy of one archive member",
+      "upstream_sha256": "e25874a67794fe919d19c18546da6286b34b6964ae368325aec545078d6794a5"
+    },
+    "epoch/arc_agi_2_external.csv": {
+      "archive_member": "arc_agi_2_external.csv",
+      "credit": "ARC Prize Foundation, ARC-AGI-2 leaderboard, via Epoch AI Benchmarking Hub, epoch.ai/benchmarks",
+      "license": "CC BY 4.0",
+      "snapshot_sha256": "35d893c016f32a811a3bb90c21e241bc226e97a02b2edcbbd1bb01e1851213c3",
+      "source_url": "https://epoch.ai/data/benchmark_data.zip",
+      "transform": "verbatim copy of one archive member",
+      "upstream_sha256": "e25874a67794fe919d19c18546da6286b34b6964ae368325aec545078d6794a5"
+    },
+    "epoch/cursorbench_external.csv": {
+      "archive_member": "cursorbench_external.csv",
+      "credit": "CursorBench, cursor.com/cursorbench, via Epoch AI Benchmarking Hub, epoch.ai/benchmarks",
+      "license": "CC BY 4.0",
+      "snapshot_sha256": "0f7bfff887de1fe27dd8e0fdedb438c7109768d9fe1d1b11ae07a6f573e68628",
+      "source_url": "https://epoch.ai/data/benchmark_data.zip",
+      "transform": "verbatim copy of one archive member",
+      "upstream_sha256": "e25874a67794fe919d19c18546da6286b34b6964ae368325aec545078d6794a5"
+    },
+    "epoch/eci_scores.csv": {
+      "archive_member": "epoch_capabilities_index/eci_scores.csv",
+      "credit": "Epoch AI, Epoch Capabilities Index, epoch.ai/benchmarks",
+      "license": "CC BY 4.0",
+      "snapshot_sha256": "cce4d3b2a28fec971ec19fee4f910560a493436b21175869f0f1a460c34e89b8",
+      "source_url": "https://epoch.ai/data/benchmark_data.zip",
+      "transform": "verbatim copy of one archive member",
+      "upstream_sha256": "e25874a67794fe919d19c18546da6286b34b6964ae368325aec545078d6794a5"
+    },
+    "epoch/frontierswe_external.csv": {
+      "archive_member": "frontierswe_external.csv",
+      "credit": "FrontierSWE V2 leaderboard, frontierswe.com, via Epoch AI Benchmarking Hub, epoch.ai/benchmarks",
+      "license": "CC BY 4.0",
+      "snapshot_sha256": "cf5a370fea2c4893bc630fef2bb46d9389c823c72e7f8d72991024bc6912a1ea",
+      "source_url": "https://epoch.ai/data/benchmark_data.zip",
+      "transform": "verbatim copy of one archive member",
+      "upstream_sha256": "e25874a67794fe919d19c18546da6286b34b6964ae368325aec545078d6794a5"
+    },
+    "swebench_verified_mini_v2.json": {
+      "credit": "SWE-bench Verified leaderboard, swebench.com (mini-SWE-agent v2.0.0 runs)",
+      "license": "CC BY-NC 4.0 (SWE-bench/swe-bench.github.io LICENSE)",
+      "snapshot_sha256": "e4c230446713a37059f6045560b4959476cde3279b29cc7ebb461ec332014c95",
+      "source_url": "https://raw.githubusercontent.com/SWE-bench/swe-bench.github.io/master/data/leaderboards.json",
+      "transform": "Verified-board rows tagged 'Mini: 2.0.0' only; per-issue details compacted to [resolved, api_calls, cost_usd]; per-issue arrays dropped where they contradict the headline rate.",
+      "upstream_sha256": "83cd949a9582f4dd68b0a07148cd86ff0eae6a05b0f2d2298a8f3717baf89d2d"
+    }
+  },
+  "retrieved_at": "2026-12-05"
+}

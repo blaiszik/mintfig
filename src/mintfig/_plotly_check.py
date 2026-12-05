@@ -791,7 +791,7 @@ def _read_plotly_subplot(
                         _issue(
                             "bar_baseline_nonzero",
                             "error",
-                            f"Bars start at zero but the value axis runs {_fmt(lo_lim)}–{_fmt(hi_lim)}, "
+                            f"Bar length is read from zero, but the value axis runs{_fmt(lo_lim)}–{_fmt(hi_lim)}, "
                             "so bar lengths overstate the differences.",
                             "Let the value axis include 0 (remove range truncation or set rangemode='tozero'), "
                             "or draw points instead of bars if differences are what matters.",

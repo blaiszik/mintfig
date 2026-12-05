@@ -802,6 +802,161 @@ def _draw_fit_curve(
     )
 
 
+_DAYS_PER_MONTH = 365.2425 / 12.0
+
+
+def _doubling_facts(
+    names: Sequence[str],
+    data: Mapping[str, np.ndarray],
+    xpos: np.ndarray,
+    *,
+    x_kind: str,
+    x_unit: str | None,
+    label: str | None,
+    since: str | None = None,
+) -> list[str]:
+    """``trend(fit="log")``: the doubling (or halving) time of each fitted series.
+
+    An exponential fit (least squares on log y) is read as the x distance over which
+    the series doubles, with the 95% CI of the slope carried through and R². On a
+    date axis the time is in hours, days, months or years, whichever reads plainly.
+    """
+    out: list[str] = []
+    if x_kind == "category":
+        return out
+    for name in names:
+        arr = data[name]
+        ok = np.isfinite(xpos) & np.isfinite(arr) & (arr > 0)
+        if int(ok.sum()) < 3 or float(np.ptp(xpos[ok])) <= 0:
+            continue
+        xs, ly = xpos[ok].astype(float), np.log2(arr[ok].astype(float))
+        slope, icept = np.polyfit(xs, ly, 1)
+        if slope == 0:
+            continue
+        resid = ly - (slope * xs + icept)
+        total = float(((ly - ly.mean()) ** 2).sum())
+        r2 = 1.0 - float((resid**2).sum()) / total if total > 0 else float("nan")
+        lo, hi = _slope_ci(xs, ly, float(slope), float(icept))
+        times = [1.0 / abs(float(slope))]
+        if math.isfinite(lo) and math.isfinite(hi) and lo * hi > 0:
+            times += sorted([1.0 / abs(lo), 1.0 / abs(hi)])
+        if x_kind == "date":
+            span = times[0]
+            per, scale = (
+                ("hours", 1.0 / 24.0) if span < 2.0
+                else ("days", 1.0) if span < 60.0
+                else ("months", _DAYS_PER_MONTH) if span < 730.0
+                else ("years", 365.2425)
+            )
+        else:
+            per, scale = (x_unit or "x units"), 1.0
+        shown = [_sig_text(t / scale, 2) for t in times]
+        ci = f" (95% CI {shown[1]}\N{EN DASH}{shown[2]})" if len(shown) == 3 else ""
+        verb = "doubles" if slope > 0 else "halves"
+        out.append(
+            f"{name or (label or 'value')}: {verb} every {shown[0]} {per}{ci}"
+            + (f", R\N{SUPERSCRIPT TWO} = {_r2_text(r2)}" if math.isfinite(r2) else "")
+            + f", exponential fit over {int(ok.sum())} points"
+            + (f" from {since}" if since else "")
+        )
+    return out
+
+
+# Ticks a reader names on a log axis of durations, in seconds, coarse to fine.
+_DURATION_STEPS: tuple[tuple[float, str], ...] = (
+    (1.0, "1 s"), (10.0, "10 s"), (60.0, "1 min"), (600.0, "10 min"), (3600.0, "1 hour"),
+    (8 * 3600.0, "8 hours"), (2 * 86400.0, "2 days"), (14 * 86400.0, "2 weeks"),
+    (91.3 * 86400.0, "3 months"), (2 * 365.2425 * 86400.0, "2 years"),
+)
+_DURATION_FINE: tuple[tuple[float, str], ...] = (
+    (2.0, "2 s"), (5.0, "5 s"), (30.0, "30 s"), (2 * 60.0, "2 min"), (5 * 60.0, "5 min"),
+    (15 * 60.0, "15 min"), (30 * 60.0, "30 min"), (2 * 3600.0, "2 hours"),
+    (4 * 3600.0, "4 hours"), (86400.0, "1 day"), (7 * 86400.0, "1 week"),
+    (30.44 * 86400.0, "1 month"), (365.2425 * 86400.0, "1 year"),
+)
+_DURATION_UNITS: dict[str, float] = {
+    "ms": 1e-3, "s": 1.0, "sec": 1.0, "secs": 1.0, "second": 1.0, "seconds": 1.0,
+    "min": 60.0, "mins": 60.0, "minute": 60.0, "minutes": 60.0,
+    "h": 3600.0, "hr": 3600.0, "hrs": 3600.0, "hour": 3600.0, "hours": 3600.0,
+    "d": 86400.0, "day": 86400.0, "days": 86400.0,
+}
+
+
+def _duration_seconds(unit: str | None) -> float | None:
+    """Seconds in one ``unit`` ("min" -> 60), or None when it is not a time unit."""
+    return _DURATION_UNITS.get((unit or "").strip().lower())
+
+
+def _duration_text(value: float, per_unit: float) -> str:
+    """A duration in the largest unit that keeps it at or above 1: "17 hours", "4.0 min"."""
+    secs = value * per_unit
+    for size, word in ((365.2425 * 86400.0, "years"), (86400.0, "days"), (3600.0, "hours"),
+                       (60.0, "min"), (1.0, "s")):
+        if secs >= size or size == 1.0:
+            shown = _sig_text(secs / size, 2)
+            if word in {"hours", "days", "years"} and shown == "1":
+                word = word[:-1]
+            return f"{shown} {word}"
+    return _sig_text(secs, 2)  # pragma: no cover
+
+
+def _duration_log_ticks(axis: Any, lo: float, hi: float, per_unit: float) -> tuple[float, float]:
+    """Log-axis ticks at durations a person names (1 min, 1 hour, 8 hours), in ``unit``s.
+
+    Widens ``lo`` down to the coarse step just below it when that is near (within 3x),
+    so the lowest data sit above a labelled tick; falls back to finer steps when fewer
+    than three coarse ones fall in range. Returns the limits to set.
+    """
+    steps = [(s / per_unit, t) for s, t in _DURATION_STEPS]
+    below = [v for v, _ in steps if v <= lo]
+    if below and lo / below[-1] <= 3.0:
+        lo = below[-1]
+    inside = [(v, t) for v, t in steps if lo * (1 - 1e-9) <= v <= hi * (1 + 1e-9)]
+    if len(inside) < 3:
+        fine = sorted([*steps, *((s / per_unit, t) for s, t in _DURATION_FINE)])
+        inside = [(v, t) for v, t in fine if lo * (1 - 1e-9) <= v <= hi * (1 + 1e-9)]
+        while len(inside) > 6:
+            inside = inside[::2]
+    axis.set_major_locator(FixedLocator([v for v, _ in inside]))
+    names = {round(math.log10(v), 6): t for v, t in inside}
+    axis.set_major_formatter(
+        FuncFormatter(lambda v, _p: names.get(round(math.log10(v), 6), "") if v > 0 else "")
+    )
+    axis.set_minor_formatter(NullFormatter())
+    axis.set_minor_locator(FixedLocator([]))
+    return lo, hi
+
+
+def _parse_point_labels(
+    point_labels: Mapping[Any, str] | None, x_kind: str, x_text: Sequence[str]
+) -> tuple[list[tuple[float, str]], dict[str, str]]:
+    """Validate ``trend(point_labels={x: "name"})`` (at most eight)."""
+    if point_labels is None:
+        return [], {}
+    if not _has_items(point_labels):
+        raise ExplainError(
+            f"trend(point_labels) must map x positions to names, got {type(point_labels).__name__}.",
+            fix_hint='e.g. point_labels={"2025-02-24": "claude-3-7-sonnet"}.',
+        )
+    pairs = _pairs(point_labels)
+    if len(pairs) > MAX_POINT_LABELS:
+        raise ExplainError(
+            f"trend(point_labels) got {len(pairs)} labels; at most {MAX_POINT_LABELS} stay legible.",
+            fix_hint="Label the points the claim needs (first, last, the landmarks); leave the rest as context.",
+        )
+    parsed: list[tuple[float, str]] = []
+    spec: dict[str, str] = {}
+    for at, text in pairs:
+        name = str(text).strip()
+        if not name:
+            raise ExplainError(
+                f"trend(point_labels[{at!r}]) is empty.", fix_hint="Give each labelled point a name."
+            )
+        parsed.append((_parse_x_point(at, x_kind, x_text, "trend(point_labels) key"), name))
+        spec[str(_jsonable(at))] = name
+    return parsed, spec
+
+
 def _linear_fit_facts(
     names: Sequence[str],
     data: Mapping[str, np.ndarray],
@@ -811,12 +966,15 @@ def _linear_fit_facts(
     unit: str | None,
     x_unit: str | None,
     label: str | None,
+    since: str | None = None,
 ) -> list[str]:
-    """Compute linear OLS slope (with 95% CI) and R² facts when ``trend(fit='linear'|True)``."""
+    """Compute linear OLS slope (with 95% CI) and R² facts when ``trend(fit='linear'|True)``.
+
+    On a date axis the slope is stated per year, month or day, whichever unit the
+    fitted span is at least two of (dates are in days on the axis)."""
     out: list[str] = []
     if x_kind == "category":
         return out
-    per = f" per {x_unit}" if x_unit else (" per day" if x_kind == "date" else " per x unit")
     for name in names:
         arr = data[name]
         ok = np.isfinite(xpos) & np.isfinite(arr)
@@ -831,6 +989,15 @@ def _linear_fit_facts(
         total = float(((ys - ys.mean()) ** 2).sum())
         r2 = 1.0 - float((resid**2).sum()) / total if total > 0 else float("nan")
         lo, hi = _slope_ci(xs, ys, float(slope), float(icept))
+        per = f" per {x_unit}" if x_unit else " per x unit"
+        if x_kind == "date":
+            days = float(np.ptp(xs))
+            per, scale = (
+                (" per year", 365.2425) if days >= 2 * 365.2425
+                else (" per month", _DAYS_PER_MONTH) if days >= 2 * _DAYS_PER_MONTH
+                else (" per day", 1.0)
+            )
+            slope, lo, hi = slope * scale, lo * scale, hi * scale
         ci = ""
         if math.isfinite(lo) and math.isfinite(hi):
             joint = " to " if lo < 0 else "\N{EN DASH}"
@@ -838,7 +1005,10 @@ def _linear_fit_facts(
         shown = name or (label or "value")
         slope_txt = _diff_with_unit(_signed(_sig_text(float(slope), 3)), unit)
         r2_txt = f", R\N{SUPERSCRIPT TWO} = {r2:.2f}" if math.isfinite(r2) else ""
-        out.append(f"{shown}: linear fit slope {slope_txt}{per}{ci}{r2_txt}")
+        out.append(
+            f"{shown}: linear fit slope {slope_txt}{per}{ci}{r2_txt}"
+            + (f", over {int(ok.sum())} points from {since}" if since else "")
+        )
     return out
 
 
@@ -868,11 +1038,15 @@ def trend(
     log_y: bool | None = None,
     log_x: bool = False,
     fit: bool | str = False,
+    fit_from: Any = None,
     end_values: bool = True,
     fmt: str | None = None,
     callouts: Sequence[tuple[Any, float, str]] | None = None,
     regions: Sequence[tuple[Any, Any, str]] | None = None,
     legend: bool = False,
+    connect: bool = True,
+    point_labels: Mapping[Any, str] | None = None,
+    y_ticks: str | None = None,
 ) -> Panel:
     """How does it change over time or order? Lines labelled at their ends by default.
 
@@ -894,6 +1068,21 @@ def trend(
     ``end_values=False`` keeps the end label's name but drops its value.
     ``baseline`` names the reference series (a control, "before"): drawn in ink,
     with every highlighted (or every other) series stated against it in the facts.
+
+    ``connect=False`` draws each series as unconnected dots, for dated measurements
+    of separate things (one model per release date) rather than one process; a
+    ``band`` then draws as a whisker at each dot, and with ``fit=`` the fitted curve
+    is the only line. With ``connect=False`` x may repeat (two models released on the
+    same day): pass one x entry per item. Split one set of points into a subject
+    series (named in ``highlight``) and grey context to emphasise a subset such as
+    record-setters. ``fit="log"`` (or ``fit=True`` with ``log=True``) states each
+    fitted series' doubling time with its 95% CI; ``fit="linear"`` on a date axis
+    states the slope per year, month or day, whichever the x span reads in.
+    ``fit_from=x`` fits only the points at or after ``x`` (the recent period when the
+    slope changed), and the fit line and facts say so. ``point_labels={x: "name"}`` names up to eight
+    landmark points (on the emphasised series at that x), placed clear of marks.
+    ``y_ticks="duration"`` puts a log axis of durations (``unit`` "s", "min", "h"
+    or "days") at ticks a person names: 1 min, 10 min, 1 hour, 8 hours, 2 days.
     """
     from .._tabular import is_tabular, resolve_trend_table
 
@@ -928,6 +1117,37 @@ def trend(
             'or pass wide data as mint.trend(df.index, df) after df.pivot(...).',
         )
     log = bool(log or log_y)
+    if not isinstance(connect, bool):
+        raise ExplainError(
+            f"trend(connect={connect!r}) must be True or False.",
+            fix_hint="Pass connect=False to draw unconnected dots, or leave it True for lines.",
+        )
+    if not connect and facet:
+        raise ExplainError(
+            "trend(connect=False) draws one panel of dots; it does not combine with facet=True.",
+            fix_hint="Drop facet=True and name the subject series in highlight= (the rest turn grey).",
+        )
+    if point_labels is not None and facet:
+        raise ExplainError(
+            "trend(point_labels=...) names points in one panel; it does not combine with facet=True.",
+            fix_hint="Drop facet=True and highlight the subject series, or drop point_labels.",
+        )
+    if y_ticks is not None:
+        if y_ticks != "duration":
+            raise ExplainError(
+                f"trend(y_ticks={y_ticks!r}) is not a tick style.",
+                fix_hint='Pass y_ticks="duration" for a log axis of durations, or leave it out.',
+            )
+        if not log:
+            raise ExplainError(
+                'trend(y_ticks="duration") labels a log axis; pass log=True.',
+                fix_hint="Durations spanning minutes to days need log=True; on a linear axis leave y_ticks out.",
+            )
+        if _duration_seconds(unit) is None:
+            raise ExplainError(
+                f'trend(y_ticks="duration") needs a time unit, got unit={unit!r}.',
+                fix_hint='Pass unit="s", "min", "h" or "days" for the values in series.',
+            )
     x_kind, xpos, x_text = _parse_x(x)
     n = len(xpos)
     data, single = _series_map(series, n)
@@ -963,16 +1183,18 @@ def trend(
                 fix_hint="Drop the series or use compare().",
             )
 
-    # Numeric and date x are drawn in x order: sort with the series, refuse repeats.
+    # Numeric and date x are drawn in x order: sort with the series, refuse repeats
+    # (unconnected dots may share an x: separate items measured at the same time).
     if x_kind in {"number", "date"}:
         order = np.argsort(xpos, kind="stable")
-        if np.any(np.diff(xpos[order]) == 0):
+        if connect and np.any(np.diff(xpos[order]) == 0):
             dup = x_text[int(order[int(np.flatnonzero(np.diff(xpos[order]) == 0)[0])])]
             raise ExplainError(
                 f"trend(x) repeats the x value {dup}; a line needs one value per x.",
                 fix_hint="Aggregate replicates first: the mean per x in series=, the spread in "
                 "band= (with band_label=), or pass the raw replicates as points={name: "
-                "[[values at x0], [values at x1], ...]}.",
+                "[[values at x0], [values at x1], ...]}. Separate items that share an x "
+                "(two models released the same day) are dots: pass connect=False.",
             )
         if np.any(order != np.arange(n)):
             xpos = xpos[order]
@@ -1005,6 +1227,14 @@ def trend(
             "trend(fit=...) requires numeric or date x values (cannot fit a regression on categories).",
             fix_hint="Pass numeric/date x values or drop fit=.",
         )
+    fit_start: float | None = None
+    if fit_from is not None:
+        if fit_mode is None:
+            raise ExplainError(
+                "trend(fit_from=...) sets where a fit starts; pass fit= as well.",
+                fix_hint='e.g. fit="linear", fit_from="2024-01-01".',
+            )
+        fit_start = _parse_x_point(fit_from, x_kind, x_text, "trend(fit_from)")
     if log_x:
         if x_kind != "number":
             raise ExplainError(
@@ -1076,6 +1306,7 @@ def trend(
     callout_items, callouts_spec = _parse_trend_callouts(
         callouts, x_kind, x_text, log_x=log_x, log_y=log
     )
+    label_items, point_labels_spec = _parse_point_labels(point_labels, x_kind, x_text)
 
     all_values = np.concatenate([v[np.isfinite(v)] for v in data.values()])
     rep_values = np.concatenate([r for per_x in reps.values() for r in per_x] or [np.empty(0)])
@@ -1113,6 +1344,22 @@ def trend(
     focus = [nm for nm in colored if nm != base]
     drawn = [base, *focus] if (base is not None and not facet) else colored
     use_legend = bool(legend and not facet)
+    # point_labels name the dot of the emphasised series at that x (else any series).
+    label_points: list[tuple[int, str, str]] = []
+    for pos, text in label_items:
+        hits = np.flatnonzero(np.isclose(xpos, pos, rtol=0.0, atol=1e-9))
+        # Unconnected dots may share an x: the emphasised series' dot there wins.
+        found = next(
+            ((nm, int(i)) for nm in [*drawn, *names] for i in hits if np.isfinite(data[nm][i])),
+            None,
+        )
+        if found is None:
+            raise ExplainError(
+                f"trend(point_labels) names {text!r} at an x with no value.",
+                fix_hint="Key each label by an x position where a series has a value.",
+            )
+        owner, hit = found
+        label_points.append((hit, owner, text))
     legend_labels: list[str] = []
     if use_legend:
         legend_context = [nm for nm in names if nm not in drawn]
@@ -1148,7 +1395,8 @@ def trend(
         )
         peak = int(np.nanargmax(arr))
         shown = name or (label or "value")
-        missing = int((~np.isfinite(arr)).sum())
+        # Unconnected dots share one x list across series: a gap is another item's date.
+        missing = int((~np.isfinite(arr)).sum()) if connect else 0
         facts.append(
             # The unit on both values, as change() writes them: "0.0059% → 0.0062%".
             f"{shown}: {_with_unit(fmt_fn(v0), unit)} \N{RIGHTWARDS ARROW} {_with_unit(fmt_fn(v1), unit)} "
@@ -1216,7 +1464,7 @@ def trend(
             )
         )
     for name in names:
-        if name not in described and (~np.isfinite(data[name])).any():
+        if connect and name not in described and (~np.isfinite(data[name])).any():
             facts.append(
                 f"{name or 'series'}: {int((~np.isfinite(data[name])).sum())} of {n} points missing"
             )
@@ -1300,16 +1548,35 @@ def trend(
             )
     if bands:
         facts.append(_interval_mode_text(band_modes, "bands"))
+    # fit_from=: the fit (line and facts) sees only the points at or after it.
+    fit_data = (
+        data
+        if fit_start is None
+        else {k: np.where(xpos >= fit_start - 1e-9, v, np.nan) for k, v in data.items()}
+    )
+    fit_since = None
+    if fit_start is not None and x_kind == "date":
+        day = mdates.num2date(fit_start).date()  # a year start reads as the year: "from 2024"
+        fit_since = str(day.year) if (day.month, day.day) == (1, 1) else day.isoformat()
+    elif fit_start is not None:
+        fit_since = _with_x_unit(_x_text(fit_start), x_unit)
+    if fit_mode == "log":
+        facts.extend(
+            _doubling_facts(
+                colored, fit_data, xpos, x_kind=x_kind, x_unit=x_unit, label=label, since=fit_since
+            )
+        )
     if fit_mode == "linear":
         facts.extend(
             _linear_fit_facts(
                 colored,
-                data,
+                fit_data,
                 xpos,
                 x_kind=x_kind,
                 unit=unit,
                 x_unit=x_unit,
                 label=label,
+                since=fit_since,
             )
         )
 
@@ -1322,7 +1589,8 @@ def trend(
         + f" from {x_text[0]} to {x_text[-1]}, {len(names)} series"
         + (f", shaded bands show {band_label}" if bands and band_label else "")
     )
-    show_markers = n <= 12
+    show_markers = n <= 12 or not connect
+    duration_unit = _duration_seconds(unit) if y_ticks == "duration" else None
 
     def _setup_x(
         ax: Axes, sizes: _Sizes, theme: Theme = MINTFIG_THEME, *, sparse: bool = False
@@ -1335,6 +1603,10 @@ def trend(
             _narrow_log_ticks(ax.xaxis, float(xpos.min()), float(xpos.max()), minus, extend=False)
             return
         ax.set_xlim(float(xpos.min()), float(xpos.max()))
+        if not connect:
+            # Dots and whiskers at the first and last x sit inside the frame, not on it.
+            pad = 0.025 * float(np.ptp(xpos) or 1.0)
+            ax.set_xlim(float(xpos.min()) - pad, float(xpos.max()) + pad)
         if x_kind == "date":
             locator = mdates.AutoDateLocator(minticks=2, maxticks=3 if sparse else 6)
             ax.xaxis.set_major_locator(locator)
@@ -1374,7 +1646,8 @@ def trend(
             return lo / 1.15, hi * 1.15
         span = (hi - lo) or abs(hi) or 1.0
         bottom = 0.0 if (zero and lo >= 0) else lo - 0.06 * span
-        return bottom, hi + 0.08 * span
+        # Landmark names on a cloud of dots need room above the highest one.
+        return bottom, hi + (0.14 if label_points and not connect else 0.08) * span
 
     def _decorate(
         ctx: _Ctx, ax: Axes, sizes: _Sizes
@@ -1476,13 +1749,31 @@ def trend(
                 arr[mask],
                 linestyle="none",
                 marker="o",
-                markersize=(2.2 if context else 2.8) * sizes.scale,
+                markersize=((2.2 if context else 2.8) if connect else (3.0 if context else 3.8))
+                * sizes.scale,
                 color=col,
                 markeredgecolor=theme.background,
-                markeredgewidth=0.4,
+                markeredgewidth=0.4 if connect else 0.6,
                 zorder=3 if context else 4,
                 label="_points",
                 clip_on=False,
+            )
+
+    def _whiskers(ax: Axes, name: str, col: str, sizes: _Sizes, *, context: bool = False) -> None:
+        """``connect=False``: the band as a whisker through each dot (a ribbon between
+        unconnected dots would imply values in between)."""
+        lo, hi = bands[name]
+        ok = np.isfinite(lo) & np.isfinite(hi) & np.isfinite(data[name])
+        if ok.any():
+            ax.vlines(
+                xpos[ok],
+                lo[ok],
+                hi[ok],
+                color=col,
+                linewidth=(0.7 if context else 0.9) * sizes.scale,
+                alpha=0.9 if context else 0.45,
+                zorder=2.5 if context else 3,
+                label="_whiskers",
             )
 
     # ---- single panel with direct labels --------------------------------- #
@@ -1511,7 +1802,10 @@ def trend(
         _setup_x(ax, sz, theme)
         ax.set_ylim(*_ylimits())
         y0, y1 = ax.get_ylim()
-        if log:
+        if log and duration_unit is not None:
+            y0, y1 = _duration_log_ticks(ax.yaxis, y0, y1, duration_unit)
+            ax.set_ylim(y0, y1)
+        elif log:
             y0, y1 = _narrow_log_ticks(ax.yaxis, y0, y1, theme.minus_sign, data_hi=y1 / 1.15)
             ax.set_ylim(y0, y1)
         if theme.hide_spines and not log and y0 <= 0.0 <= y1:
@@ -1531,12 +1825,18 @@ def trend(
             }
             if effects is not None:
                 line_kw["path_effects"] = effects
+            if not connect:
+                line_kw["linestyle"] = "none"
+                if name in bands:
+                    _whiskers(ax, name, theme.context_line, sz, context=True)
             context_line = ax.plot(xpos, data[name], **line_kw)[0]
             tag_points(ctx, context_line, xpos, data[name], _vertex_marks(name))
             _measured_points(ax, name, theme.context_line, sz, theme, context=True)
         for name in series_drawn:
             col = color_of[name]
-            if name in bands:
+            if name in bands and not connect:
+                _whiskers(ax, name, col, sz)
+            elif name in bands:
                 ax.fill_between(
                     xpos,
                     bands[name][0],
@@ -1556,12 +1856,16 @@ def trend(
             }
             if effects is not None:
                 line_kw["path_effects"] = effects
+            if not connect:
+                line_kw["linestyle"] = "none"
             series_line = ax.plot(xpos, data[name], **line_kw)[0]
             tag_points(ctx, series_line, xpos, data[name], _vertex_marks(name))
             if fit_mode is not None:
-                _draw_fit_curve(ax, xpos, data[name], fit_mode=fit_mode, color=col, scale=sz.scale)
+                _draw_fit_curve(ax, xpos, fit_data[name], fit_mode=fit_mode, color=col, scale=sz.scale)
             _measured_points(ax, name, col, sz, theme)
             i1, v1 = _last(data[name])
+            if not connect:
+                continue
             ax.plot(
                 [xpos[i1]],
                 [v1],
@@ -1595,6 +1899,7 @@ def trend(
                         linewidth=lw,
                         solid_capstyle=theme.line_capstyle,
                         label=_plain(lbl, theme),
+                        **({} if connect else {"linestyle": "none", "marker": "o", "markersize": 3.8 * sz.scale}),
                     )
                 )
                 weights.append("normal" if (name == base or name in kept) else "bold")
@@ -1608,6 +1913,7 @@ def trend(
                             color=theme.context_line,
                             linewidth=theme.context_line_lw * sz.scale,
                             label=_plain(name, theme),
+                            **({} if connect else {"linestyle": "none", "marker": "o", "markersize": 3.0 * sz.scale}),
                         )
                     )
                     weights.append("normal")
@@ -1620,6 +1926,7 @@ def trend(
                         color=theme.context_line,
                         linewidth=theme.context_line_lw * sz.scale,
                         label=_plain(f"{len(context)} others", theme),
+                        **({} if connect else {"linestyle": "none", "marker": "o", "markersize": 3.0 * sz.scale}),
                     )
                 )
                 weights.append("normal")
@@ -1634,23 +1941,33 @@ def trend(
                 gutter_mm=12.0,
             )
         else:
+            # Dots end where their last measurement is; their names sit in the right
+            # margin, clear of the other series' dots.
+            x_right = ax.get_xlim()[1]
+
+            def _end_x(i: int) -> float:
+                return float(xpos[i]) if connect else float(x_right)
+
+            def _end_value(v: float) -> str:
+                return _duration_text(v, duration_unit) if duration_unit else fmt_fn(v)
+
             for name in series_drawn:
                 i1, v1 = _last(data[name])
                 if not name:
                     if not end_values:
                         continue
-                    text = _with_unit(fmt_fn(v1), unit)
+                    text = _end_value(v1) if duration_unit else _with_unit(fmt_fn(v1), unit)
                 else:
-                    text = f"{name}  {fmt_fn(v1)}" if end_values else name
+                    text = f"{name}  {_end_value(v1)}" if end_values else name
                 weight = "normal" if (name == base or name in kept) else "bold"
                 entries.append(
-                    (text, float(xpos[i1]), v1, ctx.text_color(color_of[name]), weight, color_of[name])
+                    (text, _end_x(i1), v1, ctx.text_color(color_of[name]), weight, color_of[name])
                 )
             if label_context:
                 for name in context:
                     i1, v1 = _last(data[name])
                     entries.append(
-                        (name, float(xpos[i1]), v1, theme.muted, "normal", theme.context_line)
+                        (name, _end_x(i1), v1, theme.muted, "normal", theme.context_line)
                     )
             elif context:
                 mid = sorted(context, key=lambda nm: _last(data[nm])[1])[len(context) // 2]
@@ -1658,7 +1975,7 @@ def trend(
                 entries.append(
                     (
                         f"{len(context)} others",
-                        float(xpos[i1]),
+                        _end_x(i1),
                         v1,
                         theme.muted,
                         "normal",
@@ -1692,6 +2009,25 @@ def trend(
                 _place_region_labels(ctx, ax, region_items, log_x=log_x)
             if callout_items:
                 _place_callouts(ctx, ax, callout_items)
+            if label_points:
+                _place_point_labels(
+                    ctx,
+                    ax,
+                    [
+                        (float(xpos[i]), float(data[nm][i]), text, color_of.get(nm, theme.context_line))
+                        for i, nm, text in label_points
+                    ],
+                    dots=[(float(xpos[i]), float(v)) for nm in names for i, v in enumerate(data[nm]) if np.isfinite(v)],
+                    whiskers=[
+                        (float(xpos[i]), float(lo[i]), float(hi[i]))
+                        for lo, hi in bands.values()
+                        for i in range(n)
+                        if np.isfinite(lo[i]) and np.isfinite(hi[i])
+                    ]
+                    if not connect
+                    else [],
+                    lead=not connect,
+                )
 
         def _relax_end_labels() -> None:
             if not annotations:
@@ -1792,7 +2128,7 @@ def trend(
             series_line = child.plot(xpos, data[name], **line_kw)[0]
             tag_points(ctx, series_line, xpos, data[name], _vertex_marks(name))
             if fit_mode is not None:
-                _draw_fit_curve(child, xpos, data[name], fit_mode=fit_mode, color=col, scale=sz.scale)
+                _draw_fit_curve(child, xpos, fit_data[name], fit_mode=fit_mode, color=col, scale=sz.scale)
             _measured_points(child, name, col, sz, theme)
             i1, v1 = _last(data[name])
             child.plot(
@@ -1878,25 +2214,32 @@ def trend(
         events={str(_jsonable(k)): str(v) for k, v in event_pairs} or None,
         regions=regions_spec or None,
         callouts=callouts_spec or None,
+        point_labels=point_labels_spec or None,
+        connect=None if connect else False,
+        y_ticks=y_ticks,
         reference=list(ref) if ref else None,
         zero=zero or None,
         log=log or None,
         log_x=log_x or None,
         fit=fit if fit else None,
+        fit_from=_jsonable(fit_from) if fit_from is not None else None,
         end_values=None if end_values else False,
         fmt=fmt,
         legend=legend or None,
     )
     dot_label = (points_label or "").strip() or "replicates"
     fit_note = (
-        f"dashed: { {'linear': 'linear fit', 'log': 'log-linear fit', 'power': 'power-law fit'}[fit_mode] }"
+        f"dashed: { {'linear': 'linear fit', 'log': 'exponential fit', 'power': 'power-law fit'}[fit_mode] }"
+        # Fitted to the highlighted series only: say which, when the grey ones are not.
+        + (f" to {_and_list(list(colored))}" if hl and len(colored) < len(names) else "")
+        + (f" from {fit_since}" if fit_since else "")
         if fit_mode is not None
         else None
     )
     notes = [
         nt
         for nt in (
-            f"band: {band_label}" if bands and band_label else None,
+            f"{'band' if connect else 'whiskers'}: {band_label}" if bands and band_label else None,
             f"dots: {dot_label}" if reps else None,
             fit_note,
         )
@@ -1923,7 +2266,8 @@ def trend(
         median = float(np.median(slopes)) if slopes else 0.0
         return median if median > 0 else None
 
-    slope = _median_slope()
+    # Banking to 45° shapes lines; unconnected dots keep the default aspect.
+    slope = _median_slope() if connect else None
 
     def _banked(height_mm: float, plot_width_mm: float, *, compact: bool = False) -> float:
         """Cleveland's banking to 45°: the plot height at which the median segment is at
@@ -1982,7 +2326,8 @@ def trend(
         kind="trend",
         title=title,
         label=label,
-        unit=unit,
+        # Duration ticks name their own units ("1 hour"); "(min)" above them would mislead.
+        unit=None if duration_unit else unit,
         spec=spec,
         facts=facts,
         describe=describe,
@@ -2246,6 +2591,7 @@ def _reorder_band(band: Any, order: np.ndarray, n: int) -> Any:
 
 
 MAX_CALLOUTS = 4
+MAX_POINT_LABELS = 8
 
 
 def _parse_x_point(val: Any, x_kind: str, x_text: Sequence[str], what: str) -> float:
@@ -2500,6 +2846,107 @@ def _place_region_labels(
         note.set_va(best[3])
         note.set_position((best[4], best[5]))
         taken.append(note.get_window_extent(renderer))
+
+
+def _place_point_labels(
+    ctx: _Ctx,
+    ax: Axes,
+    items: Sequence[tuple[float, float, str, str]],
+    *,
+    dots: Sequence[tuple[float, float]],
+    whiskers: Sequence[tuple[float, float, float]],
+    lead: bool = False,
+) -> None:
+    """Name landmark points beside their dot, clear of dots, whiskers, lines and text.
+
+    Each label tries spots right, left, above and below its dot (then the diagonals,
+    then twice and three times as far); the first spot touching nothing wins, else
+    the least crowded. A label set away from its dot gets a thin leader line.
+    ``lead=True`` (a cloud of unconnected dots, where the nearest dot to a label may
+    be another item's) sets every label a little further out, always with a leader.
+    """
+    sz = ctx.sizes
+    theme = ctx.theme
+    renderer = ctx.fig.canvas.get_renderer()
+    frame = ax.get_window_extent(renderer)
+    k = ctx.pt_per_px
+    paths = _audit_line_paths(ax)
+    taken = _visible_text_boxes(ctx)
+    r_px = 3.2 * sz.scale / k
+    dot_boxes = [
+        Bbox.from_extents(px - r_px, py - r_px, px + r_px, py + r_px)
+        for px, py in (ax.transData.transform(d) for d in dots)
+    ]
+    w_px = 1.0 / k
+    whisker_boxes = []
+    for wx, lo, hi in whiskers:
+        (x0, y0), (_x1, y1) = ax.transData.transform([(wx, lo), (wx, hi)])
+        whisker_boxes.append(Bbox.from_extents(x0 - w_px, min(y0, y1), x0 + w_px, max(y0, y1)))
+    near = [
+        (6.0, 0.0, "left", "center"), (-6.0, 0.0, "right", "center"),
+        (0.0, 7.0, "center", "bottom"), (0.0, -7.0, "center", "top"),
+        (5.0, 5.0, "left", "bottom"), (-5.0, 5.0, "right", "bottom"),
+        (5.0, -5.0, "left", "top"), (-5.0, -5.0, "right", "top"),
+    ]
+    offsets = [
+        (dx * m, dy * m, ha, va)
+        for m in ((1.6, 2.4, 3.2) if lead else (1.0, 2.0, 3.0))
+        for dx, dy, ha, va in near
+    ]
+    for px, py, text, col in items:
+        own = ax.transData.transform((px, py))
+        note = ax.annotate(
+            _plain(text, theme),
+            (px, py),
+            xytext=offsets[0][:2],
+            textcoords="offset points",
+            ha="left",
+            va="center",
+            fontsize=sz.small,
+            color=theme.muted if col == theme.context_line else ctx.text_color(col),
+            zorder=7,
+            bbox=ctx.halo_bbox(0.08, alpha=0.85),
+            annotation_clip=False,
+        )
+        best: tuple[Any, ...] | None = None
+        for dx, dy, ha, va in offsets:
+            note.set_position((dx, dy))
+            note.set_ha(ha)
+            note.set_va(va)
+            bb = note.get_window_extent(renderer)
+            pbb = _pad_bbox(bb, 1.0)
+            score = (
+                int(not (bb.x0 >= frame.x0 and bb.x1 <= frame.x1 and bb.y0 >= frame.y0 and bb.y1 <= frame.y1)),
+                sum(1 for tb in taken if pbb.overlaps(tb)),
+                # A line through the text (a fit, a reference) reads worse than a dot
+                # behind its halo, and the audit blocks it: it ranks first.
+                sum(1 for p in paths if p.intersects_bbox(bb, filled=False)),
+                sum(1 for db in dot_boxes if pbb.overlaps(db)),
+                sum(1 for wb in whisker_boxes if pbb.overlaps(wb)),
+                math.hypot(dx, dy),
+            )
+            if best is None or score < best[0]:
+                best = (score, dx, dy, ha, va)
+            if score[:5] == (0, 0, 0, 0, 0):
+                break
+        assert best is not None
+        _score, dx, dy, ha, va = best
+        note.set_position((dx, dy))
+        note.set_ha(ha)
+        note.set_va(va)
+        final = note.get_window_extent(renderer)
+        if lead or dx and dy or math.hypot(dx, dy) > 9.0:  # set off diagonally or far: a leader
+            ex = min(max(float(own[0]), final.x0), final.x1)
+            ey = min(max(float(own[1]), final.y0), final.y1)
+            ax.annotate(
+                "",
+                (px, py),
+                xytext=((ex - float(own[0])) * k, (ey - float(own[1])) * k),
+                textcoords="offset points",
+                arrowprops={"arrowstyle": "-", "color": col, "linewidth": 0.5, "shrinkA": 0, "shrinkB": 3.0},
+                annotation_clip=False,
+            )
+        taken.append(final)
 
 
 def _callout_arrow_segment(
