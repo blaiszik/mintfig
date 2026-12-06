@@ -30,7 +30,6 @@ from .core import (
     _interval_issue,
     _is_strict,
     _Measure,
-    _measure_text,
     _named_values,
     _names,
     _narrow_log_ticks,
@@ -123,6 +122,42 @@ def _parse_pooled(
     return p_label, est, lo, hi, p_n
 
 
+def _split_count_pairs(
+    n: object, names: Sequence[str]
+) -> tuple[object, dict[str, tuple[int, int]]]:
+    """Read ``forest(n=...)`` entries that are ``(n_a, n_b)`` pairs (a ratio of two groups).
+
+    Returns ``n`` with each pair replaced by its total (for :func:`_compare_counts`) and
+    the pairs themselves, which the readout prints as ``"384 / 116"``.
+    """
+    if n is None:
+        return n, {}
+    if _has_items(n):
+        entries = [(str(k), v) for k, v in _pairs(n)]
+    elif isinstance(n, (Sequence, np.ndarray)) and not isinstance(n, (str, bytes)):
+        entries = list(zip(names, list(n), strict=False))
+    else:
+        return n, {}
+    pairs: dict[str, tuple[int, int]] = {}
+    totals: dict[str, Any] = {}
+    for name, value in entries:
+        if isinstance(value, (Sequence, np.ndarray)) and not isinstance(value, (str, bytes)):
+            parts = [_to_float(v, f"forest(n[{name!r}])") for v in value]
+            if len(parts) != 2 or not all(
+                math.isfinite(p) and p >= 0 and float(p).is_integer() for p in parts
+            ):
+                raise ExplainError(
+                    f"forest(n[{name!r}]) = {value!r} is not a count or a pair of counts.",
+                    fix_hint="Pass one whole count per item, or (n_a, n_b) for the two groups "
+                    "behind a ratio or difference, e.g. n={'Run A': (384, 116)}.",
+                )
+            pairs[name] = (int(parts[0]), int(parts[1]))
+            totals[name] = pairs[name][0] + pairs[name][1]
+        else:
+            totals[name] = value
+    return (totals if pairs else n), pairs
+
+
 @_guarded("forest", aliases={"measure": "label"})
 def forest(
     data: Mapping[str, float] | Sequence[tuple[str, float]],
@@ -131,7 +166,8 @@ def forest(
     error_label: str | None = None,
     reference: float | tuple[float, str] | None = 0.0,
     pooled: tuple[float, float, float] | Mapping[str, Any] | None = None,
-    n: Mapping[str, int] | Sequence[int] | None = None,
+    n: Mapping[str, int | tuple[int, int]] | Sequence[int] | None = None,
+    n_label: str | None = None,
     label: str | None = None,
     unit: str | None = None,
     baseline: str | None = None,
@@ -151,7 +187,10 @@ def forest(
     Pass ``pooled=(est, lo, hi)`` or ``pooled={"label": "Pooled", "value": ...,
     "lo": ..., "hi": ...}`` to add a bottom summary diamond separated by a subtle
     rule. ``n`` adds sample sizes to the right-aligned tabular readout and scales
-    point-estimate squares subtly by ``sqrt(n)``.
+    point-estimate squares subtly by ``sqrt(n)``. For an estimate that compares two
+    groups (a ratio or difference), give each item ``(n_a, n_b)``: the readout prints
+    ``"384 / 116"`` and ``n_label`` names the column (default ``"n"``), e.g.
+    ``n_label="Resolved / not"``.
     """
     if error is None:
         raise ExplainError(
@@ -194,7 +233,17 @@ def forest(
             )
 
     errors, _modes = _compare_intervals(error, parsed)
+    n, count_pairs = _split_count_pairs(n, list(parsed))
     counts = _compare_counts(n, list(parsed)) if n is not None else {}
+    n_header = n_label.strip() if isinstance(n_label, str) and n_label.strip() else "n"
+
+    def _n_text(nm: str) -> str:
+        """The readout's count: "n=500", or "384 / 116" for a pair under its own header."""
+        if nm in count_pairs:
+            a, b = count_pairs[nm]
+            return f"{a:,} / {b:,}"
+        return f"n={counts[nm]:,}"
+
     pooled_info = _parse_pooled(pooled, log=log)
     ref = _reference_line(reference, "forest(reference)")
 
@@ -295,7 +344,10 @@ def forest(
     focus_list = list(dict.fromkeys([*hl, *([base] if base else []), *names[:4]]))[:5]
     for nm in focus_list:
         lo_v, hi_v = errors[nm]
-        n_txt = f", n={counts[nm]:,}" if nm in counts else ""
+        if nm in count_pairs:
+            n_txt = f", n={count_pairs[nm][0]:,} and n={count_pairs[nm][1]:,}"
+        else:
+            n_txt = f", n={counts[nm]:,}" if nm in counts else ""
         facts.append(
             f"{nm}: {_u_est(parsed[nm])} ({err_desc} [{_fmt_est(lo_v)}, {_fmt_est(hi_v)}]){n_txt}"
         )
@@ -308,11 +360,10 @@ def forest(
         note_bits.append(f"whiskers: {err_label}")
     else:
         note_bits.append("whiskers: unlabelled interval")
-    if pooled_info is not None:
-        note_bits.append(f"diamond: {pooled_info[0]}")
-    if ref is not None:
-        ref_lbl = ref[1] if ref[1] else f"null = {ref_str}"
-        note_bits.append(f"dashed: {ref_lbl}")
+    # The diamond's row label and a labelled reference line name themselves on the
+    # chart; only an unlabelled null line needs a key here.
+    if ref is not None and not ref[1]:
+        note_bits.append(f"dashed: null = {ref_str}")
     if log:
         note_bits.append("log scale")
     measure_note = "; ".join(note_bits)
@@ -363,7 +414,7 @@ def forest(
         return {1: 6.0, 2: 8.6}.get(lines, 11.0)
 
     def _extra_mm() -> float:
-        return (5.5 if has_pooled else 0.0) + 12.0 + (3.5 if (ref is not None and ref[1]) else 0.0)
+        return (5.5 if has_pooled else 0.0) + 8.5 + (3.5 if (ref is not None and ref[1]) else 0.0)
 
     def _draw(ctx: _Ctx, ax: Axes) -> Callable[[], None] | None:
         sz = ctx.sizes
@@ -426,15 +477,8 @@ def forest(
         if theme.grid_style != "none" and theme.grid_lw > 0:
             ax.grid(axis="x", color=theme.grid, linestyle=theme.grid_style, linewidth=theme.grid_lw)
         ax.set_axisbelow(True)
-
-        x_title = _measure_text(label, unit)
-        if x_title:
-            ax.set_xlabel(
-                _plain(x_title, theme),
-                fontsize=sz.small,
-                color=theme.muted,
-                labelpad=3,
-            )
+        # The panel's measure line above the plot already names label and unit; an
+        # x-axis title here would print the same words a second time.
 
         # Vertical null reference line
         ref_note: Any = None
@@ -572,14 +616,16 @@ def forest(
             _row_readout(parsed[nm], errors[nm][0], errors[nm][1], with_u=True)
             for nm in names
         ]
-        n_texts = [f"n={counts[nm]:,}" if nm in counts else "" for nm in names]
+        n_texts = [_n_text(nm) if nm in counts else "" for nm in names]
         if pooled_info is not None:
             p_label, p_est, p_lo, p_hi, p_n = pooled_info
             readouts.append(_row_readout(p_est, p_lo, p_hi, with_u=True))
             n_texts.append(f"n={p_n:,}" if p_n is not None else "")
 
         has_n_col = any(bool(t) for t in n_texts)
-        est_hdr = err_label or "Est [CI]"
+        # A column header starts with a capital ("Bootstrap 95% CI"), however the
+        # interval is named in running text ("whiskers: bootstrap 95% CI").
+        est_hdr = (err_label[:1].upper() + err_label[1:]) if err_label else "Est [CI]"
         col1_w = max(
             ctx.measure.width_pt(est_hdr, sz.small, "normal"),
             *(ctx.measure.width_pt(r, sz.small, "bold") for r in readouts),
@@ -600,12 +646,12 @@ def forest(
         col2_x = col1_x
         if has_n_col:
             col2_w = max(
-                ctx.measure.width_pt("n", sz.small, "normal"),
+                ctx.measure.width_pt(n_header, sz.small, "normal"),
                 *(ctx.measure.width_pt(t, sz.small, "normal") for t in n_texts if t),
             )
             col2_x = col1_x + 8.0 + col2_w
             ax.annotate(
-                "n",
+                _plain(n_header, theme),
                 (1.0, 1.0),
                 xycoords="axes fraction",
                 xytext=(col2_x, 3.0),
@@ -687,7 +733,8 @@ def forest(
             error_label=err_label,
             reference=list(ref) if ref is not None else None,
             pooled=spec_pooled,
-            n=counts or None,
+            n=({nm: list(count_pairs[nm]) if nm in count_pairs else counts[nm] for nm in counts} or None),
+            n_label=n_label.strip() if isinstance(n_label, str) and n_label.strip() else None,
             baseline=base,
             highlight=hl or None,
             log=log or None,

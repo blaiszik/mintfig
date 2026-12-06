@@ -1,0 +1,67 @@
+{
+  "takeaway": "On CursorBench, the top reasoning setting adds a median 16 points for 8× the cost per task",
+  "subtitle": "12 models, each run at Low and at the highest reasoning level named in its row",
+  "source": "CursorBench, cursor.com/cursorbench, via Epoch AI Benchmarking Hub, epoch.ai/benchmarks; retrieved 2026-12-05",
+  "note": "Cost multiple: cost per task at the top level over cost at Low; one run per level, no intervals published. Gemini 4 Carbon and Gemini 4 Argon cost more at Low than at Medium. Muse Spark 1.3 Minimal has no reasoning level and is left out.",
+  "layout": [
+    [
+      "a"
+    ]
+  ],
+  "panels": [
+    {
+      "kind": "change",
+      "before": {
+        "Gemini 4 Neon Extra High": 45.5,
+        "Gemini 4 Carbon High": 55.00000000000001,
+        "Gemini 4 Hydrogen Extra High": 23.9,
+        "Fable 5.2 Max": 53.400000000000006,
+        "Opus 5.5 Max": 42.7,
+        "Gemini 4 Argon High": 47.9,
+        "Sonnet 5.5 Max": 31.8,
+        "Grok 4.7 Extra High": 31.5,
+        "Haiku 5.5 Max": 27.800000000000004,
+        "Grok 4.6 Extra High": 33.1,
+        "Muse Spark 1.3 Max": 27.500000000000004,
+        "GPT-5.6 Sol Max": 23.0
+      },
+      "after": {
+        "Gemini 4 Neon Extra High": 65.4,
+        "Gemini 4 Carbon High": 61.5,
+        "Gemini 4 Hydrogen Extra High": 61.4,
+        "Fable 5.2 Max": 61.3,
+        "Opus 5.5 Max": 58.10000000000001,
+        "Gemini 4 Argon High": 56.50000000000001,
+        "Sonnet 5.5 Max": 54.400000000000006,
+        "Grok 4.7 Extra High": 48.6,
+        "Haiku 5.5 Max": 48.4,
+        "Grok 4.6 Extra High": 44.3,
+        "Muse Spark 1.3 Max": 41.9,
+        "GPT-5.6 Sol Max": 40.9
+      },
+      "labels": [
+        "Low",
+        "Top level"
+      ],
+      "dumbbell": true,
+      "aside": {
+        "Gemini 4 Neon Extra High": 8.468253968253968,
+        "Gemini 4 Carbon High": 0.986111111111111,
+        "Gemini 4 Hydrogen Extra High": 28.89285714285714,
+        "Fable 5.2 Max": 11.293427230046948,
+        "Opus 5.5 Max": 8.307692307692308,
+        "Gemini 4 Argon High": 1.1482412060301508,
+        "Sonnet 5.5 Max": 19.613636363636367,
+        "Grok 4.7 Extra High": 3.7326007326007327,
+        "Haiku 5.5 Max": 14.249999999999998,
+        "Grok 4.6 Extra High": 2.9886363636363633,
+        "Muse Spark 1.3 Max": 2.5575221238938055,
+        "GPT-5.6 Sol Max": 7.755102040816326
+      },
+      "aside_label": "Cost multiple",
+      "aside_fmt": "{:.1f}×",
+      "label": "CursorBench score",
+      "unit": "%"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+# 04_effort_cost: effort ladder
+# CursorBench score, Low to top reasoning level, 12 models
+# Source: CursorBench, cursor.com/cursorbench, via Epoch AI Benchmarking Hub, epoch.ai/benchmarks; retrieved 2026-12-05
+━━━━━━━━──────────────────────────────────────────────────────────────────────
+On CursorBench, the top reasoning setting adds a median 16 points for 8× the
+cost per task
+12 models, each run at Low and at the highest reasoning level named in its row
+──────────────────────────────────────────────────────────────────────────────
+CursorBench score [CursorBench score, %]
+                               ○ Low   ● Top level               Cost multiple
+  Gemini 4 Hydrogen Extra High ○────────────●  23.9 → 61.4% (+37.5 pts)  28.9×
+                Sonnet 5.5 Max    ○──────●     31.8 → 54.4% (+22.6 pts)  19.6×
+                 Haiku 5.5 Max   ○─────●       27.8 → 48.4% (+20.6 pts)  14.2×
+      Gemini 4 Neon Extra High        ○──────● 45.5 → 65.4% (+19.9 pts)   8.5×
+               GPT-5.6 Sol Max ○─────●         23.0 → 40.9% (+17.9 pts)   7.8×
+           Grok 4.7 Extra High    ○────●       31.5 → 48.6% (+17.1 pts)   3.7×
+                  Opus 5.5 Max        ○────●   42.7 → 58.1% (+15.4 pts)   8.3×
+            Muse Spark 1.3 Max  ○────●         27.5 → 41.9% (+14.4 pts)   2.6×
+           Grok 4.6 Extra High    ○───●        33.1 → 44.3% (+11.2 pts)   3.0×
+           Gemini 4 Argon High         ○──●    47.9 → 56.5% (+8.6 pts)    1.1×
+                 Fable 5.2 Max           ○──●  53.4 → 61.3% (+7.9 pts)   11.3×
+          Gemini 4 Carbon High            ○─●  55.0 → 61.5% (+6.5 pts)    1.0×
+  • largest change: Gemini 4 Hydrogen Extra High 23.9% → 61.4% (+37.5 points)
+──────────────────────────────────────────────────────────────────────────────
+Note: Cost multiple: cost per task at the top level over cost at Low; one run
+per level, no intervals published. Gemini 4 Carbon and Gemini 4 Argon cost
+more at Low than at Medium. Muse Spark 1.3 Minimal has no reasoning level and
+is left out.
+Source: CursorBench, cursor.com/cursorbench, via Epoch AI Benchmarking Hub,
+epoch.ai/benchmarks; retrieved 2026-12-05

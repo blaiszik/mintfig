@@ -8,7 +8,8 @@ Inspects the actual artists Matplotlib draws during rendering:
 
 Used by :func:`mintfig.explain` to gate ``summary["ship"]`` and reusable on
 saved PNGs via :func:`audit_layout`. Also re-exports the claim audit
-:func:`audit_epistemic` and :func:`build_narrative` so every audit lives at
+:func:`audit_epistemic` and :func:`build_narrative`, and the before/after audit card
+:func:`before_after` with its :func:`bar_inflation` measure, so every audit lives at
 ``mintfig.audit``.
 """
 
@@ -18,9 +19,17 @@ import re
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from ._audit_card import bar_inflation, before_after
 from .epistemic import audit_epistemic, build_narrative
 
-__all__ = ["audit_epistemic", "audit_figure", "audit_layout", "build_narrative"]
+__all__ = [
+    "audit_epistemic",
+    "audit_figure",
+    "audit_layout",
+    "bar_inflation",
+    "before_after",
+    "build_narrative",
+]
 
 if TYPE_CHECKING:
     from matplotlib.figure import Figure

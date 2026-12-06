@@ -64,6 +64,85 @@ mint.relate(
 ```
 
 ## Intervals, deltas, regions and fits
+## Showcase patterns on real benchmark data
+
+Seven worked figures live in `gallery/ai_engineering/` (one short module each, data vendored with a
+manifest). The calls below are the reusable part; compute every headline number from the same data
+you plot and keep `strict_claims=True`.
+
+```python
+# Interval ladder: shade the leader's interval, mark who sits inside it, one quiet value column.
+# Name the interval for what it is: a Wilson CI, or "worst to best of five runs" for a run range.
+mint.compare(
+    scores, error=run_ranges, error_label="worst to best of five runs",
+    tie=True, tie_label="leader's range of runs",
+    aside=cost_per_task, aside_label="Cost / task", aside_fmt="${:,.0f}",
+    hollow=open_weight_names, hollow_label="open weights",   # optional: one named category
+    label="Score, mean of five runs", unit="%", zero=False, show_delta=False,
+)
+# Cost-quality frontier, then and now: label only what the claim needs, ring the headline points
+mint.relate(
+    cost, score, names=names, log_x=True, frontier=True,
+    frontier_before=released_before_cutoff, frontier_labels=("End of 2025", "Now"),
+    label_points=["Top of frontier", "First point from another lab"],
+    highlight=[best_under_budget_now, best_under_budget_then],
+    x_reference=(1.0, "$1 a task"),
+    x_label="Cost per task (USD, log scale)", y_label="Score (%)", unit="%",
+)
+# Frontier trend with a fit: record-setters as the subject, the fit over the honest period only
+mint.trend(
+    release_dates, {"Record at release": records, "Other models": others},
+    band=interval_by_series, band_label="credible interval", highlight="Record at release",
+    connect=False, fit="linear", fit_from="2024-01-01", end_values=False,
+    point_labels={"2026-11-09": "Newest record-setter"}, label="Capability index",
+)
+# Log trend with a doubling fit: dated items, whiskers, duration ticks, a few named landmarks
+mint.trend(
+    release_dates, {"Record at release": records, "Other models": others},
+    band=ci_by_series, band_label="95% CI", highlight="Record at release",
+    connect=False, log=True, fit="log", y_ticks="duration", end_values=False,
+    point_labels={"2025-02-24": "Claude 3.7 Sonnet"}, label="50% time horizon", unit="min",
+)
+# Effort ladder: one dumbbell per item from the low to the top setting, the cost multiple beside it
+mint.change(
+    score_at_low, score_at_top, labels=("Low", "Top level"), dumbbell=True,
+    aside=cost_multiple, aside_label="Cost multiple", aside_fmt="{:.1f}×",
+    label="Score", unit="%",
+)
+# Ratio forest from per-item records, with a count pair per row and a pooled row
+mint.forest(
+    ratio_by_run, error=bootstrap_ci, error_label="bootstrap 95% CI",
+    reference=(1.0, "same cost"), n=resolved_and_unresolved_counts, n_label="Resolved / not",
+    pooled={"label": "Median of 11 runs", "value": 1.69, "lo": 1.45, "hi": 1.78},
+    label="Unresolved ÷ resolved median cost", unit="×", fmt=".2f",
+)
+```
+
+```python
+# Audit before/after: the offending chart, the verdict that blocks it, and the replacement
+from mintfig.audit import bar_inflation, before_after
+
+blown = bar_inflation(ax)                      # drawn vs true bar ratio on a cut axis
+report = mint.check(bad_fig, strict_claims=True)
+fixed = mint.explain("The top four all sit inside the leader's range of runs",
+                     mint.compare(scores, error=run_ranges, tie=True, label="Score", unit="%"))
+card = before_after(
+    bad_fig, report, fixed,
+    takeaway=f"A cut axis draws a 7.6-point gap as bars {blown['drawn_ratio']:.1f}× taller",
+    quantities=[{"name": "taller", "value": blown["drawn_ratio"], "how": "ratio"}],
+)
+
+# Paired flip ledger: two runs on the same items; the library writes the headline
+from mintfig.diff import diff_runs
+
+result = diff_runs(
+    {"model": "Model A", "items": {"issue-1": 1, "issue-2": 0}},   # item id -> passed
+    {"model": "Model B", "items": {"issue-1": 0, "issue-2": 1}},
+    noun="issues", metric_label="Resolved",
+)
+result.explanation.save("paired_flips.png")    # opposed bars, net change, exact McNemar p
+```
+
 
 ```python
 # Countable quantile dotplot against a control and a target

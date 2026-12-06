@@ -9,6 +9,11 @@ Auto-detects and normalizes outputs from:
 - Chrome Trace / OpenTelemetry span JSON
 - ``k6 --summary-export`` JSON
 - ``esbuild`` / ``vite`` bundle metafile JSON
+- Inspect AI JSON evaluation logs (``inspect_ai``)
+- EleutherAI ``lm-evaluation-harness`` ``results.json`` (``lm_eval``)
+- vLLM ``benchmark_serving.py`` JSON runs and sweeps (``vllm_bench``)
+- HuggingFace Transformers ``trainer_state.json`` (``hf_trainer``)
+- Per-item AI evaluation JSONL logs (``eval_jsonl``)
 - LLM / Agent evaluation JSON / JSONL tables
 """
 
@@ -32,6 +37,7 @@ __all__ = [
     "detect_tool_format",
     "load_tool_output",
     "try_load_tool_output",
+    "wilson_ci",
 ]
 
 SUPPORTED_TOOL_FORMATS = (
@@ -43,6 +49,11 @@ SUPPORTED_TOOL_FORMATS = (
     "chrome_trace",
     "k6",
     "esbuild_metafile",
+    "inspect_ai",
+    "lm_eval",
+    "vllm_bench",
+    "hf_trainer",
+    "eval_jsonl",
     "llm_eval",
 )
 
@@ -72,6 +83,76 @@ _GO_UNIT_TO_NS = {
 
 _K6_STAT_ORDER = ("min", "med", "avg", "p(90)", "p(95)", "p(99)", "max")
 _K6_TREND_KEYS = frozenset({"avg", "med", "p(90)", "p(95)", "p(99)", "max", "min"})
+
+_Z_95 = 1.959963984540054
+
+_LM_EVAL_METRIC_PRIORITY = (
+    "acc,none",
+    "acc_norm,none",
+    "exact_match,none",
+    "exact_match,strict-match",
+    "exact_match,flexible-extract",
+    "pass@1,none",
+    "f1,none",
+    "mc2,none",
+    "acc",
+    "acc_norm",
+    "exact_match",
+    "pass@1",
+    "f1",
+    "mc2",
+)
+_LM_EVAL_CLASSIC_KEYS = frozenset({"acc", "acc_norm", "exact_match", "pass@1", "f1", "mc2"})
+
+_VLLM_LATENCY_KEYS = (
+    ("mean_ttft_ms", "TTFT mean", "TTFT"),
+    ("median_ttft_ms", "TTFT median", "TTFT"),
+    ("p99_ttft_ms", "TTFT p99", "TTFT"),
+    ("mean_tpot_ms", "TPOT mean", "TPOT"),
+    ("median_tpot_ms", "TPOT median", "TPOT"),
+    ("p99_tpot_ms", "TPOT p99", "TPOT"),
+    ("mean_itl_ms", "ITL mean", "ITL"),
+    ("median_itl_ms", "ITL median", "ITL"),
+    ("p99_itl_ms", "ITL p99", "ITL"),
+)
+_VLLM_LATENCY_KEY_SET = frozenset(k for k, _, _ in _VLLM_LATENCY_KEYS)
+_VLLM_THROUGHPUT_KEYS = frozenset(
+    {"output_throughput", "request_throughput", "total_token_throughput"}
+)
+_VLLM_METRIC_KEYS = _VLLM_LATENCY_KEY_SET | _VLLM_THROUGHPUT_KEYS
+
+_HF_LOSS_KEYS = frozenset({"loss", "eval_loss", "learning_rate", "grad_norm", "train_loss"})
+
+_EVAL_ITEM_ID_KEYS = (
+    "id",
+    "task_id",
+    "instance_id",
+    "sample_id",
+    "item_id",
+    "question_id",
+    "problem_id",
+    "example_id",
+)
+_EVAL_OUTCOME_KEYS = (
+    "passed",
+    "resolved",
+    "correct",
+    "is_correct",
+    "success",
+    "score",
+)
+_EVAL_GROUP_KEYS = (
+    "model",
+    "variant",
+    "agent",
+    "system",
+    "config",
+    "prompt",
+    "run",
+    "candidate",
+    "group",
+    "category",
+)
 
 _EVAL_MODEL_HINTS = ("model", "variant", "agent", "system", "config", "prompt", "run", "candidate")
 _EVAL_SCORE_HINTS = (
@@ -188,6 +269,103 @@ def detect_llm_eval_columns(
     return {"name": model_col, "x": cost_col, "y": score_col}
 
 
+def wilson_ci(
+    successes: float,
+    total: int,
+    *,
+    z: float = _Z_95,
+    scale: float = 100.0,
+) -> tuple[float, float]:
+    """Exact Wilson score confidence interval for ``successes / total``.
+
+    Returns ``(lo, hi)`` scaled by ``scale`` (default 100.0 for percentage points).
+    """
+    if total <= 0:
+        return (0.0, 0.0)
+    p = max(0.0, min(1.0, float(successes) / float(total)))
+    z2 = z * z
+    denom = 1.0 + z2 / total
+    center = (p + z2 / (2.0 * total)) / denom
+    half = (z / denom) * math.sqrt((p * (1.0 - p) / total) + (z2 / (4.0 * total * total)))
+    lo = max(0.0, center - half) * scale
+    hi = min(1.0, center + half) * scale
+    return (lo, hi)
+
+
+def _normalize_eval_outcome(raw: Any) -> float | None:
+    """Normalize binary/categorical/numeric eval item outcomes to a finite float."""
+    if isinstance(raw, bool):
+        return 1.0 if raw else 0.0
+    if _is_num(raw):
+        return float(raw)
+    if isinstance(raw, str):
+        tok = raw.strip().lower()
+        if tok in {"c", "correct", "pass", "passed", "true", "yes", "ok", "resolved"}:
+            return 1.0
+        if tok in {"i", "incorrect", "fail", "failed", "false", "no", "n", "unresolved", "error"}:
+            return 0.0
+        if tok in {"p", "partial"}:
+            return 0.5
+        try:
+            v = float(tok)
+            if math.isfinite(v):
+                return v
+        except ValueError:
+            return None
+    return None
+
+
+def _is_binary_values(values: Sequence[float]) -> bool:
+    return bool(values) and all(abs(v) <= 1e-9 or abs(v - 1.0) <= 1e-9 for v in values)
+
+
+def _is_vllm_run(obj: Any) -> bool:
+    if not isinstance(obj, Mapping):
+        return False
+    num_hits = [k for k in _VLLM_METRIC_KEYS if _is_num(obj.get(k))]
+    if len(num_hits) < 2:
+        return False
+    has_latency = any(k in _VLLM_LATENCY_KEY_SET for k in num_hits)
+    has_tp_ctx = any(k in _VLLM_THROUGHPUT_KEYS for k in num_hits) and any(
+        k in obj for k in ("model_id", "backend", "num_prompts", "request_rate", "max_concurrency")
+    )
+    return has_latency or has_tp_ctx
+
+
+def _looks_like_eval_jsonl_records(records: Sequence[Any]) -> bool:
+    if not records or not all(isinstance(r, Mapping) for r in records):
+        return False
+    id_hits = 0
+    outcome_hits = 0
+    for rec in records:
+        if any(k in rec and rec[k] is not None and str(rec[k]).strip() != "" for k in _EVAL_ITEM_ID_KEYS):
+            id_hits += 1
+        for ok_key in _EVAL_OUTCOME_KEYS:
+            if ok_key in rec and _normalize_eval_outcome(rec[ok_key]) is not None:
+                outcome_hits += 1
+                break
+    n = len(records)
+    return id_hits >= max(1, math.ceil(0.8 * n)) and outcome_hits >= max(1, math.ceil(0.8 * n))
+
+
+def _parse_jsonl_records(raw_text: str) -> list[dict[str, Any]] | None:
+    lines = [ln.strip() for ln in raw_text.splitlines() if ln.strip()]
+    if not lines:
+        return None
+    records: list[dict[str, Any]] = []
+    for ln in lines:
+        if not ln.startswith("{"):
+            return None
+        try:
+            obj = json.loads(ln)
+        except json.JSONDecodeError:
+            return None
+        if not isinstance(obj, Mapping):
+            return None
+        records.append(dict(obj))
+    return records
+
+
 def _detect_json_format(payload: Any) -> str | None:
     if isinstance(payload, Mapping):
         # 1. hyperfine --export-json
@@ -293,19 +471,86 @@ def _detect_json_format(payload: Any) -> str | None:
         ):
             return "esbuild_metafile"
 
-    elif (
-        isinstance(payload, list)
-        and payload
-        and all(
+        # 7. Inspect AI JSON eval logs
+        eval_meta = payload.get("eval")
+        samples = payload.get("samples")
+        if isinstance(eval_meta, Mapping) and any(
+            k in eval_meta for k in ("task", "model", "run_id", "dataset", "task_id")
+        ):
+            has_inspect_scores = isinstance(results, Mapping) and isinstance(
+                results.get("scores"), list
+            )
+            has_inspect_samples = (
+                isinstance(samples, list)
+                and bool(samples)
+                and isinstance(samples[0], Mapping)
+                and "id" in samples[0]
+                and ("scores" in samples[0] or "score" in samples[0])
+            )
+            if has_inspect_scores or has_inspect_samples:
+                return "inspect_ai"
+
+        # 8. EleutherAI lm-evaluation-harness results.json
+        if isinstance(results, Mapping) and results and not isinstance(eval_meta, Mapping):
+            task_dicts = [v for v in results.values() if isinstance(v, Mapping)]
+            if task_dicts:
+                has_filtered_metric = any(
+                    isinstance(k, str) and "," in k and _is_num(v)
+                    for td in task_dicts
+                    for k, v in td.items()
+                )
+                has_classic_lm_eval = any(
+                    k in _LM_EVAL_CLASSIC_KEYS and _is_num(v)
+                    for td in task_dicts
+                    for k, v in td.items()
+                ) and (
+                    any(
+                        isinstance(k, str) and k.endswith("_stderr") and _is_num(v)
+                        for td in task_dicts
+                        for k, v in td.items()
+                    )
+                    or isinstance(payload.get("n-samples"), Mapping)
+                    or isinstance(payload.get("config"), Mapping)
+                    or isinstance(payload.get("versions"), Mapping)
+                )
+                if has_filtered_metric or has_classic_lm_eval:
+                    return "lm_eval"
+
+        # 9. vLLM benchmark_serving.py JSON (single run or wrapped sweep)
+        if _is_vllm_run(payload):
+            return "vllm_bench"
+        for wrap_key in ("runs", "results", "sweep", "benchmarks"):
+            inner = payload.get(wrap_key)
+            if isinstance(inner, list) and inner and all(_is_vllm_run(item) for item in inner):
+                return "vllm_bench"
+
+        # 10. HuggingFace Transformers trainer_state.json
+        log_history = payload.get("log_history")
+        if (
+            isinstance(log_history, list)
+            and log_history
+            and any(
+                isinstance(entry, Mapping)
+                and (_is_num(entry.get("step")) or _is_num(entry.get("epoch")))
+                and any(_is_num(entry.get(k)) for k in _HF_LOSS_KEYS)
+                for entry in log_history
+            )
+        ):
+            return "hf_trainer"
+
+    elif isinstance(payload, list) and payload:
+        # Chrome trace exported as bare event array
+        if all(
             isinstance(ev, Mapping)
             and isinstance(ev.get("name"), str)
             and _is_num(ev.get("ts"))
             and isinstance(ev.get("ph"), str)
             for ev in payload
-        )
-    ):
-        # Chrome trace exported as bare event array
-        return "chrome_trace"
+        ):
+            return "chrome_trace"
+        # vLLM benchmark_serving sweep exported as bare JSON array
+        if all(_is_vllm_run(item) for item in payload):
+            return "vllm_bench"
 
     return None
 
@@ -360,6 +605,14 @@ def detect_tool_format(
             fmt = _detect_json_format(parsed)
             if fmt is not None:
                 return fmt
+
+    # Per-item AI eval JSONL (multi-line JSON objects, or single-line .jsonl/.ndjson)
+    if suffix in {".jsonl", ".ndjson"} or (
+        stripped.startswith("{") and "\n" in text.strip()
+    ):
+        records = _parse_jsonl_records(text)
+        if records and _looks_like_eval_jsonl_records(records):
+            return "eval_jsonl"
 
     if suffix in {".txt", ".log", ".out", ""} or not stripped.startswith(("{", "[")):
         fmt = _detect_text_format(text)
@@ -1061,13 +1314,1020 @@ def _parse_esbuild_metafile(payload: Mapping[str, Any]) -> ToolDataset:
     )
 
 
+def _extract_inspect_sample_scores(sample: Mapping[str, Any]) -> dict[str, float]:
+    out: dict[str, float] = {}
+    scores_obj = sample.get("scores")
+    if isinstance(scores_obj, Mapping):
+        for sname, sval in scores_obj.items():
+            raw = sval.get("value") if isinstance(sval, Mapping) else sval
+            norm = _normalize_eval_outcome(raw)
+            if norm is not None:
+                out[str(sname)] = norm
+    if not out and "score" in sample:
+        sval = sample.get("score")
+        raw = sval.get("value") if isinstance(sval, Mapping) else sval
+        norm = _normalize_eval_outcome(raw)
+        if norm is not None:
+            out["score"] = norm
+    return out
+
+
+def _parse_inspect_ai(payload: Mapping[str, Any]) -> ToolDataset:
+    eval_meta = payload.get("eval") if isinstance(payload.get("eval"), Mapping) else {}
+    results_obj = payload.get("results") if isinstance(payload.get("results"), Mapping) else {}
+    samples_raw = payload.get("samples") if isinstance(payload.get("samples"), list) else []
+
+    task_name = str(eval_meta.get("task") or "eval").strip() or "eval"
+    model_name = str(eval_meta.get("model") or "").strip() or None
+    dataset_meta = eval_meta.get("dataset") if isinstance(eval_meta.get("dataset"), Mapping) else {}
+
+    # Aggregate per-scorer sample outcomes (averaging if same id appears across epochs)
+    scorer_id_vals: dict[str, dict[str, list[float]]] = {}
+    scorer_order: list[str] = []
+    for idx, sample in enumerate(samples_raw):
+        if not isinstance(sample, Mapping):
+            continue
+        sid = str(sample.get("id") if sample.get("id") is not None else idx)
+        extracted = _extract_inspect_sample_scores(sample)
+        for sname, val in extracted.items():
+            if sname not in scorer_id_vals:
+                scorer_id_vals[sname] = {}
+                scorer_order.append(sname)
+            scorer_id_vals[sname].setdefault(sid, []).append(val)
+
+    rows: list[dict[str, Any]] = []
+    samples_by_scorer: dict[str, dict[str, float]] = {}
+    samples_by_item: dict[str, dict[str, float]] = {}
+    has_wilson = False
+    has_ci = False
+
+    if scorer_order:
+        multi = len(scorer_order) > 1
+        for sname in scorer_order:
+            per_id = {sid: statistics.fmean(vals) for sid, vals in scorer_id_vals[sname].items()}
+            samples_by_scorer[sname] = per_id
+            vals = list(per_id.values())
+            n = len(vals)
+            if n == 0:
+                continue
+            row_name = f"{task_name}/{sname}" if multi else task_name
+            samples_by_item[row_name] = per_id
+
+            if _is_binary_values(vals):
+                passed = sum(1 for v in vals if v >= 0.5)
+                acc_pct = 100.0 * passed / n
+                lo, hi = wilson_ci(passed, n, scale=100.0)
+                has_wilson = True
+                has_ci = True
+                se_pct = math.sqrt((acc_pct / 100.0) * (1.0 - acc_pct / 100.0) / n) * 100.0
+                row: dict[str, Any] = {
+                    "name": row_name,
+                    "scorer": sname,
+                    "accuracy_pct": round(acc_pct, 4),
+                    "lo": round(lo, 4),
+                    "hi": round(hi, 4),
+                    "stderr_pct": round(se_pct, 4),
+                    "passed": passed,
+                    "n": n,
+                }
+            else:
+                in_unit = all(0.0 <= v <= 1.0 for v in vals)
+                scale = 100.0 if in_unit else 1.0
+                mean_v = statistics.fmean(vals) * scale
+                if n >= 2:
+                    se = (statistics.stdev(vals) / math.sqrt(n)) * scale
+                    lo = max(0.0, mean_v - _Z_95 * se) if in_unit else mean_v - _Z_95 * se
+                    hi = min(100.0, mean_v + _Z_95 * se) if in_unit else mean_v + _Z_95 * se
+                    has_ci = True
+                else:
+                    se, lo, hi = None, None, None
+                row = {
+                    "name": row_name,
+                    "scorer": sname,
+                    "accuracy_pct": round(mean_v, 4),
+                    "lo": round(lo, 4) if lo is not None else None,
+                    "hi": round(hi, 4) if hi is not None else None,
+                    "stderr_pct": round(se, 4) if se is not None else None,
+                    "n": n,
+                }
+            if model_name:
+                row["model"] = model_name
+            rows.append(row)
+
+    # Fallback: use results.scores summary when per-sample entries are omitted
+    if not rows:
+        scores_list = results_obj.get("scores")
+        if not isinstance(scores_list, list) or not scores_list:
+            raise ExplainError(
+                "Inspect AI log contained neither per-sample scores nor results.scores.",
+                fix_hint="Ensure the Inspect AI JSON log has `samples` or `results.scores`.",
+            )
+        n_total_raw = (
+            results_obj.get("completed_samples")
+            or results_obj.get("total_samples")
+            or dataset_meta.get("samples")
+        )
+        n_total = int(n_total_raw) if _is_num(n_total_raw) and int(n_total_raw) > 0 else None
+        multi = len(scores_list) > 1
+        for entry in scores_list:
+            if not isinstance(entry, Mapping):
+                continue
+            sname = str(entry.get("name") or entry.get("scorer") or "score").strip()
+            metrics = entry.get("metrics") if isinstance(entry.get("metrics"), Mapping) else {}
+            acc_val: float | None = None
+            se_val: float | None = None
+            for mkey in ("accuracy", "pass_rate", "exact_match", "mean", "score", "f1"):
+                mobj = metrics.get(mkey)
+                raw_v = mobj.get("value") if isinstance(mobj, Mapping) else mobj
+                if _is_num(raw_v):
+                    acc_val = float(raw_v)
+                    break
+            if acc_val is None:
+                for mkey, mobj in metrics.items():
+                    if "stderr" in str(mkey).lower():
+                        continue
+                    raw_v = mobj.get("value") if isinstance(mobj, Mapping) else mobj
+                    if _is_num(raw_v):
+                        acc_val = float(raw_v)
+                        break
+            if acc_val is None:
+                continue
+            se_obj = metrics.get("stderr")
+            se_raw = se_obj.get("value") if isinstance(se_obj, Mapping) else se_obj
+            if _is_num(se_raw):
+                se_val = float(se_raw)
+
+            in_unit = 0.0 <= acc_val <= 1.0
+            scale = 100.0 if in_unit else 1.0
+            acc_pct = acc_val * scale
+            lo: float | None = None
+            hi: float | None = None
+            if in_unit and n_total is not None:
+                lo, hi = wilson_ci(acc_val * n_total, n_total, scale=100.0)
+                has_wilson = True
+                has_ci = True
+            elif se_val is not None and se_val > 0:
+                half = 1.96 * se_val * scale
+                lo = max(0.0, acc_pct - half) if in_unit else acc_pct - half
+                hi = min(100.0, acc_pct + half) if in_unit else acc_pct + half
+                has_ci = True
+
+            row_name = f"{task_name}/{sname}" if multi else task_name
+            row = {
+                "name": row_name,
+                "scorer": sname,
+                "accuracy_pct": round(acc_pct, 4),
+                "lo": round(lo, 4) if lo is not None else None,
+                "hi": round(hi, 4) if hi is not None else None,
+                "stderr_pct": round(se_val * scale, 4) if se_val is not None else None,
+                "n": n_total,
+            }
+            if model_name:
+                row["model"] = model_name
+            rows.append(row)
+
+    if not rows:
+        raise ExplainError(
+            "Inspect AI log contained no parseable scorer accuracy values.",
+            fix_hint="Expected `samples` with `scores` or `results.scores` with numeric metrics.",
+        )
+
+    error_label = "95% Wilson CI" if has_wilson else ("95% CI" if has_ci else None)
+    primary_samples = (
+        samples_by_scorer[scorer_order[0]] if scorer_order and scorer_order[0] in samples_by_scorer else {}
+    )
+    rec_params: dict[str, Any] = {
+        "name": "name",
+        "value": "accuracy_pct",
+        "unit": "%",
+        "sort": "desc",
+    }
+    if has_ci and error_label:
+        rec_params["error"] = ("lo", "hi")
+        rec_params["error_label"] = error_label
+    err_py = f', error=("lo", "hi"), error_label="{error_label}"' if (has_ci and error_label) else ""
+    recs = [
+        {
+            "kind": "compare",
+            "reason": (
+                f"Inspect AI eval {task_name!r} ({len(rows)} scorer(s)"
+                + (f", n={rows[0]['n']}" if rows[0].get("n") else "")
+                + (f", {error_label}" if error_label else "")
+                + ")."
+            ),
+            "python": f'mint.compare(rows, name="name", value="accuracy_pct", unit="%", sort="desc"{err_py})',
+            "cli_flags": '--name name --value accuracy_pct --unit "%" --sort desc',
+            "params": rec_params,
+        },
+        {
+            "kind": "table",
+            "reason": f"Inspect AI eval scorecard ({len(rows)} row(s)).",
+            "python": 'mint.table(rows, sort="-accuracy_pct")',
+            "cli_flags": "--sort -accuracy_pct",
+            "params": {"sort": "-accuracy_pct"},
+        },
+    ]
+    return ToolDataset(
+        format="inspect_ai",
+        rows=rows,
+        meta={
+            "task": task_name,
+            "model": model_name,
+            "run_id": eval_meta.get("run_id"),
+            "n_samples": len(primary_samples) if primary_samples else rows[0].get("n"),
+            "samples": primary_samples,
+            "samples_by_scorer": samples_by_scorer,
+            "samples_by_item": samples_by_item,
+        },
+        recommended_kind="compare",
+        recommended_params=rec_params,
+        recommendations=recs,
+        unit="%",
+        higher_is_better=True,
+        name_col="name",
+        value_col="accuracy_pct",
+        error_col="stderr_pct" if any(r.get("stderr_pct") is not None for r in rows) else None,
+        lo_col="lo" if has_ci else None,
+        hi_col="hi" if has_ci else None,
+        error_label=error_label,
+    )
+
+
+def _pick_lm_eval_metric(task_metrics: Mapping[str, Any]) -> tuple[str, float, float | None] | None:
+    chosen_key: str | None = None
+    for cand in _LM_EVAL_METRIC_PRIORITY:
+        if cand in task_metrics and _is_num(task_metrics[cand]):
+            chosen_key = cand
+            break
+    if chosen_key is None:
+        for k, v in task_metrics.items():
+            k_str = str(k)
+            if k_str == "alias" or "stderr" in k_str.lower():
+                continue
+            if _is_num(v):
+                chosen_key = k_str
+                break
+    if chosen_key is None:
+        return None
+    val = float(task_metrics[chosen_key])
+    if "," in chosen_key:
+        base_m, flt = chosen_key.split(",", 1)
+        se_key = f"{base_m}_stderr,{flt}"
+    else:
+        se_key = f"{chosen_key}_stderr"
+    se_raw = task_metrics.get(se_key)
+    se = float(se_raw) if _is_num(se_raw) and float(se_raw) >= 0 else None
+    return chosen_key, val, se
+
+
+def _parse_lm_eval(payload: Mapping[str, Any]) -> ToolDataset:
+    results = payload["results"]
+    n_samples_map = (
+        payload.get("n-samples")
+        if isinstance(payload.get("n-samples"), Mapping)
+        else (payload.get("n_samples") if isinstance(payload.get("n_samples"), Mapping) else {})
+    )
+    cfg = payload.get("config") if isinstance(payload.get("config"), Mapping) else {}
+    model = str(cfg.get("model") or payload.get("model_name") or "").strip() or None
+    model_args = str(cfg.get("model_args") or "").strip() or None
+
+    raw_items: list[tuple[str, str, float, float | None, int | None]] = []
+    for task_key, task_obj in results.items():
+        if not isinstance(task_obj, Mapping):
+            continue
+        picked = _pick_lm_eval_metric(task_obj)
+        if picked is None:
+            continue
+        mkey, val, se = picked
+        n_entry = n_samples_map.get(task_key)
+        n_val: int | None = None
+        if isinstance(n_entry, Mapping):
+            cand_n = n_entry.get("effective") if _is_num(n_entry.get("effective")) else n_entry.get("original")
+            if _is_num(cand_n):
+                n_val = int(cand_n)
+        elif _is_num(n_entry):
+            n_val = int(n_entry)
+        raw_items.append((str(task_key).strip(), mkey, val, se, n_val))
+
+    if not raw_items:
+        raise ExplainError(
+            "lm-evaluation-harness results.json contained no numeric task scores.",
+            fix_hint="Expected `results` mapping task names to numeric metrics such as `acc,none`.",
+        )
+
+    is_unit_scale = all(0.0 <= item[2] <= 1.0 for item in raw_items)
+    scale = 100.0 if is_unit_scale else 1.0
+    val_col = "score_pct" if is_unit_scale else "score"
+    se_col = "stderr_pct" if is_unit_scale else "stderr"
+    unit = "%" if is_unit_scale else None
+
+    rows: list[dict[str, Any]] = []
+    has_ci = False
+    for task_name, mkey, val, se, n_val in raw_items:
+        scaled = val * scale
+        lo: float | None = None
+        hi: float | None = None
+        se_scaled: float | None = None
+        if se is not None:
+            se_scaled = se * scale
+            if se_scaled > 0:
+                half = 1.96 * se_scaled
+                lo = max(0.0, scaled - half) if is_unit_scale else scaled - half
+                hi = min(100.0, scaled + half) if is_unit_scale else scaled + half
+                has_ci = True
+        row: dict[str, Any] = {
+            "task": task_name,
+            val_col: round(scaled, 4),
+            "metric": mkey,
+            se_col: round(se_scaled, 4) if se_scaled is not None else None,
+            "lo": round(lo, 4) if lo is not None else None,
+            "hi": round(hi, 4) if hi is not None else None,
+            "n": n_val,
+        }
+        rows.append(row)
+
+    error_label = "95% CI (±1.96 SE)" if has_ci else None
+    rec_params: dict[str, Any] = {
+        "name": "task",
+        "value": val_col,
+        "sort": "desc",
+    }
+    if unit:
+        rec_params["unit"] = unit
+    if has_ci and error_label:
+        rec_params["error"] = ("lo", "hi")
+        rec_params["error_label"] = error_label
+
+    unit_py = f', unit="{unit}"' if unit else ""
+    err_py = f', error=("lo", "hi"), error_label="{error_label}"' if (has_ci and error_label) else ""
+    unit_cli = f' --unit "{unit}"' if unit else ""
+    recs = [
+        {
+            "kind": "compare",
+            "reason": (
+                f"lm-evaluation-harness results ({len(rows)} tasks"
+                + (f", model={model}" if model else "")
+                + (f", {error_label}" if error_label else "")
+                + ")."
+            ),
+            "python": f'mint.compare(rows, name="task", value="{val_col}"{unit_py}, sort="desc"{err_py})',
+            "cli_flags": f"--name task --value {val_col}{unit_cli} --sort desc",
+            "params": rec_params,
+        },
+        {
+            "kind": "table",
+            "reason": f"lm-evaluation-harness scorecard ({len(rows)} tasks).",
+            "python": f'mint.table(rows, bold_best=True, sort="-{val_col}")',
+            "cli_flags": f"--sort -{val_col}",
+            "params": {"bold_best": True, "sort": f"-{val_col}"},
+        },
+    ]
+    return ToolDataset(
+        format="lm_eval",
+        rows=rows,
+        meta={"tasks": len(rows), "model": model, "model_args": model_args},
+        recommended_kind="compare",
+        recommended_params=rec_params,
+        recommendations=recs,
+        unit=unit,
+        higher_is_better=True,
+        name_col="task",
+        value_col=val_col,
+        error_col=se_col if has_ci else None,
+        lo_col="lo" if has_ci else None,
+        hi_col="hi" if has_ci else None,
+        error_label=error_label,
+    )
+
+
+def _short_model_id(raw: Any) -> str:
+    text = str(raw or "").strip()
+    if not text:
+        return ""
+    return text.rsplit("/", 1)[-1] if "/" in text else text
+
+
+def _parse_vllm_bench(payload: Any) -> ToolDataset:
+    runs: list[Mapping[str, Any]]
+    if isinstance(payload, list):
+        runs = [r for r in payload if isinstance(r, Mapping)]
+    elif isinstance(payload, Mapping) and not _is_vllm_run(payload):
+        runs = []
+        for wrap_key in ("runs", "results", "sweep", "benchmarks"):
+            inner = payload.get(wrap_key)
+            if isinstance(inner, list) and inner and all(_is_vllm_run(item) for item in inner):
+                runs = list(inner)
+                break
+    elif isinstance(payload, Mapping):
+        runs = [payload]
+    else:
+        runs = []
+
+    if not runs:
+        raise ExplainError(
+            "vLLM benchmark JSON contained no valid benchmark runs.",
+            fix_hint="Expected vLLM benchmark_serving.py output with latency/throughput fields.",
+        )
+
+    # Single vLLM run -> tidy latency breakdown table/compare
+    if len(runs) == 1:
+        run = runs[0]
+        rows: list[dict[str, Any]] = []
+        for key, label, grp in _VLLM_LATENCY_KEYS:
+            if _is_num(run.get(key)):
+                rows.append({"metric": label, "ms": round(float(run[key]), 4), "group": grp})
+
+        if rows:
+            rec_params: dict[str, Any] = {
+                "name": "metric",
+                "value": "ms",
+                "unit": "ms",
+                "sort": False,
+            }
+            recs = [
+                {
+                    "kind": "compare",
+                    "reason": f"vLLM serving latency profile ({len(rows)} TTFT/TPOT/ITL metrics in ms).",
+                    "python": 'mint.compare(rows, name="metric", value="ms", unit="ms", sort=False)',
+                    "cli_flags": "--name metric --value ms --unit ms --sort false",
+                    "params": rec_params,
+                },
+                {
+                    "kind": "table",
+                    "reason": "vLLM serving latency summary table.",
+                    "python": "mint.table(rows)",
+                    "cli_flags": "",
+                    "params": {},
+                },
+            ]
+            meta = {
+                "is_sweep": False,
+                "model_id": run.get("model_id"),
+                "backend": run.get("backend"),
+                "num_prompts": run.get("num_prompts"),
+                "request_rate": run.get("request_rate"),
+                "max_concurrency": run.get("max_concurrency"),
+                "output_throughput": run.get("output_throughput"),
+                "request_throughput": run.get("request_throughput"),
+                "total_token_throughput": run.get("total_token_throughput"),
+            }
+            return ToolDataset(
+                format="vllm_bench",
+                rows=rows,
+                meta=meta,
+                recommended_kind="compare",
+                recommended_params=rec_params,
+                recommendations=recs,
+                unit="ms",
+                higher_is_better=False,
+                name_col="metric",
+                value_col="ms",
+                error_col=None,
+                lo_col=None,
+                hi_col=None,
+                error_label=None,
+            )
+
+        # Fallback: throughput-only single run
+        tp_rows = [
+            {"metric": k, "value": round(float(run[k]), 4)}
+            for k in ("output_throughput", "total_token_throughput", "request_throughput")
+            if _is_num(run.get(k))
+        ]
+        rec_params = {"name": "metric", "value": "value", "sort": "desc"}
+        return ToolDataset(
+            format="vllm_bench",
+            rows=tp_rows,
+            meta={"is_sweep": False, "model_id": run.get("model_id")},
+            recommended_kind="compare",
+            recommended_params=rec_params,
+            recommendations=[
+                {
+                    "kind": "compare",
+                    "reason": f"vLLM serving throughput metrics ({len(tp_rows)} metrics).",
+                    "python": 'mint.compare(rows, name="metric", value="value", sort="desc")',
+                    "cli_flags": "--name metric --value value --sort desc",
+                    "params": rec_params,
+                }
+            ],
+            unit="tok/s",
+            higher_is_better=True,
+            name_col="metric",
+            value_col="value",
+            error_col=None,
+            lo_col=None,
+            hi_col=None,
+            error_label=None,
+        )
+
+    # Sweep / multi-run vLLM benchmark -> one row per run
+    distinct_models = {str(r.get("model_id") or "") for r in runs if r.get("model_id")}
+    distinct_conc = {r.get("max_concurrency") for r in runs if _is_num(r.get("max_concurrency"))}
+    distinct_rate = {r.get("request_rate") for r in runs if _is_num(r.get("request_rate"))}
+    seen_names: dict[str, int] = {}
+    sweep_rows: list[dict[str, Any]] = []
+    metric_cols_order = (
+        "output_throughput",
+        "request_throughput",
+        "total_token_throughput",
+        "mean_ttft_ms",
+        "median_ttft_ms",
+        "p99_ttft_ms",
+        "mean_tpot_ms",
+        "median_tpot_ms",
+        "p99_tpot_ms",
+        "mean_itl_ms",
+        "p99_itl_ms",
+        "request_rate",
+        "max_concurrency",
+    )
+    present_cols = [c for c in metric_cols_order if any(_is_num(r.get(c)) for r in runs)]
+
+    for idx, run in enumerate(runs, 1):
+        if isinstance(run.get("name"), str) and run["name"].strip():
+            base_nm = run["name"].strip()
+        elif isinstance(run.get("label"), str) and run["label"].strip():
+            base_nm = run["label"].strip()
+        else:
+            parts: list[str] = []
+            short_m = _short_model_id(run.get("model_id"))
+            if short_m and (len(distinct_models) > 1 or (len(distinct_conc) <= 1 and len(distinct_rate) <= 1)):
+                parts.append(short_m)
+            if len(distinct_conc) > 1 and _is_num(run.get("max_concurrency")):
+                parts.append(f"c={int(run['max_concurrency'])}")
+            elif len(distinct_rate) > 1 and _is_num(run.get("request_rate")):
+                qps = float(run["request_rate"])
+                qps_s = f"{qps:g}"
+                parts.append(f"{qps_s} req/s")
+            base_nm = " · ".join(parts) if parts else f"run {idx}"
+        cnt = seen_names.get(base_nm, 0) + 1
+        seen_names[base_nm] = cnt
+        nm = base_nm if cnt == 1 else f"{base_nm} #{cnt}"
+
+        row: dict[str, Any] = {"name": nm}
+        if run.get("model_id"):
+            row["model_id"] = str(run["model_id"])
+        for col in present_cols:
+            row[col] = round(float(run[col]), 4) if _is_num(run.get(col)) else None
+        sweep_rows.append(row)
+
+    lat_col = next(
+        (c for c in ("p99_ttft_ms", "mean_ttft_ms", "p99_tpot_ms", "mean_tpot_ms") if c in present_cols),
+        None,
+    )
+    tp_col = next(
+        (c for c in ("output_throughput", "request_throughput", "total_token_throughput") if c in present_cols),
+        None,
+    )
+
+    recs = []
+    if len(sweep_rows) >= 3 and lat_col and tp_col:
+        rel_params = {
+            "x": lat_col,
+            "y": tp_col,
+            "names": "name",
+            "frontier": True,
+            "label_all": True,
+        }
+        recs.append(
+            {
+                "kind": "relate",
+                "reason": f"vLLM serving Pareto frontier ({lat_col} vs {tp_col} across {len(sweep_rows)} runs).",
+                "python": (
+                    f'mint.relate("{lat_col}", "{tp_col}", data=rows, names="name", '
+                    f'frontier=True, label_all=True, x_label="{lat_col}", y_label="{tp_col}")'
+                ),
+                "cli_flags": f"--x {lat_col} --y {tp_col} --names name --frontier --label-all",
+                "params": rel_params,
+            }
+        )
+    primary_val = tp_col or lat_col or present_cols[0]
+    primary_hib = primary_val in _VLLM_THROUGHPUT_KEYS
+    primary_unit = (
+        "tok/s"
+        if primary_val in {"output_throughput", "total_token_throughput"}
+        else ("req/s" if primary_val == "request_throughput" else ("ms" if primary_val.endswith("_ms") else None))
+    )
+    cmp_params: dict[str, Any] = {
+        "name": "name",
+        "value": primary_val,
+        "sort": "desc" if primary_hib else "asc",
+    }
+    if primary_unit:
+        cmp_params["unit"] = primary_unit
+    recs.append(
+        {
+            "kind": "compare",
+            "reason": f"vLLM serving comparison by {primary_val} across {len(sweep_rows)} runs.",
+            "python": (
+                f'mint.compare(rows, name="name", value="{primary_val}"'
+                + (f', unit="{primary_unit}"' if primary_unit else "")
+                + f', sort="{cmp_params["sort"]}")'
+            ),
+            "cli_flags": (
+                f"--name name --value {primary_val}"
+                + (f' --unit "{primary_unit}"' if primary_unit else "")
+                + f" --sort {cmp_params['sort']}"
+            ),
+            "params": cmp_params,
+        }
+    )
+    recs.append(
+        {
+            "kind": "table",
+            "reason": f"vLLM serving sweep scorecard ({len(sweep_rows)} runs).",
+            "python": f'mint.table(rows, bold_best=True, sort="-{primary_val}")',
+            "cli_flags": f"--sort -{primary_val}",
+            "params": {"bold_best": True, "sort": f"-{primary_val}"},
+        }
+    )
+
+    top_rec = recs[0]
+    return ToolDataset(
+        format="vllm_bench",
+        rows=sweep_rows,
+        meta={
+            "is_sweep": True,
+            "runs": len(sweep_rows),
+            "models": sorted(distinct_models),
+            "latency_col": lat_col,
+            "throughput_col": tp_col,
+        },
+        recommended_kind=top_rec["kind"],
+        recommended_params=top_rec["params"],
+        recommendations=recs,
+        unit=primary_unit,
+        higher_is_better=primary_hib,
+        name_col="name",
+        value_col=primary_val,
+        error_col=None,
+        lo_col=None,
+        hi_col=None,
+        error_label=None,
+    )
+
+
+def _parse_hf_trainer(payload: Mapping[str, Any]) -> ToolDataset:
+    log_history = payload["log_history"]
+    train_pts: list[dict[str, Any]] = []
+    eval_pts: list[dict[str, Any]] = []
+    lr_pts: list[dict[str, Any]] = []
+    grad_pts: list[dict[str, Any]] = []
+
+    has_step = any(
+        isinstance(e, Mapping)
+        and _is_num(e.get("step"))
+        and (_is_num(e.get("loss")) or _is_num(e.get("eval_loss")))
+        for e in log_history
+    )
+    x_col = "step" if has_step else "epoch"
+
+    for entry in log_history:
+        if not isinstance(entry, Mapping):
+            continue
+        x_raw = entry.get(x_col)
+        if not _is_num(x_raw):
+            continue
+        # Skip final summary row if it only holds train_runtime / train_loss
+        if "train_runtime" in entry and not _is_num(entry.get("loss")) and not _is_num(entry.get("eval_loss")):
+            continue
+        x_val: int | float = int(x_raw) if x_col == "step" and float(x_raw).is_integer() else round(float(x_raw), 4)
+        ep_val = round(float(entry["epoch"]), 4) if _is_num(entry.get("epoch")) else None
+        lr_val = float(entry["learning_rate"]) if _is_num(entry.get("learning_rate")) else None
+        gn_val = round(float(entry["grad_norm"]), 6) if _is_num(entry.get("grad_norm")) else None
+
+        if _is_num(entry.get("loss")):
+            pt: dict[str, Any] = {x_col: x_val, "loss": round(float(entry["loss"]), 6)}
+            if ep_val is not None and x_col != "epoch":
+                pt["epoch"] = ep_val
+            if lr_val is not None:
+                pt["learning_rate"] = lr_val
+            if gn_val is not None:
+                pt["grad_norm"] = gn_val
+            train_pts.append(pt)
+        if _is_num(entry.get("eval_loss")):
+            pt = {x_col: x_val, "loss": round(float(entry["eval_loss"]), 6)}
+            if ep_val is not None and x_col != "epoch":
+                pt["epoch"] = ep_val
+            eval_pts.append(pt)
+        if lr_val is not None:
+            lr_pts.append({x_col: x_val, "learning_rate": lr_val})
+        if gn_val is not None:
+            grad_pts.append({x_col: x_val, "grad_norm": gn_val})
+
+    if not train_pts and not eval_pts:
+        raise ExplainError(
+            "HuggingFace trainer_state.json contained no step-level `loss` or `eval_loss` points.",
+            fix_hint="Ensure `log_history` has entries with `step` (or `epoch`) and `loss`/`eval_loss`.",
+        )
+
+    both_splits = bool(train_pts and eval_pts)
+    rows: list[dict[str, Any]] = []
+    if both_splits:
+        for pt in train_pts:
+            rows.append({x_col: pt[x_col], "split": "train", "loss": pt["loss"], **{k: v for k, v in pt.items() if k not in {x_col, "loss"}}})
+        for pt in eval_pts:
+            rows.append({x_col: pt[x_col], "split": "eval", "loss": pt["loss"], **{k: v for k, v in pt.items() if k not in {x_col, "loss"}}})
+        rows.sort(key=lambda r: (float(r[x_col]), 0 if r["split"] == "train" else 1))
+        rec_params: dict[str, Any] = {"x": x_col, "series": "split", "y": "loss"}
+        recs = [
+            {
+                "kind": "trend",
+                "reason": (
+                    f"HuggingFace training & eval loss curves ({len(train_pts)} train, "
+                    f"{len(eval_pts)} eval points over {x_col})."
+                ),
+                "python": f'mint.trend("{x_col}", "split", y="loss", data=rows)',
+                "cli_flags": f"--x {x_col} --series split --y loss",
+                "params": rec_params,
+            }
+        ]
+    else:
+        rows = train_pts if train_pts else eval_pts
+        rows.sort(key=lambda r: float(r[x_col]))
+        split_label = "train" if train_pts else "eval"
+        rec_params = {"x": x_col, "y": "loss"}
+        recs = [
+            {
+                "kind": "trend",
+                "reason": f"HuggingFace {split_label} loss curve ({len(rows)} points over {x_col}).",
+                "python": f'mint.trend("{x_col}", y="loss", data=rows)',
+                "cli_flags": f"--x {x_col} --y loss",
+                "params": rec_params,
+            }
+        ]
+
+    return ToolDataset(
+        format="hf_trainer",
+        rows=rows,
+        meta={
+            "x_col": x_col,
+            "global_step": payload.get("global_step"),
+            "epoch": payload.get("epoch"),
+            "best_metric": payload.get("best_metric"),
+            "max_steps": payload.get("max_steps"),
+            "train_points": len(train_pts),
+            "eval_points": len(eval_pts),
+            "has_eval_loss": bool(eval_pts),
+            "has_learning_rate": bool(lr_pts),
+            "has_grad_norm": bool(grad_pts),
+        },
+        recommended_kind="trend",
+        recommended_params=rec_params,
+        recommendations=recs,
+        unit=None,
+        higher_is_better=False,
+        name_col=x_col,
+        value_col="loss",
+        error_col=None,
+        lo_col=None,
+        hi_col=None,
+        error_label=None,
+    )
+
+
+def _parse_eval_jsonl(records: Sequence[Mapping[str, Any]]) -> ToolDataset:
+    if not records:
+        raise ExplainError(
+            "Per-item eval JSONL contained no records.",
+            fix_hint="Expected JSONL lines with `id`/`task_id` and `passed`/`resolved`/`correct`/`score`.",
+        )
+
+    id_key = next(
+        (k for k in _EVAL_ITEM_ID_KEYS if any(k in r and r[k] is not None for r in records)),
+        None,
+    )
+    outcome_key = next(
+        (
+            k
+            for k in _EVAL_OUTCOME_KEYS
+            if any(k in r and _normalize_eval_outcome(r[k]) is not None for r in records)
+        ),
+        None,
+    )
+    if id_key is None or outcome_key is None:
+        raise ExplainError(
+            "Per-item eval JSONL missing item ID or outcome field.",
+            fix_hint="Include `id`/`task_id` and `passed`/`resolved`/`correct`/`score` on each line.",
+        )
+
+    group_key = next(
+        (k for k in _EVAL_GROUP_KEYS if any(isinstance(r.get(k), str) and r[k].strip() for r in records)),
+        None,
+    )
+    cost_key = next(
+        (k for k in ("cost_usd", "cost", "price_usd") if any(_is_num(r.get(k)) for r in records)),
+        None,
+    )
+    lat_key = next(
+        (k for k in ("latency_s", "duration_s", "latency_ms", "duration_ms") if any(_is_num(r.get(k)) for r in records)),
+        None,
+    )
+
+    grouped_outcomes: dict[str, dict[str, list[float]]] = {}
+    grouped_costs: dict[str, list[float]] = {}
+    grouped_lats: dict[str, list[float]] = {}
+    group_order: list[str] = []
+
+    for idx, rec in enumerate(records):
+        val = _normalize_eval_outcome(rec.get(outcome_key))
+        if val is None:
+            continue
+        sid = str(rec.get(id_key) if rec.get(id_key) is not None else idx).strip()
+        grp = str(rec.get(group_key)).strip() if (group_key and rec.get(group_key) is not None and str(rec.get(group_key)).strip()) else "overall"
+        if grp not in grouped_outcomes:
+            grouped_outcomes[grp] = {}
+            grouped_costs[grp] = []
+            grouped_lats[grp] = []
+            group_order.append(grp)
+        grouped_outcomes[grp].setdefault(sid, []).append(val)
+        if cost_key and _is_num(rec.get(cost_key)):
+            grouped_costs[grp].append(float(rec[cost_key]))
+        if lat_key and _is_num(rec.get(lat_key)):
+            grouped_lats[grp].append(float(rec[lat_key]))
+
+    if not group_order:
+        raise ExplainError(
+            "Per-item eval JSONL contained no valid item outcomes.",
+            fix_hint="Ensure outcome values are booleans, 0/1, or finite numbers.",
+        )
+
+    all_flat = [statistics.fmean(vs) for g in group_order for vs in grouped_outcomes[g].values()]
+    all_binary = _is_binary_values(all_flat)
+    in_unit = all(0.0 <= v <= 1.0 for v in all_flat)
+    scale = 100.0 if (all_binary or in_unit) else 1.0
+    name_col = group_key if group_key else "name"
+    val_col = "pass_rate_pct" if all_binary else ("score_pct" if in_unit else "score")
+    unit = "%" if (all_binary or in_unit) else None
+
+    rows: list[dict[str, Any]] = []
+    items_by_group: dict[str, dict[str, float]] = {}
+    has_ci = False
+    for grp in group_order:
+        per_id = {sid: statistics.fmean(vs) for sid, vs in grouped_outcomes[grp].items()}
+        items_by_group[grp] = per_id
+        vals = list(per_id.values())
+        n = len(vals)
+        if all_binary:
+            passed = sum(1 for v in vals if v >= 0.5)
+            rate = 100.0 * passed / n
+            lo, hi = wilson_ci(passed, n, scale=100.0)
+            has_ci = True
+            row: dict[str, Any] = {
+                name_col: grp,
+                val_col: round(rate, 4),
+                "lo": round(lo, 4),
+                "hi": round(hi, 4),
+                "passed": passed,
+                "n": n,
+            }
+        else:
+            mean_v = statistics.fmean(vals) * scale
+            if n >= 2:
+                se = (statistics.stdev(vals) / math.sqrt(n)) * scale
+                lo = max(0.0, mean_v - _Z_95 * se) if in_unit else mean_v - _Z_95 * se
+                hi = min(100.0, mean_v + _Z_95 * se) if in_unit else mean_v + _Z_95 * se
+                has_ci = True
+            else:
+                lo, hi = None, None
+            row = {
+                name_col: grp,
+                val_col: round(mean_v, 4),
+                "lo": round(lo, 4) if lo is not None else None,
+                "hi": round(hi, 4) if hi is not None else None,
+                "n": n,
+            }
+        if grouped_costs[grp]:
+            row["mean_cost_usd"] = round(statistics.fmean(grouped_costs[grp]), 6)
+            row["total_cost_usd"] = round(sum(grouped_costs[grp]), 6)
+        if grouped_lats[grp]:
+            lat_out = "mean_latency_ms" if lat_key and lat_key.endswith("_ms") else "mean_latency_s"
+            row[lat_out] = round(statistics.fmean(grouped_lats[grp]), 4)
+        rows.append(row)
+
+    error_label = "95% Wilson CI" if all_binary else ("95% CI" if has_ci else None)
+    rec_params: dict[str, Any] = {
+        "name": name_col,
+        "value": val_col,
+        "sort": "desc",
+    }
+    if unit:
+        rec_params["unit"] = unit
+    if has_ci and error_label:
+        rec_params["error"] = ("lo", "hi")
+        rec_params["error_label"] = error_label
+
+    unit_py = f', unit="{unit}"' if unit else ""
+    err_py = f', error=("lo", "hi"), error_label="{error_label}"' if (has_ci and error_label) else ""
+    unit_cli = f' --unit "{unit}"' if unit else ""
+    recs: list[dict[str, Any]] = [
+        {
+            "kind": "compare",
+            "reason": (
+                f"Per-item eval JSONL aggregated across {len(rows)} group(s) "
+                f"({len(records)} item records"
+                + (f", {error_label}" if error_label else "")
+                + ")."
+            ),
+            "python": f'mint.compare(rows, name="{name_col}", value="{val_col}"{unit_py}, sort="desc"{err_py})',
+            "cli_flags": f"--name {name_col} --value {val_col}{unit_cli} --sort desc",
+            "params": rec_params,
+        }
+    ]
+    x_tradeoff = next(
+        (c for c in ("mean_cost_usd", "mean_latency_s", "mean_latency_ms") if c in rows[0]),
+        None,
+    )
+    if len(rows) >= 3 and x_tradeoff:
+        recs.append(
+            {
+                "kind": "relate",
+                "reason": f"Eval trade-off ({x_tradeoff} vs {val_col}) across {len(rows)} groups.",
+                "python": (
+                    f'mint.relate("{x_tradeoff}", "{val_col}", data=rows, names="{name_col}", '
+                    f'frontier=True, label_all=True, x_label="{x_tradeoff}", y_label="{val_col}")'
+                ),
+                "cli_flags": f"--x {x_tradeoff} --y {val_col} --names {name_col} --frontier --label-all",
+                "params": {
+                    "x": x_tradeoff,
+                    "y": val_col,
+                    "names": name_col,
+                    "frontier": True,
+                    "label_all": True,
+                },
+            }
+        )
+    recs.append(
+        {
+            "kind": "table",
+            "reason": f"Per-item eval summary table ({len(rows)} group(s)).",
+            "python": f'mint.table(rows, sort="-{val_col}")',
+            "cli_flags": f"--sort -{val_col}",
+            "params": {"sort": f"-{val_col}"},
+        }
+    )
+
+    items_meta: dict[str, Any] = (
+        items_by_group[group_order[0]] if len(group_order) == 1 else items_by_group
+    )
+    return ToolDataset(
+        format="eval_jsonl",
+        rows=rows,
+        meta={
+            "id_key": id_key,
+            "outcome_key": outcome_key,
+            "group_key": group_key,
+            "groups": len(rows),
+            "total_records": len(records),
+            "binary": all_binary,
+            "items": items_meta,
+            "items_by_group": items_by_group,
+        },
+        recommended_kind="compare",
+        recommended_params=rec_params,
+        recommendations=recs,
+        unit=unit,
+        higher_is_better=True,
+        name_col=name_col,
+        value_col=val_col,
+        error_col=None,
+        lo_col="lo" if has_ci else None,
+        hi_col="hi" if has_ci else None,
+        error_label=error_label,
+    )
+
+
+def _parse_json_payload(fmt: str, payload: Any, *, raw_times: bool = False) -> ToolDataset | None:
+    if fmt == "hyperfine":
+        return _parse_hyperfine(payload, raw_times=raw_times)
+    if fmt == "pytest_benchmark":
+        return _parse_pytest_benchmark(payload)
+    if fmt == "github_actions":
+        return _parse_github_actions(payload)
+    if fmt == "chrome_trace":
+        return _parse_chrome_trace(payload)
+    if fmt == "k6":
+        return _parse_k6(payload)
+    if fmt == "esbuild_metafile":
+        return _parse_esbuild_metafile(payload)
+    if fmt == "inspect_ai":
+        return _parse_inspect_ai(payload)
+    if fmt == "lm_eval":
+        return _parse_lm_eval(payload)
+    if fmt == "vllm_bench":
+        return _parse_vllm_bench(payload)
+    if fmt == "hf_trainer":
+        return _parse_hf_trainer(payload)
+    return None
+
+
 def try_load_tool_output(
     source: str | Path,
     *,
     raw_text: str | None = None,
     raw_times: bool = False,
 ) -> ToolDataset | None:
-    """Attempt to detect and parse ``source`` as a SWE dev-tool output.
+    """Attempt to detect and parse ``source`` as a SWE / AI-engineering tool output.
 
     Returns a :class:`ToolDataset` if recognized, or ``None`` for standard tabular files.
     """
@@ -1088,21 +2348,14 @@ def try_load_tool_output(
         return _parse_go_bench(raw_text)
     if fmt == "cargo_bench":
         return _parse_cargo_bench(raw_text)
+    if fmt == "eval_jsonl":
+        records = _parse_jsonl_records(raw_text)
+        if records is None:
+            return None
+        return _parse_eval_jsonl(records)
 
     payload = json.loads(raw_text)
-    if fmt == "hyperfine":
-        return _parse_hyperfine(payload, raw_times=raw_times)
-    if fmt == "pytest_benchmark":
-        return _parse_pytest_benchmark(payload)
-    if fmt == "github_actions":
-        return _parse_github_actions(payload)
-    if fmt == "chrome_trace":
-        return _parse_chrome_trace(payload)
-    if fmt == "k6":
-        return _parse_k6(payload)
-    if fmt == "esbuild_metafile":
-        return _parse_esbuild_metafile(payload)
-    return None
+    return _parse_json_payload(fmt, payload, raw_times=raw_times)
 
 
 def load_tool_output(
@@ -1110,19 +2363,22 @@ def load_tool_output(
     *,
     raw_times: bool = False,
 ) -> ToolDataset:
-    """Load and normalize a SWE dev-tool output file into tidy rows + metadata.
+    """Load and normalize a SWE / AI-engineering tool output file into tidy rows + metadata.
 
     Raises :class:`ExplainError` if the file does not exist or is not a recognized
-    SWE tool output format.
+    tool output format.
     """
     ds = try_load_tool_output(source, raw_times=raw_times)
     if ds is None:
         raise ExplainError(
-            f"Could not recognize {Path(source).name} as a supported SWE tool output.",
+            f"Could not recognize {Path(source).name} as a supported SWE or AI tool output.",
             fix_hint=(
                 "Supported tool formats: hyperfine JSON, pytest-benchmark JSON, "
                 "go test -bench / cargo bench logs, GitHub Actions job timings, "
-                "Chrome Trace JSON, k6 summary JSON, and esbuild metafile JSON."
+                "Chrome Trace JSON, k6 summary JSON, esbuild metafile JSON, "
+                "Inspect AI JSON, lm-evaluation-harness results.json, "
+                "vLLM benchmark_serving JSON, HuggingFace trainer_state.json, "
+                "and per-item eval JSONL."
             ),
         )
     return ds

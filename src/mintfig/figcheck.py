@@ -1594,6 +1594,7 @@ def check(
     dpi: float | None = None,
     bbox_inches: str | None = None,
     strict_claims: bool | None = None,
+    eval_audit: bool | None = None,
 ) -> FigureCheck:
     """Audit a Matplotlib figure against its own data and at the size it will be read.
 
@@ -1615,6 +1616,11 @@ def check(
     strict_claims
         ``True`` makes a contradicted claim number an error that blocks ``ship``; by
         default it is a warning. ``None`` reads ``MINTFIG_STRICT_CLAIMS``.
+    eval_audit
+        Controls AI-benchmark audit warnings (``eval_missing_uncertainty``,
+        ``eval_claim_inside_noise``, ``eval_linear_multidecade_cost``): ``None``
+        (default) auto-triggers on benchmark/eval figures, ``True`` forces them on,
+        and ``False`` disables them.
 
     Returns
     -------
@@ -1688,7 +1694,7 @@ def check(
         if truncated is not None:
             issues.append(_issue(
                 "bar_baseline_nonzero", "error",
-                f"Bars start at zero but the value axis runs {truncated[0]}–{truncated[1]}, "
+                f"Bar length is read from zero, but the value axis runs {truncated[0]}–{truncated[1]}, "
                 "so bar lengths overstate the differences.",
                 "Let the value axis include 0 (drop set_ylim/set_xlim on it), or draw points "
                 "(ax.plot(..., 'o')) if the differences are what matters.",
@@ -1747,6 +1753,19 @@ def check(
             "Use 'viridis' or 'cividis' for one-sided values, 'RdBu_r' centred on 0 for signed ones.",
         ))
     report.pop("banned_colormaps", None)
+
+    if eval_audit is not False:
+        from ._eval_audit import audit_eval_rules
+
+        issues.extend(
+            audit_eval_rules(
+                figure,
+                panels,
+                claim_text=claim_text,
+                all_text=all_text,
+                eval_audit=eval_audit,
+            )
+        )
 
     order = {"error": 0, "claim_number_mismatch": 1}
     issues.sort(key=lambda i: order.get(i["severity"], order.get(i["rule"], 2)))

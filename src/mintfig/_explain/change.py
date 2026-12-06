@@ -33,6 +33,8 @@ from .core import (
     _relative_text,
     _signed,
     _Sizes,
+    _to_float,
+    _value_axis,
     _with_unit,
 )
 from .marks import tag_points
@@ -61,12 +63,35 @@ def change(
     unit: str | None = None,
     highlight: str | Sequence[str] | None = None,
     fmt: str | None = None,
+    dumbbell: bool = False,
+    aside: Mapping[str, float] | None = None,
+    aside_label: str | None = None,
+    aside_fmt: str | None = None,
 ) -> Panel:
     """What moved between two states? A slopegraph: one line per item, steepness is the change.
 
     ``before`` and ``after`` map the same item names to values on one scale,
     or name two columns in ``data=`` (with ``name=`` for the item column).
+
+    ``dumbbell=True`` draws one row per item instead (up to 20): a quiet dot at the
+    ``before`` value joined to an accent dot at the ``after`` value on a shared value
+    axis, rows ordered by the change (largest first), the change written at the
+    ``after`` end and ``labels`` naming the two ends once, over the first row. Use it
+    for many items or when each item moves within its own range (low vs high effort).
+    ``aside={name: number}`` with ``aside_label=`` (and ``aside_fmt=``, e.g.
+    ``"{:.1f}×"``) adds one quiet value column at the right edge, such as the cost
+    multiple each change takes; its median is stated in the facts.
     """
+    if not isinstance(dumbbell, bool):
+        raise ExplainError(
+            f"change(dumbbell={dumbbell!r}) must be True or False.",
+            fix_hint="Pass dumbbell=True for one row per item, or leave it out for a slopegraph.",
+        )
+    if (aside is not None or aside_label is not None or aside_fmt is not None) and not dumbbell:
+        raise ExplainError(
+            "change(aside=...) adds a value column to the dumbbell form only.",
+            fix_hint="Pass dumbbell=True as well, or drop aside=/aside_label=/aside_fmt=.",
+        )
     if data is not None:
         from .._tabular import resolve_change_table
 
@@ -103,7 +128,8 @@ def change(
         )
     labels = (str(labels[0]), str(labels[1]))
     names = sorted(right, key=lambda nm: right[nm], reverse=True)
-    if len(names) > MAX_CHANGE_ITEMS:
+    cap = MAX_COMPARE_ITEMS if dumbbell else MAX_CHANGE_ITEMS
+    if len(names) > cap:
         if not _is_strict():
             req_hl = (
                 [highlight]
@@ -112,7 +138,7 @@ def change(
             )
             keep = [nm for nm in req_hl if nm in right]
             for nm in sorted(names, key=lambda k: abs(right[k] - left[k]), reverse=True):
-                if len(keep) >= MAX_CHANGE_ITEMS:
+                if len(keep) >= cap:
                     break
                 if nm not in keep:
                     keep.append(nm)
@@ -180,6 +206,12 @@ def change(
         who = "the other item" if len(rest) == 1 else f"the other {len(rest)}"
         span = lo_t if len(rest) == 1 or lo_t == hi_t else f"{lo_t} to {hi_t}"
         facts.append(f"{who} changed by {span}")
+    if dumbbell:
+        return _dumbbell(
+            left, right, names, labels, hl, facts, alt_facts,
+            title=title, label=label, unit=unit, fmt=fmt,
+            aside=aside, aside_label=aside_label, aside_fmt=aside_fmt,
+        )
 
     def _drawn_delta(name: str) -> str:
         """The delta at a line's end: in points for a "%" quantity ("+8.2 pts")."""
@@ -402,4 +434,241 @@ def change(
         color_focus=tuple(hl),
         color_mode="highlight" if hl else "uniform",
         uses_default=False,  # without highlight every slope is the same neutral grey
+    )
+
+
+#: Row pitch (mm at scale 1) of the dumbbell form: roomy, and tight (min height).
+_DUMBBELL_PITCH_MM = (5.3, 4.6)
+
+
+def _dumbbell(
+    left: dict[str, float],
+    right: dict[str, float],
+    names: list[str],
+    labels: tuple[str, str],
+    hl: list[str],
+    facts: list[str],
+    alt_facts: list[str],
+    *,
+    title: str | None,
+    label: str | None,
+    unit: str | None,
+    fmt: str | None,
+    aside: Mapping[str, float] | None,
+    aside_label: str | None,
+    aside_fmt: str | None,
+) -> Panel:
+    """``change(dumbbell=True)``: one row per item, before and after on one value axis."""
+    deltas = {nm: right[nm] - left[nm] for nm in names}
+    names = sorted(names, key=lambda nm: deltas[nm], reverse=True)
+    delta_fmt = _formatter(list(deltas.values()), fmt, unit=unit)
+    median = float(np.median(list(deltas.values())))
+    median_fact = f"median change: {_diff_with_unit(_signed(delta_fmt(median)), unit)} across {len(names)} items"
+    facts = [*facts, median_fact]
+    aside_map: dict[str, float] = {}
+    if aside is not None:
+        if not isinstance(aside, Mapping):
+            raise ExplainError(
+                f"change(aside=...) must map item names to numbers, got {type(aside).__name__}.",
+                fix_hint='Pass aside={"A": 8.5, "B": 1.1} with aside_label="Cost multiple".',
+            )
+        if not aside_label or not str(aside_label).strip():
+            raise ExplainError(
+                "change(aside=...) needs aside_label= to head the value column.",
+                fix_hint='Name the quantity and its unit, e.g. aside_label="Cost multiple".',
+            )
+        unknown = [str(k) for k in aside if str(k) not in right]
+        if unknown:
+            raise ExplainError(
+                f"change(aside) names {unknown[:4]!r}, which are not among the items.",
+                fix_hint="Key aside= by the same names as before= and after=.",
+            )
+        aside_map = {str(k): _to_float(v, f"change(aside[{k!r}])") for k, v in aside.items()}
+    aside_texts: dict[str, str] = {}
+    if aside_map:
+        aside_fn = _formatter(list(aside_map.values()), aside_fmt)
+        aside_texts = {nm: aside_fn(aside_map[nm]) for nm in names if nm in aside_map}
+        mid = aside_fn(float(np.median(list(aside_map.values()))))
+        listed = "; ".join(f"{nm} {aside_texts[nm]}" for nm in names if nm in aside_texts)
+        facts.append(f"{aside_label}: {listed}; median {mid}")
+    n = len(names)
+
+    def _change_text(name: str) -> str:
+        return _delta_label(_signed(delta_fmt(deltas[name])), unit, with_unit=False)
+
+    def _draw(ctx: _Ctx, ax: Axes) -> Callable[[], None]:
+        sz = ctx.sizes
+        theme = ctx.theme
+        accent = {name: col for name, col in ctx.colors.items() if name in names}
+        emphasis = set(hl) if hl else set(names)
+        y = np.arange(n, dtype=float)
+        _value_axis(ax, sz, theme, axis="x", nbins=5)
+        for side in ("left", "bottom"):
+            ax.spines[side].set_visible(False)
+        ax.tick_params(axis="y", length=0)
+        lo = min(min(left.values()), min(right.values()))
+        hi = max(max(left.values()), max(right.values()))
+        span = (hi - lo) or abs(hi) or 1.0
+        ax.set_xlim(lo - 0.04 * span, hi + 0.04 * span)
+        ax.set_ylim(n - 0.5, -0.5)
+        quiet = theme.axis
+        notes: list[Any] = []
+        for yi, item in zip(y, names, strict=True):
+            focus = item in emphasis
+            col = accent.get(item, ctx.default_color) if focus else theme.context_line
+            b, a = left[item], right[item]
+            ax.plot(
+                [b, a], [yi, yi], color=col, alpha=0.55 if focus else 1.0,
+                linewidth=(2.0 if focus else 1.2) * sz.scale, solid_capstyle="butt", zorder=2,
+                label="_dumbbell",
+            )
+            ax.plot(
+                [b], [yi], linestyle="none", marker="o", markersize=4.2 * sz.scale,
+                markerfacecolor=theme.background, markeredgecolor=quiet,
+                markeredgewidth=1.1 * sz.scale, zorder=3, label="_before",
+            )
+            after_dot = ax.plot(
+                [a], [yi], linestyle="none", marker="o", markersize=(5.0 if focus else 4.2) * sz.scale,
+                color=col, markeredgecolor=theme.background, markeredgewidth=0.6, zorder=4,
+                label="_after",
+            )[0]
+            tag_points(ctx, after_dot, [b, a], [yi, yi],
+                       [{"name": item, "x": labels[0], "value": b, "unit": unit},
+                        {"name": item, "x": labels[1], "value": a, "unit": unit}])
+            up = a >= b
+            notes.append(
+                ax.annotate(
+                    _plain(_change_text(item), theme),
+                    (a, yi),
+                    xytext=(6.0 if up else -6.0, 0.0),
+                    textcoords="offset points",
+                    ha="left" if up else "right",
+                    va="center",
+                    fontsize=sz.small,
+                    color=ctx.text_color(col) if focus else theme.muted,
+                    fontweight="bold" if focus and hl else "normal",
+                    annotation_clip=False,
+                )
+            )
+        # The two ends named once, over the first row (the largest change, the widest
+        # span): inward from its dots, or outward if the two names would meet.
+        b0, a0 = left[names[0]], right[names[0]]
+        ends = []
+        for x_at, text, color, rightward in (
+            (b0, labels[0], theme.muted, b0 <= a0),
+            (a0, labels[1], ctx.text_color(accent.get(names[0], ctx.default_color)), a0 < b0),
+        ):
+            ends.append(
+                ax.annotate(
+                    _plain(text, theme),
+                    (x_at, 0.0),
+                    xytext=(0.0, 7.0),
+                    textcoords="offset points",
+                    ha="left" if rightward else "right",
+                    va="bottom",
+                    fontsize=sz.small,
+                    fontweight="bold",
+                    color=color,
+                    annotation_clip=False,
+                )
+            )
+        ax.set_yticks(y, [_plain(nm, theme) for nm in names])
+        ax.tick_params(axis="y", labelsize=sz.body, labelcolor=theme.ink, pad=5)
+        for tick, name in zip(ax.get_yticklabels(), names, strict=True):
+            if hl and name in emphasis:
+                tick.set_fontweight("bold")
+        aside_notes: list[Any] = []
+        if aside_texts:
+            col_pt = max(
+                [ctx.measure.width_pt(t, sz.small) for t in aside_texts.values()]
+                + [ctx.measure.width_pt(str(aside_label), sz.small)]
+            )
+            right_pt = 1.6 * sz.small + col_pt
+            for yi, item in zip(y, names, strict=True):
+                if item in aside_texts:
+                    aside_notes.append(
+                        ax.annotate(
+                            _plain(aside_texts[item], theme),
+                            (1.0, yi),
+                            xycoords=("axes fraction", "data"),
+                            xytext=(right_pt, 0.0),
+                            textcoords="offset points",
+                            ha="right",
+                            va="center",
+                            fontsize=sz.small,
+                            color=theme.muted,
+                            annotation_clip=False,
+                        )
+                    )
+            ax.annotate(
+                _plain(str(aside_label), theme),
+                (1.0, 1.0),
+                xycoords="axes fraction",
+                xytext=(right_pt, 2.5),
+                textcoords="offset points",
+                ha="right",
+                va="bottom",
+                fontsize=sz.small,
+                color=theme.muted,
+                annotation_clip=False,
+            )
+
+        def _finish() -> None:
+            """Turn the end names outward if they meet; widen the value axis until no
+            change label reaches the aside column."""
+            renderer = ctx.fig.canvas.get_renderer()
+            first, second = (end.get_window_extent(renderer) for end in ends)
+            gap = 0.5 * sz.small * ctx.fig.dpi / 72.0
+            if first.x0 < second.x1 + gap and second.x0 < first.x1 + gap:
+                for end in ends:
+                    end.set_ha("right" if end.get_ha() == "left" else "left")
+            if not aside_notes:
+                return
+            for _ in range(4):
+                frame = ax.get_window_extent(renderer)
+                col_x0 = min(note.get_window_extent(renderer).x0 for note in aside_notes)
+                reach = max(note.get_window_extent(renderer).x1 for note in notes)
+                room = col_x0 - 0.8 * sz.small * ctx.fig.dpi / 72.0
+                if reach <= room:
+                    return
+                lo_x, hi_x = ax.get_xlim()
+                ax.set_xlim(lo_x, hi_x + (reach - room) * 1.1 * (hi_x - lo_x) / max(frame.width, 1.0))
+
+        return _finish
+
+    def _height(sizes: _Sizes, tight: bool) -> float:
+        pitch = _DUMBBELL_PITCH_MM[1 if (tight or sizes.compact) else 0]
+        return pitch * n + 10.0  # the end names above the first row, the value axis below
+
+    spec = _base_spec(
+        title,
+        label,
+        unit,
+        before=dict(left),
+        after=dict(right),
+        labels=list(labels),
+        highlight=hl or None,
+        fmt=fmt,
+        dumbbell=True,
+        aside=dict(aside_map) or None,
+        aside_label=aside_label,
+        aside_fmt=aside_fmt,
+    )
+    return Panel(
+        kind="change",
+        alt_facts=[*alt_facts, median_fact],
+        title=title,
+        label=label,
+        unit=unit,
+        spec=spec,
+        facts=facts,
+        describe=f"Dumbbell chart of {label or 'values'} for {n} items, {labels[0]} to {labels[1]}"
+        + (f", with {aside_label} beside each row" if aside_texts else ""),
+        _height_mm=lambda _w, _m, sizes, _t: _height(sizes, tight=False),
+        _min_height_mm=lambda _w, _m, sizes, _t: _height(sizes, tight=True),
+        _draw=_draw,
+        color_items=tuple(names),
+        color_focus=tuple(hl),
+        color_mode="highlight" if hl else "uniform",
+        uses_default=not hl,
     )
