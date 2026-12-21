@@ -62,6 +62,7 @@ __all__ = [
     "InlineGraphic",
     "Panel",
     "Plate",
+    "PosterCard",
     "Session",
     "SummaryCard",
     "__version__",
@@ -86,6 +87,7 @@ __all__ = [
     "load_table_file",
     "matrix",
     "notebook",
+    "poster",
     "relate",
     "share",
     "style",
@@ -101,6 +103,7 @@ _LAZY_SUBMODULES: frozenset[str] = frozenset(
         "audit",
         "byo",
         "config",
+        "iconic",
         "inline",
         "interactive",
         "memory",
@@ -118,8 +121,10 @@ _LAZY_ATTRS: dict[str, tuple[str, str]] = {
     "Brief": (".brief", "Brief"),
     "Session": (".brief", "Session"),
     "SummaryCard": (".card", "SummaryCard"),
+    "PosterCard": (".poster", "PosterCard"),
     "brief": (".brief", "brief"),
     "card": (".card", "card"),
+    "poster": (".poster", "poster"),
     "load_ipython_extension": (".byo", "load_ipython_extension"),
     "style": (".byo", "style"),
     "unload_ipython_extension": (".byo", "unload_ipython_extension"),
@@ -235,7 +240,7 @@ _HINTS: dict[str, str] = {
 
 
 _CALLABLE_SUBMODULE_NAMES: frozenset[str] = frozenset(
-    {"brief", "card", "edit", "inspect_data", "style"}
+    {"brief", "card", "edit", "inspect_data", "poster", "style"}
 )
 
 

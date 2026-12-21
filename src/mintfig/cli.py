@@ -543,6 +543,22 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Print an example spec to stdout and exit.",
     )
     _add_pr_card_args(explain_parser)
+    explain_parser.add_argument(
+        "--poster",
+        type=Path,
+        default=None,
+        help="Also render a Swiss editorial poster card to PATH (.png, .svg, .pdf, or .html).",
+    )
+    explain_parser.add_argument(
+        "--poster-aspect",
+        default="square",
+        help="Poster canvas ratio for --poster: square (1:1, default), portrait (4:5), or landscape (16:9).",
+    )
+    explain_parser.add_argument(
+        "--poster-points-auto",
+        action="store_true",
+        help="Auto-populate 01/02/03 numbered takeaways from computed panel facts when using --poster.",
+    )
     _add_density_args(explain_parser)
     _add_summary_arg(explain_parser)
 
@@ -1102,6 +1118,12 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Render a PR / release KPI summary card (terminal card, PNG, SVG, HTML, or light/dark pair).",
     )
 
+    # `mintfig poster spec.json --out poster.png [--aspect square|portrait|landscape] [--pair]`
+    subparsers.add_parser(
+        "poster",
+        help="Render a Swiss editorial poster card (square 1:1, portrait 4:5, or landscape 16:9; PNG, SVG, PDF, HTML, or pair).",
+    )
+
     # `mintfig config show|get|set|unset|validate|reset|path|schema|favorite ...`
     subparsers.add_parser(
         "config",
@@ -1271,12 +1293,18 @@ def _run_explain(args: argparse.Namespace) -> int:
 
     if (
         args.spec_path is None
-        or (args.out is None and args.pr_card is None and not args.show_spec and not args.matrix)
+        or (
+            args.out is None
+            and args.pr_card is None
+            and getattr(args, "poster", None) is None
+            and not args.show_spec
+            and not args.matrix
+        )
     ):
         return _reject(
-            "mintfig explain needs a spec and --out (or --matrix / --pr-card).",
+            "mintfig explain needs a spec and --out (or --matrix / --pr-card / --poster).",
             "Run `mintfig explain spec.json --out fig.png` (or `--matrix`, `--pr-card dir/`, "
-            "`-` to read stdin, or a PNG saved by mintfig); `mintfig explain --example` prints a spec to start from.",
+            "`--poster poster.png`, `-` to read stdin, or a PNG saved by mintfig); `mintfig explain --example` prints a spec to start from.",
         )
     try:
         if args.spec_path != "-" and Path(args.spec_path).read_bytes()[:8] == b"\x89PNG\r\n\x1a\n":
@@ -1332,6 +1360,14 @@ def _run_explain(args: argparse.Namespace) -> int:
             name=_pr_card_stem(args, "figure"),
             repo_prefix=args.pr_card_prefix,
         )
+    poster_summary = None
+    if getattr(args, "poster", None) is not None:
+        poster_summary = explanation.save_poster(
+            args.poster,
+            aspect=getattr(args, "poster_aspect", "square") or "square",
+            points="auto" if getattr(args, "poster_points_auto", False) else None,
+            write_spec=args.write_spec,
+        )
     if args.matrix:
         if args.out is not None:
             explanation.save(args.out, write_spec=args.write_spec)
@@ -1342,7 +1378,7 @@ def _run_explain(args: argparse.Namespace) -> int:
                 mode="matrix",
             )
         )
-        return 0 if (explanation.ok and (card is None or card["ok"])) else 1
+        return 0 if (explanation.ok and (card is None or card["ok"]) and (poster_summary is None or poster_summary["ok"])) else 1
     if args.out is not None:
         summary = explanation.save(args.out, write_spec=args.write_spec)
         if card is not None:
@@ -1352,11 +1388,23 @@ def _run_explain(args: argparse.Namespace) -> int:
                 "markdown_path": card["markdown_path"],
                 "ship": card["ship"],
             }
+        if poster_summary is not None:
+            summary["poster"] = {
+                "path": poster_summary.get("path"),
+                "aspect": poster_summary.get("aspect"),
+                "style": poster_summary.get("style"),
+                "ship": poster_summary.get("ship"),
+            }
         _print_summary(summary, args.summary_view)
-        return 0 if (summary["ok"] and (card is None or card["ok"])) else 1
+        return 0 if (summary["ok"] and (card is None or card["ok"]) and (poster_summary is None or poster_summary["ok"])) else 1
+    if poster_summary is not None and card is None:
+        print(json.dumps(poster_summary, indent=2, ensure_ascii=False))
+        return 0 if poster_summary["ok"] else 1
     assert card is not None
+    if poster_summary is not None:
+        card["poster"] = poster_summary
     print(json.dumps(card, indent=2, ensure_ascii=False))
-    return 0 if card["ok"] else 1
+    return 0 if (card["ok"] and (poster_summary is None or poster_summary["ok"])) else 1
 
 
 def _run_show(args: argparse.Namespace) -> int:
@@ -2541,6 +2589,11 @@ def _main(argv: Sequence[str] | None = None) -> int:
         from .card import cli_card
 
         return cli_card(raw_argv[1:])
+
+    if raw_argv[:1] == ["poster"]:
+        from .poster import cli_poster
+
+        return cli_poster(raw_argv[1:])
 
     if raw_argv[:1] == ["config"]:
         return _cli_config(raw_argv[1:])

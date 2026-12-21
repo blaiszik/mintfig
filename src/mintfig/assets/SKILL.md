@@ -1,6 +1,6 @@
 ---
 name: mintfig
-description: Use when turning 5+ result numbers into a chart, plot, graph or table image in Python (pandas/DataFrame, CSV, benchmarks, ablations, trends, distributions); before sharing a Matplotlib/Seaborn figure, script or Jupyter notebook; or for Nature/Science/Cell/PNAS/NeurIPS plates. For word-sized inline chips or terminal/PR text tables use mintchip. Do NOT use for editing or fixing plotting code itself, non-Python charts, debugging output (test timings, logs, stack traces), or 1–3 scalars.
+description: Use when turning 5+ result numbers into a chart, plot, graph, table image, or animated movie figure in Python (pandas/DataFrame, CSV, benchmarks, ablations, trends, distributions, or live evolving charts paired with rotating 3D structures via mintmatter); before sharing a Matplotlib/Seaborn figure, script or Jupyter notebook; or for Nature/Science/Cell/PNAS/NeurIPS plates. For word-sized inline chips or terminal/PR text tables use mintchip. Do NOT use for editing or fixing plotting code itself, non-Python charts, debugging output (test timings, logs, stack traces), or 1–3 scalars.
 ---
 
 # mintfig: figures that say one thing
@@ -11,7 +11,7 @@ Install: `pip install mintfig` (`"mintfig[pub]"` for publication bundles), `mint
 | :--- | :--- |
 | Chat figure or table (most tasks) | This file down to "Publication Figures" |
 | Intervals, replicates, log axes, units, small n, styles | `references/science.md` |
-| Tidy rows, scorecards, `mint.edit`, `Session`, `brief`, HTML/terminal | `references/recipes.md` |
+| Tidy rows, scorecards, `mint.edit`, `Session`, `brief`, movies, HTML/terminal | `references/recipes.md` |
 | Manuscript or journal plate | `references/publication.md` |
 
 ## Explain in a Conversation (`mint.explain`)
@@ -81,9 +81,11 @@ Zero-script CLI: `mintfig inspect data.csv` and `mintfig plot data.csv --kind au
 | Artifact / inline HTML | `fig.save("fig.html", compact=True)` | single-SVG HTML (`themechange`); never hand-write SVG |
 | Terminal (Ghostty/Kitty/SSH) | `fig.to_text(mode="matrix", width="auto")` | 2×4 dot-matrix + 24-bit ANSI (`NO_COLOR`-safe); `mode="ascii"` for 7-bit |
 | PR / release KPI card | `mint.card(takeaway, metrics, panel=...)` | `.save_pair("pr")` or `.to_terminal()` |
+| Poster | `mint.poster(takeaway, panel)`, `mint.iconic` | `references/recipes.md` |
 | Notebook / Slide | return `fig` / `width="slide"` (1280 px) | inline / PNG |
+| Animated / movie figure | frame loop → `mm.save_animation(frames, "movie.webp"\|".gif"\|".mp4")` or Pillow | `references/recipes.md` |
 
-Reply with takeaway, image, and caption — nothing more. Unsure of surface? Use `mintfig.surface.detect_surface()`, `fig.show()`, `mintfig doctor`, `mintfig mcp` (`ui://mintfig/figure`), or `mintfig demo`. One-flag terminal CLI (no `--out` needed): `mintfig plot|show|diff|watch ... --matrix --style obsidian` and `mintfig card spec.json --terminal`.
+Reply with takeaway, image, and caption — nothing more. Unsure of surface? Use `mintfig.surface.detect_surface()`, `fig.show()`, `mintfig doctor`, `mintfig mcp` (`ui://mintfig/figure`), or `mintfig demo`. Terminal CLI: `mintfig plot|show|diff|watch ... --matrix --style obsidian` and `mintfig card spec.json --terminal`.
 
 ### Already drawn with Matplotlib (`mint.check`)
 
@@ -95,7 +97,7 @@ Before sharing any Matplotlib figure, script, or notebook, run `mint.check(fig, 
 mint.explain(takeaway, *panels,
     kicker=None, subtitle=None, source=None, note=None,
     layout=None, colors=None, color_names=True, density="regular",
-    style="mintfig",        # prism|folio|nordic|obsidian|monograph|mintfig|mint|pine|botanical|editorial|paper|bold|dark|mono|sketch|ink_paper|starlight
+    style="mintfig",        # prism|folio|nordic|obsidian|monograph|mintfig|mint|pine|botanical|editorial|paper|bold|dark|mono|sketch|ink_paper|starlight|swiss|fieldnotes
     palette=None,           # mint|spearmint|matcha|glacier|mineral|default|okabe_ito|tol|earth|ocean|berry
     accent=None, strict=True, width="chat")  # narrow|chat|slide
 

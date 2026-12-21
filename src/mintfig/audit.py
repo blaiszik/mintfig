@@ -39,6 +39,20 @@ _ASCII_MINUS = re.compile(r"(?:^|[\s(\[=:,])-\d")
 _JUNK = re.compile(r"\b(nan|NaN|None|inf|-inf)\b")
 
 
+def drawn_runs(line: Any) -> list[Any]:
+    """The pieces of ``line`` that are drawn, in pixels: a NaN breaks it, and nothing spans the gap."""
+    import numpy as np
+    from matplotlib.path import Path as MplPath
+
+    path = line.get_transform().transform_path(line.get_path())
+    ok = np.isfinite(path.vertices).all(axis=1)
+    if ok.all():
+        return [path]
+    cuts = np.flatnonzero(np.diff(ok.astype(int))) + 1
+    return [MplPath(part) for part, keep in zip(np.split(path.vertices, cuts), np.split(ok, cuts), strict=True)
+            if keep[0] and len(part) >= 2]
+
+
 def audit_figure(
     fig: Figure,
     *,
@@ -105,12 +119,12 @@ def audit_figure(
         and ln.get_linewidth() > 0
     ]
     for ln in lines:
-        path = ln.get_transform().transform_path(ln.get_path())
+        runs = drawn_runs(ln)
         dashed = ln.get_linestyle() not in ("-", "solid")
         for text_artist, bbox in shrunk:
             if text_artist.axes is not None and text_artist.axes is not ln.axes:
                 continue
-            if path.intersects_bbox(bbox, filled=False):
+            if any(run.intersects_bbox(bbox, filled=False) for run in runs):
                 what = "dashed reference line" if dashed else "data line"
                 out["struck"].append(f"{text_artist.get_text()!r} crossed by a {what}")
 

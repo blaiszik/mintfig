@@ -10,7 +10,7 @@ mintfig run plot.py --journal nature --bundle out/ --json
 
 Exit `0` means `out/preview.png` is ready, `1` means fix each `severity == "error"` issue with its `fix_hint`, and `2` means the script contract or the script itself failed. The agent-facing version of this workflow, with the script contract and the Tufte helpers, is [`references/publication.md`](https://github.com/blaiszik/mintfig/blob/main/skills/mintfig/references/publication.md).
 
-![The same three-panel climate figure built for Nature (183 mm) and Science (184 mm) by changing one journal argument](https://raw.githubusercontent.com/blaiszik/mintfig/main/gallery/output/nature_vs_science.png)
+![The same three-panel figure built for Nature (183 mm) and Science (184 mm) by changing one journal argument](https://raw.githubusercontent.com/blaiszik/mintfig/main/gallery/output/nature_vs_science.png)
 
 | Target | Width presets (mm) | Body / tick / panel label | Panel labels | Combination / line-art DPI |
 | :--- | :--- | :---: | :---: | :---: |

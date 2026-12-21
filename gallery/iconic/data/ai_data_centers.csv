@@ -1,0 +1,626 @@
+site,owner,country,date,power_mw
+AWS Berwick,Amazon,United States,2021-07-01,0.0
+AWS Berwick,Amazon,United States,2023-01-17,0.0
+AWS Berwick,Amazon,United States,2024-03-04,0.0
+AWS Berwick,Amazon,United States,2024-06-01,0.0
+AWS Berwick,Amazon,United States,2025-09-09,66.0
+AWS Berwick,Amazon,United States,2026-01-07,102.0
+AWS Berwick,Amazon,United States,2026-03-12,102.0
+AWS Berwick,Amazon,United States,2026-05-05,102.0
+AWS Berwick,Amazon,United States,2026-08-01,139.0
+AWS Berwick,Amazon,United States,2027-08-01,212.0
+AWS New Albany,Amazon,United States,2022-06-01,0.0
+AWS New Albany,Amazon,United States,2024-12-01,136.0
+AWS New Albany,Amazon,United States,2026-03-12,255.0
+AWS New Albany,Amazon,United States,2026-05-18,255.0
+AWS New Albany,Amazon,United States,2027-07-01,405.0
+Alibaba Zhangbei,Alibaba,China,2024-05-01,0.0
+Alibaba Zhangbei,Alibaba,China,2025-09-17,102.0
+Alibaba Zhangbei,Alibaba,China,2025-12-23,102.0
+Alibaba Zhangbei,Alibaba,China,2026-01-03,203.0
+Amazon Madison Mega Site,Amazon,United States,2023-10-02,0.0
+Amazon Madison Mega Site,Amazon,United States,2025-03-11,0.0
+Amazon Madison Mega Site,Amazon,United States,2025-06-23,341.0
+Amazon Madison Mega Site,Amazon,United States,2025-10-04,341.0
+Amazon Madison Mega Site,Amazon,United States,2026-06-04,341.0
+Amazon Madison Mega Site,Amazon,United States,2027-03-01,478.0
+Amazon Madison Mega Site,Amazon,United States,2028-03-15,819.0
+Amazon Ridgeland,Amazon,United States,2024-02-24,0.0
+Amazon Ridgeland,Amazon,United States,2025-10-04,0.0
+Amazon Ridgeland,Amazon,United States,2026-05-15,273.0
+Amazon Ridgeland,Amazon,United States,2027-02-09,341.0
+Amazon Ridgeland,Amazon,United States,2028-09-29,1008.0
+Anthropic Abernathy,AI XPV Platform,United States,2025-12-01,0.0
+Anthropic Abernathy,AI XPV Platform,United States,2026-03-01,0.0
+Anthropic Abernathy,AI XPV Platform,United States,2026-05-13,0.0
+Anthropic Abernathy,AI XPV Platform,United States,2026-12-31,240.0
+Anthropic Barber Lake,Cipher Mining,United States,2025-09-18,0.0
+Anthropic Barber Lake,Cipher Mining,United States,2025-11-29,0.0
+Anthropic Barber Lake,Cipher Mining,United States,2026-07-30,0.0
+Anthropic Barber Lake,Cipher Mining,United States,2026-12-30,244.0
+Anthropic Barber Lake,Cipher Mining,United States,2027-04-30,300.0
+Anthropic Lake Mariner,AI XPV Platform,United States,2025-06-11,0.0
+Anthropic Lake Mariner,AI XPV Platform,United States,2026-03-02,0.0
+Anthropic Lake Mariner,AI XPV Platform,United States,2026-05-31,49.0
+Anthropic Lake Mariner,AI XPV Platform,United States,2026-07-23,49.0
+Anthropic Lake Mariner,AI XPV Platform,United States,2026-10-31,245.0
+Anthropic Lake Mariner,AI XPV Platform,United States,2027-03-31,441.0
+Anthropic River Bend,AI XPV Platform,United States,2025-09-01,0.0
+Anthropic River Bend,AI XPV Platform,United States,2026-04-01,0.0
+Anthropic River Bend,AI XPV Platform,United States,2026-10-09,0.0
+Anthropic River Bend,AI XPV Platform,United States,2027-09-30,83.0
+Anthropic River Bend,AI XPV Platform,United States,2027-12-31,330.0
+Anthropic-Amazon New Carlisle,Amazon,United States,2024-02-09,0.0
+Anthropic-Amazon New Carlisle,Amazon,United States,2024-06-10,0.0
+Anthropic-Amazon New Carlisle,Amazon,United States,2025-05-10,0.0
+Anthropic-Amazon New Carlisle,Amazon,United States,2025-06-23,478.0
+Anthropic-Amazon New Carlisle,Amazon,United States,2025-09-26,478.0
+Anthropic-Amazon New Carlisle,Amazon,United States,2025-10-17,478.0
+Anthropic-Amazon New Carlisle,Amazon,United States,2025-12-23,751.0
+Anthropic-Amazon New Carlisle,Amazon,United States,2026-02-09,751.0
+Anthropic-Amazon New Carlisle,Amazon,United States,2026-03-23,1092.0
+Anthropic-Amazon New Carlisle,Amazon,United States,2026-06-03,1092.0
+Anthropic-Amazon New Carlisle,Amazon,United States,2026-10-19,1244.0
+Anthropic-Amazon New Carlisle,Amazon,United States,2028-03-17,2310.0
+Bridge Data Centres MY06,ByteDance,Malaysia,2021-10-01,0.0
+Bridge Data Centres MY06,ByteDance,Malaysia,2022-12-31,25.0
+Bridge Data Centres MY06,ByteDance,Malaysia,2023-03-01,25.0
+Bridge Data Centres MY06,ByteDance,Malaysia,2023-05-30,79.0
+Bridge Data Centres MY06,ByteDance,Malaysia,2024-11-05,148.0
+Bridge Data Centres MY06,ByteDance,Malaysia,2025-02-09,148.0
+Bridge Data Centres MY06,ByteDance,Malaysia,2025-05-25,315.0
+Bridge Data Centres MY06,ByteDance,Malaysia,2025-09-23,315.0
+Bridge Data Centres MY06,ByteDance,Malaysia,2026-03-03,315.0
+Bridge Data Centres MY06,ByteDance,Malaysia,2026-09-13,315.0
+China Mobile Horinger,China Mobile,China,2023-03-01,0.0
+China Mobile Horinger,China Mobile,China,2024-08-19,0.0
+China Mobile Horinger,China Mobile,China,2025-02-24,0.0
+China Mobile Horinger,China Mobile,China,2025-06-11,0.0
+China Mobile Horinger,China Mobile,China,2025-08-01,0.0
+China Mobile Horinger,China Mobile,China,2026-03-05,93.8
+China Mobile Horinger,China Mobile,China,2026-06-07,93.8
+China Mobile Horinger,China Mobile,China,2026-08-18,93.8
+China Mobile Horinger,China Mobile,China,2027-01-01,281.0
+China Mobile Horinger,China Mobile,China,2027-04-01,350.0
+China Mobile Horinger,China Mobile,China,2027-07-01,468.3
+China Mobile Horinger,China Mobile,China,2028-01-01,586.5
+China Mobile Horinger,China Mobile,China,2029-07-01,980.7
+China Unicom Hohhot,China Unicom,China,2023-03-30,0.0
+China Unicom Hohhot,China Unicom,China,2024-07-30,0.0
+China Unicom Hohhot,China Unicom,China,2024-12-31,6.0
+China Unicom Hohhot,China Unicom,China,2025-08-31,25.0
+China Unicom Hohhot,China Unicom,China,2025-10-06,26.0
+China Unicom Hohhot,China Unicom,China,2026-07-31,131.0
+China Unicom Hohhot,China Unicom,China,2026-09-18,131.0
+China Unicom Hohhot,China Unicom,China,2026-12-31,184.0
+China Unicom Hohhot,China Unicom,China,2027-08-15,542.0
+Colossus 1,SpaceXAI,United States,2024-04-24,0.0
+Colossus 1,SpaceXAI,United States,2024-08-11,45.0
+Colossus 1,SpaceXAI,United States,2024-09-02,181.0
+Colossus 1,SpaceXAI,United States,2025-02-17,361.0
+Colossus 1,SpaceXAI,United States,2025-03-06,361.0
+Colossus 1,SpaceXAI,United States,2025-07-22,442.0
+Colossus 1,SpaceXAI,United States,2025-09-17,348.0
+Colossus 1,SpaceXAI,United States,2025-10-19,348.0
+Colossus 1,SpaceXAI,United States,2025-11-07,442.0
+Colossus 1,SpaceXAI,United States,2026-02-11,425.0
+Colossus 1,SpaceXAI,United States,2026-05-06,425.0
+Colossus 1,SpaceXAI,United States,2026-06-01,425.0
+Colossus 1,SpaceXAI,United States,2026-06-15,425.0
+Colossus 2,SpaceXAI,United States,2025-02-28,0.0
+Colossus 2,SpaceXAI,United States,2025-09-08,0.0
+Colossus 2,SpaceXAI,United States,2025-10-19,323.0
+Colossus 2,SpaceXAI,United States,2026-01-13,323.0
+Colossus 2,SpaceXAI,United States,2026-04-06,661.0
+Colossus 2,SpaceXAI,United States,2026-06-15,1276.0
+Colossus 2,SpaceXAI,United States,2026-08-20,1276.0
+Colossus 2,SpaceXAI,United States,2026-09-16,1510.0
+Colossus 2,SpaceXAI,United States,2026-10-06,1510.0
+Colossus 2,SpaceXAI,United States,2026-10-28,1680.0
+Colossus 2,SpaceXAI,United States,2027-02-05,2037.0
+Colossus 2,SpaceXAI,United States,2027-03-05,2395.0
+Core42 Lake Mariner,Core42,United States,2024-10-01,0.0
+Core42 Lake Mariner,Core42,United States,2025-10-01,19.0
+Core42 Lake Mariner,Core42,United States,2026-03-02,19.0
+Core42 Lake Mariner,Core42,United States,2026-03-31,58.0
+Core42 Lake Mariner,Core42,United States,2026-07-23,58.0
+CoreWeave Chester VA,CoreWeave,United States,2023-09-18,0.0
+CoreWeave Chester VA,CoreWeave,United States,2024-01-31,25.0
+CoreWeave Chester VA,CoreWeave,United States,2024-04-30,38.0
+CoreWeave Chester VA,CoreWeave,United States,2025-01-22,38.0
+CoreWeave Chester VA,CoreWeave,United States,2026-05-20,114.0
+CoreWeave Chester VA,CoreWeave,United States,2027-06-30,197.0
+CoreWeave Dalton 1 & 2,CoreWeave,United States,2024-06-03,0.0
+CoreWeave Dalton 1 & 2,CoreWeave,United States,2025-05-01,0.0
+CoreWeave Dalton 1 & 2,CoreWeave,United States,2025-08-29,0.0
+CoreWeave Dalton 1 & 2,CoreWeave,United States,2026-02-20,40.0
+CoreWeave Denton TX,CoreWeave,United States,2024-11-01,0.0
+CoreWeave Denton TX,CoreWeave,United States,2025-05-31,11.0
+CoreWeave Denton TX,CoreWeave,United States,2025-12-31,94.0
+CoreWeave Denton TX,CoreWeave,United States,2026-02-23,183.0
+CoreWeave Denton TX,CoreWeave,United States,2026-03-02,183.0
+CoreWeave Denton TX,CoreWeave,United States,2026-07-03,367.0
+CoreWeave Denton TX,CoreWeave,United States,2026-09-01,367.0
+CoreWeave Denton TX,CoreWeave,United States,2027-05-31,395.0
+CoreWeave Ellendale ND,CoreWeave,United States,2023-10-31,0.0
+CoreWeave Ellendale ND,CoreWeave,United States,2025-05-28,0.0
+CoreWeave Ellendale ND,CoreWeave,United States,2025-08-29,0.0
+CoreWeave Ellendale ND,CoreWeave,United States,2025-10-27,65.0
+CoreWeave Ellendale ND,CoreWeave,United States,2025-11-24,88.0
+CoreWeave Ellendale ND,CoreWeave,United States,2026-03-27,88.0
+CoreWeave Ellendale ND,CoreWeave,United States,2026-06-30,88.0
+CoreWeave Ellendale ND,CoreWeave,United States,2026-12-31,114.0
+CoreWeave Ellendale ND,CoreWeave,United States,2027-06-01,520.0
+CoreWeave Lancaster Greenfield site,CoreWeave,United States,2025-07-15,0.0
+CoreWeave Lancaster Greenfield site,CoreWeave,United States,2026-07-13,0.0
+CoreWeave Lancaster Greenfield site,CoreWeave,United States,2027-06-30,124.0
+CoreWeave Marble NC,CoreWeave,United States,2024-06-25,0.0
+CoreWeave Marble NC,CoreWeave,United States,2026-03-13,50.4
+CoreWeave Marble NC,CoreWeave,United States,2026-04-17,50.4
+CoreWeave Marble NC,CoreWeave,United States,2026-05-06,91.0
+CoreWeave Muskogee OK,CoreWeave,United States,2024-11-18,0.0
+CoreWeave Muskogee OK,CoreWeave,United States,2026-04-09,0.0
+CoreWeave Muskogee OK,CoreWeave,United States,2026-06-13,0.0
+CoreWeave Muskogee OK,CoreWeave,United States,2026-12-31,98.0
+CoreWeave Muskogee OK,CoreWeave,United States,2027-12-31,181.0
+CoreWeave Norway,CoreWeave,Norway,2024-01-23,0.0
+CoreWeave Norway,CoreWeave,Norway,2025-07-27,55.0
+CoreWeave Norway,CoreWeave,Norway,2026-04-25,55.0
+CoreWeave Norway,CoreWeave,Norway,2026-08-15,55.0
+Coreweave Helios,CoreWeave,United States,2025-05-01,0.0
+Coreweave Helios,CoreWeave,United States,2025-08-27,0.0
+Coreweave Helios,CoreWeave,United States,2026-04-04,0.0
+Coreweave Helios,CoreWeave,United States,2026-06-17,0.0
+Coreweave Helios,CoreWeave,United States,2026-08-30,200.0
+Coreweave Helios,CoreWeave,United States,2028-01-01,600.0
+Coreweave Helios,CoreWeave,United States,2029-01-01,800.0
+Crusoe Abilene Expansion,Microsoft,United States,2025-11-02,0.0
+Crusoe Abilene Expansion,Microsoft,United States,2026-01-15,0.0
+Crusoe Abilene Expansion,Microsoft,United States,2027-09-17,470.0
+Crusoe Abilene Expansion,Microsoft,United States,2027-11-11,941.0
+DayOne Kempas,,Malaysia,2023-11-11,0.0
+DayOne Kempas,,Malaysia,2025-09-15,0.0
+DayOne Kempas,,Malaysia,2026-01-22,112.3
+DayOne Kempas,,Malaysia,2026-06-01,312.5
+DayOne Kempas,,Malaysia,2026-08-10,312.5
+DayOne Kempas,,Malaysia,2026-09-01,451.5
+DayOne Kempas,,Malaysia,2026-10-01,590.4
+DayOne Nusajaya,,Malaysia,2023-06-01,0.0
+DayOne Nusajaya,,Malaysia,2024-12-31,70.0
+DayOne Nusajaya,,Malaysia,2026-01-22,336.0
+DayOne Nusajaya,,Malaysia,2026-04-05,336.0
+DayOne Nusajaya,,Malaysia,2026-10-02,662.0
+EcoDataCenter 2,Mistral AI,Sweden,2025-09-01,0.0
+EcoDataCenter 2,Mistral AI,Sweden,2026-05-09,0.0
+EcoDataCenter 2,Mistral AI,Sweden,2026-08-17,0.0
+EcoDataCenter 2,Mistral AI,Sweden,2027-06-30,34.0
+EcoDataCenter 2,Mistral AI,Sweden,2028-06-30,67.0
+Envision Galaxy Ulanqab,,China,2025-08-01,0.0
+Envision Galaxy Ulanqab,,China,2026-05-11,0.0
+Envision Galaxy Ulanqab,,China,2026-08-06,0.0
+Envision Galaxy Ulanqab,,China,2026-09-05,0.0
+Envision Galaxy Ulanqab,,China,2026-11-01,153.0
+Envision Galaxy Ulanqab,,China,2027-07-01,306.0
+Envision Galaxy Ulanqab,,China,2027-12-01,612.0
+Goodnight,Google,United States,2025-05-19,0.0
+Goodnight,Google,United States,2025-10-16,0.0
+Goodnight,Google,United States,2025-12-23,0.0
+Goodnight,Google,United States,2026-04-16,0.0
+Goodnight,Google,United States,2026-09-20,0.0
+Goodnight,Google,United States,2027-03-15,132.5
+Goodnight,Google,United States,2027-05-15,265.0
+Goodnight,Google,United States,2027-10-01,1294.1
+Google Arcola,Google,United States,2024-10-01,0.0
+Google Arcola,Google,United States,2025-09-08,0.0
+Google Arcola,Google,United States,2026-04-09,0.0
+Google Arcola,Google,United States,2026-06-16,93.0
+Google Bristow,Google,United States,2021-07-01,0.0
+Google Bristow,Google,United States,2024-04-29,104.0
+Google Bristow,Google,United States,2025-04-29,208.0
+Google Bristow,Google,United States,2026-05-20,286.0
+Google Cedar Rapids,Google,United States,2024-05-01,0.0
+Google Cedar Rapids,Google,United States,2025-10-27,0.0
+Google Cedar Rapids,Google,United States,2025-12-29,0.0
+Google Cedar Rapids,Google,United States,2026-04-16,0.0
+Google Cedar Rapids,Google,United States,2026-08-31,0.0
+Google Cedar Rapids,Google,United States,2026-10-23,0.0
+Google Cedar Rapids,Google,United States,2026-12-31,175.0
+Google Cedar Rapids,Google,United States,2027-08-28,349.0
+Google Cedar Rapids,Google,United States,2027-12-26,524.0
+Google Cedar Rapids,Google,United States,2029-03-23,698.0
+Google Columbus,Google,United States,2021-10-01,0.0
+Google Columbus,Google,United States,2023-07-01,0.0
+Google Columbus,Google,United States,2024-04-01,78.0
+Google Columbus,Google,United States,2025-03-01,156.0
+Google Columbus,Google,United States,2025-10-01,260.0
+Google Columbus,Google,United States,2026-02-21,260.0
+Google Columbus,Google,United States,2026-05-01,364.0
+Google Columbus,Google,United States,2026-08-05,364.0
+Google Columbus,Google,United States,2027-07-01,464.0
+Google Council Bluffs (East),Google,United States,2022-09-06,0.0
+Google Council Bluffs (East),Google,United States,2024-11-19,95.0
+Google Council Bluffs (East),Google,United States,2025-06-15,190.0
+Google Council Bluffs (East),Google,United States,2025-07-19,190.0
+Google Council Bluffs (East),Google,United States,2026-01-11,190.0
+Google Council Bluffs (East),Google,United States,2026-07-07,284.0
+Google Fort Wayne,Google,United States,2024-03-01,0.0
+Google Fort Wayne,Google,United States,2024-09-13,0.0
+Google Fort Wayne,Google,United States,2025-06-10,0.0
+Google Fort Wayne,Google,United States,2025-10-01,0.0
+Google Fort Wayne,Google,United States,2026-03-01,0.0
+Google Fort Wayne,Google,United States,2026-08-19,0.0
+Google Fort Wayne,Google,United States,2026-12-01,207.0
+Google Fort Wayne,Google,United States,2027-03-31,414.0
+Google Fort Wayne,Google,United States,2027-08-28,621.0
+Google Fort Wayne,Google,United States,2028-01-25,828.0
+Google Fort Wayne,Google,United States,2028-06-23,1035.0
+Google Kansas City East,Google,United States,2023-12-01,0.0
+Google Kansas City East,Google,United States,2024-03-01,0.0
+Google Kansas City East,Google,United States,2024-10-01,0.0
+Google Kansas City East,Google,United States,2025-07-01,0.0
+Google Kansas City East,Google,United States,2025-11-01,0.0
+Google Kansas City East,Google,United States,2026-04-16,0.0
+Google Kansas City East,Google,United States,2026-08-01,126.0
+Google Lancaster,Google,United States,2021-10-01,0.0
+Google Lancaster,Google,United States,2024-01-01,82.0
+Google Lancaster,Google,United States,2025-09-11,82.0
+Google Lancaster,Google,United States,2025-10-31,164.0
+Google Lancaster,Google,United States,2026-03-12,164.0
+Google Lincoln,Google,United States,2023-06-01,0.0
+Google Lincoln,Google,United States,2025-10-23,0.0
+Google Lincoln,Google,United States,2026-05-12,170.0
+Google Lincoln,Google,United States,2027-10-01,339.0
+Google Mesa,Google,United States,2023-08-01,0.0
+Google Mesa,Google,United States,2025-07-01,126.0
+Google Mesa,Google,United States,2025-09-07,126.0
+Google Mesa,Google,United States,2026-05-15,126.0
+Google Mesa,Google,United States,2026-08-15,237.0
+Google Midlothian,Google,United States,2023-11-28,0.0
+Google Midlothian,Google,United States,2024-10-01,0.0
+Google Midlothian,Google,United States,2026-04-19,82.0
+Google Midlothian,Google,United States,2026-07-01,123.0
+Google New Albany,Google,United States,2021-03-01,0.0
+Google New Albany,Google,United States,2024-04-20,80.0
+Google New Albany,Google,United States,2024-09-13,173.0
+Google New Albany,Google,United States,2025-06-01,267.0
+Google New Albany,Google,United States,2025-10-14,400.0
+Google New Albany,Google,United States,2026-01-18,400.0
+Google New Albany,Google,United States,2026-03-12,400.0
+Google New Albany,Google,United States,2026-05-18,400.0
+Google Omaha,Google,United States,2021-11-25,0.0
+Google Omaha,Google,United States,2024-04-08,95.0
+Google Omaha,Google,United States,2024-07-29,95.0
+Google Omaha,Google,United States,2024-11-19,189.0
+Google Omaha,Google,United States,2025-03-16,189.0
+Google Omaha,Google,United States,2025-04-21,189.0
+Google Omaha,Google,United States,2025-10-21,189.0
+Google Omaha,Google,United States,2026-05-15,189.0
+Google Omaha,Google,United States,2026-06-30,284.0
+Google Omaha,Google,United States,2028-01-23,379.0
+Google Omaha,Google,United States,2028-07-23,474.0
+Google Papillion,Google,United States,2020-03-04,0.0
+Google Papillion,Google,United States,2022-10-16,0.0
+Google Papillion,Google,United States,2023-01-23,95.0
+Google Papillion,Google,United States,2024-02-15,95.0
+Google Papillion,Google,United States,2024-08-03,284.0
+Google Papillion,Google,United States,2025-11-03,284.0
+Google Papillion,Google,United States,2026-05-04,284.0
+Google Pryor (North),Google,United States,2019-08-01,0.0
+Google Pryor (North),Google,United States,2024-07-19,63.0
+Google Pryor (North),Google,United States,2025-01-28,63.0
+Google Pryor (North),Google,United States,2025-10-19,63.0
+Google Pryor (North),Google,United States,2026-05-26,63.0
+Google Pryor (North),Google,United States,2026-09-06,442.0
+Google Red Oak,Google,United States,2023-03-01,0.0
+Google Red Oak,Google,United States,2025-08-25,93.0
+Google Red Oak,Google,United States,2026-02-06,93.0
+Google Red Oak,Google,United States,2026-12-01,185.0
+Google Storey County,Google,United States,2019-03-18,0.0
+Google Storey County,Google,United States,2023-08-30,107.0
+Google Storey County,Google,United States,2025-03-11,107.0
+Google Storey County,Google,United States,2025-06-30,214.0
+Google Storey County,Google,United States,2025-09-28,214.0
+Google Storey County,Google,United States,2026-04-13,214.0
+Google Storey County,Google,United States,2027-06-30,389.0
+Google The Dalles,Google,United States,2023-03-01,0.0
+Google The Dalles,Google,United States,2025-03-07,93.0
+Google The Dalles,Google,United States,2026-04-29,185.0
+Google Waltham Cross,Google,United Kingdom,2024-01-01,0.0
+Google Waltham Cross,Google,United Kingdom,2025-09-01,124.0
+Google Waltham Cross,Google,United Kingdom,2026-04-23,124.0
+Huawei Horinger,Huawei,China,2023-10-08,0.0
+Huawei Horinger,Huawei,China,2025-02-24,0.0
+Huawei Horinger,Huawei,China,2025-06-08,0.0
+Huawei Horinger,Huawei,China,2025-06-11,53.0
+Huawei Horinger,Huawei,China,2026-03-05,53.0
+Huawei Horinger,Huawei,China,2026-05-12,108.6
+Huawei Horinger,Huawei,China,2026-06-07,108.6
+Huawei Horinger,Huawei,China,2026-08-18,212.4
+Huawei Horinger,Huawei,China,2026-12-22,270.5
+Huawei Horinger,Huawei,China,2028-02-17,438.8
+Huawei Wuhu,Huawei,China,2022-12-01,0.0
+Huawei Wuhu,Huawei,China,2025-01-01,57.0
+Huawei Wuhu,Huawei,China,2025-03-01,153.0
+Huawei Wuhu,Huawei,China,2025-11-01,202.0
+Huawei Wuhu,Huawei,China,2026-01-24,202.0
+Huawei Wuhu,Huawei,China,2026-06-01,202.0
+Huawei Wuhu,Huawei,China,2026-08-06,202.0
+Huawei Wuhu,Huawei,China,2026-11-01,256.0
+Huawei Wuhu,Huawei,China,2026-12-31,468.0
+Huawei Wuhu,Huawei,China,2027-12-01,589.0
+Meta Aiken,Meta,United States,2024-03-01,0.0
+Meta Aiken,Meta,United States,2026-04-08,0.0
+Meta Aiken,Meta,United States,2026-08-07,90.0
+Meta Aiken,Meta,United States,2026-11-05,168.0
+Meta Bowling Green,Meta,United States,2024-11-01,0.0
+Meta Bowling Green,Meta,United States,2026-02-14,0.0
+Meta Bowling Green,Meta,United States,2026-07-30,0.0
+Meta Bowling Green,Meta,United States,2027-02-01,117.0
+Meta Bowling Green,Meta,United States,2027-04-01,220.0
+Meta Bowling Green,Meta,United States,2028-01-01,570.0
+Meta Cheyenne,Meta,United States,2024-05-01,0.0
+Meta Cheyenne,Meta,United States,2025-01-30,0.0
+Meta Cheyenne,Meta,United States,2026-03-22,0.0
+Meta Cheyenne,Meta,United States,2026-07-25,182.0
+Meta Cheyenne,Meta,United States,2027-02-15,249.0
+Meta Eagle Mountain,Meta,United States,2023-08-01,0.0
+Meta Eagle Mountain,Meta,United States,2025-09-08,0.0
+Meta Eagle Mountain,Meta,United States,2025-12-07,179.0
+Meta Eagle Mountain,Meta,United States,2026-05-02,179.0
+Meta Gallatin,Meta,United States,2023-09-11,0.0
+Meta Gallatin,Meta,United States,2026-02-09,0.0
+Meta Gallatin,Meta,United States,2026-08-24,114.0
+Meta Huntsville,Meta,United States,2021-12-13,0.0
+Meta Huntsville,Meta,United States,2025-03-03,0.0
+Meta Huntsville,Meta,United States,2025-11-04,0.0
+Meta Huntsville,Meta,United States,2026-02-02,0.0
+Meta Huntsville,Meta,United States,2026-03-04,105.0
+Meta Huntsville,Meta,United States,2026-06-02,198.0
+Meta Hyperion,Meta,United States,2024-12-20,0.0
+Meta Hyperion,Meta,United States,2025-10-19,0.0
+Meta Hyperion,Meta,United States,2026-04-19,0.0
+Meta Hyperion,Meta,United States,2026-09-19,0.0
+Meta Hyperion,Meta,United States,2028-12-31,1508.0
+Meta Hyperion,Meta,United States,2029-12-31,2786.0
+Meta Jeffersonville,Meta,United States,2024-02-01,0.0
+Meta Jeffersonville,Meta,United States,2026-03-06,0.0
+Meta Jeffersonville,Meta,United States,2026-06-04,241.0
+Meta Kuna,Meta,United States,2022-07-01,0.0
+Meta Kuna,Meta,United States,2026-03-15,0.0
+Meta Kuna,Meta,United States,2026-06-01,198.0
+Meta Los Lunas,Meta,United States,2024-07-24,0.0
+Meta Los Lunas,Meta,United States,2026-03-01,114.0
+Meta Los Lunas,Meta,United States,2026-07-28,114.0
+Meta Los Lunas,Meta,United States,2026-10-26,147.0
+Meta Los Lunas,Meta,United States,2028-01-01,273.0
+Meta Montgomery,Meta,United States,2024-03-01,0.0
+Meta Montgomery,Meta,United States,2025-07-04,0.0
+Meta Montgomery,Meta,United States,2026-03-20,0.0
+Meta Montgomery,Meta,United States,2026-06-18,199.0
+Meta Montgomery,Meta,United States,2027-02-02,266.0
+Meta Montgomery,Meta,United States,2027-02-23,465.0
+Meta Prometheus,Meta,United States,2022-04-14,0.0
+Meta Prometheus,Meta,United States,2025-06-01,0.0
+Meta Prometheus,Meta,United States,2025-07-01,228.0
+Meta Prometheus,Meta,United States,2025-09-20,299.0
+Meta Prometheus,Meta,United States,2025-10-14,397.0
+Meta Prometheus,Meta,United States,2026-01-18,707.0
+Meta Prometheus,Meta,United States,2026-03-12,707.0
+Meta Prometheus,Meta,United States,2026-05-18,707.0
+Meta Prometheus,Meta,United States,2026-08-31,840.0
+Meta Prometheus,Meta,United States,2026-11-30,1083.0
+Meta Prometheus,Meta,United States,2027-01-15,1167.0
+Meta Prometheus,Meta,United States,2027-02-28,1294.0
+Meta Prometheus,Meta,United States,2027-04-15,1377.0
+Meta Prometheus,Meta,United States,2027-05-06,1577.0
+Meta Prometheus,Meta,United States,2027-07-14,1660.0
+Meta Prometheus,Meta,United States,2027-09-30,1848.0
+Meta Prometheus,Meta,United States,2028-07-01,1848.0
+Meta Rosemount,Meta,United States,2024-02-01,0.0
+Meta Rosemount,Meta,United States,2026-03-21,0.0
+Meta Rosemount,Meta,United States,2026-06-19,241.0
+Meta Sarpy,Meta,United States,2024-08-01,0.0
+Meta Sarpy,Meta,United States,2026-05-04,0.0
+Meta Sarpy,Meta,United States,2026-08-02,105.0
+Meta Temple,Meta,United States,2022-04-01,0.0
+Meta Temple,Meta,United States,2023-02-05,0.0
+Meta Temple,Meta,United States,2023-04-01,0.0
+Meta Temple,Meta,United States,2025-11-15,0.0
+Meta Temple,Meta,United States,2025-12-09,198.0
+Meta Temple,Meta,United States,2026-02-24,198.0
+Meta Temple,Meta,United States,2026-09-30,231.0
+Meta-QTS Hillsboro 2,Meta,United States,2021-04-01,0.0
+Meta-QTS Hillsboro 2,Meta,United States,2023-04-29,0.0
+Meta-QTS Hillsboro 2,Meta,United States,2023-08-02,61.0
+Meta-QTS Hillsboro 2,Meta,United States,2024-11-08,243.0
+Meta-QTS Hillsboro 2,Meta,United States,2025-04-14,243.0
+Meta-QTS Hillsboro 2,Meta,United States,2026-04-17,243.0
+Microsoft Fairwater Atlanta,Microsoft,United States,2023-04-09,0.0
+Microsoft Fairwater Atlanta,Microsoft,United States,2025-10-14,433.0
+Microsoft Fairwater Atlanta,Microsoft,United States,2026-02-13,433.0
+Microsoft Fairwater Atlanta,Microsoft,United States,2026-05-15,433.0
+Microsoft Fairwater Atlanta,Microsoft,United States,2026-06-14,859.0
+Microsoft Fairwater Wisconsin,Microsoft,United States,2023-07-14,0.0
+Microsoft Fairwater Wisconsin,Microsoft,United States,2025-09-26,0.0
+Microsoft Fairwater Wisconsin,Microsoft,United States,2026-01-28,0.0
+Microsoft Fairwater Wisconsin,Microsoft,United States,2026-04-16,442.0
+Microsoft Fairwater Wisconsin,Microsoft,United States,2026-05-15,442.0
+Microsoft Fairwater Wisconsin,Microsoft,United States,2026-10-23,442.0
+Microsoft Fairwater Wisconsin,Microsoft,United States,2028-09-01,885.0
+Microsoft Fairwater Wisconsin,Microsoft,United States,2029-02-01,1988.0
+Microsoft Fairwater Wisconsin,Microsoft,United States,2030-03-30,2816.0
+Microsoft Goodyear,Microsoft,United States,2021-06-21,0.0
+Microsoft Goodyear,Microsoft,United States,2023-04-24,53.0
+Microsoft Goodyear,Microsoft,United States,2025-01-16,105.0
+Microsoft Goodyear,Microsoft,United States,2025-09-01,263.0
+Microsoft Goodyear,Microsoft,United States,2025-11-12,263.0
+Microsoft Goodyear,Microsoft,United States,2026-04-27,263.0
+Microsoft Narvik Norway,Nscale,Norway,2023-07-01,0.0
+Microsoft Narvik Norway,Nscale,Norway,2025-06-27,0.0
+Microsoft Narvik Norway,Nscale,Norway,2025-08-01,0.0
+Microsoft Narvik Norway,Nscale,Norway,2026-05-31,0.0
+Microsoft Narvik Norway,Nscale,Norway,2026-07-05,0.0
+Microsoft Narvik Norway,Nscale,Norway,2026-12-31,124.0
+Microsoft Project Osmium,Microsoft,United States,2018-12-18,0.0
+Microsoft Project Osmium,Microsoft,United States,2021-01-01,57.0
+Microsoft Project Osmium,Microsoft,United States,2023-06-30,114.0
+Microsoft Project Osmium,Microsoft,United States,2025-03-01,228.0
+Microsoft Project Osmium,Microsoft,United States,2025-10-08,228.0
+Microsoft Project Osmium,Microsoft,United States,2026-06-16,228.0
+Microsoft SAT14,Microsoft,United States,2022-02-18,0.0
+Microsoft SAT14,Microsoft,United States,2024-07-01,26.0
+Microsoft SAT14,Microsoft,United States,2025-08-03,26.0
+Microsoft SAT14,Microsoft,United States,2026-02-28,26.0
+Microsoft SAT14,Microsoft,United States,2026-03-31,66.0
+Microsoft SAT40,Microsoft,United States,2018-12-28,0.0
+Microsoft SAT40,Microsoft,United States,2024-05-24,66.0
+Microsoft SAT40,Microsoft,United States,2025-12-01,106.0
+Microsoft SAT40,Microsoft,United States,2026-02-04,106.0
+Microsoft-Nebius New Jersey,Nebius,United States,2024-05-31,0.0
+Microsoft-Nebius New Jersey,Nebius,United States,2025-12-15,0.0
+Microsoft-Nebius New Jersey,Nebius,United States,2026-04-15,70.0
+Microsoft-Nebius New Jersey,Nebius,United States,2026-07-12,70.0
+Mistral Bruyères-le-Châtel,Mistral AI,France,2023-04-05,0.0
+Mistral Bruyères-le-Châtel,Mistral AI,France,2026-06-30,44.0
+Mistral Bruyères-le-Châtel,Mistral AI,France,2026-07-04,44.0
+Nebius Mantsala,Nebius,Finland,2024-10-08,48.0
+Nebius Mantsala,Nebius,Finland,2025-11-14,48.0
+Nebius Mantsala,Nebius,Finland,2026-03-31,90.0
+Nebius Mantsala,Nebius,Finland,2026-06-29,90.0
+Nebius Mantsala,Nebius,Finland,2027-12-31,196.0
+Nscale Keflavik,Nscale,Iceland,2022-07-08,0.0
+Nscale Keflavik,Nscale,Iceland,2023-05-01,0.0
+Nscale Keflavik,Nscale,Iceland,2026-01-23,0.0
+Nscale Keflavik,Nscale,Iceland,2026-04-23,6.6
+Nscale Keflavik,Nscale,Iceland,2026-06-30,6.6
+Nscale Keflavik,Nscale,Iceland,2026-07-27,6.6
+Nscale Keflavik,Nscale,Iceland,2026-12-31,13.3
+OpenAI Stargate Abilene,Oracle,United States,2024-05-31,0.0
+OpenAI Stargate Abilene,Oracle,United States,2025-06-28,0.0
+OpenAI Stargate Abilene,Oracle,United States,2025-09-26,144.0
+OpenAI Stargate Abilene,Oracle,United States,2025-12-24,288.0
+OpenAI Stargate Abilene,Oracle,United States,2026-01-15,288.0
+OpenAI Stargate Abilene,Oracle,United States,2026-03-24,288.0
+OpenAI Stargate Abilene,Oracle,United States,2026-05-23,577.0
+OpenAI Stargate Abilene,Oracle,United States,2026-07-28,577.0
+OpenAI Stargate Abilene,Oracle,United States,2026-09-10,865.0
+OpenAI Stargate Abilene,Oracle,United States,2026-11-01,1154.0
+OpenAI Stargate Lordstown,Softbank,United States,2025-10-12,0.0
+OpenAI Stargate Lordstown,Softbank,United States,2026-02-27,0.0
+OpenAI Stargate Lordstown,Softbank,United States,2026-07-30,0.0
+OpenAI Stargate Lordstown,Softbank,United States,2027-03-01,300.0
+OpenAI Stargate Michigan,Oracle,United States,2025-12-04,0.0
+OpenAI Stargate Michigan,Oracle,United States,2026-01-20,0.0
+OpenAI Stargate Michigan,Oracle,United States,2026-03-12,0.0
+OpenAI Stargate Michigan,Oracle,United States,2028-12-31,1383.0
+OpenAI Stargate Milam,Softbank,United States,2025-09-27,0.0
+OpenAI Stargate Milam,Softbank,United States,2026-01-04,0.0
+OpenAI Stargate Milam,Softbank,United States,2026-03-23,0.0
+OpenAI Stargate Milam,Softbank,United States,2028-12-31,1200.0
+OpenAI Stargate New Mexico,Oracle,United States,2025-10-01,0.0
+OpenAI Stargate New Mexico,Oracle,United States,2026-02-06,0.0
+OpenAI Stargate New Mexico,Oracle,United States,2026-06-22,0.0
+OpenAI Stargate New Mexico,Oracle,United States,2028-12-31,2450.0
+OpenAI Stargate Shackelford,Oracle,United States,2025-08-01,0.0
+OpenAI Stargate Shackelford,Oracle,United States,2026-01-18,0.0
+OpenAI Stargate Shackelford,Oracle,United States,2026-04-14,0.0
+OpenAI Stargate Shackelford,Oracle,United States,2026-09-04,0.0
+OpenAI Stargate Shackelford,Oracle,United States,2027-08-15,196.0
+OpenAI Stargate Shackelford,Oracle,United States,2027-10-19,392.0
+OpenAI Stargate Shackelford,Oracle,United States,2027-11-18,588.0
+OpenAI Stargate Shackelford,Oracle,United States,2028-02-11,784.0
+OpenAI Stargate Shackelford,Oracle,United States,2028-03-08,980.0
+OpenAI Stargate Shackelford,Oracle,United States,2028-04-04,1176.0
+OpenAI Stargate Shackelford,Oracle,United States,2028-05-12,1372.0
+OpenAI Stargate Shackelford,Oracle,United States,2028-10-17,1568.0
+OpenAI Stargate Shackelford,Oracle,United States,2028-10-18,1764.0
+OpenAI Stargate Shackelford,Oracle,United States,2028-11-11,1960.0
+OpenAI Stargate UAE,G42,United Arab Emirates,2025-06-09,0.0
+OpenAI Stargate UAE,G42,United Arab Emirates,2025-11-16,0.0
+OpenAI Stargate UAE,G42,United Arab Emirates,2026-12-01,280.0
+OpenAI Stargate UAE,G42,United Arab Emirates,2028-01-01,1400.0
+OpenAI Stargate Wisconsin,Oracle,United States,2026-01-02,0.0
+OpenAI Stargate Wisconsin,Oracle,United States,2026-02-14,0.0
+OpenAI Stargate Wisconsin,Oracle,United States,2026-07-24,0.0
+OpenAI Stargate Wisconsin,Oracle,United States,2028-12-31,1300.0
+Oracle Batam,Oracle,Indonesia,2022-07-01,0.0
+Oracle Batam,Oracle,Indonesia,2025-05-15,43.0
+Oracle Batam,Oracle,Indonesia,2025-06-13,43.0
+Oracle Batam,Oracle,Indonesia,2025-10-01,43.0
+Oracle Batam,Oracle,Indonesia,2026-03-19,43.0
+Oracle Batam,Oracle,Indonesia,2026-04-17,94.0
+Oracle Batam,Oracle,Indonesia,2026-05-06,94.0
+QTS Cedar Rapids,Meta,United States,2024-12-01,0.0
+QTS Cedar Rapids,Meta,United States,2025-10-27,0.0
+QTS Cedar Rapids,Meta,United States,2026-04-16,0.0
+QTS Cedar Rapids,Meta,United States,2026-05-07,0.0
+QTS Cedar Rapids,Meta,United States,2026-10-23,0.0
+QTS Cedar Rapids,Meta,United States,2026-12-31,627.0
+QTS Cedar Rapids,Meta,United States,2027-11-15,1587.0
+QTS Eagle Mountain,Meta,United States,2024-04-01,0.0
+QTS Eagle Mountain,Meta,United States,2026-05-02,0.0
+QTS Eagle Mountain,Meta,United States,2026-12-31,274.0
+QTS Eagle Mountain,Meta,United States,2027-07-01,411.0
+QTS Richmond 1,,United States,2023-09-01,0.0
+QTS Richmond 1,,United States,2023-11-02,0.0
+QTS Richmond 1,,United States,2024-01-29,66.0
+QTS Richmond 1,,United States,2024-06-23,132.0
+QTS Richmond 1,,United States,2025-02-04,199.0
+QTS Richmond 1,,United States,2025-06-03,266.0
+QTS Richmond 1,,United States,2025-11-19,333.0
+QTS Richmond 1,,United States,2025-12-31,333.0
+QTS Richmond 1,,United States,2026-02-13,333.0
+QTS Richmond 2,,United States,2022-04-01,0.0
+QTS Richmond 2,,United States,2024-01-29,0.0
+QTS Richmond 2,,United States,2024-06-23,0.0
+QTS Richmond 2,,United States,2025-02-04,101.0
+QTS Richmond 2,,United States,2025-11-19,101.0
+QTS Richmond 2,,United States,2025-12-31,202.0
+QTS Richmond 2,,United States,2026-02-13,202.0
+QTS Richmond 2,,United States,2026-05-14,252.0
+QTS Richmond 3,,United States,2024-04-01,0.0
+QTS Richmond 3,,United States,2025-02-04,0.0
+QTS Richmond 3,,United States,2025-11-19,0.0
+QTS Richmond 3,,United States,2025-12-31,0.0
+QTS Richmond 3,,United States,2026-02-13,67.0
+QTS Richmond 3,,United States,2026-05-14,202.0
+QTS Richmond 3,,United States,2027-02-13,336.0
+STACK Infrastructure NVA02,,United States,2019-10-19,0.0
+STACK Infrastructure NVA02,,United States,2024-10-01,118.0
+STACK Infrastructure NVA02,,United States,2026-02-14,118.0
+STACK Infrastructure NVA02,,United States,2028-01-01,487.0
+Southgate Melbourne,Firmus,Australia,2022-12-26,0.0
+Southgate Melbourne,Firmus,Australia,2025-10-28,0.0
+Southgate Melbourne,Firmus,Australia,2026-05-11,0.0
+Southgate Melbourne,Firmus,Australia,2026-08-09,57.0
+Start Campus Sines Data Campus,Nscale,Portugal,2022-01-01,0.0
+Start Campus Sines Data Campus,Nscale,Portugal,2024-10-31,0.0
+Start Campus Sines Data Campus,Nscale,Portugal,2026-04-03,40.0
+Start Campus Sines Data Campus,Nscale,Portugal,2026-08-16,40.0
+Start Campus Sines Data Campus,Nscale,Portugal,2027-09-30,280.0
+Stream Phoenix,,United States,2023-08-01,0.0
+Stream Phoenix,,United States,2026-01-31,0.0
+Stream Phoenix,,United States,2026-05-01,77.0
+Stream Phoenix,,United States,2030-01-01,267.0
+VNET Bayin Ulanqab,ByteDance,China,2024-03-25,0.0
+VNET Bayin Ulanqab,ByteDance,China,2025-02-05,0.0
+VNET Bayin Ulanqab,ByteDance,China,2025-07-01,43.0
+VNET Bayin Ulanqab,ByteDance,China,2025-08-01,43.0
+VNET Bayin Ulanqab,ByteDance,China,2025-11-01,194.0
+VNET Bayin Ulanqab,ByteDance,China,2025-12-01,252.0
+VNET Bayin Ulanqab,ByteDance,China,2026-03-05,252.0
+VNET Bayin Ulanqab,ByteDance,China,2026-05-06,252.0
+VNET Bayin Ulanqab,ByteDance,China,2027-09-01,798.0
+Vantage TX1,,United States,2023-12-15,0.0
+Vantage TX1,,United States,2026-02-15,44.8
+Vantage TX1,,United States,2027-08-31,179.2
+YTL Johor,,Malaysia,2023-11-01,0.0
+YTL Johor,,Malaysia,2025-11-03,26.0
+YTL Johor,,Malaysia,2026-03-14,138.0
+YTL Johor,,Malaysia,2026-05-15,155.0
+YTL Johor,,Malaysia,2026-07-13,155.0
+YTL Johor,,Malaysia,2028-08-01,389.0
+xAI QTS Atlanta,SpaceXAI,United States,2024-01-23,0.0
+xAI QTS Atlanta,SpaceXAI,United States,2025-02-20,24.0
+xAI QTS Atlanta,SpaceXAI,United States,2025-08-21,24.0
+xAI QTS Atlanta,SpaceXAI,United States,2026-07-10,24.0

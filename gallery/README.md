@@ -4,10 +4,33 @@ Every primary function, visual theme, color palette, and publication plate in `m
 
 | Section | Jump to |
 | :--- | :--- |
-| **Highlights** | [Editorial Masterpiece](#editorial-masterpiece-3-panel-briefing) · [Editorial × Terminal Matrix](#editorial--24-dot-matrix-terminal) · [Terminal Matrix & True-Color](#terminal-matrix--true-color-gallery) |
+| **Highlights** | [Iconic Posters](#iconic-posters-on-real-data) · [Editorial Masterpiece](#editorial-masterpiece-3-panel-briefing) · [Editorial × Terminal Matrix](#editorial--24-dot-matrix-terminal) · [Terminal Matrix & True-Color](#terminal-matrix--true-color-gallery) |
 | **Conversation Forms (`mint.explain`)** | [`mint.explain`](#mintexplain--multi-panel-arguments) · [`mint.compare`](#mintcompare--size-and-intervals) · [`mint.trend`](#minttrend--change-over-time-dose-or-scale) · [`mint.change`](#mintchange--paired-before-and-after) · [`mint.distribution`](#mintdistribution--raw-observations-and-spread) · [`mint.histogram`](#minthistogram--binned-distributions) · [`mint.relate`](#mintrelate--two-continuous-measures) · [`mint.share`](#mintshare--part-of-a-whole) · [`mint.matrix`](#mintmatrix--two-categorical-dimensions) · [`mint.forest`](#mintforest--effect-sizes-and-meta-analysis) · [`mint.table`](#minttable--exact-lookups-and-scorecards) · [`mint.card`](#mintcard--pr-and-release-kpi-summary-cards) · [Agent Workflow Forms & Briefings](#agent-workflow-forms--multi-turn-briefings) · [Visual-Science & Harness Delivery](#visual-science--harness-adaptive-delivery) · [Table-Graphics & Words on Marks](#table-graphics-words-on-marks--compact-density) · [Model Release Hero Charts](#model-release-hero-charts) · [Model Launches & Terminal-Bench (Dec 2026)](#model-launches--terminal-bench-dec-2026) · [Editorial Launch Scorecards & Effort Curves](#editorial-launch-scorecards--effort-curves) · [AI Engineering Showcase (Real Public Data)](#ai-engineering-showcase-real-public-data) |
 | **Themes, Palettes & CLI** | [Themes (`style=`)](#themes-style) · [Color Palettes (`palette=`)](#color-palettes-palette) · [Editing & CLI (`mint.load`)](#editing-returned-figures-and-cli) |
 | **Publication Plates** | [Before vs. After](#before-vs-after-default-matplotlib) · [Journal Switch](#one-line-journal-switch-nature-183-mm-vs-science-184-mm) · [Multi-Panel Plates](#multi-panel-publication-plates) · [CVD Proof Sheet](#automated-cvd--grayscale-proof-sheet-platebundle) |
+
+---
+
+## Iconic posters on real data
+
+Ten posters: five reusable `mint.iconic` forms, plus one standard form in the same layout. Every headline number is computed from the plotted rows, with `strict_claims=True`.
+
+| Poster | What it shows | Form |
+| :---: | :--- | :--- |
+| <img src="output/iconic/01_benchmark_fuses.png" width="300" alt="Benchmarks as rows that brighten until solved"> | Benchmarks as rows that brighten until solved. [`fig01_benchmark_fuses.py`](iconic/fig01_benchmark_fuses.py) | `iconic.stripes` |
+| <img src="output/iconic/02_compute_starfield.png" width="300" alt="1,432 models and the record trail of training compute"> | 1,432 models and the record trail of training compute. [`fig02_compute_starfield.py`](iconic/fig02_compute_starfield.py) | `iconic.starfield` |
+| <img src="output/iconic/03_frontier_tide.png" width="300" alt="What a dollar bought on ARC-AGI-2, period by period"> | What a dollar bought on ARC-AGI-2, period by period. [`fig03_frontier_tide.py`](iconic/fig03_frontier_tide.py) | `iconic.strata` |
+| <img src="output/iconic/04_lead_relay.png" width="300" alt="Which lab held the lead on Epoch's index"> | Which lab held the lead on Epoch's index. [`fig04_lead_relay.py`](iconic/fig04_lead_relay.py) | `iconic.relay` |
+| <img src="output/iconic/05_star_atlas.png" width="300" alt="40,000 Gaia stars by colour and brightness"> | 40,000 Gaia stars by colour and brightness. [`fig05_star_atlas.py`](iconic/fig05_star_atlas.py) | `iconic.starfield` |
+| <img src="output/iconic/06_new_leader.png" width="300" alt="Claude Opus 5.6 on the Artificial Analysis index"> | Claude Opus 5.6 on the Artificial Analysis index. [`fig06_new_leader.py`](iconic/fig06_new_leader.py) | `mint.compare` in a poster |
+| <img src="output/iconic/07_restless_edges.png" width="300" alt="A year of earthquakes drawing the plate boundaries"> | A year of earthquakes drawing the plate boundaries. [`fig07_restless_edges.py`](iconic/fig07_restless_edges.py) | `iconic.starfield` |
+| <img src="output/iconic/08_power_on.png" width="300" alt="40 AI data centres past 200 MW, as their power arrived"> | 40 AI data centres past 200 MW, as their power arrived. [`fig08_power_on.py`](iconic/fig08_power_on.py) | `iconic.stripes` |
+| <img src="output/iconic/09_inside_gpt2.png" width="300" alt="GPT-2 small as a notebook sketch, its parts to scale"> | GPT-2 small as a notebook sketch, its parts to scale. [`fig09_inside_gpt2.py`](iconic/fig09_inside_gpt2.py) | `iconic.mechanism` |
+| <img src="output/iconic/10_charge_bands.png" width="300" alt="5,600 OMol25 molecules sorted by charge"> | 5,600 OMol25 molecules sorted by charge. [`fig10_charge_bands.py`](iconic/fig10_charge_bands.py) | `iconic.starfield` |
+
+Data are vendored in [`iconic/data/`](iconic/data/) with a manifest of URLs, licences and hashes (retrieved 2026-12-21; refresh with `fetch.py` and `fetch_more.py` in that folder). Two limits are printed on the figures: the ARC-AGI-2 costs in Epoch's open copy end in July 2026, and Epoch's index had not scored Claude Opus 5.6 or Sonnet 5.6 on that date. Figure 06 cites seven values from Anthropic's launch post.
+
+*Generator: [`iconic_showcase.py`](iconic_showcase.py)*
 
 ---
 
@@ -874,4 +897,4 @@ Exact physical millimetre geometry, uniform sans-serif typography and math, Type
 
 ![Nature 4-panel plate CVD and grayscale proof sheet](output/example2_nature_proof.png)
 
-*More publication plates in this folder: [`masterpiece_1_chaos.py`](masterpiece_1_chaos.py), [`masterpiece_2_omics.py`](masterpiece_2_omics.py), [`masterpiece_3_climate.py`](masterpiece_3_climate.py), [`neurips_frontier_scaling.py`](neurips_frontier_scaling.py).*
+*More publication plates in this folder: [`masterpiece_1_chaos.py`](masterpiece_1_chaos.py), [`masterpiece_2_omics.py`](masterpiece_2_omics.py), [`neurips_frontier_scaling.py`](neurips_frontier_scaling.py).*

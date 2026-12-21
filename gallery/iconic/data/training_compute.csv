@@ -1,0 +1,1433 @@
+model,organization,date,domain,flop,confidence
+Mistral 5 Flash Preview,"Mistral AI,Nvidia",2026-12-17,"Language,Multimodal,Vision",4.34e+24,Confident
+Mistral 5 Nano Preview,"Mistral AI,Nvidia",2026-12-17,"Language,Multimodal,Vision",8.44e+23,Confident
+Inkling 2 Small,Thinking Machines,2026-11-05,"Language,Vision,Multimodal",2.13418e+23,Likely
+Ripple-65B Preview,Ricursive Intelligence,2026-11-04,Language,4.83717e+24,Likely
+Kimi K3.1 Pro,Moonshot,2026-10-23,"Language,Multimodal,Vision,Video",2.0001e+25,Speculative
+DeepSeek V4.1 Flash 1017,DeepSeek,2026-10-17,"Language,Multimodal,Vision",4.32e+24,Confident
+MAI-Base-2,Microsoft,2026-10-15,"Language,Vision,Multimodal",2.4e+25,Confident
+Mistral Large 4,Mistral AI,2026-10-06,"Language,Multimodal,Vision",1.24e+25,Confident
+Beam 1.0,Reflection,2026-10-05,Language,3.2844e+24,Likely
+MiMo-V2.6 Flash,Xiaomi Corp,2026-09-22,Language,4.32e+24,Confident
+DeepSeek V4.1 Flash,DeepSeek,2026-09-09,"Language,Vision,Multimodal",4.32e+24,Likely
+GPT-6 Astra,OpenAI,2026-09-03,"Multimodal,Language,Vision",9.4e+26,Likely
+WeatherNext 3,"Google DeepMind,Google Research",2026-09-03,Earth science,2.0725198384e+23,Speculative
+GLM-5.3-Flash,Z.ai (Zhipu AI),2026-08-20,"Language,Vision,Multimodal",3.24e+24,Likely
+DeepSeek V4 Pro 0813,DeepSeek,2026-08-13,Language,9.702e+24,Confident
+Motif-3,Motif Technologies,2026-08-07,Language,1.1e+24,Confident
+DeepSeek V4 Flash 0731,DeepSeek,2026-07-31,Language,2.496e+24,Likely
+K-EXAONE 2.0,LG AI Research,2026-07-31,Language,3.55e+24,Confident
+A.X K2,SK Telecom,2026-07-29,Language,1.8e+24,Confident
+Kimi K3,Moonshot,2026-07-16,"Language,Multimodal,Vision",2.0001e+25,Speculative
+Inkling,Thinking Machines,2026-07-15,"Language,Multimodal,Audio,Video,Vision",1.1e+25,Likely
+LongCat-2.0,Meituan Inc,2026-06-29,Language,1.008e+25,Likely
+Solar Open2 250B,Upstage,2026-06-28,Language,1.05e+24,Likely
+Nemotron 3 Ultra,Nvidia,2026-06-04,Language,6.6e+24,Likely
+MAI-Thinking-1,Microsoft,2026-06-02,Language,6.98511e+24,Confident
+Composer 2.5,Cursor,2026-05-18,Language,3.87e+25,Likely
+Granite 4.1 30B,IBM,2026-04-29,Language,2.7e+24,Likely
+Granite 4.1 8B,IBM,2026-04-29,Language,7.2e+23,Likely
+DeepSeek-V4-Pro,DeepSeek,2026-04-24,Language,9.702e+24,Likely
+DeepSeek-V4-Flash,DeepSeek,2026-04-24,Language,2.496e+24,Likely
+MiMo-V2.5-Pro,Xiaomi Corp,2026-04-23,Language,6.804e+24,Likely
+MiMo-V2.5,Xiaomi Corp,2026-04-22,"Language,Multimodal,Vision,Audio,Video",4.32e+24,Likely
+EXAONE 4.5,LG AI Research,2026-04-09,"Language,Multimodal",3.85e+24,Confident
+MolmoAct 2,"Allen Institute for AI,University of Washington,National University of Singapore,University of Pennsylvania,Johns Hopkins University,Amazon,Cortex AI",2026-04-05,"Vision,Language,Robotics",1.1e+22,Likely
+Composer 2,Cursor,2026-03-19,Language,2.32e+25,Confident
+Arcee Trinity Large,"Prime Intellect,Arcee AI",2026-02-19,Language,1.326e+24,Likely
+GLM-5,Z.ai (Zhipu AI),2026-02-12,Language,6.84e+24,Likely
+Kimi K2.5,Moonshot,2026-02-02,Language,5.8e+24,Likely
+Solar Open 100B,Upstage,2025-12-31,Language,1.4e+24,Confident
+K-EXAONE,LG AI Research,2025-12-31,Language,1.52e+24,Confident
+GLM-4.7,Z.ai (Zhipu AI),2025-12-22,Language,4.42e+24,Likely
+MiMo-V2-Flash,Xiaomi Corp,2025-12-16,Language,2.43e+24,Likely
+Nemotron 3-Nano-30B-A3B,Nvidia,2025-12-15,Language,4.8e+23,Likely
+DeepSeek-V3.2,DeepSeek,2025-12-01,,4.2e+24,Likely
+Olmo 3,Allen Institute for AI,2025-11-20,Language,1.1e+24,Confident
+Kimi K2 Thinking,Moonshot,2025-11-06,Language,4.2e+24,Likely
+Emu3.5,Beijing Academy of Artificial Intelligence / BAAI,2025-10-30,"Video,Multimodal,Image generation,Vision,Language,Speech",9.86736e+24,Confident
+Kimi Linear,Moonshot,2025-10-30,Language,1.026e+23,Confident
+Lapa LLM,"Ukrainian Catholic University,Igor Sikorsky Kyiv Polytechnic Institute,AGH University of Krakow,Lviv Polytechnic",2025-10-25,"Language,Multimodal",8.64e+23,Likely
+Ring-mini-linear-2.0,Ant Group,2025-10-23,Language,1.714452e+23,Confident
+Ring-flash-linear-2.0,Ant Group,2025-10-23,Language,7.686e+23,Confident
+Qwen3-VL-32B,Alibaba,2025-10-21,"Language,Vision,Multimodal,Video",7.500864e+24,Likely
+Odyssey 102B,Anthrogen,2025-10-18,Biology,1.1e+23,Confident
+Qwen3-VL-8B,Alibaba,2025-10-15,"Language,Vision,Multimodal,Video",1.885190142295392e+24,Likely
+Qwen3-VL-4B,Alibaba,2025-10-15,"Language,Vision,Multimodal,Video",9.2170048e+23,Likely
+Ling-1T,Ant Group,2025-10-10,Language,6.000001e+24,Confident
+Tiny Recursive Model (TRM-Att),Samsung SAIT AI Lab,2025-10-06,"Language,Vision,Multimodal",3.07742976e+20,Confident
+Qwen3-VL-30B-A3B,Alibaba,2025-10-04,"Language,Vision,Multimodal,Video",6.87006e+23,Likely
+Granite-4.0-H-Tiny,IBM,2025-10-02,Language,1.35e+23,Confident
+Granite-4.0-H-Micro,IBM,2025-10-02,Language,3.15e+23,Confident
+Granite-4.0-H-Small,IBM,2025-10-02,Language,1.215e+24,Confident
+GLM-4.6,"Z.ai (Zhipu AI),Tsinghua University",2025-09-30,Language,4.42e+24,Likely
+DeepSeek-V3.2-Exp,DeepSeek,2025-09-29,Language,4.18e+24,Confident
+SimpleFold,Apple,2025-09-23,Biology,2e+21,Confident
+Qwen3-VL-235B-A22B,Alibaba,2025-09-23,"Language,Vision,Multimodal,Video",5.038044e+24,Likely
+DeepSeek-V3.1-Terminus,DeepSeek,2025-09-22,Language,3.594058e+24,Likely
+Qwen3-Omni-Flash,Alibaba,2025-09-22,"Multimodal,Language,Vision,Speech,Video",3.6e+22,Confident
+Qwen3-Omni-30B-A3B,Alibaba,2025-09-22,"Multimodal,Language,Vision,Speech,Video",3.6e+22,Confident
+Mamba-3 880M,"Carnegie Mellon University (CMU),Princeton University,Cartesia,Together",2025-09-18,Language,5.358e+20,Confident
+Mamba-3 1.5B,"Carnegie Mellon University (CMU),Princeton University,Cartesia,Together",2025-09-18,Language,8.94e+20,Confident
+Mamba-3 440M,"Carnegie Mellon University (CMU),Princeton University,Cartesia,Together",2025-09-18,Language,2.658e+20,Confident
+Mamba-3 180M,"Carnegie Mellon University (CMU),Princeton University,Cartesia,Together",2025-09-18,Language,1.122e+20,Confident
+AgentFounder-30B,Alibaba,2025-09-16,Language,6.5367e+23,Confident
+Qwen3-Next-80B-A3B,Alibaba,2025-09-10,Language,2.7e+23,Confident
+Ling-mini-base-2.0-20T,Ant Group,2025-09-10,Language,1.68e+23,Confident
+Ling-flash-base-2.0-20T,Ant Group,2025-09-10,Language,7.32e+23,Confident
+Qwen3-Max,Alibaba,2025-09-05,Language,1.512e+25,Speculative
+Apertus 70B,"ETH Zurich,Ecole Polytechnique F´ed´erale de Lausanne (EPFL),Swiss National Supercomputing Centre (CSCS),Swisscom",2025-09-02,Language,6.74e+24,Confident
+LongCat-Flash,Meituan Inc,2025-09-01,Language,3.726e+24,Likely
+DeepSeek-V3.1,DeepSeek,2025-08-21,Language,3.594058e+24,Confident
+Seed-OSS-36B-Base,ByteDance,2025-08-21,Language,2.592e+24,Confident
+Teuken 7B,"OpenGPT-X,Fraunhofer Institute for Algorithms and Scientific Computing,Forschungszentrum Julich,Technische Universität Dresden",2025-08-21,Language,2.1444092e+23,Confident
+Surya,"NASA,University of Alabama,IBM Research",2025-08-20,Earth science,2.9474214e+21,Confident
+Gemma-SEA-LION-v4-27B-IT,AI Singapore,2025-08-20,"Multimodal,Language,Vision",2.349e+24,Confident
+FlowER,Massachusetts Institute of Technology (MIT),2025-08-20,Materials science,5.88e+16,Confident
+NVIDIA-Nemotron-Nano-9B-v2,Nvidia,2025-08-18,Language,1.53e+24,Confident
+NVIDIA-Nemotron-Nano-12B-v2,Nvidia,2025-08-18,Language,1.5192e+24,Confident
+GLM-4.5V,"Z.ai (Zhipu AI),Tsinghua University",2025-08-15,"Multimodal,Vision,Language,Video",1.8e+24,Confident
+GLM-4.1V-Thinking,"Z.ai (Zhipu AI),Tsinghua University",2025-08-15,"Multimodal,Vision,Language",9.18e+23,Likely
+Gemma 3 270M,Google DeepMind,2025-08-14,Language,9.72e+21,Confident
+GPT-5,OpenAI,2025-08-07,"Multimodal,Language,Vision",6.6e+25,Speculative
+gpt-oss-120b,OpenAI,2025-08-05,Language,4.94e+24,Confident
+gpt-oss-20b,OpenAI,2025-08-05,Language,5.49e+23,Confident
+Tri-21B,Trillion Labs,2025-08-01,Language,2.95e+23,Confident
+AlphaEarth Foundations (AEF),"Google DeepMind,Google",2025-07-30,Earth science,8.515584e+21,Confident
+Qwen3-30B-A3B (Jul 2025),Alibaba,2025-07-29,Language,6.48e+23,Likely
+GLM-4.5,"Z.ai (Zhipu AI),Tsinghua University",2025-07-28,Language,4.42e+24,Confident
+Wan 2.2 14B T2V,Alibaba,2025-07-28,Video,4.2e+23,Likely
+GLM-4.5-Air,"Z.ai (Zhipu AI),Tsinghua University",2025-07-28,Language,1.656e+24,Confident
+Qwen3-235B-A22B-Thinking (Jul 2025),Alibaba,2025-07-25,Language,4.752e+24,Likely
+Qwen3-235B-A22B (Jul 2025),Alibaba,2025-07-25,Language,4.752e+24,Likely
+Aeneas,"Google DeepMind,University of Nottingham,University of Warwick,Athens University of Economics and Business,Google,University of Oxford",2025-07-23,"Vision,Multimodal,Language",2.2875955e+21,Confident
+Qwen3-Coder-480B-A35B,Alibaba,2025-07-22,Language,1.575e+24,Confident
+EXAONE 4.0 (32B),LG AI Research,2025-07-15,Language,2.69000000000001e+24,Confident
+EXAONE 4.0 (1.2B),LG AI Research,2025-07-15,Language,8.65e+22,Confident
+Kimi K2,Moonshot,2025-07-11,Language,2.976e+24,Confident
+Grok 4,xAI,2025-07-09,"Language,Multimodal,Vision",5.0000000000001e+26,Speculative
+dots.llm1,Rednote,2025-07-06,Language,1.2164856e+24,Confident
+ERNIE-4.5-300B-A47B,Baidu,2025-06-29,Language,2.82e+24,Speculative
+ERNIE-4.5-21B-A3B,Baidu,2025-06-29,Language,1.8e+23,Speculative
+AlphaGenome,Google DeepMind,2025-06-25,Biology,1.362969e+22,Likely
+MiniMax-M1-80k,MiniMax,2025-06-13,Language,4.3240062e+24,Likely
+MiniMax-M1-40k,MiniMax,2025-06-13,Language,4.1861931e+24,Likely
+FGN,Google DeepMind,2025-06-12,Earth science,9.618950880000001e+21,Confident
+V-JEPA 2,Facebook AI Research,2025-06-11,"Vision,Video,Robotics",9.05969664e+21,Likely
+MiMo-7B-Base,Xiaomi Corp,2025-06-05,Language,1.05e+24,Confident
+MiMo-VL-7B-SFT,Xiaomi Corp,2025-06-04,"Vision,Multimodal,Language,Video",1.1508e+24,Confident
+Seed-Coder,ByteDance,2025-06-04,Language,2.952e+23,Confident
+OpenAudio-S1,Fish Audio,2025-06-03,Speech,3.36e+22,Likely
+Pangu Pro MoE,Huawei,2025-05-28,Language,1.287e+24,Confident
+DeepSeek-R1 (May 2025),DeepSeek,2025-05-28,Language,3.3e+24,Confident
+DataRater test model (1B),Google DeepMind,2025-05-23,Language,1.2e+20,Likely
+Reason-ModernColBERT,LightOn,2025-05-22,Language,3.6832407e+21,Likely
+Falcon-H1,Technology Innovation Institute,2025-05-21,Language,3.672e+24,Confident
+Gemma 3n,Google,2025-05-20,"Language,Multimodal,Speech,Vision",5.181e+23,Confident
+Marin 8B,Marin,2025-05-19,Language,6.12e+23,Confident
+Seed1.5-VL,ByteDance,2025-05-11,"Vision,Language,Multimodal,Video",1.388556e+24,Confident
+Earth-2 (cBottle-SR),Nvidia,2025-05-10,"Earth science,Image generation",1.6014864e+21,Confident
+Pangu Ultra MoE,Huawei,2025-05-07,Language,3.0888e+24,Speculative
+Apriel Nemotron 15B,"Nvidia,ServiceNow",2025-05-06,Language,9.00001e+21,Likely
+Phi-4-Reasoning,Microsoft,2025-04-30,Language,9.3368077e+23,Confident
+GTE-ModernColBERT-v1,LightOn,2025-04-30,Language,3.6832407e+21,Likely
+Qwen3-235B-A22B,Alibaba,2025-04-29,Language,4.752e+24,Likely
+Qwen3-30B-A3B,Alibaba,2025-04-29,Language,6.48e+23,Likely
+Qwen3-32B,Alibaba,2025-04-29,Language,7.0848e+24,Confident
+Qwen3-14B,Alibaba,2025-04-29,Language,3.1968e+24,Confident
+Qwen3-8B,Alibaba,2025-04-29,Language,1.7712e+24,Confident
+Qwen3-4B,Alibaba,2025-04-29,Language,8.64e+23,Confident
+Qwen3-1.7B,Alibaba,2025-04-29,Language,3.672e+23,Confident
+Qwen3-0.6B,Alibaba,2025-04-29,Language,1.296e+23,Confident
+Foundation-sec-8b,Cisco,2025-04-28,Language,1.2242448e+24,Confident
+Pleias-RAG-350m,PleIAs,2025-04-25,Language,2.7186806e+21,Confident
+Pleias-RAG-1B,PleIAs,2025-04-25,Language,2.9907184e+22,Confident
+MamayLM,"INSAIT,ETH Zurich",2025-04-23,Language,4.36e+23,Likely
+Trillion-7B,Trillion Labs,2025-04-21,Language,9.3e+22,Confident
+Demist-2,Darktrace,2025-04-17,Language,4.579186e+20,Confident
+TerraMind,"IBM,Forschungszentrum Julich,European Space Agency (ESA),NASA",2025-04-15,"Earth science,Vision",3.10542336e+21,Confident
+Nemotron-H 8B,Nvidia,2025-04-14,Language,7.2e+23,Confident
+Nemotron-H 56B,Nvidia,2025-04-14,Language,6.72e+24,Confident
+GLM-Z1-Rumination-32B-0414,Tsinghua University,2025-04-14,Language,2.88e+24,Confident
+GLM-4-9B-0414,Tsinghua University,2025-04-14,Language,8.1e+23,Likely
+GLM-4-32B-0414,"Z.ai (Zhipu AI),Tsinghua University",2025-04-14,Language,2.88e+24,Confident
+Seaweed-7B,ByteDance,2025-04-11,Video,9.0007697e+23,Confident
+Pangu Ultra,Huawei,2025-04-10,Language,1.0692e+25,Confident
+AMIE (Articulate Medical Intelligence Explorer),"Google DeepMind,Google Research",2025-04-09,"Medicine,Language",7.34e+24,Likely
+TxGemma 27B,"Google DeepMind,Google Research",2025-04-08,"Language,Biology",2.116854e+24,Confident
+TxGemma 9B,"Google DeepMind,Google Research",2025-04-08,"Language,Biology",4.35618e+23,Confident
+TxGemma 2B,"Google DeepMind,Google Research",2025-04-08,"Language,Biology",3.22452e+22,Confident
+Llama 4 Scout,Meta AI,2025-04-05,"Multimodal,Language,Vision",4.08e+24,Likely
+Llama 4 Maverick,Meta AI,2025-04-05,"Multimodal,Language,Vision",2.244000000001e+24,Likely
+Llama 4 Behemoth (preview),Meta AI,2025-04-05,"Multimodal,Language,Vision",5.18400000000001e+25,Likely
+Lumina-Image-2.0,"Shanghai AI Lab,University of Sydney,Chinese University of Hong Kong (CUHK),Shanghai Jiao Tong University,Krea AI",2025-03-27,Image generation,4.7794406e+21,Confident
+GAIA-2,Wayve,2025-03-26,"Video,Vision,Multimodal,Language",7.5609676e+22,Confident
+DeepSeek-V3 (Mar 2025),DeepSeek,2025-03-24,Language,3.3e+24,Confident
+Llama Nemotron Ultra 253B,Nvidia,2025-03-18,Language,3.911001e+25,Likely
+GR00T N1 2B,Nvidia,2025-03-18,"Robotics,Vision,Language",7.12368e+22,Confident
+Cosmos-Transfer1-7B,Nvidia,2025-03-18,"Video,Vision,Robotics",3.6059017e+24,Likely
+EXAONE Deep 32B,LG AI Research,2025-03-16,Language,1.26e+24,Confident
+EXAONE Deep 7.8B,LG AI Research,2025-03-16,Language,4.23e+23,Confident
+EXAONE Deep 2.4B,LG AI Research,2025-03-16,Language,9.41e+22,Confident
+EXAONE 3.5-R 2.4B,LG AI Research,2025-03-14,Language,9.504e+22,Confident
+EXAONE 3.5-R 32B,LG AI Research,2025-03-14,Language,1.2692e+24,Confident
+EXAONE 3.5-R 7.8B,LG AI Research,2025-03-14,Language,4.2568e+23,Confident
+Meissonic,"National University of Singapore,Skywork AI,Hong Kong University of Science and Technology (HKUST),University of California (UC) Berkeley,Zhejiang University (ZJU)",2025-03-13,Image generation,1.2292301e+21,Confident
+OLMo 2 32B,Allen Institute for AI,2025-03-13,Language,1.3e+24,Confident
+Gemma 3 27B,Google DeepMind,2025-03-12,"Language,Vision,Multimodal",2.268e+24,Confident
+Gemma 3 12B,Google DeepMind,2025-03-12,"Language,Vision,Multimodal",8.64e+23,Confident
+Gemma 3 4B,Google DeepMind,2025-03-12,"Language,Vision,Multimodal",9.6e+22,Confident
+Gemma 3 1B,Google DeepMind,2025-03-12,Language,1.2e+22,Confident
+Hunyuan-TurboS,Tencent,2025-03-11,Language,5.4e+24,Confident
+"Ling-lite-1.5 (""Bailing"")",Ant Group,2025-03-10,Language,1.485e+23,Confident
+"Ling-Plus (""Bailing"")",Ant Group,2025-03-10,Language,1.5552e+24,Confident
+QwQ-32B,Alibaba,2025-03-06,Language,3.51e+24,Speculative
+Phi-4 Mini,Microsoft,2025-03-03,Language,9.9561596e+22,Confident
+Phi-4-Multimodal,Microsoft,2025-03-03,"Multimodal,Language,Vision,Speech",1.1852519e+23,Confident
+GPT-4.5,OpenAI,2025-02-27,"Language,Vision,Multimodal",3.8e+26,Likely
+Wan 2.1 14B I2V,Alibaba,2025-02-25,"Video,Vision",2.5e+23,Likely
+YandexGPT 5 Lite,Yandex,2025-02-25,Language,7.3536e+23,Confident
+Claude 3.7 Sonnet,Anthropic,2025-02-24,"Language,Vision,Multimodal",3.35e+25,Likely
+Step-Video-T2V,StepFun,2025-02-24,Video,4.1015808e+24,Likely
+SigLIP 2,Google DeepMind,2025-02-20,Vision,8.208e+22,Confident
+Evo 2 40B,"Arc Institute,Stanford University,Nvidia,Liquid,University of California (UC) Berkeley,Goodfire,Columbia University,University of California San Francisco",2025-02-19,Biology,2.25e+24,Confident
+Evo 2 7B,"Arc Institute,Stanford University,Nvidia,Liquid,University of California (UC) Berkeley,Goodfire,Columbia University,University of California San Francisco",2025-02-19,Biology,1.008e+23,Confident
+PaliGemma 2 3B Mix 224,Google,2025-02-19,"Vision,Multimodal,Language",4.0397694e+22,Confident
+Qwen2.5-VL-72B,Alibaba,2025-02-19,"Language,Vision,Multimodal",9.5712e+24,Confident
+Qwen2.5-VL-7B,Alibaba,2025-02-19,"Language,Vision,Multimodal",9.9408e+23,Confident
+Qwen2.5-VL-3B,Alibaba,2025-02-19,"Language,Vision,Multimodal",4.0752e+23,Confident
+Brain2Qwerty,"Meta AI,Universite de Technologie de Compiègne – CNRS,Basque Center on Cognition",2025-02-18,Language,1.62e+18,Confident
+Step-Audio-Chat 130B,StepFun,2025-02-18,Speech,1.92504e+24,Confident
+Step-1,StepFun,2025-02-18,Language,6.24e+23,Confident
+Step-Omni,StepFun,2025-02-18,"Speech,Language,Multimodal,Vision",2.54904e+24,Confident
+Grok 3,xAI,2025-02-17,"Language,Vision,Multimodal",3.5e+26,Likely
+HAMSTER VLM,"Nvidia,University of Washington,University of Southern California",2025-02-08,Robotics,2.4081408e+21,Confident
+Prithvi-EO-2.0 600M,"IBM Research,NASA,University of Alabama,University of Iceland,Forschungszentrum Julich,Virginia Tech (Virginia Polytechnic Institute and State University),Arizona State University,Oregon State University,Boston University,University of California (UC) Berkeley,Julich Supercomputing Center",2025-02-03,Earth science,1.954368e+22,Confident
+Prithvi-EO-2.0 300M,"IBM Research,NASA,University of Alabama,University of Iceland,Forschungszentrum Julich,Virginia Tech (Virginia Polytechnic Institute and State University),Arizona State University,Oregon State University,Boston University,University of California (UC) Berkeley,Julich Supercomputing Center",2025-02-03,Earth science,7.07616e+21,Confident
+Mistral Small 3,Mistral AI,2025-01-30,Language,1.152e+24,Confident
+Kokoro v1.0,hexgrad,2025-01-27,Speech,1.6848e+20,Confident
+Baichuan-Omni-1.5,Baichuan,2025-01-26,"Multimodal,Language,Speech,Vision,Video,Audio",3.3e+22,Likely
+gte-modernbert,Alibaba,2025-01-22,Language,3.676128e+21,Likely
+DeepSeek-R1,DeepSeek,2025-01-20,Language,3.3e+24,Confident
+DeepSeek-R1-Zero,DeepSeek,2025-01-20,Language,3.3e+24,Confident
+Eagle 2,"Nvidia,Nanjing University,Tsinghua University,Hong Kong Polytechnic University,Johns Hopkins University,New York University (NYU)",2025-01-20,"Vision,Robotics,Language",4.7156e+22,Confident
+Zero-shot Monocular Scene Flow (ZeroMSF),"Nvidia,Brown University",2025-01-20,"3D modeling,Driving",3.234816e+19,Confident
+MatterGen,Microsoft Research AI for Science,2025-01-16,Materials science,2.69568e+19,Confident
+MiniMax-Text-01,MiniMax,2025-01-14,Language,3.1417632e+24,Likely
+MiniMax-VL-01,MiniMax,2025-01-14,"Vision,Language,Multimodal",2.1238848e+24,Likely
+Cosmos-1.0- Diffusion-14B Video2World,Nvidia,2025-01-07,"Robotics,Vision,Video",2.8e+24,Likely
+Cosmos-Predict1-7b-Video2World,Nvidia,2025-01-07,"Video,Vision,Robotics",1.4e+24,Likely
+Cosmos-Predict1-14b-Video2World,Nvidia,2025-01-07,"Video,Vision,Robotics",2.8e+24,Likely
+Eurus-2-7B-PRIME,"Tsinghua University,University of Illinois Urbana-Champaign (UIUC),Shanghai AI Lab,Peking University,Shanghai Jiao Tong University,CUHK Shenzhen Research Institute",2025-01-02,"Mathematics,Language",4.01915904e+20,Speculative
+OLMo 2 Furious 7B,"Allen Institute for AI,University of Washington,New York University (NYU)",2024-12-31,Language,1.8e+23,Confident
+OLMo 2 Furious 13B,"Allen Institute for AI,University of Washington,New York University (NYU)",2024-12-31,Language,4.6e+23,Confident
+Kokoro v0.19,hexgrad,2024-12-25,Speech,1.6848e+20,Confident
+DeepSeek-V3,DeepSeek,2024-12-24,Language,3.3e+24,Confident
+SEA-LION V3 Gemma2 9B,AI Singapore,2024-12-19,Language,4.484146e+23,Confident
+SEA-LION V3 Llama3.1 8B,AI Singapore,2024-12-19,Language,1.23330162e+24,Confident
+SEA-LION V3 Llama3.1 70B,AI Singapore,2024-12-19,Language,8.0103891e+24,Confident
+Granite 3.1 2B,IBM,2024-12-18,Language,1.8e+23,Confident
+Granite 3.1 8B,IBM,2024-12-18,Language,5.832e+23,Confident
+Falcon3-7B,Technology Innovation Institute,2024-12-17,Language,5.88e+23,Confident
+F5-TTS,"Shanghai Jiao Tong University,University of Cambridge,Geely Automobile Research Institute (Ningbo) Company",2024-12-15,Speech,4.5287424e+20,Confident
+GigaChat Lite (GigaChat-20B-A3B),Sber,2024-12-13,Language,9.9e+22,Speculative
+Phi-4,Microsoft Research,2024-12-12,Language,9.3202015e+23,Confident
+EXAONE 3.5 2.4B,LG AI Research,2024-12-09,Language,9.36e+22,Confident
+EXAONE 3.5 7.8B,LG AI Research,2024-12-09,Language,4.21e+23,Confident
+EXAONE 3.5 32B,LG AI Research,2024-12-09,Language,1.25e+24,Confident
+Llama 3.3 70B,Meta AI,2024-12-06,Language,6.8649768e+24,Confident
+NVILA 8B,"Nvidia,Massachusetts Institute of Technology (MIT),University of California (UC) Berkeley,University of California San Diego,University of Washington,Tsinghua University",2024-12-05,"Vision,Language,Multimodal,Video",2.2794518e+21,Likely
+Pleias 1.0 350m,PleIAs,2024-12-05,Language,2.6788982e+21,Confident
+Pleias 1.0 1.2B,PleIAs,2024-12-05,Language,2.9770787e+22,Confident
+Amazon Nova Pro,Amazon,2024-12-03,"Multimodal,Language,Video,Vision",6.000010000000001e+24,Speculative
+Hunyuan Video,Tencent,2024-12-03,Video,1.4814815e+23,Confident
+INTELLECT-1,"Prime Intellect,Hugging Face,Arcee AI",2024-11-29,Language,6.000001e+22,Confident
+Fish-Speech 1.5,Fish Audio,2024-11-24,Speech,2.6599104e+21,Likely
+Hymba,Nvidia,2024-11-22,Language,1.35e+22,Confident
+360Zhinao2-7B,360 Security Technology,2024-11-18,Language,4.242e+23,Confident
+BiRNA-BERT,"Bangladesh University of Engineering and Technology,University of California Riverside,Carnegie Mellon University (CMU)",2024-11-18,Biology,1.8354513e+19,Confident
+Qwen2.5-Coder (32B),Alibaba,2024-11-12,Language,1.0725e+24,Confident
+NatureLM-audio,Earth Species Project,2024-11-11,Audio,1.4108774e+21,Confident
+Fish-Speech 1.4,Fish Audio,2024-11-09,Speech,1.9151355e+21,Confident
+Hunyuan-Large,Tencent,2024-11-06,Language,3.49237e+24,Confident
+OpenPhenom-S/16,Recursion Pharmaceuticals,2024-11-05,"Biology,Vision",3.18e+19,Confident
+Uni-Med,"Tsinghua University,Beijing University of Posts and Telecommunications",2024-11-01,,1.425e+23,Likely
+VASA-1,Microsoft Research Asia,2024-10-31,"Video,Audio",4.012416e+19,Confident
+Pro-PRIME,"Shanghai Jiao Tong University,Shanghai AI Lab,East China University of Science and Technology,Shanghai Tech University,Guangzhou Inernational Bio Island,Chinese Academy of Sciences,Shanghai Academy of Experimental Medicine",2024-10-28,Biology,8.18e+20,Confident
+Doubao-pro,ByteDance,2024-10-28,Language,2.505e+25,Likely
+Aya Expanse 32B,Cohere Labs (formerly Cohere for AI),2024-10-24,Language,6.688684e+21,Likely
+Aya Expanse 8B,Cohere Labs (formerly Cohere for AI),2024-10-24,Language,1.65664e+21,Likely
+NVLM-D 72B,Nvidia,2024-10-22,"Vision,Language",3.02e+24,Confident
+NVLM-H 72B,Nvidia,2024-10-22,"Vision,Language",3.02e+24,Likely
+NVLM-X 72B,Nvidia,2024-10-22,"Vision,Language",3.0398181e+24,Likely
+Granite 3.0 8B,IBM,2024-10-21,Language,5.832e+23,Confident
+Granite 3.0 2B,IBM,2024-10-21,Language,1.8e+23,Confident
+Allegro,Rhymes AI,2024-10-20,Video,6.565847e+22,Speculative
+Yi-Lightning,01.AI,2024-10-16,Language,1.5e+24,Confident
+CHAI-1,Chai discovery,2024-10-15,Biology,7.7605724e+21,Confident
+Llama-3.1-Nemotron-70B-Instruct,"Nvidia,Meta AI",2024-10-12,Language,7.929e+24,Confident
+RDT-1B,Tsinghua University,2024-10-10,Robotics,4.06e+22,Likely
+Pyramid Flow,"Peking University,Kuaishou Technology,Beijing University of Posts and Telecommunications",2024-10-08,Video,7.67e+21,Confident
+Aria,Rhymes AI,2024-10-08,"Multimodal,Language,Video,Vision",1.428e+23,Confident
+scHyena,Korea Advanced Institute of Science and Technology (KAIST),2024-10-04,Biology,8.6e+18,Confident
+Movie Gen Video,Meta AI,2024-10-04,"Video,Vision",1.65e+24,Confident
+Movie Gen Audio,Meta AI,2024-10-04,Audio,1.4e+23,Confident
+FlexSBDD,"University of Science and Technology of China (USTC),State Key Laboratory of Cognitive Intelligence,Princeton University",2024-09-29,Biology,1.6000000000000008e+19,Confident
+RWKV-5 (Eagle) 7B,"RWKV Foundation,EleutherAI,Ohio State University,University of California Santa Barbara (UCSB),Wroclaw Tech (Wrocław University of Science and Technology),Guangdong Laboratory of Artificial Intelligence and Digital Economy (Pazhou Lab),New York University (NYU),Harvard University,Contextual AI,University of Chinese Academy of Sciences,University of California Santa Cruz,Tsinghua University,University of Edinburgh,University of British Columbia (UBC),Pennsylvania State University",2024-09-26,Language,4.983e+22,Confident
+RWKV-6 (Finch) 3B,"RWKV Foundation,EleutherAI,Ohio State University,University of California Santa Barbara (UCSB),Wroclaw Tech (Wrocław University of Science and Technology),Guangdong Laboratory of Artificial Intelligence and Digital Economy (Pazhou Lab),New York University (NYU),Harvard University,Contextual AI,University of Chinese Academy of Sciences,University of California Santa Cruz,Tsinghua University,University of Edinburgh,University of British Columbia (UBC),Pennsylvania State University",2024-09-26,Language,2.0944e+22,Confident
+Mothra,Tokyo Institute of Technology,2024-09-25,Biology,3.7e+19,Likely
+Molmo 72B,"Allen Institute for AI,University of Washington",2024-09-25,"Language,Vision,Multimodal",1.33583e+22,Confident
+dnaGrinder,Hong Kong Polytechnic University,2024-09-24,Biology,2.7713e+19,Confident
+ProtBFN,InstaDeep,2024-09-24,Biology,3.900000000000003e+22,Confident
+Llama 3.2 11B,Meta AI,2024-09-24,"Multimodal,Vision,Language",5.79e+23,Confident
+Llama 3.2 1B,Meta AI,2024-09-24,Language,6.642e+22,Confident
+Llama 3.2 3B,Meta AI,2024-09-24,Language,1.7334e+23,Confident
+Thermostable protein design,Indraprastha Institute of Information Technology Delhi,2024-09-24,Biology,1.8397012e+16,Confident
+MTDP,"Chinese University of Hong Kong (CUHK),City University of Hong Kong",2024-09-24,Biology,600000000000000.0,Confident
+ByteDance Seaweed,ByteDance,2024-09-24,Video,5.75e+22,Likely
+ProteinSetTransformer,University of Wisconsin Madison,2024-09-23,Biology,1.6500000000000016e+19,Confident
+PocketGen,"University of Science and Technology of China (USTC),Hefei Comprehensive National Science Center,Harvard University,Broad Institute,Harvard Data Science Initiative",2024-09-23,Biology,2.1e+19,Confident
+TAWFN,Northeastern University (China),2024-09-23,Biology,3.5000000000000287e+18,Confident
+AMPLIFY,"Chandar Research Lab,Mila - Quebec AI (originally Montreal Institute for Learning Algorithms),Amgen,Polytechnique Montreal,CIFAR AI Research",2024-09-23,Biology,1.1000000000000008e+22,Confident
+IgGM,"Chinese Academy of Sciences,University of Chinese Academy of Sciences,Tencent",2024-09-22,Biology,8.599999999999978e+20,Likely
+Telechat2-115B,China Telecom,2024-09-20,Language,6.9e+24,Confident
+Prithvi WxC,"IBM Research,University of Alabama,Stanford University,Colorado State University,Oak Ridge National Laboratory,NASA",2024-09-20,Earth science,7.15e+19,Confident
+Qwen2.5-72B,Alibaba,2024-09-19,Language,7.8e+24,Confident
+GeoSeqBuilder,Peking University,2024-09-19,Biology,6.480000000000066e+18,Confident
+Qwen2.5 Instruct (72B),Alibaba,2024-09-19,Language,7.8516e+24,Confident
+Qwen2.5-3B,Alibaba,2024-09-19,Language,3.3372e+23,Confident
+Qwen2.5-7B,Alibaba,2024-09-19,Language,8.2188e+23,Confident
+Qwen2.5-1.5B,Alibaba,2024-09-19,Language,1.6632e+23,Confident
+Qwen2.5-14B,Alibaba,2024-09-19,Language,1.58760000000001e+24,Confident
+Qwen2.5-Math-7B-Base,Alibaba,2024-09-19,Language,8.6388e+23,Confident
+Qwen2.5-Math-1.5B,Alibaba,2024-09-19,Language,1.7532e+23,Confident
+Qwen2-VL-72B,Alibaba,2024-09-18,"Language,Vision,Multimodal",6.048e+23,Confident
+Qwen2-VL-2B,Alibaba,2024-09-18,"Language,Vision,Multimodal",1.68e+22,Confident
+Qwen2-VL-7B,Alibaba,2024-09-18,"Language,Vision,Multimodal",6.72e+22,Confident
+Qwen2.5-Coder (7B),Alibaba,2024-09-18,Language,2.5113e+23,Confident
+Qwen2.5-Coder (1.5B),Alibaba,2024-09-18,Language,5.082e+22,Confident
+Qwen2.5-32B,Alibaba,2024-09-17,Language,3.51e+24,Confident
+RNAdiffusion,"Princeton University,Tsinghua University,Stanford University",2024-09-15,Biology,2.481192e+19,Likely
+IDPFold,"Shandong University,BioMap Research,Fuzhou University,Shanghai Jiao Tong University",2024-09-13,Biology,2.59999999999998e+20,Likely
+Novae,"CentraleSupelec,Gustave Roussy,Université Paris Cité",2024-09-13,Biology,1.1e+19,Confident
+Text2Protein,"University of California San Diego,Brown University",2024-09-13,Biology,5.500000000000003e+19,Confident
+E2 TTS,Microsoft,2024-09-12,Speech,4.939776e+20,Confident
+MolPhenix,"Valence Labs,University of British Columbia (UBC),Vector Institute,University of Toronto,University of Montreal / Université de Montréal,Mila - Quebec AI (originally Montreal Institute for Learning Algorithms)",2024-09-10,Biology,4.26816e+18,Confident
+AbGPT,Carnegie Mellon University (CMU),2024-09-09,Biology,4.2506168e+21,Confident
+ALOHA Unleashed,Google DeepMind,2024-09-08,Robotics,3.6084096e+21,Confident
+MPDF,"Chinese University of Hong Kong (CUHK),Lanzhou University,Zhejiang Lab,Zhejiang University (ZJU)",2024-09-07,Biology,3.074112e+17,Confident
+DeepSeek-V2.5,DeepSeek,2024-09-06,Language,1.7892e+24,Confident
+OLMoE,"Allen Institute for AI,Contextual AI,University of Washington,Princeton University",2024-09-03,Language,5.1741608015e+22,Confident
+Alphaflow,Massachusetts Institute of Technology (MIT),2024-09-02,Biology,1.64975616e+21,Confident
+ESMFlow,Massachusetts Institute of Technology (MIT),2024-09-02,Biology,7.6197888e+20,Confident
+GLA Transformer 1.3B,"MIT-IBM Watson AI Lab,Massachusetts Institute of Technology (MIT)",2024-08-27,Language,7.8e+20,Confident
+GLA Transformer 340M,"MIT-IBM Watson AI Lab,Massachusetts Institute of Technology (MIT)",2024-08-27,Language,3.06e+19,Confident
+Pharia-1-LLM-7B,Aleph Alpha,2024-08-26,Language,4.43e+23,Confident
+DISTRO,Nous Research,2024-08-26,Language,7.1497946e+20,Confident
+Kosmos-2.5,Microsoft,2024-08-21,"Multimodal,Language,Vision",2.2018015e+21,Confident
+AntiFormer,"University of Florida,Sichuan University,Shihezi University,University of Macau,University of Texas Health Science Center",2024-08-20,Biology,1.7100000000000148e+18,Confident
+Hybrid-Phi-Mamba-1.5B,"Carnegie Mellon University (CMU),Mohamed bin Zayed University of Artificial Intelligence (MBZUAI),Cartesia",2024-08-19,Language,1.215e+21,Confident
+CLR_ESP,Kansas State University,2024-08-16,Biology,2.11e+17,Likely
+xGen-MM (BLIP-3),"Salesforce Research,University of Washington",2024-08-16,"Multimodal,Vision,Language",2.4e+21,Confident
+Grok-2,xAI,2024-08-13,"Language,Vision,Multimodal",2.96e+25,Confident
+Falcon Mamba,Technology Innovation Institute,2024-08-12,Language,3.9391101e+23,Confident
+P-LLama3,University of Siena,2024-08-12,Biology,7.20000786432e+23,Confident
+OuteTTS-0.1-350M,,2024-08-12,Speech,6.3e+19,Likely
+EXAONE 3.0,LG AI Research,2024-08-07,Language,4.0000000000000003e+23,Confident
+LLaVA-OV-72B,"ByteDance,Nanyang Technological University,Chinese University of Hong Kong (CUHK),Hong Kong University of Science and Technology (HKUST)",2024-08-06,"Multimodal,Vision,Language,Video",3.036551985824e+24,Confident
+Jais-70B,"G42,Inception G42",2024-08-05,Language,9.654e+23,Confident
+EPInformer,"The University of Hong Kong,Harvard Medical School",2024-08-01,Biology,3.3696e+17,Confident
+Llama SEA-LION V2 8B,AI Singapore,2024-07-30,Language,7.23e+23,Confident
+AFM-on-device,Apple,2024-07-29,Language,4.5126e+23,Confident
+AFM-server,Apple,2024-07-29,Language,4.3e+24,Likely
+Segment Anything Model 2,Meta AI,2024-07-29,"Vision,Video",1.24e+22,Likely
+Florence-2-B (base),Microsoft,2024-07-29,Vision,5.4310727e+21,Likely
+Florence-2-L (large),Microsoft,2024-07-29,Vision,1.2406517e+22,Likely
+Llama 3.1-405B,Meta AI,2024-07-23,Language,3.8e+25,Confident
+Llama 3.1-70B,Meta AI,2024-07-23,Language,7.929e+24,Confident
+Llama 3.1-8B,Meta AI,2024-07-23,Language,1.224e+24,Likely
+PepPrCLIP,"Duke University,Cornell University,Sanford Burnham Prebys Institute",2024-07-22,Biology,1e+18,Speculative
+DCLM 7B,Apple,2024-07-20,Language,1.05e+23,Confident
+SmolLM-1.7B,,2024-07-16,Language,1.03e+22,Confident
+OmniGenome,University of Exeter,2024-07-15,Biology,3.3900690258459335e+20,Likely
+MP4,310.ai,2024-07-15,Biology,9.6585178e+22,Likely
+DeepTX,"Sun Yat-sen University,University of California Irvine,Guangdong Provincial People's Hospital,Guangdong Academy of Medical Sciences",2024-07-12,Biology,39168000000.0,Confident
+PaliGemma,Google DeepMind,2024-07-10,Vision,1.0652844e+22,Confident
+OpenDiLoCo 150M,Prime Intellect,2024-07-10,Language,4.152361e+19,Confident
+OpenDiLoCo 1.1B,Prime Intellect,2024-07-10,Language,6.0901294e+20,Confident
+MAP-Neo,"University of Waterloo,01.AI,Wuhan University",2024-07-10,Language,1.89e+23,Confident
+ESM3 (98B),"EvolutionaryScale,University of California (UC) Berkeley",2024-06-25,Biology,1.07e+24,Confident
+ESM3-open-small,"EvolutionaryScale,University of California (UC) Berkeley",2024-06-25,Biology,2.7e+21,Confident
+Flexi-JEST++,Google DeepMind,2024-06-25,Vision,1.26e+21,Confident
+JEST++,Google DeepMind,2024-06-25,Vision,1.9e+21,Confident
+JEST-L++,DeepMind,2024-06-25,Vision,2e+21,Confident
+Gemma 2 9B,Google DeepMind,2024-06-24,Language,4.32e+23,Confident
+Gemma 2 27B,Google DeepMind,2024-06-24,Language,2.106e+24,Confident
+Gemma 2 2B,Google DeepMind,2024-06-24,Language,3.12e+22,Confident
+Claude 3.5 Sonnet,Anthropic,2024-06-20,"Multimodal,Language,Vision",2.700000000000001e+25,Speculative
+RNA-FrameFlow,"National University of Singapore,Prescient Design,University of Missouri,University of Cambridge",2024-06-19,Biology,3.6889344e+18,Confident
+DeepSeek-Coder-V2 236B,DeepSeek,2024-06-17,Language,1.2852e+24,Confident
+Ovis-7B,"Alibaba,Nanjing University",2024-06-17,"Multimodal,Language,Vision",1.7e+23,Confident
+JIUTIAN-139MoE,China Mobile,2024-06-15,Language,4.3596131e+23,Confident
+Nemotron-4 340B,Nvidia,2024-06-14,Language,1.8e+25,Confident
+PLaMo-100B,Preferred Networks Inc,2024-06-14,Language,1.2e+24,Confident
+OpenVLA,"Stanford University,University of California (UC) Berkeley,Toyota Research Institute,Google DeepMind,Massachusetts Institute of Technology (MIT),Physical Intelligence",2024-06-13,"Robotics,Vision,Language",1.1e+23,Confident
+Mamba2-Hybrid,Nvidia,2024-06-12,Language,1.8186e+23,Likely
+Megrez-3B-Omni,"Infinigence AI,Tsinghua University,Shanghai Jiao Tong University",2024-06-12,"Multimodal,Language,Vision,Speech",3.6e+22,Confident
+Samba 3.8B,"Microsoft,University of Illinois Urbana-Champaign (UIUC)",2024-06-11,Language,7.3e+22,Confident
+TiTok-L,"ByteDance,Technical University of Munich",2024-06-11,Image generation,1.7252352e+21,Confident
+Qwen2-72B,Alibaba,2024-06-07,Language,3.02e+24,Confident
+Qwen2-7B,Alibaba,2024-06-07,Language,2.9400000000001e+23,Confident
+Qwen2-57B-A14B,Alibaba,2024-06-07,Language,3.7800000000001e+23,Confident
+Qwen2-1.5B,Alibaba,2024-06-07,Language,6.3e+22,Confident
+Qwen2-0.5B,Alibaba,2024-06-07,Language,3.6e+22,Confident
+MiniCPM-2.4B,"Tsinghua University,ModelBest",2024-06-03,Language,1.584e+22,Confident
+MiniCPM-1.2B,"Tsinghua University,ModelBest",2024-06-03,Language,7.92e+21,Confident
+MULAN,"AIRI Artificial Intelligence Research Institute,Skolkovo Institute of Science and Technology,Belozersky Institute of Physio-Chemical Biology,Ligand Pro",2024-06-02,Biology,5.1777408e+20,Confident
+DRGN-AI,"Stanford University,SLAC National Laboratory,Princeton University,Columbia University",2024-06-02,Biology,6.469e+19,Confident
+"Mamba 2, 2.7B","Princeton University,Carnegie Mellon University (CMU)",2024-05-31,Language,4.86e+21,Confident
+Granite 20B,IBM Research,2024-05-31,Language,3.0000000000001e+23,Confident
+FoldFlow2,"Dreamfold,University of Montreal / Université de Montréal,McGill University,University of Oxford",2024-05-30,Biology,7.646000000001e+21,Confident
+CLAY,"Shanghai Tech University,Deemos Technology,Huazhong University of Science and Technology",2024-05-30,"3D modeling,Vision",3.1054234e+22,Confident
+Aurora,Microsoft Research,2024-05-28,Earth science,4.5287424e+21,Confident
+Nanbeige2-16B-Chat,Nanbeige LLM Lab,2024-05-28,Language,4.05e+23,Confident
+Zamba2-7B,Zyphra,2024-05-26,Language,8.82e+22,Confident
+Genie 2 (bio),"Columbia University,Rutgers University",2024-05-24,Biology,3.234816e+20,Confident
+OMNI-EPIC,"Imperial College London,University of British Columbia (UBC)",2024-05-24,Language,2.3e+17,Confident
+YOLOv10-X,Tsinghua University,2024-05-23,Vision,1.478888e+17,Likely
+360Zhinao-7B,360 Security Technology,2024-05-22,Language,1.428e+23,Confident
+ALLaM adapted13B,Saudi Data and Artificial Intelligence Authority,2024-05-21,Language,1.716e+23,Confident
+ALLaM adapted 70B,Saudi Data and Artificial Intelligence Authority,2024-05-21,Language,1.062e+24,Confident
+ALLaM 7B,Saudi Data and Artificial Intelligence Authority,2024-05-21,Language,9.04e+22,Confident
+ALLaM 34B,Saudi Data and Artificial Intelligence Authority,2024-05-21,Language,1.0608e+24,Confident
+Diamond,"University of Geneva,University of Edinburgh,Microsoft Research",2024-05-20,Games,8.0490594e+20,Likely
+Octo-Base,"University of California (UC) Berkeley,Stanford University,Carnegie Mellon University (CMU),DeepMind",2024-05-20,Robotics,5.85e+20,Confident
+ProSST,"Shanghai Jiao Tong University,Shanghai AI Lab,East China University of Science and Technology",2024-05-17,Biology,6.46714368e+20,Confident
+Chameleon-34B,Facebook AI Research,2024-05-16,"Multimodal,Image generation,Language,Vision",1.6453571041e+24,Confident
+FragLlama: Next-fragment prediction for molecular design,Facebook AI Research,2024-05-16,"Multimodal,Image generation,Vision,Language",3.3399700602e+23,Confident
+LBSTER,"Prescient Design,Genentech",2024-05-15,Biology,1.078272e+19,Confident
+Yi-Large,01.AI,2024-05-13,Language,1.8e+24,Speculative
+Yi-1.5-34B,01.AI,2024-05-13,Language,7.344e+23,Confident
+Yi-1.5-9B,01.AI,2024-05-13,Language,1.90728e+23,Confident
+MoLeR,"Microsoft Research,Novartis",2024-05-12,Biology,2.1062592e+18,Speculative
+Fugaku-LLM,"Tohoku University,CyberAgent,Tokyo Institute of Technology,Fujitsu,RIKEN,Nagoya University,Kotoba Technologies",2024-05-10,Language,2.9640000000001e+22,Confident
+MatterSim (M3GNet - MatterSim-v1.0.0-5M),Microsoft Research AI for Science,2024-05-10,Materials science,1.62e+16,Speculative
+MatterSim (Grpaphomer),Microsoft Research AI for Science,2024-05-10,Materials science,1.118208e+20,Speculative
+Falcon 2 11B,Technology Innovation Institute,2024-05-09,Language,3.6e+23,Confident
+AlphaFold 3,"Google DeepMind,Isomorphic Labs",2024-05-08,Biology,4.1405645e+22,Confident
+DeepSeek-V2 (MoE-236B),DeepSeek,2024-05-07,Language,1.02e+24,Confident
+xLSTM 1.4B,Johannes Kepler University Linz,2024-05-07,Language,2.56e+18,Confident
+Microsoft MAI-1 (2024 unreleased),Microsoft,2024-05-06,Language,1.602828e+22,Confident
+VILA1.5-13B,"Nvidia,Massachusetts Institute of Technology (MIT)",2024-05-03,"Multimodal,Language,Vision,Video",2.3003136e+21,Confident
+OpenELM-1.1B,Apple,2024-05-02,Language,1.0520327e+22,Confident
+OpenELM-3B,Apple,2024-05-02,Language,3.417119e+22,Confident
+OpenELM-450M,Apple,2024-05-02,Language,6.3156568e+21,Confident
+OpenELM-270M,Apple,2024-05-02,Language,2.7470309e+21,Confident
+GenCast,Google DeepMind,2024-05-01,Earth science,8.169984e+20,Confident
+Multi-Token Prediction 7B,Facebook AI Research,2024-04-30,Language,3.841092e+23,Likely
+Multi-Token Prediction 13B,Facebook AI Research,2024-04-30,Language,1.5364368e+23,Likely
+DiffPepBuilder,Peking University,2024-04-30,Biology,7.667785728001e+21,Confident
+Arctic,Snowflake,2024-04-24,Language,3.8347175e+23,Confident
+phi-3-mini 3.8B,Microsoft,2024-04-23,Language,7.524e+22,Confident
+phi-3-medium 14B,Microsoft,2024-04-23,Language,4.032e+23,Likely
+phi-3-small 7.4B,Microsoft,2024-04-23,Language,2.1312e+23,Confident
+Phi-3.5-mini,Microsoft,2024-04-23,Language,3.7101154e+22,Confident
+Phi-3.5-vision,Microsoft,2024-04-23,Vision,8.784e+22,Confident
+Phi-3.5-MoE,Microsoft,2024-04-23,Language,3.0202896e+23,Confident
+SaProt,"Zhejiang University (ZJU),Westlake University",2024-04-19,Biology,6.21084672e+22,Confident
+Llama 3-70B,Meta AI,2024-04-18,Language,7.861e+24,Confident
+Llama 3-8B,Meta AI,2024-04-18,Language,7.2e+23,Confident
+FRED-T5-XL,Sber,2024-04-18,Language,2.5264222803e+22,Confident
+Reka Edge,Reka AI,2024-04-18,"Multimodal,Language,Vision,Video,Speech",1.89e+23,Likely
+Mixtral 8x22B,Mistral AI,2024-04-17,Language,2.34e+24,Speculative
+Reka Core,Reka AI,2024-04-15,"Multimodal,Language,Vision,Video,Speech",8.400010000000001e+24,Speculative
+Reka Flash,Reka AI,2024-04-15,"Multimodal,Language,Vision,Video,Speech",6.3e+23,Likely
+DDPM,"University Paris-Saclay,Radboud University Medical Center",2024-04-13,Biology,9.000000000000006e+17,Confident
+DDIM,"University Paris-Saclay,Radboud University Medical Center",2024-04-13,Biology,9.000000000000006e+17,Confident
+tsuzumi 7B upgrade 2024,NTT Communication Science Laboratories,2024-04-11,"Language,Multimodal,Vision",4.2e+22,Likely
+HGRN2 3B,"Shanghai AI Lab,Massachusetts Institute of Technology (MIT),Taptap",2024-04-11,Language,1.74e+21,Confident
+HGRN2 1B,"Shanghai AI Lab,Massachusetts Institute of Technology (MIT),Taptap",2024-04-11,Language,6.000000001e+21,Confident
+DiffBindFR,"Peking University,Tsinghua-Peiking Center for Life Sciences",2024-04-09,Biology,4.000000000000001e+20,Confident
+Stable LM 2 12B,Stability AI,2024-04-08,Language,2.91e+23,Confident
+YaART,Yandex,2024-04-08,Image generation,8.21376e+19,Speculative
+OpenThaiGPT v1.0.0 (13B),"Mahidol University,AI Entrepreneurs Association of Thailand",2024-04-08,Language,5.11e+21,Confident
+OpenThaiGPT v1.0.0 (7B),"Mahidol University,AI Entrepreneurs Association of Thailand",2024-04-08,Language,2.66e+21,Confident
+SambaLingo-Thai-Chat (7B),"SambaNova Systems, Inc",2024-04-08,Language,8.569999999999999e+22,Confident
+SambaLingo-Thai-Chat-70B,"SambaNova Systems, Inc",2024-04-08,Language,8.1168e+23,Confident
+ESM-AA,"Peking University,Nanjing University,Tsinghua University,PharMolix",2024-04-05,Biology,7.28e+20,Confident
+Viking,"Silo AI,University of Turku",2024-04-04,Language,2.574e+23,Confident
+Sailor-7B-Chat,"Sea AI Lab,Singapore University of Technology & Design",2024-04-04,Language,1.7726e+23,Confident
+Mixture-of-Depths,"Google DeepMind,McGill University,Mila - Quebec AI (originally Montreal Institute for Learning Algorithms)",2024-04-02,Language,1e+20,Confident
+MobileCLIP-B (LT),Apple,2024-04-01,Vision,1.3423599e+22,Likely
+TeleChat-7B,China Telecom,2024-04-01,Language,4.2e+22,Confident
+TeleChat-3B,China Telecom,2024-04-01,Language,1.44e+22,Confident
+TeleChat-12B,China Telecom,2024-04-01,Language,8.64e+22,Confident
+Grok-1.5,xAI,2024-03-28,Language,9.26e+24,Speculative
+DBRX,Databricks,2024-03-27,Language,2.6e+24,Confident
+ProstT5,"Technical University of Munich,Seoul National University,Institute for Advanced Study,TUM School of Life Sciences Weihenstephan",2024-03-24,Biology,3.09999999999999e+21,Confident
+Stable Video 3D (SV3D),Stability AI,2024-03-18,"Vision,3D modeling",5.1757056e+20,Confident
+ERNIE-RNA,"Microsoft Research,Syngentech,Tsinghua University",2024-03-17,Biology,2.1000000000000013e+21,Confident
+MM1-30B,Apple,2024-03-14,"Multimodal,Language,Vision",4.86e+23,Likely
+RFM-1,Covariant,2024-03-11,"Robotics,Vision,Video",2.4e+20,Likely
+DeepSeek-VL-7B,DeepSeek,2024-03-08,"Multimodal,Vision,Language",1.0264959e+23,Confident
+DeepSeek-VL-1.3B,DeepSeek,2024-03-08,"Multimodal,Vision,Language",8.6547326e+21,Confident
+Inflection-2.5,Inflection AI,2024-03-07,Language,8.000001e+24,Likely
+Aramco Metabrain AI,Saudi Aramco,2024-03-04,Language,1.05e+25,Likely
+MACE-MP-0,"University of Cambridge,Federal Institute of Materials Research and Testing (BAM),NERSC, Lawrence Berkeley National Laboratory,University of British Columbia (UBC),Friedrich Schiller University Jena,University of Bayreuth,Fritz Haber Institute of the Max Planck Society,U. S. Naval Research Laboratory,Chemix,Daresbury Laboratory,BASF,University of South Carolina,University of Stuttgart,Uppsala University,Newcastle University,Technical University of Denmark,Aix-Marseille Université,University of Warwick,University of California Los Angeles (UCLA),InstaDeep,University of California (UC) Berkeley",2024-03-01,Materials science,8.76096e+20,Confident
+StarCoder 2 15B,"Hugging Face,ServiceNow,Nvidia,BigCode",2024-02-29,Language,3.87e+23,Confident
+StarCoder 2 7B,"Hugging Face,ServiceNow,Nvidia,BigCode",2024-02-29,Language,1.55e+23,Confident
+StarCoder 2 3B,"Hugging Face,ServiceNow,Nvidia,BigCode",2024-02-29,Language,5.94e+22,Confident
+Griffin,Google DeepMind,2024-02-29,Language,1.5848931924611135e+22,Confident
+Hawk,Google DeepMind,2024-02-29,Language,3.95e+21,Confident
+YOLOv9-E,"Academia Sinica,National Taipei University of Technology,Chung Yuan Christian University",2024-02-29,Vision,1.74258e+17,Likely
+RiNALMo,"University of Zagreb,Genome Institute of Singapore,Bioinformatics Institute",2024-02-29,Biology,1.0500000000000005e+21,Confident
+Evo,"Stanford University,University of California (UC) Berkeley,Together",2024-02-27,Biology,2.0000000001e+22,Confident
+BitNet b1.58,"University of Chinese Academy of Sciences,Microsoft Research",2024-02-27,Language,2.8735486e+22,Confident
+Nemotron-4 15B,Nvidia,2024-02-27,Language,7.5005116e+23,Confident
+ProLLaMA,"Peking University,Peng Cheng Laboratory",2024-02-26,Biology,8.412e+22,Confident
+DecompDiff,"University of Illinois Urbana-Champaign (UIUC),ByteDance,University of Chinese Academy of Sciences,Chinese Academy of Sciences,Tsinghua University",2024-02-26,Biology,1.8999999999999996e+19,Confident
+Gemma 1.1 7B Instruct,Google,2024-02-24,Language,3.0744e+23,Confident
+MegaScale (175B),"ByteDance,Peking University",2024-02-23,Language,2.7385671436e+23,Confident
+MegaScale (530B),"ByteDance,Peking University",2024-02-23,Language,9.6910000000001e+23,Confident
+MegaScale (Production),"ByteDance,Peking University",2024-02-23,Language,3.9e+24,Speculative
+Genie,Google DeepMind,2024-02-23,"Video,Games",6.6e+22,Confident
+Stable Diffusion 3,Stability AI,2024-02-22,Image generation,5.0000000000000004e+22,Confident
+Gemma 7B,Google DeepMind,2024-02-21,Language,3.07e+23,Confident
+Re-Dock,"Zhejiang University (ZJU),Westlake University,University of Washington",2024-02-21,Biology,7.500000000000002e+19,Likely
+Gemma 2B,Google DeepMind,2024-02-21,Language,4.5115822e+22,Confident
+ProtChatGPT,"University of Technology Sydney,Zhejiang University (ZJU)",2024-02-15,Biology,7.200353201209069e+23,Confident
+V-JEPA,Meta AI,2024-02-15,Vision,1.6387080192e+21,Confident
+PLAPT,"Wolfram Research,ASC27,Newport High School,Sanskriti School",2024-02-12,Biology,3.900846548437782e+22,Confident
+DiscDiff,Imperial College London,2024-02-08,Biology,3.399999999999988e+19,Confident
+Distilled Grandmaster,DeepMind,2024-02-07,Games,1.035671832e+22,Confident
+CARP,Microsoft Research,2024-02-06,Biology,1.0193977e+22,Confident
+DeepSeekMath 7B,"DeepSeek,Tsinghua University,Peking University",2024-02-05,Language,1.014e+23,Confident
+Qwen1.5-72B,Alibaba,2024-02-04,Language,1.3e+24,Confident
+Qwen1.5-7B,Alibaba,2024-02-04,Language,1.68e+23,Confident
+Qwen1.5-14B,Alibaba,2024-02-04,Language,3.36e+23,Confident
+OLMo-7B,"Allen Institute for AI,University of Washington",2024-02-01,Language,1.0332e+23,Confident
+OLMo-1B,"Allen Institute for AI,University of Washington",2024-02-01,Language,1.2e+22,Confident
+LLaVA-NeXT-34B (LLaVA-1.6),"University of Wisconsin Madison,ByteDance,Nanyang Technological University,University of California (UC) Berkeley",2024-01-30,"Multimodal,Language,Vision",2.5878528e+20,Likely
+Code Llama-70B,Meta AI,2024-01-29,Language,1.26e+24,Confident
+ProteinStructureTransformer,Max Planck Institute of Biochemistry,2024-01-26,Biology,7.616995200001001e+21,Confident
+Yi-VL-34B,01.AI,2024-01-23,"Vision,Language,Multimodal",1.85174e+22,Confident
+StableLM-2-1.6B,Stability AI,2024-01-18,Language,1.92e+22,Confident
+DeciCoder-6B,Deci AI,2024-01-15,Language,7.56e+21,Likely
+OmniNA,Tianjin Medical University,2024-01-15,Biology,2.51092992e+21,Likely
+InternVL,"Shanghai AI Lab,Nanjing University,The University of Hong Kong,Tsinghua University,SenseTime,University of Science and Technology of China (USTC)",2024-01-15,"Vision,Language",1.744956e+23,Likely
+InternLM2-20B,"Shanghai AI Lab,SenseTime,Chinese University of Hong Kong (CUHK),Fudan University",2024-01-12,Language,3.12e+23,Confident
+DeepSeekMoE-16B,DeepSeek,2024-01-11,Language,3.4e+22,Likely
+Stable Code 3B,Stability AI,2024-01-09,Language,2.106e+22,Likely
+Improved motif-scaffolding with SE(3) flow matching,"University of Oxford,Massachusetts Institute of Technology (MIT),Microsoft Research AI for Science",2024-01-08,Biology,1.6000000000000008e+19,Confident
+DeepSeek LLM 67B,DeepSeek,2024-01-05,Language,8.04e+23,Confident
+DeepSeek-LLM-1.3b-base,DeepSeek,2024-01-05,Language,3.9e+21,Confident
+DeepSeek LLM 7B,DeepSeek,2024-01-05,Language,8.4e+22,Confident
+PLLaMa,"University of California Santa Barbara (UCSB),University of Lincoln,Chinese Academy of Agricultural Sciences,Swedish University of Agricultural Sciences",2024-01-03,Biology,1.60209723904e+23,Confident
+GQA-8-XXL,Google Research,2023-12-23,Language,3.4912896e+22,Confident
+YaYi 2.0,Yayi (Wenge),2023-12-22,Language,4.77e+23,Likely
+nekomata-14b,rinna,2023-12-21,Language,2.5562e+23,Confident
+Konan LLM 41B,Konan Technology,2023-12-15,"Language,Vision",1.722e+23,Likely
+Poro 34B,"High-Performance Language Technologies (HPLT),University of Turku",2023-12-14,Language,2.052e+23,Confident
+CogAgent,"Tsinghua University,Z.ai (Zhipu AI)",2023-12-14,"Vision,Language",6.707e+22,Likely
+FunSearch,Google DeepMind,2023-12-14,"Language,Search",3.87e+23,Speculative
+Phi-2,Microsoft,2023-12-12,Language,2.27e+22,Confident
+VILA-13B,"Nvidia,Massachusetts Institute of Technology (MIT)",2023-12-12,"Multimodal,Language,Vision",2.3003136e+21,Confident
+Mixtral 8x7B,Mistral AI,2023-12-11,Language,7.74e+23,Speculative
+ruDalle: Kandinsky 3.0,Sber,2023-12-11,Image generation,2.014908e+20,Speculative
+MBP,"University of Science and Technology of China (USTC),Tencent,Zhejiang University (ZJU)",2023-12-11,Biology,1.8e+18,Likely
+CRYSTALCODER,"Mohamed bin Zayed University of Artificial Intelligence (MBZUAI),Petuum,University of Southern California,Carnegie Mellon University (CMU),University of Illinois Urbana-Champaign (UIUC),University of California San Diego,LLM360",2023-12-11,Language,5.55564e+22,Confident
+Amber,"Mohamed bin Zayed University of Artificial Intelligence (MBZUAI),Petuum,University of Southern California,Carnegie Mellon University (CMU),University of Illinois Urbana-Champaign (UIUC),University of California San Diego,LLM360",2023-12-11,Language,4.7898069e+22,Confident
+XVERSE-65B-2,"XVERSE Technology,Shenzhen Yuanxiang Technology",2023-12-08,Language,1.24800000000001e+24,Confident
+Llama Guard,Meta AI,2023-12-07,Language,1.6e+23,Confident
+Gemini 1.0 Ultra,Google DeepMind,2023-12-06,"Multimodal,Language,Vision",5.0000000001e+25,Speculative
+Mamba-2.8B,"Carnegie Mellon University (CMU),Princeton University",2023-12-01,Language,5.400000000000001e+21,Likely
+SEA-LION V1 3B,AI Singapore,2023-12-01,Language,2.1893426e+22,Confident
+SEA-LION V1 7B,AI Singapore,2023-12-01,Language,4.3297598e+22,Confident
+Qwen-72B,Alibaba,2023-11-30,Language,1.3e+24,Confident
+Granite 13B,IBM,2023-11-30,Language,2.44e+23,Likely
+Cohere Command Light,Cohere,2023-11-30,Language,1.001e+22,Speculative
+Yuan 2.0,Inspur,2023-11-27,Language,1.78e+23,Confident
+StripedHyena-Hessian-7B,"Together,Nous Research",2023-11-27,Language,8e+19,Confident
+Stable Video Diffusion,Stability AI,2023-11-25,"Image generation,Video",6.7392e+22,Confident
+Inflection-2,Inflection AI,2023-11-22,Language,1.001e+25,Confident
+Orca 2-13B,Microsoft Research,2023-11-21,Language,4.6e+22,Confident
+Nemotron-3-8B,Nvidia,2023-11-15,Language,1.8e+23,Confident
+GraphCast,Google DeepMind,2023-11-14,Earth science,2.1000000000000002e+22,Speculative
+SPHINX (Llama 2 13B),"Shanghai AI Lab,Chinese University of Hong Kong (CUHK),ShanghaiTech University",2023-11-13,"Vision,Language,Multimodal",3.04e+22,Likely
+Volcano 13B,"Korea University,Korea Advanced Institute of Science and Technology (KAIST),LG",2023-11-13,"Language,Multimodal,Vision",4.56e+22,Likely
+MultiBand Diffusion,"Meta AI,Hebrew University of Jerusalem,LORIA",2023-11-08,"Audio,Speech",2.6e+19,Confident
+Prithvi-100M,"IBM,NASA",2023-11-08,Earth science,2.299133952e+21,Speculative
+HGRN 1B (WT 103),"Shanghai AI Lab,Massachusetts Institute of Technology (MIT)",2023-11-08,Language,1.96608e+19,Confident
+Jais-30b (phase 1),"Cerebras Systems,Mohamed bin Zayed University of Artificial Intelligence (MBZUAI),Inception G42,G42",2023-11-08,Language,1.0372049e+23,Confident
+RoFormer,Zhuiyi Technology,2023-11-08,Language,2.162688e+18,Confident
+Whisper v3,OpenAI,2023-11-06,Speech,2.7e+23,Likely
+CogVLM-17B,"Tsinghua University,Z.ai (Zhipu AI),Beihang University",2023-11-06,"Multimodal,Vision,Language",6.331e+22,Confident
+LLaVA 1.5,"University of Wisconsin Madison,Microsoft Research",2023-11-05,"Multimodal,Language,Vision",7.807e+22,Confident
+Grok-1,xAI,2023-11-04,Language,2.90000000001e+24,Likely
+DeepSeek Coder 33B,"DeepSeek,Peking University",2023-11-02,Language,3.96e+23,Likely
+Yi-34B,01.AI,2023-11-02,Language,6.1e+23,Confident
+DeepSA,ShanghaiTech University,2023-11-02,Biology,1e+19,Speculative
+BlueLM 70B,vivo AI lab,2023-11-02,Language,4.2e+23,Confident
+BlueLM 130B,vivo AI lab,2023-11-02,Language,7.8e+23,Confident
+BlueLM 175B,vivo AI lab,2023-11-02,Language,1.05e+24,Confident
+Yi 6B,01.AI,2023-11-02,Language,1.26e+23,Confident
+DeepSeek Coder 1.3B,"DeepSeek,Peking University",2023-11-02,Language,1.56e+22,Likely
+DeepSeek Coder 6.7B,"DeepSeek,Peking University",2023-11-02,Language,8.04e+22,Likely
+Nanbeige-16B,Nanbeige LLM Lab,2023-11-01,Language,2.4e+23,Likely
+Calm2-7B,CyberAgent,2023-11-01,Language,5.46e+22,Confident
+YaRN (Llama 2 13B),"Nous Research,EleutherAI,University of Geneva",2023-11-01,Language,1.92000000001e+20,Confident
+YaRN (Llama 2 70B),"Nous Research,EleutherAI,University of Geneva",2023-11-01,Language,1.03000000001e+21,Likely
+BlueLM 7B,vivo AI lab,2023-10-31,Language,1.0920000000001e+23,Confident
+Mi:dm 200B,KT,2023-10-31,Language,1.2e+24,Confident
+Skywork-13B,Kunlun Inc.,2023-10-30,Language,2.5e+23,Confident
+Spec-Drafter,"Peking University,Microsoft Research Asia",2023-10-30,Language,1.179648e+20,Confident
+ChatGLM3-6B,Z.ai (Zhipu AI),2023-10-27,"Multimodal,Language,Vision",5.04e+22,Speculative
+CODEFUSION (Python),"Microsoft,Microsoft Research",2023-10-26,Language,7.92e+18,Confident
+Stockmark-13B,Stockmark,2023-10-23,Language,1.716e+22,Likely
+SILC-S* (86M),"ETH Zurich,DeepMind,Google,Technical University of Munich",2023-10-20,Vision,1.004e+22,Confident
+Llemma 34B,"Princeton University,University of Toronto,Vector Institute,University of Cambridge,Carnegie Mellon University (CMU),University of Washington,EleutherAI",2023-10-16,"Mathematics,Language",5.4270979e+23,Confident
+Llemma 7B,"Princeton University,EleutherAI,University of Toronto,Vector Institute,University of Cambridge,Carnegie Mellon University (CMU),University of Washington",2023-10-16,"Mathematics,Language",1.180685e+23,Confident
+Jiutian,China Mobile,2023-10-12,Language,1.668e+23,Likely
+CodeFuse-13B,Ant Group,2023-10-10,Language,3.09e+23,Confident
+RoseTTAFold All-Atom (RFAA),"University of Washington,Seoul National University,University of Sheffield",2023-10-09,Biology,2.14e+20,Confident
+FinGPT-13B,"University of California Los Angeles (UCLA),Columbia University,New York University (NYU)",2023-10-07,Language,1.6e+23,Likely
+FoldFlow,"McGill University,Mila - Quebec AI (originally Montreal Institute for Learning Algorithms),Dreamfold,University of Montreal / Université de Montréal,University of Oxford",2023-10-03,Biology,1.1000000000000008e+20,Confident
+LLaMA-7B (protein-oriented instruction-tuned),Zhejiang University (ZJU),2023-10-02,"Language,Biology",2.78e+22,Confident
+Phi-1,Microsoft Research,2023-10-02,Language,3.3234195e+20,Confident
+TinyLlama-1.1B (1T token checkpoint),Singapore University of Technology & Design,2023-10-01,Language,7.24598784e+21,Confident
+TinyLlama-1.1B (3T token checkpoint),Singapore University of Technology & Design,2023-10-01,Language,2.173796352e+22,Confident
+BITTERS,"LG,Shutterstock",2023-10-01,Vision,7.8015e+17,Likely
+PIXART-α,"Huawei Noah's Ark Lab,The University of Hong Kong,Hong Kong University of Science and Technology (HKUST)",2023-09-30,Image generation,1.541475e+21,Confident
+StableLM-3B-4E1T,Stability AI,2023-09-29,Language,6.21e+22,Confident
+Wuerstchen,"Technische Hochschule Ingolstadt,University of Montreal / Université de Montréal,Mila - Quebec AI (originally Montreal Institute for Learning Algorithms),Polytechnique Montreal,Wand Technologies",2023-09-29,Image generation,8.2898899e+21,Confident
+GAIA-1,Wayve,2023-09-29,"Video,Vision,Multimodal,Language",1.1645338e+22,Confident
+Qwen-14B,Alibaba,2023-09-28,Language,2.5e+23,Confident
+Amazon Titan,Amazon,2023-09-28,"Language,Image generation",4.8e+24,Likely
+Qwen-7B,Alibaba,2023-09-28,Language,1.01e+23,Confident
+PLaMo-13B,Preferred Networks Inc,2023-09-28,Language,1.17e+23,Confident
+BigRNA,DeepGenomics,2023-09-27,Biology,1.2e+22,Likely
+InternLM-XComposer,Shanghai AI Lab,2023-09-26,"Multimodal,Language,Vision",5.28e+21,Confident
+BTLM-3B,Cerebras Systems,2023-09-20,Language,9.8e+21,Confident
+DreamLLM,"Xi’an Jiaotong University,Megvii Inc,Tsinghua University,Huazhong University of Science and Technology",2023-09-20,"Multimodal,Language,Vision,Image generation",7.547904e+20,Confident
+Baichuan 2-7B,Baichuan,2023-09-20,Language,1.092e+23,Confident
+OpenChat-13b,"Tsinghua University,Shanghai AI Lab,01.AI",2023-09-20,Language,7.805217030000001e+22,Confident
+DeciLM 6B,Deci AI,2023-09-13,Language,1.026e+22,Likely
+Phi-1.5,Microsoft,2023-09-11,Language,1.17e+21,Confident
+MADLAD-400 10B,"Google DeepMind,Google Research",2023-09-09,Language,1.605e+22,Confident
+Persimmon-8B,Adept,2023-09-07,Language,4.11246e+22,Confident
+FLM-101B,"Chinese Academy of Sciences,Harbin Institute of Technology,Nanyang Technological University,Beijing Academy of Artificial Intelligence / BAAI",2023-09-07,Language,5.72e+22,Confident
+XGen-7B,Salesforce,2023-09-07,Language,8.02e+22,Confident
+Hunyuan,Tencent,2023-09-07,"Language,Image generation,Multimodal",1.2e+24,Confident
+Falcon-180B,Technology Innovation Institute,2023-09-06,Language,3.76e+24,Confident
+Baichuan2-13B,Baichuan,2023-09-06,Language,2.03e+23,Confident
+TigerBot-70B,Tigerobo,2023-09-06,Language,1.02e+24,Confident
+Swift,Intel Labs,2023-08-30,Robotics,5.337e+16,Likely
+Jais,"Cerebras Systems,Mohamed bin Zayed University of Artificial Intelligence (MBZUAI),Inception G42",2023-08-29,Language,4.8946763e+22,Confident
+Refact-1.6B,Refact AI,2023-08-29,Language,1.152e+22,Likely
+Luca 2.0,Mianbi Intelligence,2023-08-29,,1.2e+24,Likely
+PeptideBERT,Carnegie Mellon University (CMU),2023-08-28,Biology,4.9e+16,Confident
+PULI GPTrio,Hungarian Research Centre for Linguistics,2023-08-23,Language,5.8e+21,Confident
+ShapeMol,Ohio State University,2023-08-23,Biology,2.59999999999998e+19,Confident
+IDEFICS-80B,Hugging Face,2023-08-22,"Multimodal,Language,Vision",1.1593580544e+23,Confident
+VARCO LLM 2.0 base,NCSOFT,2023-08-16,Language,1.248e+23,Likely
+VARCO LLM 2.0 small Finetuning,NCSOFT,2023-08-16,Language,6.72e+22,Likely
+VARCO LLM KO/EN-13B-IST ver.1,NCSOFT,2023-08-16,Language,2.73e+22,Likely
+DeciCoder-1B,Deci AI,2023-08-15,Language,2.9e+21,Confident
+Konan LLM 13B,Konan Technology,2023-08-15,"Language,Vision",3.86712e+22,Likely
+Code Llama-34B,Meta AI,2023-08-14,Language,5.3e+23,Confident
+Code Llama-7B,Meta AI,2023-08-14,Language,1.1e+23,Confident
+Japanese StableLM Base Alpha 7B,Stability AI,2023-08-10,Language,3.15e+22,Confident
+Baichuan2-53B,Baichuan,2023-08-09,Language,8.268e+23,Likely
+SS-pLM,"Nostrum Biodiscovery,Barcelona Supercomputing Center,Institucio Catalana de Recerca i Estudis Avancçats",2023-08-06,Biology,2.28096e+19,Confident
+StableLM-Base-Alpha-7B,Stability AI,2023-08-05,Language,4.5e+22,Confident
+GGNN,"Westlake University,Tsinghua University,Toyota Technological Institute at Chicago",2023-08-05,Biology,7.56e+21,Confident
+Weblab-10B,Matsuo Lab,2023-08-04,Language,3.6e+22,Confident
+JIANG,K.D. Feddersen (KDF),2023-08-01,Language,4.03e+22,Confident
+bilingual-gpt-neox-4b,rinna,2023-07-31,Language,1.2e+22,Likely
+AudioLM,Google Research,2023-07-26,Audio,3.9e+18,Speculative
+LM-Design,"ByteDance,University of Wisconsin Madison",2023-07-23,Biology,1.400000000000012e+20,Confident
+Llama 2-70B,Meta AI,2023-07-18,Language,8.1e+23,Confident
+Llama 2-34B,Meta AI,2023-07-18,Language,4.08e+23,Confident
+Llama 2-7B,Meta AI,2023-07-18,Language,8.4e+22,Confident
+Llama 2-13B,Meta AI,2023-07-18,Language,1.6e+23,Confident
+RetNet,"Microsoft Research,Tsinghua University",2023-07-17,Language,4.02e+21,Confident
+Claude 2,Anthropic,2023-07-11,Language,3.866e+24,Speculative
+Emu1 (BAAI),"Beijing Academy of Artificial Intelligence / BAAI,Tsinghua University,Peking University",2023-07-11,"Vision,Multimodal,Language",2.70000000001e+21,Confident
+Baichuan 1-13B,Baichuan,2023-07-11,Language,9.36e+22,Confident
+InternLM,"Shanghai AI Lab,SenseTime",2023-07-06,Language,9.984e+23,Confident
+CodeGen2.5,Salesforce,2023-07-06,Language,5.9e+22,Confident
+xTrimoPGLM -100B,"Tsinghua University,BioMap Research",2023-07-06,Biology,6.2e+23,Confident
+Pangu-Weather,Huawei,2023-07-05,Earth science,3.98e+22,Confident
+LongNet,"Microsoft,Xi’an Jiaotong University",2023-07-05,Language,4.86e+21,Confident
+Multilingual-E5-large,Microsoft,2023-06-30,Language,3.370752e+18,Likely
+HyenaDNA,"Stanford University,Harvard University,Mila - Quebec AI (originally Montreal Institute for Learning Algorithms),University of Montreal / Université de Montréal",2023-06-27,Biology,1.811e+21,Confident
+Kosmos-2,Microsoft,2023-06-26,"Language,Vision,Multimodal",4.5500354284e+20,Likely
+Inflection-1,Inflection AI,2023-06-23,Language,1.0001e+24,Speculative
+MPT-30B,MosaicML,2023-06-22,Language,1.8900000000001e+23,Confident
+GigaGAN,"POSTECH,Carnegie Mellon University (CMU),Adobe",2023-06-19,Image generation,3.8680312e+22,Confident
+Pix2Struct-Large,"Google Research,University of Cambridge",2023-06-15,Vision,1.7380147e+20,Likely
+WizardCoder-15.5B,Microsoft,2023-06-14,Language,1.12e+23,Likely
+GPT-4 (Jun 2023),OpenAI,2023-06-13,"Multimodal,Language,Vision",2.1e+25,Likely
+PoET,OpenProtein.ai,2023-06-09,Biology,2.3000000000000197e+20,Confident
+RedPajama-INCITE-7B-Base,Together,2023-06-06,Language,4.1e+22,Confident
+GELU for CIFAR-10,"University of California (UC) Berkeley,Toyota Technological Institute at Chicago",2023-06-06,Vision,741600000000.0,Speculative
+life2vec,"Technical University of Denmark,University of Copenhagen",2023-06-05,Medicine,163905134400000.0,Speculative
+Polyglot-Ko-12.8B,EleutherAI,2023-06-04,Language,1.28e+22,Confident
+Baichuan1-7B,Baichuan,2023-06-01,Language,5.04e+22,Confident
+TransAct,Pinterest,2023-05-31,Recommendation,1.656e+20,Likely
+UniDiffuser (多模态大模型),"ShengShu,Tsinghua University,Beijing Academy of Artificial Intelligence / BAAI",2023-05-30,Image generation,1.992646656e+22,Confident
+PaLI-X,Google Research,2023-05-29,"Multimodal,Language,Vision,Video",5.6e+23,Likely
+Guanaco-65B,University of Washington,2023-05-23,Language,5.5e+23,Confident
+RWKV-4 14B,RWKV Foundation,2023-05-22,Language,2.78e+22,Confident
+ONE-PEACE,"Alibaba,Huazhong University of Science and Technology",2023-05-18,"Multimodal,Vision,Speech,Language",1.8e+20,Speculative
+LIMA,"Meta AI,Carnegie Mellon University (CMU),University of Southern California,Tel Aviv University",2023-05-18,Language,5.5000439e+23,Confident
+WeLM,WeChat AI,2023-05-16,Language,2.484338688e+22,Confident
+OpenCALM,CyberAgent,2023-05-15,Language,8.95104e+19,Speculative
+LMRec,"NAVER,Naver AI Lab",2023-05-13,"Language,Recommendation",1.9782e+18,Likely
+InstructBLIP,"Salesforce Research,Hong Kong University of Science and Technology (HKUST),Nanyang Technological University",2023-05-11,"Multimodal,Language,Vision",1.94e+20,Confident
+ESM-GearNet,"Mila - Quebec AI (originally Montreal Institute for Learning Algorithms),University of Montreal / Université de Montréal,IBM Research,HEC Montreal,CIFAR AI Research",2023-05-11,Biology,2.145e+19,Likely
+PaLM 2,Google,2023-05-10,Language,7.34e+24,Likely
+StarCoder,"Hugging Face,ServiceNow,Northeastern University,Mila - Quebec AI (originally Montreal Institute for Learning Algorithms),Carnegie Mellon University (CMU),Johns Hopkins University,Leipzig University,ScaDS.AI,Queen Mary University of London,Roblox,Sea AI Lab,Technion - Israel Institute of Technology,Monash University,CSIRO,Data61,McGill University,Saama,University of British Columbia (UBC),Massachusetts Institute of Technology (MIT),Technical University of Munich,IBM,University of Vermont,UnfoldML,SAP,University of Notre Dame,Columbia University,New York University (NYU),University of Allahabad,Discover Dollar,Toloka,Telefonica,Stanford University,Weizmann Institute of Science,Alan Turing Institute,Wellesley College,EleutherAI,Forschungszentrum Julich",2023-05-09,Language,8.46e+22,Confident
+MPT-7B,MosaicML,2023-05-05,Language,4.2000000000000004e+22,Confident
+OpenLLaMA-13B,OpenLM Research,2023-05-01,Language,7.8e+22,Confident
+MosaicML Diffusion,Databricks,2023-04-28,Image generation,1.07085888e+22,Confident
+WizardLM-7B,"Microsoft,Peking University",2023-04-24,Language,4.02e+22,Confident
+Falcon-7B,Technology Innovation Institute,2023-04-24,Language,6.3e+22,Confident
+ruGPT-3.5 13B,Sber,2023-04-24,Language,1.0699776e+23,Confident
+MOSS-Moon-003,Fudan University,2023-04-19,Language,6.67e+22,Confident
+LLaVA,"University of Wisconsin Madison,Microsoft Research,Columbia University",2023-04-17,"Multimodal,Vision,Language",7.8049e+22,Confident
+DINOv2,"Facebook AI Research,INRIA",2023-04-14,Vision,7.41851136e+21,Confident
+SenseChat,SenseTime,2023-04-10,Language,3.89e+24,Speculative
+Incoder-6.7B,"Facebook AI Research,University of Washington,University of California (UC) Berkeley,Carnegie Mellon University (CMU),Toyota Technological Institute at Chicago",2023-04-09,Language,3.00001e+21,Confident
+gLM,Harvard University,2023-04-08,Biology,2.26437e+20,Likely
+DiffDock-PP,"Technical University of Munich,Massachusetts Institute of Technology (MIT)",2023-04-08,Biology,3.5382841e+16,Likely
+Cerebras-GPT-13B,Cerebras Systems,2023-04-06,Language,2.3e+22,Confident
+Segment Anything Model,Meta AI,2023-04-05,Vision,7.8e+21,Confident
+Pythia-12b,"EleutherAI,Booz Allen Hamilton, McLean,University of Cambridge,Indraprastha Institute of Information Technology Delhi,Stability AI,datasaur.ai,University of Amsterdam",2023-04-03,Language,2.1590000000001e+22,Confident
+Pythia-2.8b,"EleutherAI,Booz Allen Hamilton, McLean,University of Cambridge,Indraprastha Institute of Information Technology Delhi,Stability AI,datasaur.ai,University of Amsterdam",2023-04-03,Language,5.038000000001e+21,Confident
+Pythia-6.9b,"EleutherAI,Booz Allen Hamilton, McLean,University of Cambridge,Indraprastha Institute of Information Technology Delhi,Stability AI,datasaur.ai,University of Amsterdam",2023-04-03,Language,1.2420000000001e+22,Confident
+Pythia-160m,"EleutherAI,Booz Allen Hamilton, McLean,University of Cambridge,Indraprastha Institute of Information Technology Delhi,Stability AI,datasaur.ai,University of Amsterdam",2023-04-03,Language,2.87900000001e+20,Confident
+Pythia-1b,"EleutherAI,Booz Allen Hamilton, McLean,University of Cambridge,Indraprastha Institute of Information Technology Delhi,Stability AI,datasaur.ai,University of Amsterdam",2023-04-03,Language,1.799000000001e+21,Confident
+Pythia-1.4b,"EleutherAI,Booz Allen Hamilton, McLean,University of Cambridge,Indraprastha Institute of Information Technology Delhi,Stability AI,datasaur.ai,University of Amsterdam",2023-04-03,Language,2.5190000000001e+21,Confident
+Pythia-70m,"EleutherAI,Booz Allen Hamilton, McLean,University of Cambridge,Indraprastha Institute of Information Technology Delhi,Stability AI,datasaur.ai,University of Amsterdam",2023-04-03,Language,1.26000000001e+20,Confident
+Pythia-410m,"EleutherAI,Booz Allen Hamilton, McLean,University of Cambridge,Indraprastha Institute of Information Technology Delhi,Stability AI,datasaur.ai,University of Amsterdam",2023-04-03,Language,7.37700000001e+20,Confident
+BloombergGPT,"Bloomberg,Johns Hopkins University",2023-03-30,Language,2.36e+23,Confident
+VideoMAE V2,"Nanjing University,Shenzhen Institute of Advanced Technology,Shanghai AI Lab",2023-03-29,Video,9.7e+21,Confident
+ERNIE-ViLG 2.0,"Baidu,Wuhan University of Science and Technology",2023-03-28,Image generation,4.658135e+22,Confident
+SigLIP 400M,Google DeepMind,2023-03-27,Vision,4.9467301e+21,Confident
+SigLiT,Google DeepMind,2023-03-27,Vision,7.6032e+19,Confident
+EVA-CLIP (EVA-02-CLIP-E/14+),"Beijing Academy of Artificial Intelligence / BAAI,Huazhong University of Science and Technology",2023-03-27,Vision,3.456e+22,Confident
+CPM-Bee,"Tsinghua University,Beijing Academy of Artificial Intelligence / BAAI,ModelBest,OpenBMB (Open Lab for Big Model Base)",2023-03-24,Language,6.012e+22,Confident
+Lightweight Fine-tuning a Pretrained Protein Language Model for Protein Secondary,Henan University,2023-03-23,Biology,1.8710548688e+22,Confident
+Sparse Wide GPT-3 Small,Cerebras Systems,2023-03-21,Language,1.875e+18,Speculative
+LightOn Mini,LightOn,2023-03-21,Language,2.4e+23,Confident
+PanGu-Σ,Huawei Noah's Ark Lab,2023-03-20,Language,4.67e+23,Confident
+GPT-4 (Mar 2023),OpenAI,2023-03-15,"Multimodal,Language,Vision",2.1e+25,Likely
+Falcon-40B,Technology Innovation Institute,2023-03-15,Language,2.4e+23,Confident
+VALL-E X,Microsoft,2023-03-07,Speech,1.2e+21,Likely
+Uni-Mol Molecular Model,"Renmin University of China,DP Technology,AI for Science Institute, Beijing (AISI)",2023-03-06,Biology,5.413824e+18,Confident
+AudioGen,"Meta AI,Hebrew University of Jerusalem",2023-03-05,Audio,9.5e+21,Likely
+DiT-XL/2,"New York University (NYU),University of California (UC) Berkeley",2023-03-02,Image generation,6e+20,Confident
+Palmyra Large 20B,Writer,2023-03-01,Language,9.6e+22,Speculative
+gpt-sw3-40b,AI Sweden,2023-03-01,Language,7.68e+22,Confident
+Kosmos-1,Microsoft,2023-03-01,"Multimodal,Language,Vision",3.456e+21,Likely
+LLaMA-13B,Meta AI,2023-02-27,Language,7.8e+22,Confident
+LLaMA-33B,Meta AI,2023-02-27,Language,2.7300000000001e+23,Confident
+LLaMA-65B,Meta AI,2023-02-24,Language,5.5e+23,Confident
+LLaMA-7B,Meta AI,2023-02-24,Language,4.00000001e+22,Confident
+Hyena 1.3B,"Stanford University,University of Montreal / Université de Montréal,Mila - Quebec AI (originally Montreal Institute for Learning Algorithms)",2023-02-21,Language,4.76e+19,Likely
+Hyena-2 355M,"Stanford University,University of Montreal / Université de Montréal,Mila - Quebec AI (originally Montreal Institute for Learning Algorithms)",2023-02-21,Language,3.93e+19,Confident
+Hyena-2 153M,"Stanford University,University of Montreal / Université de Montréal,Mila - Quebec AI (originally Montreal Institute for Learning Algorithms)",2023-02-21,Language,1.87e+19,Confident
+ViT-22B,Google,2023-02-10,Vision,1.93248e+23,Confident
+ProteinSGM,University of Toronto,2023-02-04,Biology,3.024e+19,Confident
+BLIP-2 (Q-Former),Salesforce Research,2023-01-30,"Vision,Language",1.20000000001e+21,Confident
+Genie-SCOPe (bio),Columbia University,2023-01-29,Biology,1.81149696e+21,Confident
+Protst,"Mila - Quebec AI (originally Montreal Institute for Learning Algorithms),University of Montreal / Université de Montréal,Intel Labs,HEC Montreal,CIFAR AI Research",2023-01-28,Biology,1.4000000000000119e+19,Likely
+DDPM-IP (CelebA),Utrecht University,2023-01-27,Image generation,3.5e+20,Likely
+MoLFormer-XL,IBM,2023-01-25,Biology,4.509e+20,Confident
+GPT-2+Active-SGD (WT2),University of Montreal / Université de Montréal,2023-01-24,Language,2.976e+17,Likely
+Adaptive Agent,DeepMind,2023-01-18,Games,2.8e+21,Speculative
+Ankh_large,"Technical University of Munich,Columbia University",2023-01-16,Biology,6.5e+21,Confident
+Ankh_base,"Technical University of Munich,Columbia University",2023-01-16,Biology,2.6e+21,Confident
+Nucleotide Transformer,"Nvidia,Technical University of Munich,InstaDeep",2023-01-15,Biology,8.08e+21,Likely
+DreamerV3,"DeepMind,University of Toronto",2023-01-10,Games,2.2032e+20,Likely
+SantaCoder,"Hugging Face,ServiceNow,Massachusetts Institute of Technology (MIT),Wellesley College,Saama,EleutherAI,Huawei Noah's Ark Lab,Carnegie Mellon University (CMU)",2023-01-09,Language,2.1e+21,Confident
+VALL-E,Microsoft,2023-01-05,"Audio,Speech",1.01e+19,Speculative
+SparseOPT-175B,"Institute of Science and Technology Austria (ISTA),Neural Magic",2023-01-02,Language,1.58e+23,Confident
+DNA Fine-Tuned Language Model (DFLM),Tongji University,2023-01-02,Biology,3.5e+18,Confident
+Hybrid H3-2.7B,"Stanford University,University at Buffalo",2022-12-28,Language,6.48e+21,Likely
+OPT-IML (175B),Meta AI,2022-12-22,Language,4.3e+23,Likely
+CaLM,University of Oxford,2022-12-19,Biology,2.9e+19,Likely
+Stable Diffusion 2.1,Stability AI,2022-12-07,Image generation,6.7392e+22,Confident
+Whisper v2,OpenAI,2022-12-05,Speech,1.1e+23,Likely
+Vega v2,"Wuhan University,JD Explore Academy,Shanghai AI Lab,Nanyang Technological University,Washington University in St Louis,Chongqing University of Posts and Telecommunications,University of Sydney",2022-12-04,Language,7.76e+22,Confident
+Transformer + GFM,Nanjing University,2022-12-01,Language,7.7369416e+18,Confident
+ZymCTRL,"Basecamp Research,Friedrich-Alexander-Universität,University of Girona",2022-12-01,Biology,5.05e+21,Confident
+Discriminator Guidance,"Korea Advanced Institute of Science and Technology (KAIST),NAVER",2022-11-28,Image generation,2.1570000001e+20,Confident
+CLUE,"Naver Clova,Naver AI Lab",2022-11-22,Recommendation,3.456e+18,Likely
+AR-LDM,"Alibaba,University of Waterloo,Vector Institute",2022-11-20,Image generation,5.1e+20,Confident
+Fusion in Encoder,Samsung,2022-11-18,Language,1.3e+20,Likely
+Galactica,Meta AI,2022-11-16,"Language,Biology",3.24e+23,Likely
+EVA-01,"Beijing Academy of Artificial Intelligence / BAAI,Huazhong University of Science and Technology,Zhejiang University (ZJU),Beijing Institute of Technology",2022-11-14,Vision,1.501e+22,Confident
+InternImage,"Shanghai AI Lab,Tsinghua University,Nanjing University,SenseTime,Chinese University of Hong Kong (CUHK)",2022-11-10,Vision,2.408e+21,Confident
+Mogrifier RLSTM (WT2),DeepMind,2022-11-03,Language,1.4e+17,Confident
+Mogrifier RLSTM (PTB),DeepMind,2022-11-03,Language,7.1347219e+16,Confident
+eDiff-I,Nvidia,2022-11-02,Image generation,5.46e+19,Likely
+Taiyi-Stable Diffusion,IDEA CCNL,2022-10-31,Image generation,5.1e+22,Confident
+Transformer-XL + PowerSGD + L-Greco,"Institute of Science and Technology Austria (ISTA),Neural Magic",2022-10-31,Language,1.3150368e+18,Confident
+ADP-FAIRSEQ + NGRAMRES,"Nara Institute of Science and Technology,Chinese University of Hong Kong (CUHK),Tsinghua University",2022-10-26,Language,1.49682e+17,Speculative
+MIF-ST,"Microsoft Research,OpenBioML,University of Chicago",2022-10-26,Biology,2.50000000000002e+22,Confident
+XY-LENTXL,Microsoft,2022-10-26,Language,7.2e+21,Confident
+Verbatim Memory Transformer (108M),"Johns Hopkins University,New York University (NYU)",2022-10-24,Language,9.864288e+17,Confident
+DiffSBDD (CrossDocked),"Ecole Polytechnique F´ed´erale de Lausanne (EPFL),University of Cambridge,Cornell University,Chinese Academy of Mathematics and System Science,University of Rome,Microsoft Research,University of Oxford,AITHYRA Institute",2022-10-24,Biology,2.69568e+20,Confident
+U-PaLM (540B),Google,2022-10-20,Language,2.53e+24,Confident
+Flan-PaLM 540B,Google,2022-10-20,Language,2.540000000001e+24,Confident
+Flan-T5 11B,Google,2022-10-20,Language,3.3e+22,Confident
+GPT-2 + Progressive LRD,"Huawei,Huawei Noah's Ark Lab",2022-10-12,Language,7.936e+20,Speculative
+GenSLM,"University of Chicago,Nvidia,Harvard University,Cerebras Systems,Technical University of Munich,California Institute of Technology",2022-10-11,Biology,1.42e+21,Confident
+Decaying Fast Weights Transformer (WT-103),Jenni,2022-10-09,Language,7.9e+19,Confident
+AlphaTensor,DeepMind,2022-10-05,"Other,Games,Mathematics",7.1414784e+20,Confident
+DiffDock,Massachusetts Institute of Technology (MIT),2022-10-04,Biology,7.2e+19,Likely
+NMST+GPT-2,New York University (NYU),2022-10-03,Language,1.20380928e+20,Confident
+GemNet-OC,"Technical University of Munich,Carnegie Mellon University (CMU),Facebook AI Research",2022-09-30,Materials science,5.4e+20,Likely
+CPM-Ant,"Tsinghua University,Beijing Academy of Artificial Intelligence / BAAI,ModelBest,OpenBMB (Open Lab for Big Model Base)",2022-09-22,Language,2.004e+22,Confident
+Whisper,OpenAI,2022-09-21,Speech,4.2072663e+21,Likely
+DistilProtBert,Bar-Ilan University,2022-09-18,Biology,1.9e+20,Confident
+CLIP ViT-H/14 - LAION-2B,LAION,2022-09-15,Vision,7.8410000000001e+22,Confident
+PaLI,Google,2022-09-14,"Language,Vision,Multimodal",1.69e+23,Likely
+BEIT-3,Microsoft,2022-08-22,"Multimodal,Vision,Language",7e+19,Likely
+Stable Diffusion 1.4,Ludwig Maximilian University of Munich,2022-08-22,Image generation,5.0000000000000004e+22,Confident
+Luminous-supreme,Aleph Alpha,2022-08-15,Language,3.5461e+23,Confident
+Luminous-extended,Aleph Alpha,2022-08-15,Language,1.0019457e+23,Confident
+Luminous-base,Aleph Alpha,2022-08-15,Language,3.1673782e+22,Confident
+PeTriBERT,"University of Montpellier,BionomeeX",2022-08-13,Biology,1e+20,Confident
+BlenderBot 3,"McGill University,Meta AI,Mila - Quebec AI (originally Montreal Institute for Learning Algorithms)",2022-08-10,Language,4.3e+23,Likely
+RNA-FM,"Chinese University of Hong Kong (CUHK),Fudan University,Shanghai AI Lab,Harbin Institute of Technology,University of Electronic Science and Technology of China,Massachusetts Institute of Technology (MIT),Harvard University,Shanghai Zelixir Biotech,CUHK Shenzhen Research Institute",2022-08-08,Biology,2.59999999999998e+21,Confident
+FastSpeech 2,"Zhejiang University (ZJU),Microsoft Research Asia",2022-08-08,Speech,2.2977e+18,Likely
+GLM-130B,Tsinghua University,2022-08-04,Language,3.5490054945e+23,Confident
+AlexaTM 20B,Amazon,2022-08-02,Language,2.04374016e+23,Confident
+ProtGPT2,University of Bayreuth,2022-07-27,Biology,4.1e+21,Confident
+OmegaPLM,"Massachusetts Institute of Technology (MIT),Westlake University",2022-07-22,Biology,1.03514112e+22,Confident
+ESM2-15B,"Meta AI,New York University (NYU),Stanford University,Massachusetts Institute of Technology (MIT)",2022-07-21,Biology,7.35000000001e+22,Confident
+ESM2-3B,"Meta AI,New York University (NYU),Stanford University,Massachusetts Institute of Technology (MIT)",2022-07-21,Biology,3.000000001e+22,Confident
+ESM2-650M,"Meta AI,New York University (NYU),Stanford University,Massachusetts Institute of Technology (MIT)",2022-07-21,Biology,7.560000000001e+21,Confident
+ESM2-150M,"Meta AI,New York University (NYU),Stanford University,Massachusetts Institute of Technology (MIT)",2022-07-21,Biology,1.1e+21,Confident
+ESM2-35M,"Meta AI,New York University (NYU),Stanford University,Massachusetts Institute of Technology (MIT)",2022-07-21,Biology,2.1e+20,Confident
+ESM2-8M,"Meta AI,New York University (NYU),Stanford University,Massachusetts Institute of Technology (MIT)",2022-07-21,Biology,4.8e+19,Confident
+Transformer-XL + RMT,"Moscow Institute of Physics and Technology,AIRI Artificial Intelligence Research Institute",2022-07-14,Language,6.7839792e+18,Speculative
+Rita-XLarge,"LightOn,Harvard University,University of Oxford",2022-07-14,Biology,8.64e+20,Confident
+BLOOM-176B,"Hugging Face,BigScience",2022-07-11,Language,3.65664e+23,Confident
+NLLB,Meta AI,2022-07-06,Language,1.751113728e+22,Confident
+BLOOM-7.1B,"Hugging Face,BigScience",2022-07-05,Language,1.5014556e+22,Confident
+CodeT5-large,Salesforce,2022-07-05,Language,2.72e+21,Likely
+Minerva (540B),Google,2022-06-29,Language,2.7415e+24,Confident
+DALL-E mega,Craiyon,2022-06-28,Image generation,2.285273088e+22,Confident
+ProGen2-xlarge,"Salesforce Research,Columbia University,Johns Hopkins University",2022-06-27,Biology,1.35e+22,Confident
+ProGen2-base,"Salesforce Research,Columbia University,Johns Hopkins University",2022-06-27,Biology,1.1e+21,Confident
+GPT-SW3,"AI Sweden,RISE",2022-06-25,Language,1.6663535e+21,Confident
+YaLM,Yandex,2022-06-23,Language,2.2e+23,Likely
+Parti,Google Research,2022-06-22,Image generation,5.09607936e+23,Confident
+CodeGeeX,"Z.ai (Zhipu AI),Tsinghua University",2022-06-22,Language,6.630000000001e+22,Confident
+OPT-6.7B,Meta AI,2022-06-21,Language,1.2060000000001e+22,Confident
+OPT-66B,Meta AI,2022-06-21,Language,1.100000000001e+23,Confident
+OPT-30B,Meta AI,2022-06-21,Language,5.4000000000001e+22,Confident
+Unified-IO (XL),"Allen Institute for AI,University of Washington",2022-06-17,"Multimodal,Vision,Language",3.5e+21,Speculative
+CoCa,Google Research,2022-06-14,Vision,7.3e+22,Confident
+EGRU (WT2),"Ruhr University Bochum,Technische Universität Dresden,University of London",2022-06-13,Language,2.22e+18,Confident
+BIG-G 137B,Google,2022-06-09,Language,5.6e+23,Confident
+LIMoE-H/14,Google,2022-06-06,"Multimodal,Vision,Language",1.8e+22,Confident
+DITTO,"Tsinghua University,Apple,Westlake University,Chinese University of Hong Kong (CUHK)",2022-06-06,Language,3.31776e+18,Confident
+B2T connection (16L),"LINE Corporation,Tohoku University",2022-06-01,Language,2.8e+19,Confident
+Tranception,"University of Oxford,Harvard Medical School,Cohere",2022-05-27,Biology,7.24e+21,Confident
+GPT-2 Medium (FlashAttention),"Stanford University,University at Buffalo",2022-05-27,Language,8.9280922e+20,Confident
+TRIMELMext (247M),Princeton University,2022-05-25,Language,3.12e+19,Confident
+TRIMELMext (7M),Princeton University,2022-05-25,Language,2.06e+17,Confident
+TRIMELMlong (150M),Princeton University,2022-05-25,Language,6.48e+18,Confident
+Imagen,Google Brain,2022-05-23,Image generation,1.46e+22,Likely
+Gato,DeepMind,2022-05-12,"Multimodal,Robotics,Games,Language",4.02e+21,Confident
+UL2,"Google Research,Google Brain",2022-05-10,Language,1.2e+23,Confident
+ASE,"Nvidia,University of California (UC) Berkeley",2022-05-05,Robotics,4.4928e+19,Likely
+StyleGAN-XL,"Max Planck Institute for Intelligent Systems,University of Tübingen",2022-05-05,Image generation,1.296e+21,Likely
+OPT-175B,Meta AI,2022-05-02,Language,4.3e+23,Confident
+OPT-13B,Meta AI,2022-05-02,,3.53e+23,Likely
+Flamingo,DeepMind,2022-04-29,"Multimodal,Vision,Language,Video",2.18972000000001e+23,Confident
+CogView2,"Tsinghua University,Beijing Academy of Artificial Intelligence / BAAI",2022-04-28,Image generation,2.265e+22,Confident
+Sparse all-MLP,Meta AI,2022-04-14,Language,5.32224e+20,Confident
+Stable Diffusion (LDM-KL-8-G),"Runway,Ludwig Maximilian University of Munich,Heidelberg University",2022-04-13,Image generation,5.0000000000000004e+22,Confident
+BERT-RBP,Waseda University,2022-04-07,Biology,1.4e+20,Confident
+DALL·E 2,OpenAI,2022-04-06,Image generation,3.3695784e+23,Speculative
+PaLM (540B),Google Research,2022-04-04,Language,2.5272e+24,Confident
+Monarch-GPT-2-Medium,"Stanford University,University at Buffalo,University of Michigan",2022-04-01,Language,4.36e+20,Confident
+Monarch-GPT-2-Small,"Stanford University,University at Buffalo,University of Michigan",2022-04-01,Language,9e+19,Confident
+NoPos,"Tel Aviv University,University of Washington,Intel Labs,Meta AI",2022-03-30,Language,2.09664e+19,Confident
+Chinchilla,DeepMind,2022-03-29,Language,5.76e+23,Confident
+GraSR,"Shanghai Jiao Tong University,Ministry of Education of China",2022-03-24,Biology,3.7999999999999995e+18,Likely
+Make-A-Scene,Meta AI,2022-03-24,Image generation,6.4172851e+21,Likely
+MemSizer (language modeling),"Meta AI,Chinese University of Hong Kong (CUHK)",2022-03-23,Language,7.3e+18,Likely
+"Segatron-XL large, M=384 + HCP","Microsoft Research,University of Waterloo",2022-03-21,Language,2.65e+19,Confident
+Transformer Large + HCP,"University of Waterloo,Microsoft Research",2022-03-21,Language,6.06e+18,Confident
+"Segatron -XL base, M=150 + HCP","Microsoft Research,University of Waterloo",2022-03-21,Language,1.74e+18,Confident
+GPT-3.5 (davinci-002),OpenAI,2022-03-15,Language,2.578e+24,Speculative
+ViT-G (model soup),"University of Washington,Columbia University,Google,Meta AI,Tel Aviv University",2022-03-10,Vision,3.4e+21,Confident
+GPT3-6.7B + muP,"Microsoft,OpenAI",2022-03-07,Language,1.28e+22,Confident
+RQ-Transformer (LSUN-cat dataset),"Kakao,POSTECH",2022-03-03,Image generation,2.9113344e+18,Likely
+RQ-Transformer (1.4B params ImageNet dataset),"Kakao,POSTECH",2022-03-03,"Vision,Image generation",1.05670656e+20,Likely
+RQ-Transformer (3.8B params ImageNet dataset),"Kakao,POSTECH",2022-03-03,"Vision,Image generation",2.9113344e+20,Likely
+Statement Curriculum Learning,OpenAI,2022-03-02,"Language,Mathematics",1.7901648e+22,Likely
+PolyCoder,Carnegie Mellon University (CMU),2022-02-26,Language,1.1e+21,Likely
+FourCastNet,"Nvidia,NERSC, Lawrence Berkeley National Laboratory,University of Michigan,Rice University,California Institute of Technology,Purdue University",2022-02-22,Earth science,3.4504704e+20,Confident
+ST-MoE,"Google,Google Brain,Google Research",2022-02-17,Language,2.9e+23,Likely
+LaMDA,Google,2022-02-10,Language,3.55e+23,Confident
+ProteinBERT,"Hebrew University of Jerusalem,Ben-Gurion University of the Negev,Deep Trading",2022-02-10,Biology,6.5e+19,Confident
+GPT-NeoX-20B,EleutherAI,2022-02-09,Language,9.31627008e+22,Confident
+RETRO-7B,DeepMind,2022-02-07,Language,1.68e+22,Confident
+AlphaCode,DeepMind,2022-02-02,Language,2.38010000000001e+23,Confident
+DARK,University College London (UCL),2022-01-28,Biology,9.7e+18,Speculative
+InstructGPT 175B,OpenAI,2022-01-27,Language,3.19181e+23,Confident
+Primer (GPT-3 XL-like 1.9B),Google Brain,2022-01-24,Language,2.2049963e+22,Confident
+Detic,"Meta AI,University of Texas at Austin",2022-01-07,Vision,2.34399744e+19,Speculative
+ERNIE 3.0 Titan,"Baidu,Peng Cheng Laboratory",2021-12-23,Language,1.0421e+24,Confident
+GLIDE,OpenAI,2021-12-20,Image generation,4.7e+22,Speculative
+MoE-1.1T,Meta AI,2021-12-20,Language,2.227e+22,Confident
+Fairseq-dense 13B,Meta AI,2021-12-20,Language,3.267e+22,Likely
+XGLM-7.5B,"Meta AI,Facebook AI Research",2021-12-20,Language,2.25e+22,Confident
+HSO,Toyota Technological Institute at Chicago,2021-12-16,Language,2.272000000071e+21,Speculative
+Contriever,"Meta AI,University College London (UCL),PSL University,Université Grenoble Alpes",2021-12-16,Language,1.57e+20,Likely
+EXAONE 1.0,LG,2021-12-14,"Multimodal,Language,Vision",1.6956e+24,Speculative
+GLaM,Google,2021-12-13,Language,3.6363112434e+23,Confident
+Gopher (280B),DeepMind,2021-12-08,Language,6.31e+23,Confident
+Student of Games,DeepMind,2021-12-06,Games,3.6679273004682866e+22,Speculative
+CTR-BERT,Amazon,2021-12-06,Recommendation,6.469632e+19,Likely
+GPT-2-Medium+Pixelfly,"Stanford University,SambaNova Systems, Inc,Peking University,Adobe,University at Buffalo",2021-11-30,Language,1.25454e+19,Confident
+GPT-2-Small+Pixelfly,"Stanford University,SambaNova Systems, Inc,Peking University,Adobe,University at Buffalo",2021-11-30,Language,4.2024e+18,Confident
+NÜWA,"Microsoft Research,Peking University",2021-11-24,"Multimodal,Vision,Image generation,Video,Language",7.24598784e+21,Confident
+Florence,Microsoft,2021-11-22,Vision,4.831e+22,Confident
+BASIC-L,Google,2021-11-19,Vision,4.12e+22,Likely
+Swin Transformer V2 (SwinV2-G),Microsoft Research Asia,2021-11-18,"Vision,Video",1.1e+21,Confident
+DeBERTaV3large,Microsoft Research,2021-11-18,Language,1.07008e+20,Likely
+ESM1v,"Facebook AI Research,New York University (NYU),University of California (UC) Berkeley",2021-11-17,Biology,1.3500000000000007e+20,Confident
+EquiDock,"Massachusetts Institute of Technology (MIT),ETH Zurich,Tencent",2021-11-15,Biology,1.08e+19,Likely
+A.X (Adot) 18B,SK Telecom,2021-11-15,"Language,Speech",1.35e+18,Speculative
+Masked Autoencoders ViT-H,Facebook AI Research,2021-11-11,Vision,4.6e+20,Speculative
+GPT2+CoreLM+Fine-Tuning,Aristotle University of Thessaloniki,2021-11-04,Language,1.1725747e+20,Likely
+CodeT5-base,"Salesforce,Nanyang Technological University",2021-11-01,Language,1.56e+21,Likely
+Projected GAN,Heidelberg University,2021-11-01,Image generation,1.05e+19,Confident
+S4,Stanford University,2021-10-31,Language,7.8328627e+19,Likely
+DALL-E mini,Craiyon,2021-10-26,Vision,3.8e+19,Likely
+PMLM-large,"Microsoft Research Asia,Nanyang Technological University,Xi’an Jiaotong University,Sun Yat-sen University",2021-10-21,Biology,3.81e+21,Confident
+base LM+GNN+kNN,"Shannon.AI,Nanjing University,Nanyang Technological University,Zhejiang University (ZJU)",2021-10-17,Language,5.2587456e+19,Confident
+PAGnol-XL,"LightOn,Laboratoire de Physique de l'Ecole Normale (LPENS),INRIA",2021-10-16,Language,2.592e+20,Confident
+GPT-2 (fine-tuned with HYDRA),University of California San Diego,2021-10-16,Language,1.92e+21,Confident
+MGK 4 heads (medium),"FPT Software AI Center,University of California Los Angeles (UCLA),VinUniversity,Deezer Research,Rice University,University of Texas at Austin",2021-10-16,Language,8.8992e+18,Confident
+MGK 8 heads (small),"FPT Software AI Center,University of California Los Angeles (UCLA),VinUniversity,Deezer Research,Rice University,University of Texas at Austin",2021-10-16,Language,2.9664e+18,Confident
+T0-XXL,"Hugging Face,Brown University",2021-10-15,Language,9.1819e+20,Confident
+KnGPT2,"Huawei Noah's Ark Lab,McGill University",2021-10-15,Language,7.9402496e+20,Speculative
+Yuan 1.0,Inspur,2021-10-12,Language,3.5380000000001e+23,Confident
+TOME,"University of Southern California,Google",2021-10-12,Language,1.03809024e+21,Likely
+Megatron-Turing NLG 530B,"Microsoft,Nvidia",2021-10-11,Language,8.586e+23,Confident
+M6-10T,Alibaba,2021-10-08,"Multimodal,Language,Vision",5.53e+21,Confident
+AlphaFold-Multimer,"Google DeepMind,DeepMind",2021-10-04,Biology,4.35e+21,Confident
+Turing ULRv5,Microsoft,2021-09-28,Language,2.8983951e+22,Confident
+PLATO-XL,Baidu,2021-09-20,Language,9.9e+21,Confident
+DLRM-2022,Facebook,2021-09-15,Recommendation,1.1e+21,Confident
+MegaMolBART,Nvidia,2021-09-14,Biology,7.2e+20,Likely
+HyperCLOVA 82B,"NAVER,Search Solutions",2021-09-10,Language,1.476e+23,Confident
+HyperCLOVA 204B,NAVER,2021-09-10,Language,2.0000000001e+23,Speculative
+NLM,"Carnegie Mellon University (CMU),University of California San Diego",2021-09-09,Language,2.783e+19,Confident
+PermuteFormer,Peking University,2021-09-06,Language,2.775e+18,Speculative
+FLAN 137B,Google Research,2021-09-03,Language,2.047e+24,Confident
+$\infty$-former (SM),"Universidade de Lisboa (ULisboa),DeepMind",2021-09-01,Language,1.2e+22,Speculative
+"ALiBi (L=3072, Lvalid = 3072)","University of Washington,Facebook AI Research,Allen Institute for AI",2021-08-27,Language,8.1e+20,Confident
+XLMR-XXL,Facebook AI Research,2021-08-17,Language,3.366e+22,Confident
+ProteinLM,"Tsinghua University,Beijing Academy of Artificial Intelligence / BAAI,Tencent",2021-08-17,Biology,1.6e+22,Confident
+DNABERT,Northeastern University,2021-08-15,Biology,1.07e+20,Confident
+"GPT-2 (1.5B, Curriculum Learning 45K)",Microsoft,2021-08-13,Language,2.3811e+21,Likely
+"GPT-2 (117M, SLW 110K)",Microsoft,2021-08-13,Language,1.10214e+20,Confident
+Jurassic-1-Jumbo,AI21 Labs,2021-08-11,Language,3.7e+23,Confident
+Zidong Taichu,"Chinese Academy of Sciences,Wuhan AI Computing Center",2021-08-11,"Multimodal,Speech,Vision,Language",8.016e+20,Confident
+YOLOX-X,Megvii Inc,2021-08-06,Vision,6.34275e+20,Likely
+FMMformer (2-kernel fast weight + Band20),"University of California Los Angeles (UCLA),University of Utah",2021-08-05,Language,2.472e+16,Speculative
+SEER,"Facebook AI Research,INRIA",2021-07-29,Vision,1.8e+22,Confident
+GOAT,DeepMind,2021-07-27,Games,2.412e+22,Speculative
+HuBERT,Facebook AI Research,2021-07-27,Speech,5.54e+21,Speculative
+Codex,OpenAI,2021-07-07,Language,7.344e+22,Likely
+ERNIE 3.0,Baidu,2021-07-05,Language,2.25e+22,Confident
+GemNet-T (OC20),Technical University of Munich,2021-07-01,Materials science,7.34832e+17,Likely
+DEQ-Transformer (Post-LN) + Jacobian Regularisation,"Carnegie Mellon University (CMU),Intel Labs",2021-06-28,Language,2.9e+19,Likely
+Adaptive Input Transformer + RD,"Microsoft Research Asia,Soochow University",2021-06-28,Language,8.58e+19,Likely
+CPM-2,"Tsinghua University,Beijing Academy of Artificial Intelligence / BAAI",2021-06-24,Language,3.600000000001e+22,Likely
+Fold2Seq,"IBM,Texas A&M",2021-06-24,Biology,1.4e+17,Speculative
+EfficientNetV2-XL,"Google,Google Brain",2021-06-23,Vision,9.56e+19,Confident
+StyleGAN3-T,"Nvidia,Aalto University",2021-06-21,Image generation,1.70208e+21,Confident
+StyleGAN3-R,"Nvidia,Aalto University",2021-06-21,Image generation,2.42784e+21,Confident
+ALIGN,Google Research,2021-06-11,"Multimodal,Vision,Language",2.598670000001e+22,Confident
+Denoising Diffusion Probabilistic Models (LSUN Bedroom),University of California (UC) Berkeley,2021-06-11,Vision,7.840125000000001e+19,Confident
+Delta RNN (+ full context),"IDSIA,SUPSI,King Abdullah University of Science and Technology (KAUST)",2021-06-11,Language,1.1000000000000001e+18,Speculative
+DeBERTa,Microsoft,2021-06-10,Language,2.588e+22,Confident
+CoAtNet,"Google,Google Research,Google Brain",2021-06-09,Vision,4.27e+22,Confident
+EMDR,"Mila - Quebec AI (originally Montreal Institute for Learning Algorithms),McGill University,DeepMind",2021-06-09,Language,1.91e+21,Confident
+ViT-G/14,"Google Brain,Google Research",2021-06-08,Vision,5.85e+22,Confident
+AFP+FPI (PTB),University of Sheffield,2021-06-04,Language,223363710000000.0,Likely
+AFP+FPI (WT2),University of Sheffield,2021-06-04,Language,6528000000000000.0,Confident
+GPT2-Large+LHOPT,OpenAI,2021-06-02,Language,4.9540697e+21,Speculative
+Wu Dao 2.0,Beijing Academy of Artificial Intelligence / BAAI,2021-05-31,"Multimodal,Language,Vision,Image generation",1.54350000000001e+24,Speculative
+ByT5-XXL,"Google,Google Research",2021-05-28,Language,8.1e+22,Likely
+Transformer local-attention (NesT-B),"Google Cloud,Google Research",2021-05-26,Vision,2.40576e+19,Confident
+CogView,"Tsinghua University,Alibaba DAMO Academy",2021-05-26,Image generation,2.68e+22,Likely
+ConSERT,"Meituan University,Beijing University of Posts and Telecommunications",2021-05-25,Language,2.8e+20,Confident
+MedBERT,"Peng Cheng Laboratory,University of Texas at Houston",2021-05-20,Medicine,9.47e+18,Likely
+ADM,OpenAI,2021-05-11,Image generation,6.2e+21,Confident
+ProtT5-XXL,"Technical University of Munich,Med AI Technology,Nvidia,Oak Ridge National Laboratory,Google,Seoul National University",2021-05-04,Biology,7.37e+22,Confident
+ProtT5-XXL-BFD,"Technical University of Munich,Med AI Technology,Nvidia,Oak Ridge National Laboratory,Google,Seoul National University",2021-05-04,Biology,3.7e+22,Confident
+ProtBERT-BFD,"Technical University of Munich,Nvidia,Seoul National University,Google,Oak Ridge National Laboratory,Med AI Technology",2021-05-04,Biology,3.9e+22,Confident
+ProtBERT-UniRef,"Technical University of Munich,Nvidia,Seoul National University,Google,Oak Ridge National Laboratory,Med AI Technology",2021-05-04,Biology,7.27e+21,Confident
+ProtT5-XL-U50,"Technical University of Munich,Med AI Technology,Nvidia,Oak Ridge National Laboratory,Google,Seoul National University",2021-05-04,Biology,1.8704498688e+22,Confident
+Transformer-XL + SIS,INRIA,2021-05-03,Language,3.7848651e+20,Speculative
+GPT-J-6B,"EleutherAI,LAION",2021-05-01,Language,1.5e+22,Confident
+ViT + DINO,"INRIA,Facebook AI Research",2021-04-29,Vision,2.1e+20,Confident
+PanGu-α,Huawei Noah's Ark Lab,2021-04-25,Language,5.112e+22,Likely
+DiffQ Transformer (16L),Meta AI,2021-04-20,Language,3.02e+19,Confident
+PLUG,Alibaba,2021-04-19,Language,3.5997696e+22,Confident
+Transformer-C,University of Massachusetts Amherst,2021-04-08,Language,1.8877734e+18,Confident
+T2R + Random Init,"University of Washington,Microsoft,DeepMind,Allen Institute for AI",2021-03-24,Language,2.749544e+19,Likely
+T2R 75% + Pretrain (WT-103),"University of Washington,Microsoft,DeepMind",2021-03-24,Language,1.3517515512289972e+19,Confident
+T2R + Pretrain,"University of Washington,Microsoft,DeepMind",2021-03-24,Language,1.372929105052406e+19,Confident
+GPT-Neo-2.7B,EleutherAI,2021-03-21,Language,7.9e+21,Confident
+GLM-10B,"Tsinghua University,Beijing Academy of Artificial Intelligence / BAAI,Massachusetts Institute of Technology (MIT),Shanghai Qi Zhi institute",2021-03-18,Language,4.9397553e+21,Likely
+Very Deep VAEs (ImageNet-64),OpenAI,2021-03-16,Image generation,1.8144e+21,Confident
+ResNet-RS,"Google Brain,University of California (UC) Berkeley",2021-03-13,Vision,1.763328e+22,Confident
+AraELECTRA,American University of Beirut,2021-03-07,Language,2.5587079e+20,Confident
+M6-T,Alibaba,2021-03-05,"Multimodal,Language,Vision",5.5e+21,Likely
+Generative BST,Facebook AI Research,2021-03-05,Language,1.449e+22,Confident
+DCTransformer (ImageNet),DeepMind,2021-03-05,Image generation,4.428e+21,Confident
+ProteinGAN,"Vilnius University,Chalmers University of Technology",2021-03-04,Biology,4.3e+18,Confident
+RFA-GATE-Gaussian-Stateful Big,"University of Washington,DeepMind,Allen Institute for AI,Hebrew University of Jerusalem,The University of Hong Kong",2021-03-03,Language,7.14e+18,Confident
+Wu Dao - Wen Hui,Beijing Academy of Artificial Intelligence / BAAI,2021-03-01,"Language,Multimodal,Video,Image generation",1.161216e+20,Confident
+Wu Dao - Wen Lan,Beijing Academy of Artificial Intelligence / BAAI,2021-03-01,"Multimodal,Vision,Language",7.1995392e+21,Confident
+Meta Pseudo Labels,"Google Brain,Google AI",2021-03-01,Vision,4.79e+22,Likely
+SRU++ Large,ASAPP,2021-02-24,Language,2.1173704e+19,Confident
+SRU++ Base,ASAPP,2021-02-24,Language,2.592e+19,Confident
+SRU++ Large only 2 attention layers (k=5) (WT103),ASAPP,2021-02-24,Language,3.564e+19,Confident
+Linear Transformer (large),IDSIA,2021-02-22,Language,3.89e+18,Confident
+Linear Transformer (small),"IDSIA,SUPSI",2021-02-22,Language,1.7304e+18,Confident
+MSA Transformer,"Facebook AI Research,University of California (UC) Berkeley,New York University (NYU)",2021-02-13,Biology,5.49e+21,Likely
+DLWP,"University of Washington,Microsoft Research",2021-02-09,Earth science,5.6845152e+18,Confident
+Selfish-RNN (SNT-ASGD) Stacked LSTMs,"Eindhoven University of Technology,University of Twente",2021-01-22,Language,1.178e+16,Confident
+DeiT-B,"Meta AI,Sorbonne University",2021-01-15,Vision,7.884e+19,Confident
+Switch,Google,2021-01-11,Language,8.22e+22,Confident
+Wu Dao - Wen Yuan,Beijing Academy of Artificial Intelligence / BAAI,2021-01-11,Language,6.5028096e+20,Confident
+NVAE (CIFAR 10),Nvidia,2021-01-08,Image generation,5.94e+19,Confident
+NVAE (FFHQ),Nvidia,2021-01-08,Image generation,5.184e+20,Confident
+NVAE (Celeba HQ),Nvidia,2021-01-08,Image generation,3.0456e+20,Confident
+DALL-E,OpenAI,2021-01-05,Image generation,4.7e+22,Likely
+CLIP (ViT L/14@336px),OpenAI,2021-01-05,"Multimodal,Vision,Language,Video",1.05e+22,Confident
+Transformer-XL + AutoDropout (PTB),Google Research,2021-01-05,Language,5.7829941034035304e+16,Confident
+Subformer (122M),"National Institute of Advanced Industrial Science and Technology (AIST),University of Tokyo",2021-01-01,Language,5.1450348e+18,Confident
+Subformer (83M),"University of Tokyo,National Institute of Advanced Industrial Science and Technology (AIST)",2021-01-01,Language,3.5e+18,Likely
+Subformer (96M),"University of Tokyo,National Institute of Advanced Industrial Science and Technology (AIST)",2021-01-01,Language,4.05e+18,Likely
+AraGPT2-Mega,American University of Beirut,2020-12-31,Language,2e+21,Confident
+Shortformer,"University of Washington,Facebook AI Research,Allen Institute for AI",2020-12-31,Language,3.04e+18,Confident
+ERNIE-Doc (247M),Baidu,2020-12-31,Language,3.0302798e+19,Confident
+"ERNIE-Doc Base (151M, WT103)",Baidu,2020-12-31,Language,1.7395e+18,Confident
+CT-MoS (WT2),"Google,National Tsing Hua University",2020-12-25,Language,5.4e+17,Confident
+CT-MoS + DynamicEval (WT2),"National Tsing Hua University,Google",2020-12-25,Language,5.4e+17,Confident
+DensePhrases,"Korea University,Princeton University",2020-12-23,Language,2.09952e+18,Speculative
+ESM1b,"Facebook AI Research,New York University (NYU)",2020-12-15,Biology,5.1e+21,Confident
+RoBERTa (PFAM),"IBM Research,ETH Zurich",2020-12-05,Biology,1.2276e+19,Likely
+CPM-Large,"Tsinghua University,Beijing Academy of Artificial Intelligence / BAAI",2020-12-01,Language,2.6052e+20,Confident
+Profile Prediction,"University of Washington,Salesforce Research",2020-12-01,Biology,4.9999999999999993e+20,Confident
+AlphaFold 2,DeepMind,2020-11-30,Biology,2.99e+21,Likely
+KEPLER,"Tsinghua University,Mila - Quebec AI (originally Montreal Institute for Learning Algorithms),HEC,CIFAR AI Research,Princeton University,University of Montreal / Université de Montréal",2020-11-23,Language,1.66e+21,Confident
+AWD-FWM (WT2),"IDSIA,Microsoft Research",2020-11-16,Language,7.104e+17,Confident
+Machine learning a model for RNA structure prediction,"International School for Advanced Studies,Institute of Structural Biology,Technical University of Munich",2020-11-16,Biology,1.799999999999987e+18,Confident
+ChemBERTa,"University of Toronto,Reverie Labs,DeepChem",2020-10-23,Biology,8.4654366e+18,Likely
+ViT-Huge/14,"Google Brain,Google Research",2020-10-22,Vision,4.262e+21,Confident
+wave2vec 2.0 LARGE,Facebook,2020-10-22,Speech,3.87072e+21,Confident
+GBERT-Large,"deepset,Bayerische Staatsbibliothek Muenchen",2020-10-21,Language,2.2444646e+21,Likely
+German ELECTRA Large,"deepset,Bayerische Staatsbibliothek Muenchen",2020-10-21,Language,1.42829568e+21,Confident
+Conformer + Wav2vec 2.0 + Noisy Student,"Google,Google Research,Google Brain",2020-10-20,Speech,7.6e+21,Confident
+mT5-XXL,"Google,Google Research",2020-10-20,Language,8.2e+22,Confident
+TinyBert,"Huazhong University of Science and Technology,Huawei Noah's Ark Lab,Huawei",2020-10-16,Language,3.9798e+18,Confident
+Memformer (4 encoder + 16 decoder),"UC Davis,Westlake University,Facebook AI",2020-10-14,Language,1.2e+19,Likely
+LUKE,"University of Washington,National Institute of Informatics",2020-10-02,Language,1.8144e+22,Likely
+ProBERTa,"University of Illinois Urbana-Champaign (UIUC),Reed College",2020-09-01,Biology,9.72e+18,Confident
+ESM1-670M (UR50/S),"Facebook AI Research,New York University (NYU)",2020-08-31,Biology,4.4e+20,Confident
+ESM1-670M (UR50/D),"Facebook AI Research,New York University (NYU)",2020-08-31,Biology,4.8e+20,Confident
+ESM1-670M (UR100),"Facebook AI Research,New York University (NYU)",2020-08-31,Biology,1.4e+20,Confident
+ESM1-85M,"Facebook AI Research,New York University (NYU)",2020-08-31,Biology,5.6e+19,Confident
+ESM1-43M,"Facebook AI Research,New York University (NYU)",2020-08-31,Biology,2.8e+19,Confident
+Transformer+Recurrent Windows of Context,"Toyota Technological Institute at Chicago,University of Chicago",2020-08-16,Language,7.9375326e+20,Speculative
+ERNIE-GEN (large),Baidu,2020-08-06,Language,2e+20,Speculative
+DeLighT,"University of Washington,Allen Institute for AI,Facebook AI Research",2020-08-03,Language,3.8016e+18,Likely
+mBART-50,Facebook AI,2020-08-02,Language,1.45152e+22,Confident
+DLRM-2021,Meta AI,2020-07-01,Recommendation,3e+20,Confident
+GShard (dense),Google,2020-06-30,Language,4.765e+22,Confident
+GShard (600B),Google,2020-06-30,Language,1.33e+22,Confident
+GPT-3 6.7B,OpenAI,2020-06-22,Language,1.2e+22,Confident
+GPT-3 XL,OpenAI,2020-06-22,Language,2.38e+21,Confident
+GPT-3 Small,OpenAI,2020-06-22,Language,2.25e+20,Confident
+GPT-3 Medium,OpenAI,2020-06-22,Language,6.41e+20,Confident
+GPT-3 Large,OpenAI,2020-06-22,Language,1.37e+21,Confident
+GPT-3 2.7B,OpenAI,2020-06-22,Language,4.77e+21,Confident
+GPT-3 13B,OpenAI,2020-06-22,Language,2.31e+22,Confident
+iGPT-XL,OpenAI,2020-06-17,"Vision,Image generation",3.3e+22,Likely
+iGPT-L,OpenAI,2020-06-17,"Image generation,Vision",8.91e+21,Confident
+6-Layer-Tensor-Transformer+AdaHessian,"NERSC, Lawrence Berkeley National Laboratory,University of California (UC) Berkeley",2020-06-01,Language,1.58e+18,Confident
+GPT-3 175B (davinci),OpenAI,2020-05-28,Language,3.14e+23,Confident
+GPT3-6.7B (rerun of original),"Microsoft,OpenAI",2020-05-28,Language,1.2e+22,Confident
+DETR,Facebook,2020-05-26,Vision,4e+20,Confident
+rTop-k(distributed setting),Stanford University,2020-05-21,Language,1.4352996e+16,Likely
+ONLSTM-SYD,"Westlake University,Institute for Advanced Study,McGill University,Mila - Quebec AI (originally Montreal Institute for Learning Algorithms),CIFAR AI Research,University of Montreal / Université de Montréal",2020-05-12,Language,1.368516e+17,Confident
+NAS+ESS (156M),"Northeastern University (China),Chinese Academy of Sciences,NiuTrans Research,Kingsoft",2020-05-06,Language,2.89e+18,Confident
+UnifiedQA,"Allen Institute for AI,University of Washington",2020-05-02,Language,1.65e+19,Confident
+"Segatron XL large, M=384","University of Waterloo,Peking University,RSVP.ai",2020-04-30,Language,2.6527334e+19,Confident
+"Segatron XL base, M=384","University of Waterloo,RSVP.ai,Peking University",2020-04-30,Language,2.653e+19,Confident
+Once for All,"MIT-IBM Watson AI Lab,Massachusetts Institute of Technology (MIT),IBM",2020-04-29,Vision,6.237e+20,Confident
+Cube-Space AutoEncoder,MIT-IBM Watson AI Lab,2020-04-27,"Vision,Search",1.0660896e+17,Confident
+DiffStk-MRNN,"Pennsylvania State University,Rochester Institute of Technology",2020-04-04,Language,276440230000000.0,Likely
+AraBERT,American University of Beirut,2020-03-30,Language,3.1765134e+19,Confident
+AraBERT LArge v2,American University of Beirut,2020-03-30,Language,1.5399499e+21,Confident
+MetNet,Google,2020-03-24,Earth science,9.510912e+18,Speculative
+ELECTRA,"Stanford University,Google,Google Brain",2020-03-23,Language,3.1e+21,Likely
+Tensor-Transformer(1core)+PN (WT103),University of California (UC) Berkeley,2020-03-17,Language,1.58e+18,Confident
+WDC20 / DLWP,"University of Washington,Microsoft Research",2020-03-15,Earth science,2.4362208e+18,Confident
+ProGen,"Salesforce Research,Stanford University",2020-03-13,Biology,3.7e+20,Likely
+TransformerXL + spectrum control,"University of California Los Angeles (UCLA),JD.com",2020-03-11,Language,2.6289761e+19,Speculative
+LSTM-3-layer+Gadam,"University of Oxford,University of Bristol,University of Cambridge",2020-03-02,Language,2.6275507e+16,Likely
+Feedback Transformer,"LORIA,University of Lorraine,Facebook AI Research",2020-02-21,Language,7.690547e+18,Speculative
+FFN SwiGLU,Google,2020-02-14,Language,3.3687317e+19,Confident
+Turing-NLG,Microsoft,2020-02-13,Language,1.57e+22,Likely
+ALBERT-xxlarge,"Toyota Technological Institute at Chicago,Google",2020-02-09,Language,2.39e+21,Speculative
+TaLK Convolution,Carleton University,2020-02-08,Language,2.6990346e+19,Likely
+Meena,Google Brain,2020-01-28,Language,1.12e+23,Confident
+ContextNet + Noisy Student,Google,2020-01-19,Speech,8.16e+21,Confident
+AlphaFold,DeepMind,2020-01-15,Biology,1e+20,Speculative
+DD-PPO,"Georgia Institute of Technology,Facebook AI Research,Oregon State University,Simon Fraser University",2019-12-19,Robotics,7.8e+20,Likely
+SeqVec,Technical University of Munich,2019-12-17,Biology,4.1e+19,Confident
+OpenAI Five,OpenAI,2019-12-13,Games,6.7e+22,Confident
+OpenAI Five Rerun,OpenAI,2019-12-13,Games,1.3e+22,Confident
+MMLSTM (WT-103),"Beijing University of Posts and Telecommunications,University of West London",2019-12-05,Language,2.3175e+18,Likely
+MMLSTM (WT-2),"Beijing University of Posts and Telecommunications,University of West London",2019-12-05,Language,1.938e+17,Likely
+MMLSTM (PTB),"Beijing University of Posts and Telecommunications,University of West London",2019-12-05,Language,5.8298782e+16,Likely
+bRSM + cache,"Numenta,Incubator 491",2019-12-02,Language,275400000000000.0,Speculative
+Transformer-XL DeFINE (141M),"University of Washington,Allen Institute for AI",2019-11-27,Language,1.74276e+18,Speculative
+FastSpeech,"Zhejiang University (ZJU),Microsoft Research",2019-11-20,Speech,7.1712e+18,Likely
+MuZero,DeepMind,2019-11-19,Games,4.8e+19,Speculative
+Long-range sequence Compressive Transformers,DeepMind,2019-11-13,Language,1.0202112e+20,Confident
+Noisy Student (L2),"Carnegie Mellon University (CMU),Google",2019-11-11,Vision,2.612e+22,Confident
+Sandwich Transformer,"Allen Institute for AI,Facebook AI Research",2019-11-10,Language,2.3504093e+19,Speculative
+CamemBERT,"Facebook,INRIA,Sorbonne University",2019-11-10,Language,8.3e+20,Confident
+Self-Attention and Convolutional Layers,Ecole Polytechnique F´ed´erale de Lausanne (EPFL),2019-11-08,Vision,6.75e+17,Confident
+XLM-RoBERTa,Facebook AI,2019-11-05,Language,2.076e+22,Confident
+Base LM + kNN LM + Continuous Cache,"Stanford University,Facebook AI Research",2019-11-01,Language,3.05292e+19,Likely
+AlphaStar,DeepMind,2019-10-30,Games,1.0773400001e+23,Confident
+T5-3B,Google,2019-10-23,Language,9.0000000001e+21,Confident
+T5-11B,Google,2019-10-23,Language,3.3e+22,Confident
+LSTM(large)+Sememe+cell,"Tsinghua University,Beijing University of Posts and Telecommunications,Huawei Noah's Ark Lab",2019-10-20,Language,2.304e+16,Likely
+RMSNorm (Transformer-base),"University of Edinburgh,University of Zurich",2019-10-16,Language,2.7570535e+18,Confident
+Rubik's cube ADR robot,OpenAI,2019-10-15,Robotics,8.54e+20,Likely
+AlphaX-1,"Facebook AI Research,Brown University",2019-10-02,Vision,8.89344e+17,Confident
+DistilBERT,Hugging Face,2019-10-02,Language,1.24416e+19,Confident
+Megatron-BERT,Nvidia,2019-09-17,Language,2.2e+22,Confident
+Megatron-LM (8.3B),Nvidia,2019-09-17,Language,9.1e+21,Likely
+Hide and Seek,OpenAI,2019-09-17,Games,1.15e+18,Confident
+Megatron-LM (2.5B),Nvidia,2019-09-17,Language,2.359e+21,Likely
+Megatron-LM (355M),Nvidia,2019-09-17,Language,3.35e+20,Confident
+Megatron-LM (1.2B),Nvidia,2019-09-17,Language,1.1304e+21,Confident
+ResNet-152 + ObjectNet,Massachusetts Institute of Technology (MIT),2019-09-06,Vision,1.94e+19,Confident
+UDSMProt,Fraunhofer Heinrich Hertz Institute,2019-09-04,Biology,6.37e+17,Likely
+"DEQ-Transformer (Medium, Adaptive Embedding)","Carnegie Mellon University (CMU),Intel Labs",2019-09-03,Language,8.1576e+17,Confident
+trRosetta,"Nankai University,University of Washington,Tianjin University,Harvard University",2019-08-22,Biology,3.8047968e+19,Confident
+R-Transformer,"Michigan State University,TAL Education Group (Xueersi)",2019-07-12,Language,8649021100000000.0,Likely
+Pluribus,Facebook AI Research,2019-07-11,Games,6.6e+16,Likely
+All-attention network + adaptive span,Facebook AI Research,2019-07-02,Language,1.1657733e+19,Likely
+RoBERTa Large,"Facebook,University of Washington",2019-07-01,Language,8.5067e+21,Confident
+RoBERTa Base,"Facebook,University of Washington",2019-07-01,Language,1.536e+21,Confident
+Tensorized Transformer (257M),"Tianjin University,Microsoft Research Asia,Beijing Institute of Technology",2019-06-24,Language,4.76e+18,Confident
+Tensorized Transformer (OBW),"Tianjin University,Microsoft Research Asia,Beijing Institute of Technology",2019-06-24,Language,2.388e+19,Confident
+Tensorized Transformer (PTB),"Tianjin University,Microsoft Research Asia,Beijing Institute of Technology",2019-06-24,Language,2000000000000000.0,Confident
+Tensorized Transformer (W103),"Tianjin University,Microsoft Research Asia,Beijing Institute of Technology",2019-06-24,Language,1.58e+18,Confident
+TAPE Transformer,"University of California (UC) Berkeley,Covariant,Google,Chan Zuckerberg Initiative",2019-06-19,Biology,3e+19,Confident
+SAGAN,"Rutgers University,Google Research",2019-06-14,Image generation,2.2374144e+20,Likely
+AWD-LSTM + MoS + Partial Shuffled,University of Texas at Austin,2019-06-10,Language,3.15e+17,Confident
+Transformer-XL Large + Phrase Induction,"Massachusetts Institute of Technology (MIT),University of Illinois Urbana-Champaign (UIUC)",2019-06-04,Language,3.7848651e+20,Speculative
+XLNet,"Carnegie Mellon University (CMU),Google Brain",2019-06-01,Language,6.19e+21,Confident
+DLRM-2020,Facebook AI,2019-05-31,Recommendation,4e+18,Confident
+Grover-Mega,University of Washington,2019-05-29,Language,4.6386183e+21,Confident
+MnasNet-A3,Google,2019-05-29,Vision,1.5e+21,Speculative
+MnasNet-A1 + SSDLite,Google,2019-05-29,Vision,1.5e+21,Speculative
+AWD-LSTM-DRILL + dynamic evaluation† (WT2),IDIAP,2019-05-14,Language,4.08e+17,Likely
+MuseNet,OpenAI,2019-04-25,Audio,2.208301056e+20,Likely
+Sparse Transformer (Enwik8),OpenAI,2019-04-23,Language,4.104e+18,Confident
+Sparse Transformer (ImageNet),OpenAI,2019-04-23,Image generation,1.45152e+21,Confident
+BERT-Large-CAS (PTB+WT2+WT103),Amazon,2019-04-20,Language,1.5405e+20,Likely
+MEGNet (molecule model),University of California San Diego,2019-04-10,Materials science,4.536e+17,Speculative
+MEGNet (crystal formation energy model),University of California San Diego,2019-04-10,Materials science,4.536e+17,Likely
+MEGNet (crystal band gap model),University of California San Diego,2019-04-10,Materials science,4.536e+17,Likely
+MEGNet (crystal elasticity model),University of California San Diego,2019-04-10,Materials science,4.536e+17,Likely
+WeNet (PTB),Amazon,2019-04-08,Language,3.530047365121324e+18,Likely
+WeNet (Penn Treebank),Amazon,2019-04-08,Language,7.30000001e+17,Likely
+Cross-lingual alignment,"Tel Aviv University,Massachusetts Institute of Technology (MIT)",2019-04-04,Language,2.56e+18,Speculative
+FAIRSEQ Adaptive Inputs,"Facebook AI Research,Google Brain",2019-04-01,Language,3.1804274e+19,Speculative
+UniRep,Harvard University,2019-03-26,Biology,2.2e+19,Likely
+SciBERT,Allen Institute for AI,2019-03-26,Language,8.926848e+19,Confident
+KataGo,Jane Street,2019-02-27,Games,2.32e+19,Speculative
+ProxylessNAS,Massachusetts Institute of Technology (MIT),2019-02-23,Vision,3.723192e+18,Confident
+SSA,Massachusetts Institute of Technology (MIT),2019-02-22,Biology,1.296e+19,Confident
+code2seq,"Technion - Israel Institute of Technology,Facebook AI Research",2019-02-21,Language,1.1513908e+19,Confident
+GPT-2 (1.5B),OpenAI,2019-02-14,Language,1.920000000001e+21,Speculative
+GPT-2 (124M),OpenAI,2019-02-14,Language,7.936e+20,Speculative
+GPT-2 (774M),OpenAI,2019-02-14,Language,4.9536e+21,Speculative
+GPT-2 (355M),OpenAI,2019-02-14,Language,2.272000000071e+21,Speculative
+Compress-LSTM (66M),"Samsung R&D Institute Russia,National Research University Higher School of Economics",2019-02-06,Language,3.31e+16,Confident
+Hanabi 4 player,"DeepMind,University of Oxford,Carnegie Mellon University (CMU),Google Brain",2019-02-01,Games,4.3e+18,Confident
+Mono3D++,"University of California Los Angeles (UCLA),Megvii Inc",2019-01-11,"3D modeling,Vision",4.85606016e+18,Confident
+Transformer-XL (257M),"Carnegie Mellon University (CMU),Google Brain",2019-01-09,Language,3.7832771e+20,Speculative
+Decoupled weight decay regularization,University of Freiburg,2019-01-04,Vision,4.716e+17,Confident
+StyleGAN,Nvidia,2018-12-12,Image generation,3.93e+16,Confident
+Vine copula (breast cancer),"Massachusetts Institute of Technology (MIT),Rey Juan Carlos University",2018-12-04,Vision,8459100000000000.0,Speculative
+Vine copula (wine quality),"Massachusetts Institute of Technology (MIT),Rey Juan Carlos University",2018-12-04,,8459100000000000.0,Speculative
+Vine copula (crime),"Massachusetts Institute of Technology (MIT),Rey Juan Carlos University",2018-12-04,,8459100000000000.0,Speculative
+Multi-cell LSTM,University of Hyderabad,2018-11-15,Language,2006640000000000.0,Likely
+Fine-tuned-AWD-LSTM-DOC (fin),Samsung R&D Institute Russia,2018-11-12,Language,5.188e+16,Confident
+Mesh-TensorFlow Transformer 4.9B (language),Google Brain,2018-11-05,Language,1.617408e+20,Confident
+Mesh-TensorFlow Transformer 2.9B (translation),Google Brain,2018-11-05,Language,6.84288e+19,Likely
+code2vec,"Technion - Israel Institute of Technology,Facebook AI Research",2018-10-30,Language,3.1593888e+17,Confident
+TrellisNet,"Carnegie Mellon University (CMU),Bosch Center for Artificial Intelligence,Intel Labs",2018-10-15,Language,2.78e+18,Confident
+BERT-Large,Google,2018-10-11,Language,2.85e+20,Confident
+BigGAN-deep 512x512,"Heriot-Watt University,DeepMind",2018-09-28,Image generation,1.8e+21,Likely
+Transformer (Adaptive Input Embeddings) WT103,Facebook AI Research,2018-09-28,Language,4.47e+19,Confident
+LSTM+NeuralCache,"KU Leuven,ESAT - PSI,Apple",2018-09-24,Language,982800000000000.0,Likely
+Transformer + Simple Recurrent Unit,"ASAPP,Cornell University,Google,Princeton University",2018-09-17,Language,1.1e+19,Confident
+(ensemble): AWD-LSTM-DOC (fin) × 5 (WT2),"NTT Communication Science Laboratories,Tohoku University",2018-08-30,Language,6.66e+17,Confident
+AWD-LSTM-DOC (fin) (23M),"NTT Communication Science Laboratories,Tohoku University",2018-08-30,Language,4.323e+16,Confident
+Big Transformer for Back-Translation,"Facebook AI Research,Google Brain",2018-08-28,Language,4.7808e+20,Likely
+AWD-LSTM-MoS+PDR + dynamic evaluation (PTB),IBM,2018-08-14,Language,4.07e+17,Likely
+RGC+ASQ (PTB),"Tsinghua University,University of California Los Angeles (UCLA)",2018-08-13,Language,1.19e+16,Likely
+Dexterous In-Hand Manipulation [control policy],OpenAI,2018-08-01,Robotics,2.16e+20,Confident
+Big-Little Net,IBM,2018-07-10,Vision,2.46048e+17,Likely
+Big-Little Net (vision),IBM,2018-07-10,Vision,6.2988288e+19,Confident
+Big-Little Net (speech),IBM,2018-07-10,Speech,4.290048e+17,Speculative
+FTW (For The Win),DeepMind,2018-07-03,Games,3.49e+19,Speculative
+QT-Opt,"Google Brain,University of California (UC) Berkeley",2018-06-27,"Robotics,Vision",1.395e+19,Likely
+DARTS,"DeepMind,Carnegie Mellon University (CMU)",2018-06-24,Language,3.2366286e+17,Speculative
+GPT-1,OpenAI,2018-06-01,Language,1.7578125e+19,Likely
+aLSTM(depth-2)+RecurrentPolicy (WT2),"University of Manchester,Alan Turing Institute",2018-05-22,Language,7.296e+16,Confident
+aLSTM(depth-2)+RecurrentPolicy (PTB),University of Manchester,2018-05-22,Language,2.4e+16,Likely
+Dropout-LSTM+Noise(Bernoulli) (WT2),"Columbia University,New York University (NYU),Princeton University",2018-05-03,Language,1.27e+17,Likely
+LSTM+Noise(Beta),"Columbia University,New York University (NYU),Princeton University",2018-05-03,Language,1.27e+17,Likely
+AWD-LSTM-MoS+Noisin+dynamic evaluation (PTB),"Columbia University,New York University (NYU),Princeton University",2018-05-03,Language,4.9e+16,Confident
+Dropout-LSTM+Noise(Laplace) - medium (WT2),"Columbia University,New York University (NYU),Princeton University",2018-05-03,Language,3.12e+16,Confident
+Dropout-LSTM+Noise(Bernoulli) - large(PTB),"Columbia University,New York University (NYU),Princeton University",2018-05-03,Language,5.68e+16,Confident
+ResNeXt-101 32x48d,Facebook,2018-05-02,Vision,8.74395e+21,Confident
+DNCON2,University of Missouri,2018-05-01,Biology,9.5e+16,Likely
+RNNLM + Dynamic KL Regularization (WT2),Northwestern University,2018-04-27,Language,2.1024e+16,Likely
+RNMT+,Google AI,2018-04-26,Language,1.83e+19,Likely
+YOLOv3,University of Washington,2018-04-08,Vision,1.3416380824e+19,Likely
+"LSTM (Hebbian, Cache, MbPA)","DeepMind,University College London (UCL)",2018-03-27,Language,3.33e+19,Confident
+4 layer QRNN (h=2500),Salesforce Research,2018-03-22,Language,5.9158815e+17,Likely
+ENAS,"Google Brain,Carnegie Mellon University (CMU),Stanford University",2018-02-09,Language,2.00664e+16,Confident
+AmoebaNet-A (F=448),Google Brain,2018-02-05,Vision,3.85296912e+20,Confident
+IMPALA,DeepMind,2018-02-05,Games,1.68e+20,Confident
+ELMo,"University of Washington,Allen Institute for AI",2018-02-01,Language,3300100000000010.0,Speculative
+QRNN,Salesforce Research,2018-02-01,Language,6.8866472e+17,Likely
+ULM-FiT,"University of San Francisco,Insight Centre NUI Galway,Fast.ai",2018-01-18,Language,2.72538e+17,Speculative
+Refined Part Pooling,"Tsinghua University,University of Technology Sydney,University of Texas at San Antonio",2018-01-09,Vision,2.6244e+16,Confident
+RNNLM + Dynamic KL Regularization,Northwestern University,2018-01-01,Language,502900000000000.0,Likely
+AlphaZero,DeepMind,2017-12-05,Games,1.0600000001e+20,Likely
+2-layer-LSTM+Deep-Gradient-Compression,"Tsinghua University,Stanford University,Nvidia",2017-12-05,Language,1340000000000000.0,Likely
+PNASNet-5,"Johns Hopkins University,Google AI,Stanford University",2017-12-02,Vision,6.62904e+19,Likely
+"AWD-LSTM-MoS + dynamic evaluation (WT2, 2017)",Carnegie Mellon University (CMU),2017-11-10,Language,3.36e+18,Likely
+Fraternal dropout + AWD-LSTM 3-layer (WT2),"Jagiellonian University,Mila - Quebec AI (originally Montreal Institute for Learning Algorithms),University of Montreal / Université de Montréal",2017-10-31,Language,3.06e+17,Likely
+Fraternal dropout + AWD-LSTM 3-layer (PTB),"University of Montreal / Université de Montréal,Mila - Quebec AI (originally Montreal Institute for Learning Algorithms)",2017-10-31,Language,6.95e+16,Confident
+AlphaGo Master,DeepMind,2017-10-19,Games,3.4100000001e+20,Likely
+AlphaGo Zero,DeepMind,2017-10-18,Games,6.49439910290227e+20,Confident
+AWD-LSTM+WT+Cache+IOG (WT2),NTT Communication Science Laboratories,2017-09-26,Language,3180000000000000.0,Confident
+ISS,"Duke University,Microsoft",2017-09-15,Language,3400000000000000.0,Confident
+PyramidNet,Korea Advanced Institute of Science and Technology (KAIST),2017-09-06,Vision,2340000000000000.0,Likely
+GL-LWGC-AWD-MoS-LSTM + dynamic evaluation (WT2),Ben-Gurion University of the Negev,2017-08-29,Language,4.56e+17,Confident
+GL-LWGC-AWD-MoS-LSTM + dynamic evaluation (PTB),Ben-Gurion University,2017-08-29,Language,1.45e+17,Confident
+Libratus,Carnegie Mellon University (CMU),2017-08-19,Games,5.51e+20,Likely
+EI-REHN-1000D,Korea Advanced Institute of Science and Technology (KAIST),2017-08-14,Language,1.06e+16,Confident
+OpenAI TI7 DOTA 1v1,OpenAI,2017-08-11,Games,6.046095222592002e+20,Confident
+RetinaNet-R101,Facebook AI Research,2017-08-07,Vision,2.065392e+18,Confident
+AWD-LSTM - 3-layer LSTM (tied) + continuous cache pointer (WT2),Salesforce Research,2017-08-07,Language,2.97e+17,Confident
+AWD-LSTM - 3-layer LSTM (tied) + continuous cache pointer (PTB),Salesforce Research,2017-08-07,Language,1e+17,Confident
+ConvS2S (ensemble of 8 models),Meta AI,2017-07-25,Language,5.64e+19,Likely
+Densely Connected LSTM + Var. Dropout,Ghent University,2017-07-19,Language,1.28e+16,Confident
+4 layer Densely Connected LSTM 14M (PTB),Ghent University,2017-07-19,Language,7800000000000000.0,Confident
+JFT,"Google Research,Carnegie Mellon University (CMU)",2017-07-10,Vision,8.43e+20,Confident
+DeepLoc,"Technical University of Denmark,University of Copenhagen",2017-07-07,Biology,5.781024e+17,Likely
+Transformer,"Google Research,Google Brain",2017-06-12,Language,7.4245248e+18,Confident
+AlexNet + coordinating filters,"University of Pittsburgh,Duke University",2017-03-28,Vision,4.7e+17,Confident
+VDCNN (on Amazon Review Full dataset),"Facebook AI Research,University of Le Mans",2017-01-27,Language,5.7267e+17,Confident
+MoE-Multi,"Jagiellonian University,Google Brain",2017-01-23,Language,9.393905664e+19,Confident
+DeepStack,"University of Alberta,Charles University,Czech Technical University",2017-01-06,Games,1.446336e+19,Speculative
+EnhanceNet,Max Planck Institute for Intelligent Systems,2016-12-23,Vision,1.3079231999999998e+17,Confident
+"GCRN-M1, dropout",Ecole Polytechnique F´ed´erale de Lausanne (EPFL),2016-12-22,Language,3040000000000000.0,Confident
+HR-ResNet101,Carnegie Mellon University (CMU),2016-12-13,Vision,7.077e+18,Confident
+PolyNet,Chinese University of Hong Kong (CUHK),2016-11-17,Vision,6.4e+19,Likely
+ResNeXt-101 (64×4d),"University of California San Diego,Facebook",2016-11-16,Vision,1.2e+19,Confident
+NASv3 (CIFAR-10),Google Brain,2016-11-05,Vision,2.2e+21,Likely
+NAS with base 8 and shared embeddings,Google Brain,2016-11-05,Language,1.05e+16,Confident
+BIDAF,"University of Washington,Allen Institute for AI",2016-11-05,Language,3.4686144e+18,Confident
+VD-LSTM+REAL Large,"Salesforce Research,Stanford University",2016-11-04,Language,2.13e+16,Confident
+SPIDER2,"Griffith University,University of Iowa,Dezhou University",2016-10-28,Biology,1.822e+16,Likely
+Xception,Google,2016-10-07,Vision,4.36e+20,Confident
+GNMT,Google,2016-09-26,Language,6.620000000001e+21,Likely
+Pointer Sentinel-LSTM (medium),"MetaMind Inc,Salesforce",2016-09-26,Language,7490000000000000.0,Confident
+Zoneout + Variational LSTM (WT2),"MetaMind Inc,Salesforce",2016-09-26,Language,1.6128e+16,Confident
+Zoneout + Variational LSTM (PTB),MetaMind Inc,2016-09-26,Language,7100000000000000.0,Confident
+Pointer Sentinel-LSTM (WT2),MetaMind Inc,2016-09-26,Language,1600000000000000.0,Confident
+Knowledge distillation student model,Harvard University,2016-09-22,Language,1.008e+17,Speculative
+ResNet-200,Microsoft Research Asia,2016-09-17,Vision,2.9741645e+19,Speculative
+Attend-Infer-Repeat,Google DeepMind,2016-08-12,Vision,6.448896e+16,Confident
+VD-RHN,"ETH Zurich,IDSIA",2016-07-12,Language,3570000000000000.0,Confident
+Variational RHN + WT (PTB),"ETH Zurich,IDSIA",2016-07-12,Language,1.28e+17,Likely
+R-FCN,"Tsinghua University,Microsoft Research",2016-06-21,Vision,7.1935776e+17,Confident
+Part-of-sentence tagging model,Carnegie Mellon University (CMU),2016-05-29,Language,1.454112e+17,Confident
+Named Entity Recognition model,Carnegie Mellon University (CMU),2016-03-04,Language,9.69408e+16,Confident
+BIG LSTM+CNN INPUTS,Google Brain,2016-02-11,Language,1.0220883e+20,Likely
+10 LSTMS + KN-5 (OPTIMAL WEIGHTS),Google Brain,2016-02-11,Language,8.7892439e+19,Likely
+AlphaGo Lee,DeepMind,2016-01-27,Games,1.9e+21,Speculative
+"Variational (untied weights, MC) LSTM (Large)",University of Cambridge,2015-12-16,Language,5886144000000000.0,Confident
+ResNet-152 (ImageNet),Microsoft,2015-12-10,Vision,1.041408e+19,Confident
+ResNet-101 (ImageNet),Microsoft,2015-12-10,Vision,7.004e+18,Confident
+DeepSpeech2 (English),Baidu Research - Silicon Valley AI Lab,2015-12-08,Speech,2.6e+19,Confident
+Inception v3,"Google,University College London (UCL)",2015-12-02,Vision,1e+20,Likely
+SAF R-CNN,"Beijing Institute of Technology,Sun Yat-sen University,Panasonic R&D,National University of Singapore",2015-10-28,Vision,1.2311081250000001e+19,Likely
+AlphaGo Fan,DeepMind,2015-10-01,Games,3.8e+20,Likely
+LSTM-Char-Large,"Harvard University,New York University (NYU)",2015-08-26,Language,2650000000000000.0,Confident
+DCNN,"University of Maryland,Rutgers University",2015-08-07,Vision,4.8098691e+17,Confident
+Search-Proven Best LSTM,Google,2015-07-06,Language,3340000000000000.0,Confident
+U-Net,University of Freiburg,2015-05-18,Vision,5.0832252e+16,Confident
+TC-DNN-BLSTM-DNN,Carnegie Mellon University (CMU),2015-04-06,Speech,1.9410191999999997e+17,Confident
+genCNN + dyn eval,"Chinese Academy of Sciences,Huawei Noah's Ark Lab,Dublin City University",2015-03-17,Language,3.4153451e+16,Speculative
+"MSRA (C, PReLU)",Microsoft Research,2015-02-06,Vision,2.397403008e+19,Confident
+ADAM (CIFAR-10),"University of Amsterdam,OpenAI,University of Toronto",2014-12-22,Vision,624979800000000.0,Confident
+Fractional Max-Pooling,University of Warwick,2014-12-18,Vision,1e+17,Likely
+SNM-skip,Google,2014-12-03,Language,2.97600000001e+20,Speculative
+TA-CNN,Chinese University of Hong Kong (CUHK),2014-11-29,Vision,1.0854e+16,Likely
+GoogLeNet / InceptionV1,"Google,University of Michigan,University of North Carolina",2014-09-17,Vision,1.51e+18,Confident
+SPN-4+KN5,"Singapore University of Technology & Design,DSO National Laboratories",2014-09-14,Language,4.4e+16,Likely
+Seq2Seq LSTM,Google,2014-09-10,Language,5.6e+19,Confident
+Large regularized LSTM,"New York University (NYU),Google Brain",2014-09-08,Language,4.2966069e+16,Confident
+VGG16,University of Oxford,2014-09-04,Vision,1.2291e+19,Confident
+VGG19,University of Oxford,2014-09-04,Vision,1.1e+19,Likely
+RNNsearch-50*,"Jacobs University Bremen,University of Montreal / Université de Montréal",2014-09-01,Language,1.5552e+18,Confident
+ACF-WIDER,Chinese Academy of Sciences,2014-07-15,Vision,76380000000000.0,Confident
+SmooCT,University College London (UCL),2014-07-01,Games,6.9e+16,Likely
+SPPNet,"Microsoft,Xi’an Jiaotong University,University of Science and Technology of China (USTC)",2014-06-18,Vision,3.411072e+18,Confident
+GANs,University of Montreal / Université de Montréal,2014-06-10,Image generation,5.184e+17,Speculative
+Image generation,University of Amsterdam,2013-12-20,Vision,475200000000000.0,Confident
+DQN,DeepMind,2013-12-19,Games,2846883840000000.0,Confident
+TransE,"Universite de Technologie de Compiègne – CNRS,Google",2013-12-05,Language,1.340928e+18,Speculative
+Visualizing CNNs,New York University (NYU),2013-11-12,Vision,5.32e+17,Confident
+Word2Vec (large),Google,2013-10-16,Language,3.888e+16,Likely
+RNTN,Stanford University,2013-10-01,Language,1.422e+16,Likely
+RCTM,University of Oxford,2013-10-01,Language,9331200000000000.0,Likely
+Mitosis,IDSIA,2013-09-22,"Vision,Medicine",1.37e+17,Likely
+RNN+weight noise+dynamic eval,University of Toronto,2013-08-04,Language,4210000000000000.0,Confident
+Hierarchical Scene Labeling (Stanford Background),New York University (NYU),2013-08-01,Vision,2.3774688e+17,Confident
+Fisher Vector image classifier,"Universidad Nacional de Cordoba,Inteligent Systems Lab Amsterdam,University of Amsterdam,LEAR Team,INRIA,Xerox Research Centre Europe (XRCE)",2013-06-12,Vision,90842400000000.0,Confident
+ReLU-Speech,"Google,University of Toronto,New York University (NYU)",2013-05-26,Speech,1.2773376e+17,Likely
+DistBelief NNLM,Google,2013-01-16,Language,2.612736e+18,Likely
+DistBelief Speech,Google,2012-12-03,Speech,3.114e+17,Speculative
+DNN EM segmentation,"IDSIA,SUPSI",2012-12-03,Vision,4.78e+17,Confident
+AlexNet,University of Toronto,2012-09-30,Vision,4.7e+17,Confident
+LSTM LM,RWTH Aachen University,2012-09-09,Language,1.66e+16,Speculative
+Unsupervised High-level Feature Learner,Google,2012-07-12,Vision,6e+17,Likely
+LBL,University College London (UCL),2012-06-27,Language,501999999999999.94,Likely
+Dropout (ImageNet),University of Toronto,2012-06-03,Vision,2.731968e+17,Confident
+Dropout (CIFAR),University of Toronto,2012-06-03,Vision,4268700000000000.0,Confident
+Dropout (MNIST),University of Toronto,2012-06-03,Vision,6039370800000000.0,Confident
+MCDNN (MNIST),"IDSIA,SUPSI",2012-02-13,Vision,1.57e+16,Likely
+CNN committee (traffic sign),IDSIA,2011-10-03,Vision,991981425600000.0,Likely
+CNN Committee (NIST),IDSIA,2011-09-18,Vision,2.6e+16,Likely
+CNN Committee (MNIST),IDSIA,2011-09-18,Vision,5.2e+16,Likely
+High Performance CNN (NORB),"IDSIA,SUPSI",2011-07-16,Vision,2.57985e+16,Likely
+Deep Autoencoders,University of Toronto,2011-04-29,Vision,3.672864e+16,Confident
+KN5 LM + RNN 400/10 (WSJ),"Brno University of Technology,Johns Hopkins University",2010-09-26,Speech,1.7e+16,Confident
+RNN 500/10 + RT09 LM (NIST RT05),"Brno University of Technology,Johns Hopkins University",2010-09-26,Speech,1.25e+16,Confident
+RNN LM,Johns Hopkins University,2010-09-26,Language,5.396e+16,Speculative
+RNN 1000/5 + RT09 LM (NIST RT05),"Brno University of Technology,Johns Hopkins University",2010-09-26,Speech,5e+16,Likely
+Pooling CNN (Caltech 101),University of Bonn,2010-09-15,Vision,1221124128768000.0,Confident
+Pooling CNN (NORB),University of Bonn,2010-09-15,Vision,1456277227200000.0,Confident
+iCCCP,Massachusetts Institute of Technology (MIT),2010-06-13,Vision,1080000000000000.0,Confident
+Feedforward NN,University of Montreal / Université de Montréal,2010-05-13,Vision,350000000000000.0,Confident
+6-layer MLP (MNIST),"IDSIA,University of Lugano,SUPSI",2010-03-01,Vision,130788000000000.0,Likely
+LCNP LabelMe,University of Bonn,2009-11-22,Vision,3295150080000000.0,Confident
+LCNP MNIST,,2009-11-22,Vision,4181852160000000.0,Confident
+LCNP NORB,,2009-11-22,Vision,2452090060800000.0,Confident
+Two Stage Feature Extraction (MNIST),New York University (NYU),2009-09-01,Vision,20754000000000.0,Confident
+ConvNet Processor,Courant Institute of Mathematical Sciences,2009-08-31,Vision,306000000000000.0,Likely
+Conditional Maximum Entropy Model (Gigaworld),Google,2009-07-01,Language,1.0000000001e+18,Speculative
+GPU DBNs,Stanford University,2009-06-15,Other,1000000000000000.0,Confident
+Long-Range Autonomous Off-Road Driving System,Courant Institute of Mathematical Sciences,2009-01-08,"Vision,Robotics,Driving",278721000000000.0,Confident
+GNN,University of Siena,2008-12-09,Other,1614600000.0,Confident
+SB-LM,Google,2007-06-22,Language,1.4494464e+18,Likely
+KN-LM,Google,2007-06-22,Language,7.7303808e+17,Likely
+Sparse Vision Encoding,Stanford University,2006-11-01,Vision,9604800000000.0,Likely
+Hybrid CNN/SVM Object Categorizer,Courant Institute of Mathematical Sciences,2006-06-17,Vision,97977600000000.0,Confident
+SVM-CNN,New York University (NYU),2006-06-17,Vision,745200000000000.0,Confident
+RankNet,"Microsoft Research,Microsoft",2005-08-07,Search,3482081588304.0,Confident
+BiLSTM for Speech,"IDSIA,Technical University of Munich",2005-08-01,Speech,24124575958774.88,Likely
+Hierarchical LM,,2005-01-06,Language,115848000000000.0,Confident
+LMICA,,2004-12-01,Vision,2782080000000000.0,Confident
+Synergistic Face Detector,"NEC Laboratories,Courant Institute of Mathematical Sciences",2004-12-01,Vision,52603200000000.0,Confident
+Invariant CNN,New York University (NYU),2004-06-27,Vision,974230000000.0,Confident
+NPLM (Brown),University of Montreal / Université de Montréal,2003-03-15,Language,132076260000000.0,Confident
+NPLM (AP News),University of Montreal / Université de Montréal,2003-03-15,Language,1666869200000000.0,Confident
+Decision tree (classification),"Mitsubishi Electric Research Labs,Compaq CRL",2001-12-08,Vision,63000000000000.0,Likely
+PoE MNIST,University College London (UCL),2000-11-28,Vision,51810000000000.0,Confident
+Neural LM,University of Montreal / Université de Montréal,2000-11-28,Language,6339000000000000.0,Confident
+Credibilty Network,"University College London (UCL),University of Toronto",1999-07-01,Vision,5443200.0,Speculative
+RECONTRA-uncategorized,,1999-06-02,Language,3864000000000.0,Likely
+RECONTRA-categorized,,1999-06-02,Language,8013600000000.0,Likely
+LeNet-5,AT&T,1998-11-01,Vision,2810937600000.0,Confident
+RNN for speech,National Chiao Tung University,1998-05-15,Speech,226690156032.01834,
+LSTM,Technical University of Munich,1997-11-15,Language,31512000000000.0,Confident
+SOM-CNN,,1997-01-31,Vision,31431600000.0,Confident
+System 11,Carnegie Mellon University (CMU),1996-06-18,Vision,25859616000.0,Confident
+MUSIC perceptron,,1996-06-03,Vision,881733600000.0,Confident
+LISSOM,University of Texas at Austin,1995-11-27,Vision,195544800000.0,Likely
+JPMAX,,1994-12-02,Vision,80828280.0,Speculative
+Predictive Coding NN,Technical University of Munich,1994-12-02,Language,18621900000000.0,Confident
+Mixture of linear models,,1994-12-02,Vision,453600000000.0,Likely
+NeuroChess,,1994-12-02,Games,858730812676.0,Speculative
+Ceramic-MLP,Sapienza Università di Roma,1994-01-07,Materials science,4531200000.0,Likely
+ANN Eye Tracker,,1993-11-29,Vision,17534400000.0,Confident
+Siamese-TDNN,Bell Laboratories,1993-08-01,Vision,12869570138112.0,Likely
+Futures trading net,,1993-01-01,Other,5292000000.0,Speculative
+Cancer drug mechanism prediction,National Cancer Institute,1992-10-16,Medicine,53460000.0,Likely
+Fuzzy NN,Indian Statistical Institute,1992-09-01,Speech,1403117760.0,Confident
+TD-Gammon,IBM,1992-05-01,Games,18232157622832.703,Speculative
+Weight Decay,,1991-12-02,Speech,75474000000.0,Confident
+SexNet compression,,1990-10-01,Vision,78775200000.0,Confident
+Bankruptcy-NN,,1990-06-17,Other,3059337600.0,Confident
+NETtalk reimplementation,Oregon State University,1990-06-01,Speech,35811936000.0,Confident
+Zip CNN,"AT&T,Bell Laboratories",1989-12-01,Vision,1496338054440.0,Confident
+Innervator,"Stanford University,California Institute of Technology",1989-12-01,Mathematics,120000000.0,Confident
+ALVINN,Carnegie Mellon University (CMU),1989-12-01,Driving,10548576000.0,Confident
+Speaker-independent vowel classification,University of Washington,1989-11-27,Speech,7485696000.0,Confident
+Handwritten digit recognition network,AT&T,1989-11-27,Vision,181440000000.0,Confident
+Invariant image recognition,Complutense University of Madrid,1989-06-18,Vision,27000000000.0,Confident
+MLN-ASR,McGill University,1988-08-01,Speech,296425000.0,Confident
+Translation-invariant MLP,Carnegie Mellon University (CMU),1987-06-15,,18032947200.0,Confident
+NetTalk (transcription),Princeton University,1987-06-06,Speech,28328002560.0,Confident
+NetTalk (dictionary),Princeton University,1987-06-06,Speech,27664065000.0,Confident
+MLP with back-propagation,"University of California San Diego,Carnegie Mellon University (CMU)",1986-10-01,Mathematics,673920000.0,Confident
+Distributed representation NN,Carnegie Mellon University (CMU),1986-08-15,Other,388800000.0,Confident
+ASE+ACE,University of Massachusetts Amherst,1983-09-01,Robotics,324000000.0,Likely
+Neocognitron,NHK Broadcasting Science Research Laboratories,1980-04-01,Vision,273738240.0,Confident
+Cognitron,Biological Cybernetics,1975-09-01,Other,5184000.0,Confident
+LTE speaker verification system,IBM,1966-11-01,Speech,105917060.0,Likely
+Heuristic Reinforcement Learning,Purdue University,1965-10-01,Robotics,1080000.0,Speculative
+Print Recognition Logic,IBM,1963-01-01,Vision,22500000.0,Speculative
+Linear Decision Functions,Bell Laboratories,1962-06-01,Mathematics,1559250.0,Speculative
+ADALINE,Stanford University,1960-06-30,Vision,6600.0,Confident
+Perceptron (1960),Cornell Aeronautical Laboratory,1960-03-30,Vision,720000000.0,Speculative
+Samuel Neural Checkers,IBM,1959-07-01,Games,428400000.0,Likely
+Pandemonium (morse),Massachusetts Institute of Technology (MIT),1959-02-01,Language,600000000.0,Speculative
+Perceptron Mark I,"Cornell Aeronautical Laboratory,Cornell University",1957-01-01,Other,694894.9377361819,Likely
+Theseus,Bell Laboratories,1950-07-02,Robotics,40.0,Confident

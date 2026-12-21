@@ -18,6 +18,19 @@ Each panel of `mint.explain` is one form, chosen by the question the reader is a
 | `mint.waterfall` / `timeline` / `flow` | Agent workflows: attribution bridges, parallel execution spans and cohort attrition funnels. | <img src="https://raw.githubusercontent.com/blaiszik/mintfig/main/gallery/output/explain_workflows/01_ablation_waterfall.png" width="360" alt="mint.waterfall ablation attribution bridge"> |
 | `mint.explain` | Multi-panel arguments: two to four panels sharing one colour per entity, entity names coloured in the headline, and the spec embedded in the PNG for later edits. | <img src="https://raw.githubusercontent.com/blaiszik/mintfig/main/gallery/output/explain/checkout_story.png" width="360" alt="mint.explain four-panel regression story"> |
 
+## Iconic forms
+
+Six extension forms under `mint.iconic`, built for `mint.poster(...)`. Each has a silhouette readers remember and reports facts the headline is checked against.
+
+| Form | Question it answers | Example |
+| :--- | :--- | :---: |
+| `mint.iconic.stripes` | How did many things climb one scale? Optional `threshold=`, censored medians by `cohorts=`. | <img src="https://raw.githubusercontent.com/blaiszik/mintfig/main/gallery/output/iconic/01_benchmark_fuses.png" width="360" alt="Benchmark rows brightening as scores rise"> |
+| `mint.iconic.starfield` | What is the leading edge, or the shape, of a dense cloud? `record=`, `fit_from=`, `color_by=`; `equal=True` for maps. | <img src="https://raw.githubusercontent.com/blaiszik/mintfig/main/gallery/output/iconic/05_star_atlas.png" width="360" alt="40,000 stars forming the Hertzsprung-Russell diagram"> |
+| `mint.iconic.strata` | How far did a cost-quality frontier move in each period? `budget=` reads one price. | <img src="https://raw.githubusercontent.com/blaiszik/mintfig/main/gallery/output/iconic/03_frontier_tide.png" width="360" alt="Frontier bands by period with a one-dollar line"> |
+| `mint.iconic.relay` | Who held the record, and for how long? At most four holders. | <img src="https://raw.githubusercontent.com/blaiszik/mintfig/main/gallery/output/iconic/04_lead_relay.png" width="360" alt="Skyline of model records coloured by lab"> |
+| `mint.iconic.coil` | How is a yearly cycle changing? One turn a year; `highlight=`, `label_years=`. | — |
+| `mint.iconic.mechanism` | What are the parts of a system, and how large is each? | <img src="https://raw.githubusercontent.com/blaiszik/mintfig/main/gallery/output/iconic/09_inside_gpt2.png" width="360" alt="Hand-drawn sketch of GPT-2 small with parts to scale"> |
+
 ## Emphasis
 
 `highlight=` (up to three items) draws those in colour and the rest in grey; `baseline=` draws a control in ink. When a one-colour panel gets neither, mintfig reads emphasis from the takeaway: items it names are highlighted, and a reference named after "vs" or "over" (or called "baseline" or "control") is drawn in ink. The summary reports this under `emphasis_inferred`; pass `highlight=` yourself, or `highlight=[]` for no emphasis, to override it.

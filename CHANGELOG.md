@@ -4,6 +4,24 @@ All notable changes to `mintfig` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once 1.0 is reached.
 
+## [Unreleased]
+
+### Added
+- **Iconic forms (`mint.iconic`):** `stripes`, `starfield`, `strata`, `relay`, `coil` and `mechanism`, registered as extension panel kinds, with computed facts, claim-checked quantities, collision-avoiding labels and named colour ramps.
+- **Iconic gallery (`gallery/iconic_showcase.py`):** Ten posters on real data from Epoch AI, ARC Prize, ESA Gaia, USGS and OMol25, vendored with a manifest of sources, licences and hashes.
+- **`mint.poster(strict_claims=)`:** The poster headline is now audited against panel data as in `mint.explain`, and the setting survives the JSON spec. Non-blocking notes are in `summary()["advisories"]`.
+- **`fieldnotes` theme:** Warm paper, an old-style serif and handwritten notes (`Theme.hand_family`, `mintfig.style.hand_text`). Font files placed in `assets/fonts/` are registered automatically.
+- **`mint.poster(panel_titles=False)`:** Drops the title above a hero panel that the headline already describes.
+
+### Removed
+- **Climate gallery examples:** `masterpiece_3_climate` is gone, and the Nature-versus-Science journal switch now uses synthetic imaging data.
+
+### Changed
+- **Poster layout:** Headlines take the largest size that fits, charts fill the free height, and long sources wrap in the footer. Numbers stay on the same line as their units.
+
+### Fixed
+- **Struck-text check:** A line with a deliberate NaN gap no longer counts as crossing text inside the gap.
+
 ## [0.6.0] - 2026-12-03
 
 ### Added

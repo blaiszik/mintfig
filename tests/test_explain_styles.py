@@ -59,6 +59,7 @@ ALL_STYLES = (
     "nordic",
     "obsidian",
     "monograph",
+    "swiss",
     "bold",
     "editorial",
     "paper",
@@ -220,6 +221,8 @@ def test_theme_aliases_and_unknown_style_rejection() -> None:
     assert get_theme("npg_editorial").name == "folio"
     assert get_theme("pine_obsidian").name == "obsidian"
     assert get_theme("ivory").name == "monograph"
+    assert get_theme("poster").name == "swiss"
+    assert get_theme("gallery").name == "swiss"
     for retired in ("538", "nytimes", "xkcd", "fivethirtyeight", "nyt"):
         with pytest.raises(ValueError):
             get_theme(retired)

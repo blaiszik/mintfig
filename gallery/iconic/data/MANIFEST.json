@@ -1,0 +1,72 @@
+{
+  "files": {
+    "ai_data_centers.csv": {
+      "credit": "Epoch AI, AI Data Centers, epoch.ai/data",
+      "license": "CC BY 4.0",
+      "retrieved_at": "2026-12-21",
+      "snapshot_sha256": "a5648f7160afddca507067993347cff2ec6da1fc9daeb4617f6c00b448395a4d",
+      "source_url": "https://epoch.ai/data/data_centers/data_centers.zip",
+      "transform": "power timeline of each site joined to its owner and country",
+      "upstream_sha256": "62a2d53affc3c2ae7e7602e2efca3667a6e821807c96463e0a367962c8839cd5"
+    },
+    "arc_agi_2.csv": {
+      "credit": "ARC Prize Foundation via Epoch AI, epoch.ai/benchmarks",
+      "license": "CC BY 4.0",
+      "snapshot_sha256": "ae08b8a45c5049f9eb7af53a2b90e317113f4b2fa74d9fa5cbd9af97a6e47e7e",
+      "source_url": "https://epoch.ai/data/benchmark_data.zip",
+      "transform": "rows with a published cost; columns selected",
+      "upstream_sha256": "a44151b98f399d2bd5df31441b0f94d169f060bff14ecc403aefe3ff0244f111"
+    },
+    "benchmark_records.csv": {
+      "credit": "Epoch AI Benchmarking Hub, epoch.ai/benchmarks",
+      "license": "CC BY 4.0",
+      "snapshot_sha256": "aa88ea06c118484417f14548a237afd42977862085ac74ba763225803f8a5e55",
+      "source_url": "https://epoch.ai/data/benchmark_data.zip",
+      "transform": "running best score per benchmark, rescaled with Epoch's chance baseline and score ceiling",
+      "upstream_sha256": "a44151b98f399d2bd5df31441b0f94d169f060bff14ecc403aefe3ff0244f111"
+    },
+    "earthquakes_2026.csv": {
+      "credit": "USGS ANSS Comprehensive Earthquake Catalog (ComCat), earthquake.usgs.gov",
+      "license": "US Government work, public domain",
+      "retrieved_at": "2026-12-21",
+      "snapshot_sha256": "52a62e7c81d66c0d3a24b8f73dd91b8f6aca6993709c2679dbd87ab275049b03",
+      "source_url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2026-01-01&endtime=2026-12-21&minmagnitude=4.5&orderby=time-asc",
+      "transform": "earthquakes only; columns rounded",
+      "upstream_sha256": "ffea7a674a0b209f8655539a4071234d02a95ccfed20d4f9a95a73dc4e27e9fc"
+    },
+    "eci_scores.csv": {
+      "credit": "Epoch Capabilities Index, Epoch AI, epoch.ai/benchmarks",
+      "license": "CC BY 4.0",
+      "snapshot_sha256": "5bc95597572dae823ee16ea84644b61295d7e617ed61f5f23b02e474b5b6ee23",
+      "source_url": "https://epoch.ai/data/benchmark_data.zip",
+      "transform": "columns selected",
+      "upstream_sha256": "a44151b98f399d2bd5df31441b0f94d169f060bff14ecc403aefe3ff0244f111"
+    },
+    "gaia_100pc.csv": {
+      "credit": "ESA/Gaia/DPAC, Gaia Data Release 3",
+      "license": "CC BY-SA 3.0 IGO",
+      "snapshot_sha256": "58ff502d4e52025d17a883285a6934ec9d03a16f17d6e948ba9b91db675720ea",
+      "source_url": "https://gea.esac.esa.int/tap-server/tap/sync",
+      "transform": "rounded; ADQL: SELECT TOP 40000 bp_rp, phot_g_mean_mag + 5*log10(parallax) - 10 AS mg FROM gaiadr3.gaia_source WHERE parallax > 10 AND parallax_over_error > 20 AND phot_bp_mean_flux_over_error > 20 AND phot_rp_mean_flux_over_error > 20 AND ruwe < 1.4 AND phot_bp_rp_excess_factor < 1.3+0.06*power(bp_rp,2) AND phot_bp_rp_excess_factor > 1.0+0.015*power(bp_rp,2) ORDER BY random_index",
+      "upstream_sha256": "fda8b65c4e0e4936af9df5bfc675618d74b5fff1f853515fd75e26939d4c1d69"
+    },
+    "omol25_sample.csv": {
+      "credit": "OMol25, Levine et al. 2025 (arXiv:2505.08762), via ColabFit",
+      "license": "CC BY 4.0",
+      "retrieved_at": "2026-12-21",
+      "snapshot_sha256": "50f4818b289b86bfa9d2d443b9dfc1d1bac671e5016f4396ad9dc07cb40020b3",
+      "source_url": "https://datasets-server.huggingface.co/rows?dataset=colabfit%2FOMol25_train_4M&config=default&split=train&offset={5000 + 16500 k}&length=100",
+      "transform": "56 pages of 100 rows; highest occupied and smallest gap over both spins",
+      "upstream_sha256": "3585fa9fddb418925ce229ba9422c644dedf9ec2e9e1f06c0fb944f97aad342c"
+    },
+    "training_compute.csv": {
+      "credit": "Epoch AI, Data on AI Models, epoch.ai/data",
+      "license": "CC BY 4.0",
+      "snapshot_sha256": "c8e9011778d12c7431c79b1950f69657d0a38be6a18001352ea1a7c76453b6c9",
+      "source_url": "https://epoch.ai/data/all_ai_models.csv",
+      "transform": "rows with a compute estimate and a date; columns selected",
+      "upstream_sha256": "59e2bf23f7b00eb3f51fbf74f285943d67afc87ebe3b9b0df92884b78bf35499"
+    }
+  },
+  "retrieved_at": "2026-12-21"
+}
