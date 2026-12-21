@@ -4,9 +4,15 @@ All notable changes to `mintfig` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once 1.0 is reached.
 
-## [Unreleased]
+## [0.7.0] - 2026-12-21
 
 ### Added
+- **Poster cards (`mint.poster`, `mintfig poster`, `mint_poster` MCP tool):** Frames one to four panels as a square, portrait or landscape card with a headline, numbered takeaways and a footer. `Explanation.to_poster()` and `save_poster()` turn an existing figure into one, and the `swiss` theme is made for it.
+- **Journal specs:** `aas`, `mnras` and `aip`, plus a `social` canvas.
+- **AI evaluation files:** Readers for Inspect AI, lm-eval, vLLM benchmark, Hugging Face Trainer and per-item JSONL output, with Wilson intervals for pass rates.
+- **AI engineering gallery (`gallery/ai_engineering_showcase.py`):** Seven figures on public benchmark data, vendored with sources and hashes.
+- **Panel options:** Tie bands and an aside column in `compare`; unconnected points, whiskers and `fit_from` in `trend`; dumbbells in `change`; earlier-versus-current frontiers in `relate`; paired counts in `forest`.
+- **Audit and diff cards:** Before-and-after audit cards, an evaluation audit, and a ledger of paired flips.
 - **Iconic forms (`mint.iconic`):** `stripes`, `starfield`, `strata`, `relay`, `coil` and `mechanism`, registered as extension panel kinds, with computed facts, claim-checked quantities, collision-avoiding labels and named colour ramps.
 - **Iconic gallery (`gallery/iconic_showcase.py`):** Ten posters on real data from Epoch AI, ARC Prize, ESA Gaia, USGS and OMol25, vendored with a manifest of sources, licences and hashes.
 - **`mint.poster(strict_claims=)`:** The poster headline is now audited against panel data as in `mint.explain`, and the setting survives the JSON spec. Non-blocking notes are in `summary()["advisories"]`.
@@ -15,6 +21,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Removed
 - **Climate gallery examples:** `masterpiece_3_climate` is gone, and the Nature-versus-Science journal switch now uses synthetic imaging data.
+- **Climate benchmark tasks:** `figure-bench` v0.1 drops two public-test tasks and now has 98. Published scores are re-aggregated from the original grades of the remaining tasks, with nothing rerun. One climate script also leaves the preflight eval corpus.
 
 ### Changed
 - **Poster layout:** Headlines take the largest size that fits, charts fill the free height, and long sources wrap in the footer. Numbers stay on the same line as their units.
