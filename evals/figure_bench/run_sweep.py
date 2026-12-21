@@ -1,4 +1,4 @@
-"""Parallel, resumable benchmark sweep harness for figure-bench v0.1 (100 tasks).
+"""Parallel, resumable benchmark sweep harness for figure-bench v0.1 (98 tasks).
 
 Spawns one fresh, isolated headless Claude Code (``claude -p``) agent per task
 and arm inside each task's ``bench.py start`` working directory, with global

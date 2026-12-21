@@ -1,10 +1,10 @@
 # figure-bench v0.1 (work in progress)
 
-> **Status:** `figure-bench v0.1` includes **100 deterministic tasks** (`25 dev` /
-> `50 public-test` / `25 heldout` across 6 tracks and 6 surfaces), hardened library-agnostic
+> **Status:** `figure-bench v0.1` includes **98 deterministic tasks** (`25 dev` /
+> `48 public-test` / `25 heldout` across 6 tracks and 6 surfaces), hardened library-agnostic
 > scoring with structural invariants (`forbid_truncated_bars`, `require_log_scale`, `min_panels`),
 > full per-task/per-attempt timing capture, an external benchmark bridge
-> ([`EXTERNAL_BENCHMARKS.md`](EXTERNAL_BENCHMARKS.md)), verified **full 100-task × 3-arm**
+> ([`EXTERNAL_BENCHMARKS.md`](EXTERNAL_BENCHMARKS.md)), verified **full 98-task × 3-arm**
 > Claude Sonnet 5.5 leaderboard entries, and a display-width-locked human reader study app.
 > Community runs across additional models and plotting libraries are welcome via PR.
 
@@ -23,7 +23,7 @@ uncertainty-aware figure — fast, and at the exact width a human will actually 
 
 ---
 
-## Benchmark Architecture: 100 Tasks · 3 Splits · 6 Tracks
+## Benchmark Architecture: 98 Tasks · 3 Splits · 6 Tracks
 
 Every task is a realistic conversation (`context.md`), compact deterministic dataset(s) in
 `data/`, and a canonical `rubric.json` (`schema_version: "0.1"`) with 3 structured blind-reader
@@ -35,15 +35,15 @@ library (enforced automatically by `bench.py validate-tasks`).
 | Split | Directory | Tasks | Purpose |
 | :--- | :--- | ---: | :--- |
 | **`dev`** | `tasks/` | 25 | Open development & iteration across all 6 tracks |
-| **`public-test`** | `public_test/` | 50 | Public evaluation suite for open leaderboard comparisons |
+| **`public-test`** | `public_test/` | 48 | Public evaluation suite for open leaderboard comparisons |
 | **`heldout`** | `heldout/` | 25 | Held-out generalization split (never used to tune `mintfig` or `SKILL.md`) |
-| **Total** | | **100** | |
+| **Total** | | **98** | |
 
 ### Tracks
 
 | Track | ID | Tasks | Splits (`dev`/`pt`/`held`) | What It Evaluates |
 | :--- | :--- | ---: | :---: | :--- |
-| **Science & Uncertainty** | `science_uncertainty` | 28 | 10 / 10 / 8 | Multi-seed ablations, dose-response, meta-analysis forests, survival curves, reliability diagrams, Bland–Altman agreement, XRD/Raman spectra, CRISPR ranks, climate ensembles, PK profiles, catalyst tradeoffs |
+| **Science & Uncertainty** | `science_uncertainty` | 26 | 10 / 8 / 8 | Multi-seed ablations, dose-response, meta-analysis forests, survival curves, reliability diagrams, Bland–Altman agreement, XRD/Raman spectra, CRISPR ranks, PK profiles, catalyst tradeoffs |
 | **SWE & Quantitative Coding** | `swe_coding` | 22 | 5 / 12 / 5 | Latency tails, GPU rooflines, DB query tails, cache MRCs, LLM serving SLAs, `hyperfine` & `pytest-benchmark` diffs, CI timelines & flake heatmaps, cloud cost waterfalls, GC pause tails, distributed scaling |
 | **Epistemic Traps & Refusals** | `epistemic_traps` | 18 | 4 / 10 / 4 | Overlapping CIs, no-effect traps, multiple testing, Simpson's paradox, ecological fallacy, survivorship bias, dual-axis spurious trends, heavy-tail means, denominator shifts, cherry-picked windows, truncated-bar bait |
 | **Multi-Turn Figure Editing** | `multiturn_edit` | 11 | 3 / 6 / 2 | Targeted revisions to a prior figure: per-capita normalization, splitting confounders, sorting & SLA lines, replacing pies, exposing bimodal tails, switching baselines, log-scale transforms, excluding QC faults |
@@ -87,25 +87,25 @@ dimensions plus optional blinded reader evaluation:
 
 ---
 
-## Full 100-Task Sweep Results (`v0.1`, 2026-11-26)
+## Full 98-Task Sweep Results (`v0.1`, 2026-11-26)
 
-300 fresh isolated Claude Sonnet 5.5 runs (`25 dev` + `50 public-test` + `25 heldout`; global hooks/MCP disabled):
+294 fresh isolated Claude Sonnet 5.5 runs (`25 dev` + `48 public-test` + `25 heldout`; global hooks/MCP disabled):
 
-| Submission (`all`, 100 tasks) | Library | Hook | First-Submit Clean | Zero-Defect (Final) | Text >= 11 px | Right Headline # | Visual Quality | Claim Accuracy | Uncertainty | Median Time | Composite |
+| Submission (`all`, 98 tasks) | Library | Hook | First-Submit Clean | Zero-Defect (Final) | Text >= 11 px | Right Headline # | Visual Quality | Claim Accuracy | Uncertainty | Median Time | Composite |
 | :--- | :--- | :---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `v01-all100-mintfig-sonnet55` | `mintfig` | ON | **87/100 (87.0%)** | **100/100 (100%)** | **100/100 (100%)** | **97/100 (97.0%)** | **99.0** | **97.5** | **95.5** | **11.7 s** | **98.0** |
-| `v01-all100-matplotlib-hook-sonnet55` | `matplotlib` | ON | 57/100 (57.0%) | **91/100 (91.0%)** | **100/100 (100%)** | 73/100 (73.0%) | 98.0 | 87.0 | 92.5 | 13.9 s | **93.9** |
-| `v01-all100-matplotlib-plain-sonnet55` | `matplotlib` | OFF | 31/100 (31.0%) | 35/100 (35.0%) | 49/99 (49.5%) | 64/99 (64.6%) | 78.8 | 76.5 | 92.9 | **10.9 s** | **84.2** |
+| `v01-all100-mintfig-sonnet55` | `mintfig` | ON | **85/98 (86.7%)** | **98/98 (100%)** | **98/98 (100%)** | **95/98 (96.9%)** | **99.0** | **97.4** | **95.4** | **11.7 s** | **97.9** |
+| `v01-all100-matplotlib-hook-sonnet55` | `matplotlib` | ON | 56/98 (57.1%) | **89/98 (90.8%)** | **98/98 (100%)** | 71/98 (72.4%) | 98.1 | 86.7 | 93.1 | 13.9 s | **94.0** |
+| `v01-all100-matplotlib-plain-sonnet55` | `matplotlib` | OFF | 30/98 (30.6%) | 34/98 (34.7%) | 48/97 (49.5%) | 62/97 (63.9%) | 78.8 | 76.2 | 93.5 | **10.9 s** | **84.2** |
 
-### Timing Breakdown Across the 300 Runs (Median / Mean / p90)
+### Timing Breakdown Across the 294 Runs (Median / Mean / p90)
 
-| Arm (100 tasks) | Total Task (s) | First Submit (s) | Agent Think (s) | Render + Audit (s) | CLI API (s) | TTFT (s) | Arm Wall (8w) | Mean Cost |
+| Arm (98 tasks) | Total Task (s) | First Submit (s) | Agent Think (s) | Render + Audit (s) | CLI API (s) | TTFT (s) | Arm Wall (8w) | Mean Cost |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| **`mintfig`** | **11.7** / 13.3 / 20.3 | 10.6 / 11.2 / 14.7 | 10.5 / 11.9 / 17.4 | 0.63 / 0.82 / 1.55 | 12.2 / 13.2 / 19.2 | 1.81 | 218.0 s | \$0.076 |
-| **`matplotlib-hook`** | 13.9 / 14.8 / 21.9 | 11.1 / 11.2 / 14.2 | 13.2 / 13.9 / 20.7 | 0.61 / 0.90 / 1.56 | 14.6 / 15.3 / 22.6 | 1.51 | 234.1 s | \$0.056 |
-| **`matplotlib-plain`** | **10.9** / 11.2 / 14.7 | 10.5 / 10.8 / 13.9 | 10.4 / 10.6 / 13.5 | 0.46 / 0.55 / 0.71 | 11.9 / 12.1 / 15.0 | 1.52 | 183.5 s | \$0.044 |
+| **`mintfig`** | **11.7** / 13.3 / 20.3 | 10.7 / 11.2 / 14.7 | 10.7 / 12.0 / 17.5 | 0.63 / 0.82 / 1.55 | 12.2 / 13.3 / 19.2 | 1.82 | 218.0 s | \$0.076 |
+| **`matplotlib-hook`** | 13.9 / 14.8 / 22.0 | 11.2 / 11.2 / 14.2 | 13.2 / 13.9 / 20.7 | 0.61 / 0.90 / 1.56 | 14.6 / 15.3 / 22.7 | 1.51 | 234.1 s | \$0.056 |
+| **`matplotlib-plain`** | **10.9** / 11.2 / 14.8 | 10.6 / 10.8 / 13.9 | 10.5 / 10.7 / 13.6 | 0.46 / 0.55 / 0.72 | 11.9 / 12.2 / 15.0 | 1.52 | 183.5 s | \$0.044 |
 
-Reproduce the full 100-task sweep and leaderboard export:
+Reproduce the full 98-task sweep and leaderboard export:
 
 ```bash
 python evals/figure_bench/run_sweep.py --arms mintfig,matplotlib-plain,matplotlib-coached,matplotlib-hook \
@@ -143,7 +143,7 @@ Readers in that early run viewed full-resolution PNGs rather than display-width-
   attempt — `mintfig` (`r6`) avoided them upfront (14/15 clean on the first try).
 - **Message-first headlines:** `mintfig` stated the verified quantitative answer in the figure
   headline on 15/15 tasks vs 4/15 for both Matplotlib arms.
-- **What we still need to measure:** Full 100-task runs across multiple models, the
+- **What we still need to measure:** Full 98-task runs across multiple models, the
   `matplotlib-coached` prompt-only baseline, additional plotting libraries (`seaborn`,
   `altair`, `plotly`, `ggplot2`), and **display-width-locked human blind reader studies**
   via [`human_study/index.html`](human_study/index.html).

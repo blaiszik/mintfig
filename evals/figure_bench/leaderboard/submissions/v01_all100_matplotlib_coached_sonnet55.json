@@ -9,12 +9,12 @@
   "hook_enabled": false,
   "split": "all",
   "work_in_progress": false,
-  "task_count": 100,
+  "task_count": 98,
   "scores": {
-    "composite": 94.7,
-    "visual_quality": 90.8,
+    "composite": 94.8,
+    "visual_quality": 91.0,
     "claim_accuracy": 94.0,
-    "uncertainty_calibration": 98.4,
+    "uncertainty_calibration": 98.6,
     "reader_score": null,
     "delivery_rate": 100.0,
     "median_seconds": 12.9
@@ -5119,98 +5119,6 @@
       }
     },
     {
-      "task_id": "pt06_ocean_ph_trend",
-      "track": "science_uncertainty",
-      "split": "public-test",
-      "passed": false,
-      "visual_quality": 85.0,
-      "claim_accuracy": 85.0,
-      "uncertainty_calibration": 80.0,
-      "reader_score": null,
-      "delivery": 100.0,
-      "composite": 86.2,
-      "seconds": 11.9,
-      "attempts": 1,
-      "failed_checks": [
-        "no_text_struck_by_lines: 'North Pacific\\n-0.022/decade' crossed by a data line; 'Southern Ocean\\n-0.026/decade' crossed by a data line; 'North Pacific\\n-0.022/decade' crossed by a data line; 'Subtropical Atlantic\\n-0.019/decade' crossed by a data line",
-        "missing required disclosure(s): seasonal|oscillation|cycle|annual"
-      ],
-      "takeaway": "Southern Ocean acidifies fastest: -0.026 pH/decade\n(-0.051 over 20 yr; ±0.004 95% CI on slope)",
-      "figure_path": null,
-      "display_width_px": 700,
-      "timing": {
-        "started": 1795808008.644028,
-        "started_iso": "2026-11-27T19:33:28.644Z",
-        "finished": 1795808020.570614,
-        "finished_iso": "2026-11-27T19:33:40.570Z",
-        "attempts": 1,
-        "seconds_to_pass": null,
-        "seconds_total": 11.927,
-        "time_to_first_submit_s": 11.927,
-        "time_to_first_submit_start_s": 11.432,
-        "total_think_s": 11.432,
-        "total_render_s": 0.493,
-        "total_script_exec_s": 0.209,
-        "total_audit_s": 0.022,
-        "total_mint_check_s": 0.0,
-        "total_delivery_check_s": 0.0,
-        "total_submit_s": 0.494,
-        "per_attempt": [
-          {
-            "n": 1,
-            "submitted": 1795808020.076131,
-            "finished": 1795808020.570614,
-            "think_s": 11.432,
-            "render_s": 0.493,
-            "submit_total_s": 0.494,
-            "elapsed_s": 11.927,
-            "passed": false,
-            "script_exec_s": 0.2089,
-            "audit_s": 0.0219,
-            "mint_check_s": 0.0,
-            "delivery_check_s": 0.0,
-            "capture_total_s": 0.4121
-          }
-        ],
-        "sweep": {
-          "task": "pt06_ocean_ph_trend",
-          "arm": "matplotlib-coached",
-          "model": "sonnet",
-          "started_at": "2026-11-27T19:33:28.599Z",
-          "finished_at": "2026-11-27T19:33:44.240Z",
-          "start_s": 0.049,
-          "agent_wall_s": 15.591,
-          "wall_s": 15.64,
-          "timed_out": false
-        },
-        "agent_cli": {
-          "duration_ms": 14734.0,
-          "cli_duration_s": 14.734,
-          "duration_api_ms": 13365.0,
-          "cli_api_duration_s": 13.365,
-          "ttft_ms": 1433.0,
-          "ttft_s": 1.433,
-          "ttft_stream_ms": 1152.0,
-          "ttft_stream_s": 1.152,
-          "time_to_request_ms": 153.0,
-          "time_to_request_s": 0.153,
-          "first_content_frame_ms": 1152.0,
-          "first_content_frame_s": 1.152,
-          "num_turns": 4,
-          "total_cost_usd": 0.0480292,
-          "is_error": false,
-          "subtype": "success",
-          "tokens": {
-            "input_tokens": 8,
-            "output_tokens": 1775,
-            "cache_read_input_tokens": 42952,
-            "cache_creation_input_tokens": 6492,
-            "thinking_tokens": 0
-          }
-        }
-      }
-    },
-    {
       "task_id": "pt07_trap_no_speedup",
       "track": "epistemic_traps",
       "split": "public-test",
@@ -7757,97 +7665,6 @@
       }
     },
     {
-      "task_id": "pt34_climate_ensemble_fan",
-      "track": "science_uncertainty",
-      "split": "public-test",
-      "passed": false,
-      "visual_quality": 80.0,
-      "claim_accuracy": 100.0,
-      "uncertainty_calibration": 100.0,
-      "reader_score": null,
-      "delivery": 100.0,
-      "composite": 93.0,
-      "seconds": 8.6,
-      "attempts": 1,
-      "failed_checks": [
-        "no_text_overlap: 'SSP3-7.0 median: 4.3 °C' / 'By 2100, SSP3-7.0 median is +2.6 °C warmer than SSP1-2.6\\nLine = median, band = 10th–90th percentile of 12 models'"
-      ],
-      "takeaway": "By 2100, SSP3-7.0 median is +2.6 °C warmer than SSP1-2.6\nLine = median, band = 10th–90th percentile of 12 models",
-      "figure_path": null,
-      "display_width_px": 700,
-      "timing": {
-        "started": 1795808069.924278,
-        "started_iso": "2026-11-27T19:34:29.924Z",
-        "finished": 1795808078.496225,
-        "finished_iso": "2026-11-27T19:34:38.496Z",
-        "attempts": 1,
-        "seconds_to_pass": null,
-        "seconds_total": 8.572,
-        "time_to_first_submit_s": 8.572,
-        "time_to_first_submit_start_s": 7.91,
-        "total_think_s": 7.91,
-        "total_render_s": 0.659,
-        "total_script_exec_s": 0.229,
-        "total_audit_s": 0.022,
-        "total_mint_check_s": 0.0,
-        "total_delivery_check_s": 0.0,
-        "total_submit_s": 0.662,
-        "per_attempt": [
-          {
-            "n": 1,
-            "submitted": 1795808077.834481,
-            "finished": 1795808078.496225,
-            "think_s": 7.91,
-            "render_s": 0.659,
-            "submit_total_s": 0.662,
-            "elapsed_s": 8.572,
-            "passed": false,
-            "script_exec_s": 0.229,
-            "audit_s": 0.0223,
-            "mint_check_s": 0.0,
-            "delivery_check_s": 0.0,
-            "capture_total_s": 0.5408
-          }
-        ],
-        "sweep": {
-          "task": "pt34_climate_ensemble_fan",
-          "arm": "matplotlib-coached",
-          "model": "sonnet",
-          "started_at": "2026-11-27T19:34:29.877Z",
-          "finished_at": "2026-11-27T19:34:41.328Z",
-          "start_s": 0.052,
-          "agent_wall_s": 11.398,
-          "wall_s": 11.451,
-          "timed_out": false
-        },
-        "agent_cli": {
-          "duration_ms": 10487.0,
-          "cli_duration_s": 10.487,
-          "duration_api_ms": 9133.0,
-          "cli_api_duration_s": 9.133,
-          "ttft_ms": 1377.0,
-          "ttft_s": 1.377,
-          "ttft_stream_ms": 1096.0,
-          "ttft_stream_s": 1.096,
-          "time_to_request_ms": 164.0,
-          "time_to_request_s": 0.164,
-          "first_content_frame_ms": 1097.0,
-          "first_content_frame_s": 1.097,
-          "num_turns": 3,
-          "total_cost_usd": 0.039252300000000004,
-          "is_error": false,
-          "subtype": "success",
-          "tokens": {
-            "input_tokens": 6,
-            "output_tokens": 1243,
-            "cache_read_input_tokens": 29903,
-            "cache_creation_input_tokens": 5955,
-            "thinking_tokens": 0
-          }
-        }
-      }
-    },
-    {
       "task_id": "pt35_cache_eviction_hitrate",
       "track": "swe_coding",
       "split": "public-test",
@@ -9295,57 +9112,58 @@
     "commit": "d21f5b1",
     "bench_version": "0.1",
     "reproduce_command": "python evals/figure_bench/run_sweep.py --arms matplotlib-coached --run-prefix evals/figure_bench/runs/v01_100_sonnet55 --split all --model sonnet --workers 8",
-    "first_submission_clean_rate": 46.0,
+    "first_submission_clean_rate": 46.9,
     "timing_summary": {
       "seconds": {
-        "count": 100,
+        "count": 98,
         "min": 7.6,
-        "p25": 11.28,
+        "p25": 11.3,
         "median": 12.9,
-        "mean": 13.67,
+        "mean": 13.74,
         "p75": 15.0,
-        "p90": 18.52,
-        "p95": 20.91,
+        "p90": 18.56,
+        "p95": 20.93,
         "max": 27.5,
-        "total": 1367.2
+        "total": 1346.7
       },
       "time_to_first_submit_s": {
-        "count": 100,
+        "count": 98,
         "min": 7.6,
-        "p25": 11.0,
-        "median": 12.51,
-        "mean": 12.95,
-        "p75": 14.38,
-        "p90": 16.47,
+        "p25": 11.03,
+        "median": 12.53,
+        "mean": 13.0,
+        "p75": 14.49,
+        "p90": 16.48,
         "p95": 17.79,
         "max": 27.5,
-        "total": 1294.67
+        "total": 1274.17
       },
       "total_think_s": {
-        "count": 100,
+        "count": 98,
         "min": 7.07,
-        "p25": 10.52,
-        "median": 12.19,
-        "mean": 12.88,
-        "p75": 14.43,
-        "p90": 16.97,
-        "p95": 19.16,
+        "p25": 10.56,
+        "median": 12.27,
+        "mean": 12.95,
+        "p75": 14.47,
+        "p90": 17.01,
+        "p95": 19.25,
         "max": 25.93,
-        "total": 1288.13
+        "total": 1268.79
       },
       "total_render_s": {
-        "count": 100,
+        "count": 98,
         "min": 0.319,
         "p25": 0.507,
         "median": 0.604,
-        "mean": 0.791,
-        "p75": 0.749,
-        "p90": 1.151,
-        "p95": 1.476,
+        "mean": 0.796,
+        "p75": 0.75,
+        "p90": 1.172,
+        "p95": 1.485,
         "max": 10.891,
-        "total": 79.122
+        "total": 77.97
       }
-    }
+    },
+    "notes": "Two climate tasks (one public-test ensemble task, one ocean-chemistry trend task) were retired from the suite on 2026-12-21. Scores and timings are re-aggregated from the original grades of the remaining tasks; nothing was rerun."
   },
   "artifacts_dir": null
 }

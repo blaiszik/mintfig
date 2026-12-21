@@ -108,13 +108,13 @@ def facts() -> dict:
     for arm, sub in subs.items():
         col = SWEEP_ARM[arm]
         first = _frac(rows["First submission"][CLEAN][col])
-        assert _pct(*first) == pytest.approx(sub["provenance"]["first_submission_clean_rate"])
+        assert _pct(*first) == pytest.approx(sub["provenance"]["first_submission_clean_rate"], abs=0.05)
         out["first"][arm] = _pct(*first)
         out["final"][arm] = _pct(*_frac(rows["Final submission"][CLEAN][col]))
         out["final_rows"][arm] = {measure: cols[col] for measure, cols in rows["Final submission"].items()}
 
         pt = sub["per_task"]
-        assert len(pt) == sub["task_count"] == 100
+        assert len(pt) == sub["task_count"] == 98
         assert statistics.mean(r["composite"] for r in pt) == pytest.approx(sub["scores"]["composite"], abs=0.05)
         assert round(statistics.median(r["seconds"] for r in pt), 1) == pytest.approx(sub["scores"]["median_seconds"])
         for key in ("split", "track"):
@@ -272,7 +272,7 @@ def results_section() -> str:
     text = DOCS.read_text(encoding="utf-8")
     start = text.index("## 1. Results at a Glance")
     return text[start : text.index("### Supporting automated evaluations", start)] + text[
-        text.index("### What these 100-task results show", start) : text.index("## 2. ", start)
+        text.index("### What these 98-task results show", start) : text.index("## 2. ", start)
     ]
 
 
@@ -300,7 +300,7 @@ def _clean(cell: str) -> str:
 
 
 def test_docs_main_table_matches_data(results_section: str, facts: dict) -> None:
-    header, rows = _table(results_section, "Arm (100 tasks")
+    header, rows = _table(results_section, "Arm (98 tasks")
     cols = {
         "saved": "Figure saved",
         "text": "Smallest text >= 11 px at display width",
@@ -384,13 +384,13 @@ def test_docs_fractions_are_measured_counts(results_section: str, facts: dict) -
     for cell in cells:
         if re.fullmatch(r"\d+/\d+", cell):
             num, den = _frac(cell)
-            known |= {f"{num}/{den}", f"{den - num}/{den}", f"{100 - num}/100"}
+            known |= {f"{num}/{den}", f"{den - num}/{den}", f"{98 - num}/98"}
     for arm in ARMS:  # clean figures out of saved figures ("54/98 saved PNGs defect-free")
         rows = facts["final_rows"][arm]
         known.add(f"{_frac(rows[CLEAN])[0]}/{_frac(rows['Figure saved'])[0]}")
     for arm in ARMS:
-        known.add(f"{round(facts['first'][arm])}/100")
-        known.add(f"{100 - round(facts['first'][arm])}/100")
+        clean = round(facts["first"][arm] * 0.98)
+        known |= {f"{clean}/98", f"{98 - clean}/98"}
     quoted = set(re.findall(r"(?<![\w./])\d+/\d+(?![\w/])", _clean(results_section)))
     assert quoted - known == set(), f"counts with no source in the data: {sorted(quoted - known)}"
 

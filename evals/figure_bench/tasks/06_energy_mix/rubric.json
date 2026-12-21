@@ -3,7 +3,7 @@
   "id": "06_energy_mix",
   "split": "dev",
   "track": "science_uncertainty",
-  "domain": "Climate / Grid",
+  "domain": "Energy / Grid",
   "title": "Regional 2025 grid generation mix excluding biomass",
   "display_width_px": 700,
   "surface": "chat",

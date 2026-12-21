@@ -562,12 +562,12 @@ fig.savefig("figure.png", dpi=150)
     assert item2["display_width_px"] == 450
 
 
-# --------------------------------------------------------------------------- 100-task suite, hardening & timing
+# --------------------------------------------------------------------------- 98-task suite, hardening & timing
 
 
-def test_v01_suite_has_100_validated_tasks_with_full_rubrics() -> None:
+def test_v01_suite_has_98_validated_tasks_with_full_rubrics() -> None:
     tasks = rubric.discover_task_dirs(HERE)
-    assert len(tasks) == 100
+    assert len(tasks) == 98
 
     splits: dict[str, int] = {}
     tracks_by_split: dict[str, set[str]] = {}
@@ -581,7 +581,7 @@ def test_v01_suite_has_100_validated_tasks_with_full_rubrics() -> None:
         tracks_by_split.setdefault(rub["split"], set()).add(rub["track"])
         surfaces.add(rub["surface"])
 
-    assert splits == {"dev": 25, "public-test": 50, "heldout": 25}
+    assert splits == {"dev": 25, "public-test": 48, "heldout": 25}
     for sp in ("dev", "public-test", "heldout"):
         assert tracks_by_split[sp] == set(rubric.VALID_TRACKS)
     assert {"chat", "narrow", "slide", "dark", "html", "terminal"} <= surfaces

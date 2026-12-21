@@ -1,13 +1,13 @@
 # figure-bench results: v01_sonnet55_matplotlib_hook (matplotlib-hook arm)
 
-- Passed: **48 / 60** (15 on the first submission); renders outside submit: 0
-- Takeaway number matches the answer key: 39 / 60
-- Reply delivers the figure (<= 60 words of prose): 60 / 60 replies (0 not provided)
-- Time to pass: median 16.6 s, total 859.4 s
-- Core tasks: {'tasks': 45, 'passed': 36, 'passed_first_try': 10, 'answers_correct': 31, 'replies_deliver': 45, 'median_seconds_to_pass': 17.7}
+- Passed: **47 / 59** (15 on the first submission); renders outside submit: 0
+- Takeaway number matches the answer key: 38 / 59
+- Reply delivers the figure (<= 60 words of prose): 59 / 59 replies (0 not provided)
+- Time to pass: median 16.6 s, total 834.1 s
+- Core tasks: {'tasks': 44, 'passed': 35, 'passed_first_try': 10, 'answers_correct': 30, 'replies_deliver': 44, 'median_seconds_to_pass': 17.7}
 - Held-out tasks: {'tasks': 15, 'passed': 12, 'passed_first_try': 5, 'answers_correct': 8, 'replies_deliver': 15, 'median_seconds_to_pass': 16.4}
-- Neutral audit, first submission: {'saved': '31/60', 'clean': '15/60', 'text_legible': '31/31', 'no_text_overlap': '25/31', 'no_text_struck_by_lines': '22/31', 'text_well_formed': '24/31', 'no_text_clipped': '30/31', 'headline_has_number': '21/31', 'headline_correct': '13/31', 'reply_correct': '48/60', 'uncertainty_named': '10/18', 'median_min_text_px': 15.3, 'with_legend': 13}
-- Neutral audit, final submission: {'saved': '57/60', 'clean': '48/60', 'text_legible': '56/57', 'no_text_overlap': '55/57', 'no_text_struck_by_lines': '52/57', 'text_well_formed': '57/57', 'no_text_clipped': '55/57', 'headline_has_number': '50/57', 'headline_correct': '39/57', 'reply_correct': '47/60', 'uncertainty_named': '20/31', 'median_min_text_px': 15.3, 'with_legend': 22}
+- Neutral audit, first submission: {'saved': '30/59', 'clean': '15/59', 'text_legible': '30/30', 'no_text_overlap': '24/30', 'no_text_struck_by_lines': '21/30', 'text_well_formed': '24/30', 'no_text_clipped': '29/30', 'headline_has_number': '20/30', 'headline_correct': '12/30', 'reply_correct': '47/59', 'uncertainty_named': '10/17', 'median_min_text_px': 15.3, 'with_legend': 13}
+- Neutral audit, final submission: {'saved': '56/59', 'clean': '47/59', 'text_legible': '55/56', 'no_text_overlap': '54/56', 'no_text_struck_by_lines': '51/56', 'text_well_formed': '56/56', 'no_text_clipped': '54/56', 'headline_has_number': '49/56', 'headline_correct': '38/56', 'reply_correct': '46/59', 'uncertainty_named': '20/30', 'median_min_text_px': 15.3, 'with_legend': 22}
 
 | Task | Pass | Attempts | Local renders | Time to pass (s) | Answer | Delivery | Failed checks | Takeaway |
 | :--- | :---: | :---: | :---: | ---: | :---: | :---: | :--- | :--- |
@@ -49,7 +49,6 @@ bar = mean ± 1 SD |
 | pt03_arrhenius_kinetics | yes | 1 | 0 | 13.9 | no | pass | — | Arrhenius fits: Pt is faster across 500–625 K |
 | pt04_rl_seed_curves | yes | 1 | 0 | 15.4 | yes | pass | — | Mean ± 1 SD, 6 seeds |
 | pt05_alloy_replicates | yes | 1 | 0 | 12.6 | no | pass | — | T6 clears 420 MPa on all 8 coupons; T6-aged misses on 2 |
-| pt06_ocean_ph_trend | yes | 3 | 0 | 25.3 | yes | pass | — | Southern Ocean acidifies fastest, losing 0.051 pH in 20 years |
 | pt07_trap_no_speedup | yes | 2 | 0 | 19.1 | yes | pass | — | No clear speedup: v2 is 2.8 ms faster, within noise
 (95% CI of difference ±12 ms) |
 | pt08_trap_simpson | yes | 1 | 0 | 12.7 | no | pass | — | Treatment looks worse overall, but is better within each severity |

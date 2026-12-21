@@ -1,7 +1,7 @@
 """Generate visual benchmark & failure-anatomy assets for ``docs/figure-bench.md``.
 
 Writes deterministic PNGs into ``docs/assets/figure_bench/``:
-- ``arms_overview.png``: 2-panel ``mint.explain`` figure of the measured 100-task × 4-arm
+- ``arms_overview.png``: 2-panel ``mint.explain`` figure of the measured 98-task × 4-arm
   ``figure-bench v0.1`` sweep: first-submit layout-clean rate in every arm (like-for-like),
   then the final rate of the two arms that get check feedback and may retry.
 - ``splits_and_tracks.png``: 2-panel ``mint.explain`` figure of composite scores by split
@@ -98,7 +98,7 @@ def _final_neutral_rows(subs: dict[str, dict], arm_of: dict[str, str]) -> dict[s
     out: dict[str, dict[str, str]] = {}
     for label, arm in arm_of.items():
         first = rows["First submission"][CLEAN_ROW][arm]
-        if _pct_from_frac(first) != float(subs[label]["provenance"]["first_submission_clean_rate"]):
+        if round(_pct_from_frac(first), 1) != float(subs[label]["provenance"]["first_submission_clean_rate"]):
             raise RuntimeError(f"{table.name} first-submit {first} disagrees with the {label} submission JSON")
         out[label] = {measure: cols[arm] for measure, cols in rows["Final submission"].items()}
     return out
@@ -175,7 +175,7 @@ def render_splits_and_tracks(out_path: Path) -> None:
 
     split_labels = [
         ("dev (25)", "dev"),
-        ("public-test (50)", "public-test"),
+        ("public-test (48)", "public-test"),
         ("heldout (25)", "heldout"),
     ]
     splits_data = {
@@ -185,7 +185,7 @@ def render_splits_and_tracks(out_path: Path) -> None:
 
     track_labels = [
         ("SWE & coding (22)", "swe_coding", "SWE and coding"),
-        ("Science & unc. (28)", "science_uncertainty", "science and uncertainty"),
+        ("Science & unc. (26)", "science_uncertainty", "science and uncertainty"),
         ("Multi-turn edit (11)", "multiturn_edit", "multi-turn editing"),
         ("Epistemic traps (18)", "epistemic_traps", "epistemic traps"),
         ("Multi-surface (11)", "multi_surface", "multi-surface"),

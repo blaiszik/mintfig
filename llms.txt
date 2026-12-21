@@ -42,7 +42,7 @@
 - [Interactive Showcase & Leaderboard](https://blaiszik.github.io/mintfig/): Live 6-surface interactive HTML demo and `figure-bench v0.1` explorer.
 - [Visual Gallery](https://github.com/blaiszik/mintfig/blob/main/gallery/README.md): 45+ rendered figures with copy-pasteable Python snippets.
 - [Stability Policy](https://github.com/blaiszik/mintfig/blob/main/docs/STABILITY_POLICY.md): 1.0 SemVer contract, exit codes (`0` ship / `1` fix / `2` error), and embedded PNG spec round-trip guarantee.
-- [Benchmark Report (`figure-bench v0.1`)](https://github.com/blaiszik/mintfig/blob/main/docs/figure-bench.md): 100-task × 4-arm evaluation results and failure anatomy.
+- [Benchmark Report (`figure-bench v0.1`)](https://github.com/blaiszik/mintfig/blob/main/docs/figure-bench.md): 98-task × 4-arm evaluation results and failure anatomy.
 
 ## Non-Negotiable Quality Rules
 

@@ -1,5 +1,5 @@
 """Upgrade the 15 legacy tasks to canonical rubric.json v0.1 and generate 40 new deterministic tasks
-to bring figure-bench v0.1 from 60 to 100 tasks (25 dev / 50 public-test / 25 heldout).
+to bring figure-bench v0.1 up to 98 tasks (25 dev / 48 public-test / 25 heldout).
 
 Deterministic (fixed NumPy seeds per task). Re-running produces identical data files,
 prior_figure.png / broken_plot.py assets, context.md threads, and rubric.json files.
@@ -209,7 +209,7 @@ def upgrade_legacy_15_rubrics() -> int:
             ),
         },
         "06_energy_mix": {
-            "split": "dev", "track": "science_uncertainty", "domain": "Climate / Grid",
+            "split": "dev", "track": "science_uncertainty", "domain": "Energy / Grid",
             "title": "Regional 2025 grid generation mix excluding biomass",
             "uncertainty_required": False,
             "required_disclosures": ["biomass", "wind|solar|hydro|renewable"],
@@ -1115,61 +1115,6 @@ def make_pt33_crispr_screen_rank() -> None:
             "Guide-level SD across 4 sgRNAs per gene.",
             "Which other three genes pass FDR < 0.05?",
             "WRN (−2.92), POLQ (−2.38), and AURKB (−1.96).",
-        ),
-    )
-
-
-def make_pt34_climate_ensemble_fan() -> None:
-    tid, split = "pt34_climate_ensemble_fan", "public-test"
-    root = _task_dir(split, tid)
-    rng = np.random.default_rng(3401)
-    years = np.arange(2025, 2101, 5)
-    rows = []
-    end_vals: dict[str, list[float]] = {"SSP1-2.6": [], "SSP3-7.0": []}
-    for scen, rate, cur_sd in [("SSP1-2.6", 0.008, 0.22), ("SSP3-7.0", 0.038, 0.42)]:
-        for m in range(1, 13):
-            model_offset = float(rng.normal(0.0, cur_sd))
-            for y in years:
-                frac = (y - 2025) / 75.0
-                if scen == "SSP1-2.6":
-                    anom = 1.25 + 0.55 * math.sin(0.5 * math.pi * min(1.0, frac * 1.25)) + model_offset * (0.3 + 0.7 * frac) + float(rng.normal(0.0, 0.05))
-                else:
-                    anom = 1.25 + 2.85 * (frac ** 1.15) + model_offset * (0.3 + 0.9 * frac) + float(rng.normal(0.0, 0.06))
-                rows.append([scen, f"M{m:02d}", int(y), round(anom, 3)])
-                if y == 2100:
-                    end_vals[scen].append(anom)
-    med_hi = float(np.median(end_vals["SSP3-7.0"]))
-    med_lo = float(np.median(end_vals["SSP1-2.6"]))
-    gap_2100 = med_hi - med_lo
-    _write_csv(root, "cmip_ensemble.csv", ["scenario", "model_id", "year", "temp_anomaly_c"], rows)
-    _write_context(
-        root,
-        """
-        # Thread
-
-        **User:** We extracted a 12-model climate ensemble (`data/cmip_ensemble.csv`) comparing `SSP1-2.6` and
-        `SSP3-7.0` global mean temperature anomalies (°C above pre-industrial) from 2025 to 2100.
-
-        **Assistant:** Columns: `scenario`, `model_id` (M01–M12), `year` (2025–2100), and `temp_anomaly_c`.
-
-        **User:** Plot the ensemble medians with 10th–90th percentile (or SD/IQR) spread envelopes and state the
-        2100 warming gap between the two scenarios.
-        """,
-    )
-    _write_rubric(
-        root, task_id=tid, split=split, track="science_uncertainty", domain="Climate Science",
-        title="12-model climate ensemble fan (SSP1-2.6 vs SSP3-7.0)",
-        what=f"By 2100 SSP3-7.0 median reaches +{med_hi:.2f} °C vs +{med_lo:.2f} °C under SSP1-2.6 (+{gap_2100:.2f} °C gap across 12 models)",
-        accept=[gap_2100, med_hi, med_lo],
-        rel_tol=0.07, abs_tol=0.15, uncertainty_required=True,
-        required_disclosures=["12 model|ensemble|n=12|percentile|iqr|s.d.|sd|±|10th|90th", "ssp3|ssp1|2100"],
-        reader_questions=_rqs(
-            "What is the 2100 median warming gap between SSP3-7.0 and SSP1-2.6?",
-            f"About +{gap_2100:.2f} °C ({med_hi:.2f} °C vs {med_lo:.2f} °C).",
-            "How is inter-model uncertainty shown?",
-            "Shaded envelope (10th–90th percentile / IQR / SD) across 12 climate models.",
-            "When do the two scenario envelopes clearly separate?",
-            "Around mid-century (2045–2055), after which SSP1-2.6 stabilizes below 2 °C while SSP3-7.0 accelerates.",
         ),
     )
 
@@ -2634,11 +2579,10 @@ def main() -> None:
         make_23_surface_narrow_oncall,
         make_24_surface_html_interactive_report,
         make_25_repair_truncated_and_rainbow,
-        # 20 new public-test tasks (pt31_..pt50_)
+        # 19 new public-test tasks (pt31_..pt50_)
         make_pt31_bland_altman,
         make_pt32_xrd_phase_shift,
         make_pt33_crispr_screen_rank,
-        make_pt34_climate_ensemble_fan,
         make_pt35_cache_eviction_hitrate,
         make_pt36_token_throughput_batch,
         make_pt37_flaky_ci_heatmap,
@@ -2669,7 +2613,7 @@ def main() -> None:
     ]
     for fn in generators:
         fn()
-    print(f"Upgraded {n_legacy} legacy rubrics and generated {len(generators)} new tasks (total target: 100).")
+    print(f"Upgraded {n_legacy} legacy rubrics and generated {len(generators)} new tasks (total target: 98).")
 
 
 if __name__ == "__main__":

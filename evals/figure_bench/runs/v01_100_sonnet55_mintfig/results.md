@@ -1,13 +1,13 @@
 # figure-bench results: v01_100_sonnet55_mintfig (mintfig arm)
 
-- Passed: **98 / 100** (75 on the first submission); renders outside submit: 0
-- Takeaway number matches the answer key: 95 / 100
-- Reply delivers the figure (<= 60 words of prose): 100 / 100 replies (0 not provided)
-- Time to pass: median 11.6 s, mean 13.1 s, p90 19.6 s, total 1281.3 s (first submit median 10.63 s, render median 0.631 s)
-- Core tasks: {'tasks': 75, 'passed': 74, 'passed_first_try': 57, 'answers_correct': 71, 'replies_deliver': 75, 'median_seconds_to_pass': 11.7, 'median_seconds_total': 11.7, 'mean_seconds_to_pass': 12.9, 'p90_seconds_to_pass': 19.2}
+- Passed: **96 / 98** (73 on the first submission); renders outside submit: 0
+- Takeaway number matches the answer key: 93 / 98
+- Reply delivers the figure (<= 60 words of prose): 98 / 98 replies (0 not provided)
+- Time to pass: median 11.7 s, mean 13.1 s, p90 19.8 s, total 1260.2 s (first submit median 10.75 s, render median 0.631 s)
+- Core tasks: {'tasks': 73, 'passed': 72, 'passed_first_try': 55, 'answers_correct': 69, 'replies_deliver': 73, 'median_seconds_to_pass': 11.7, 'median_seconds_total': 11.7, 'mean_seconds_to_pass': 12.9, 'p90_seconds_to_pass': 19.3}
 - Held-out tasks: {'tasks': 25, 'passed': 24, 'passed_first_try': 18, 'answers_correct': 24, 'replies_deliver': 25, 'median_seconds_to_pass': 11.4, 'median_seconds_total': 11.6, 'mean_seconds_to_pass': 13.7, 'p90_seconds_to_pass': 19.3}
-- Neutral audit, first submission: {'saved': '87/100', 'clean': '87/100', 'text_legible': '87/87', 'no_text_overlap': '87/87', 'no_text_struck_by_lines': '87/87', 'text_well_formed': '87/87', 'no_text_clipped': '87/87', 'headline_has_number': '87/87', 'headline_correct': '85/87', 'reply_correct': '93/100', 'uncertainty_named': '48/50', 'median_min_text_px': 12.3, 'with_legend': 2}
-- Neutral audit, final submission: {'saved': '100/100', 'clean': '100/100', 'text_legible': '100/100', 'no_text_overlap': '100/100', 'no_text_struck_by_lines': '100/100', 'text_well_formed': '100/100', 'no_text_clipped': '100/100', 'headline_has_number': '100/100', 'headline_correct': '97/100', 'reply_correct': '94/100', 'uncertainty_named': '55/57', 'median_min_text_px': 12.3, 'with_legend': 2}
+- Neutral audit, first submission: {'saved': '85/98', 'clean': '85/98', 'text_legible': '85/85', 'no_text_overlap': '85/85', 'no_text_struck_by_lines': '85/85', 'text_well_formed': '85/85', 'no_text_clipped': '85/85', 'headline_has_number': '85/85', 'headline_correct': '83/85', 'reply_correct': '91/98', 'uncertainty_named': '46/48', 'median_min_text_px': 12.3, 'with_legend': 2}
+- Neutral audit, final submission: {'saved': '98/98', 'clean': '98/98', 'text_legible': '98/98', 'no_text_overlap': '98/98', 'no_text_struck_by_lines': '98/98', 'text_well_formed': '98/98', 'no_text_clipped': '98/98', 'headline_has_number': '98/98', 'headline_correct': '95/98', 'reply_correct': '92/98', 'uncertainty_named': '53/55', 'median_min_text_px': 12.3, 'with_legend': 2}
 
 | Task | Pass | Attempts | Local renders | Time to pass (s) | Total (s) | Render (s) | Answer | Delivery | Failed checks | Takeaway |
 | :--- | :---: | :---: | :---: | ---: | ---: | ---: | :---: | :---: | :--- | :--- |
@@ -66,7 +66,6 @@
 | pt03_arrhenius_kinetics | yes | 1 | 0 | 14.7 | 14.7 | 0.824 | yes | pass | — | Cat-Pt has the lower barrier (53 vs 85 kJ/mol); Cat-Ni narrows the gap from 13× to 3× but never catches up by 625 K |
 | pt04_rl_seed_curves | yes | 1 | 0 | 11.7 | 11.7 | 0.619 | yes | pass | — | SAC-tuned leads at 100k steps by 89 over TD3-clip and 134 over PPO-base, far outside seed spread |
 | pt05_alloy_replicates | yes | 1 | 0 | 12.5 | 12.5 | 0.597 | no | pass | — | T6-aged misses the 420 MPa spec on 2 of 8 coupons; every T6 coupon clears it |
-| pt06_ocean_ph_trend | yes | 1 | 0 | 10.5 | 10.5 | 0.702 | yes | pass | — | Southern Ocean acidifies fastest: −0.026 pH per decade, −0.051 over 20 years |
 | pt07_trap_no_speedup | yes | 3 | 0 | 18.8 | 18.8 | 1.682 | yes | pass | — | solver_v2 averages 2.8 ms (2%) faster, but runtimes overlap heavily across 10 trials each |
 | pt08_trap_simpson | yes | 3 | 0 | 23.8 | 23.8 | 1.852 | yes | pass | — | Treatment beats control within each severity group (+5 and +12 points); the pooled 58% vs 80% is a mix effect |
 | pt09_trap_small_n | yes | 1 | 0 | 9.5 | 9.5 | 0.504 | yes | pass | — | Inhibitor mean is 27% higher, but with n=3 the replicates overlap, so this pilot cannot confirm an effect |
@@ -94,7 +93,6 @@
 | pt31_bland_altman | yes | 1 | 0 | 13.9 | 13.9 | 0.524 | yes | pass | — | Wearable reads 1.7 points high, and error spreads about 3× wider in the hypoxic range |
 | pt32_xrd_phase_shift | yes | 1 | 0 | 13.6 | 13.6 | 0.556 | yes | pass | — | 4% compressive strain shifts the (111) peak by +0.69° 2θ |
 | pt33_crispr_screen_rank | yes | 1 | 0 | 11.7 | 11.7 | 0.405 | yes | pass | — | Four of 50 genes pass FDR < 0.05, led by PRMT5 at log2FC −3.45 (guide SD 0.21) |
-| pt34_climate_ensemble_fan | yes | 1 | 0 | 10.6 | 10.6 | 0.558 | yes | pass | — | By 2100 the median SSP3-7.0 run is 2.6 °C warmer than SSP1-2.6 (4.3 vs 1.7 °C) |
 | pt35_cache_eviction_hitrate | yes | 1 | 0 | 10.9 | 10.9 | 0.58 | yes | pass | — | At 256 MB, S3-FIFO misses 7.1 points less than LRU (18.7% vs 25.8%) |
 | pt36_token_throughput_batch | yes | 3 | 0 | 18.3 | 18.3 | 1.706 | yes | pass | — | Batch 16 is the highest-throughput setting under the 200 ms TTFT SLA: 748 tok/s at 168 ms |
 | pt37_flaky_ci_heatmap | yes | 1 | 0 | 10.5 | 10.5 | 0.655 | yes | pass | — | Flakiness is concentrated in auth_oauth, which climbs from 0.4% to 22.6%; other modules stay under 2.5% |

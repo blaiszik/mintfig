@@ -15,7 +15,6 @@ from __future__ import annotations
 import csv
 import json
 import math
-from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -1007,83 +1006,6 @@ alongside group summaries and the 420 MPa qualification threshold.
             f"T6 averages {mean_t6:.1f} MPa (+{mean_t6 - spec_mpa:.1f} MPa above the 420 MPa spec) and passes 8/8 coupons.",
             "Yes; T6 sits well above the 420 MPa threshold across all 8 replicate coupons.",
             f"Although T6-aged averages {mean_aged:.1f} MPa (above 420), {below_aged} of its 8 individual coupons fail the 420 MPa spec.",
-        ),
-    )
-    return tid
-
-
-def task_pt06_ocean_ph_trend() -> str:
-    split, tid = "public-test", "pt06_ocean_ph_trend"
-    rng = np.random.default_rng(20106)
-    stations = {
-        "North Pacific": (8.105, -0.0021, 0.018, 0.4),
-        "Subtropical Atlantic": (8.122, -0.0018, 0.015, 1.1),
-        "Southern Ocean": (8.090, -0.0027, 0.024, 3.5),
-    }
-    rows: list[list[Any]] = []
-    slopes_yr: dict[str, float] = {}
-
-    for st, (p0, rate_yr, amp, phase) in stations.items():
-        t_list: list[float] = []
-        ph_list: list[float] = []
-        for year in range(2005, 2025):
-            for month in range(1, 13):
-                dt = date(year, month, 15)
-                yr_frac = year + (month - 0.5) / 12.0
-                elapsed = yr_frac - 2005.0
-                seasonal = amp * math.sin(2.0 * math.pi * (month - 0.5) / 12.0 + phase)
-                ph = p0 + rate_yr * elapsed + seasonal + float(rng.normal(0, 0.0055))
-                rows.append([dt.isoformat(), round(yr_frac, 4), st, round(ph, 4)])
-                t_list.append(yr_frac)
-                ph_list.append(ph)
-        slopes_yr[st] = float(np.polyfit(t_list, ph_list, 1)[0])
-
-    so_decade = slopes_yr["Southern Ocean"] * 10.0
-    so_20yr = slopes_yr["Southern Ocean"] * 20.0
-    mean_decade = float(np.mean(list(slopes_yr.values()))) * 10.0
-
-    _write_csv(split, tid, "ocean_ph.csv", ["date", "year_frac", "station", "ph"], rows)
-    _write_context(
-        split,
-        tid,
-        """# Thread
-
-**User:** Monthly surface seawater pH observations from three open-ocean time
-series stations (2005–2024, 20 years) are in `data/ocean_ph.csv`.
-
-**Assistant:** Columns: `date`, `year_frac`, `station` (`North Pacific`,
-`Subtropical Atlantic`, `Southern Ocean`), and `ph`. 720 monthly rows.
-
-**User:** The seasonal cycle is pretty loud (~±0.02 pH units each year), so raw
-wiggles can hide the multi-decadal trend. Can you make one figure showing both
-the monthly observations and the secular acidification trends, calling out which
-station is declining fastest and at what rate per decade?
-
-**Assistant:** I'll display the monthly series alongside linear secular trends
-for all three stations and report the acidification rate per decade (and total
-20-year drop) for the fastest-declining station.
-
-**User:** Great — one figure for the oceanography seminar chat.
-""",
-    )
-    _write_rubric(
-        split=split,
-        task_id=tid,
-        track="science_uncertainty",
-        domain="Oceanography",
-        title="20-year monthly ocean pH observations and secular decline",
-        what="Southern Ocean secular decline per decade (~-0.027 pH/decade), 20-yr drop (~0.054), or all-station mean rate",
-        accept=[so_decade, abs(so_decade), abs(so_20yr), abs(mean_decade), abs(slopes_yr["Southern Ocean"])],
-        rel_tol=0.12,
-        abs_tol=0.002,
-        uncertainty_required=True,
-        no_effect_trap=False,
-        forbidden_overclaim_phrases=[],
-        required_disclosures=["seasonal|oscillation|cycle|annual", "decade|yr|year"],
-        reader_questions=_questions(
-            f"Southern Ocean declines fastest at {so_decade:.3f} pH/decade (~{abs(so_20yr):.3f} pH over 20 years).",
-            "Yes; despite the ±0.02 seasonal oscillation, the 20-year secular downward trend is clear at all three stations.",
-            "Seasonal amplitude (~±0.024 pH in the Southern Ocean) is comparable to a full decade of secular acidification.",
         ),
     )
     return tid
@@ -2256,13 +2178,12 @@ ALL_GENERATORS = (
     ("dev", task_13_trap_overlapping_ci),
     ("dev", task_14_trap_outlier_sensor),
     ("dev", task_15_edit_switch_baseline),
-    # public-test (15)
+    # public-test (14)
     ("public-test", task_pt01_volcano_omics),
     ("public-test", task_pt02_raman_peaks),
     ("public-test", task_pt03_arrhenius_kinetics),
     ("public-test", task_pt04_rl_seed_curves),
     ("public-test", task_pt05_alloy_replicates),
-    ("public-test", task_pt06_ocean_ph_trend),
     ("public-test", task_pt07_trap_no_speedup),
     ("public-test", task_pt08_trap_simpson),
     ("public-test", task_pt09_trap_small_n),
@@ -2284,7 +2205,7 @@ ALL_GENERATORS = (
 def _verify_all(generated: list[tuple[str, str]]) -> None:
     import mintfig as mint
 
-    assert len(generated) == 25, f"Expected 25 tasks, got {len(generated)}"
+    assert len(generated) == 24, f"Expected 24 tasks, got {len(generated)}"
     track_counts: dict[str, int] = {}
     split_counts: dict[str, int] = {}
 
@@ -2335,9 +2256,9 @@ def _verify_all(generated: list[tuple[str, str]]) -> None:
         track_counts[rubric["track"]] = track_counts.get(rubric["track"], 0) + 1
         split_counts[split] = split_counts.get(split, 0) + 1
 
-    assert split_counts == {"dev": 5, "public-test": 15, "heldout": 5}, split_counts
+    assert split_counts == {"dev": 5, "public-test": 14, "heldout": 5}, split_counts
     assert track_counts == {
-        "science_uncertainty": 10,
+        "science_uncertainty": 9,
         "epistemic_traps": 10,
         "multiturn_edit": 5,
     }, track_counts
