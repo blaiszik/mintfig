@@ -4,10 +4,33 @@ Every primary function, visual theme, color palette, and publication plate in `m
 
 | Section | Jump to |
 | :--- | :--- |
-| **Highlights** | [Editorial Masterpiece](#editorial-masterpiece-3-panel-briefing) · [Editorial × Terminal Matrix](#editorial--24-dot-matrix-terminal) · [Terminal Matrix & True-Color](#terminal-matrix--true-color-gallery) |
-| **Conversation Forms (`mint.explain`)** | [`mint.explain`](#mintexplain--multi-panel-arguments) · [`mint.compare`](#mintcompare--size-and-intervals) · [`mint.trend`](#minttrend--change-over-time-dose-or-scale) · [`mint.change`](#mintchange--paired-before-and-after) · [`mint.distribution`](#mintdistribution--raw-observations-and-spread) · [`mint.histogram`](#minthistogram--binned-distributions) · [`mint.relate`](#mintrelate--two-continuous-measures) · [`mint.share`](#mintshare--part-of-a-whole) · [`mint.matrix`](#mintmatrix--two-categorical-dimensions) · [`mint.forest`](#mintforest--effect-sizes-and-meta-analysis) · [`mint.table`](#minttable--exact-lookups-and-scorecards) · [`mint.card`](#mintcard--pr-and-release-kpi-summary-cards) · [Agent Workflow Forms & Briefings](#agent-workflow-forms--multi-turn-briefings) · [Visual-Science & Harness Delivery](#visual-science--harness-adaptive-delivery) · [Table-Graphics & Words on Marks](#table-graphics-words-on-marks--compact-density) · [Model Release Hero Charts](#model-release-hero-charts) · [Model Launches & Terminal-Bench (Dec 2026)](#model-launches--terminal-bench-dec-2026) · [Editorial Launch Scorecards & Effort Curves](#editorial-launch-scorecards--effort-curves) |
+| **Highlights** | [Iconic Posters](#iconic-posters-on-real-data) · [Editorial Masterpiece](#editorial-masterpiece-3-panel-briefing) · [Editorial × Terminal Matrix](#editorial--24-dot-matrix-terminal) · [Terminal Matrix & True-Color](#terminal-matrix--true-color-gallery) |
+| **Conversation Forms (`mint.explain`)** | [`mint.explain`](#mintexplain--multi-panel-arguments) · [`mint.compare`](#mintcompare--size-and-intervals) · [`mint.trend`](#minttrend--change-over-time-dose-or-scale) · [`mint.change`](#mintchange--paired-before-and-after) · [`mint.distribution`](#mintdistribution--raw-observations-and-spread) · [`mint.histogram`](#minthistogram--binned-distributions) · [`mint.relate`](#mintrelate--two-continuous-measures) · [`mint.share`](#mintshare--part-of-a-whole) · [`mint.matrix`](#mintmatrix--two-categorical-dimensions) · [`mint.forest`](#mintforest--effect-sizes-and-meta-analysis) · [`mint.table`](#minttable--exact-lookups-and-scorecards) · [`mint.card`](#mintcard--pr-and-release-kpi-summary-cards) · [Agent Workflow Forms & Briefings](#agent-workflow-forms--multi-turn-briefings) · [Visual-Science & Harness Delivery](#visual-science--harness-adaptive-delivery) · [Table-Graphics & Words on Marks](#table-graphics-words-on-marks--compact-density) · [Model Release Hero Charts](#model-release-hero-charts) · [Model Launches & Terminal-Bench (Dec 2026)](#model-launches--terminal-bench-dec-2026) · [Editorial Launch Scorecards & Effort Curves](#editorial-launch-scorecards--effort-curves) · [AI Engineering Showcase (Real Public Data)](#ai-engineering-showcase-real-public-data) |
 | **Themes, Palettes & CLI** | [Themes (`style=`)](#themes-style) · [Color Palettes (`palette=`)](#color-palettes-palette) · [Editing & CLI (`mint.load`)](#editing-returned-figures-and-cli) |
 | **Publication Plates** | [Before vs. After](#before-vs-after-default-matplotlib) · [Journal Switch](#one-line-journal-switch-nature-183-mm-vs-science-184-mm) · [Multi-Panel Plates](#multi-panel-publication-plates) · [CVD Proof Sheet](#automated-cvd--grayscale-proof-sheet-platebundle) |
+
+---
+
+## Iconic posters on real data
+
+Ten posters: five reusable `mint.iconic` forms, plus one standard form in the same layout. Every headline number is computed from the plotted rows, with `strict_claims=True`.
+
+| Poster | What it shows | Form |
+| :---: | :--- | :--- |
+| <img src="output/iconic/01_benchmark_fuses.png" width="300" alt="Benchmarks as rows that brighten until solved"> | Benchmarks as rows that brighten until solved. [`fig01_benchmark_fuses.py`](iconic/fig01_benchmark_fuses.py) | `iconic.stripes` |
+| <img src="output/iconic/02_compute_starfield.png" width="300" alt="1,432 models and the record trail of training compute"> | 1,432 models and the record trail of training compute. [`fig02_compute_starfield.py`](iconic/fig02_compute_starfield.py) | `iconic.starfield` |
+| <img src="output/iconic/03_frontier_tide.png" width="300" alt="What a dollar bought on ARC-AGI-2, period by period"> | What a dollar bought on ARC-AGI-2, period by period. [`fig03_frontier_tide.py`](iconic/fig03_frontier_tide.py) | `iconic.strata` |
+| <img src="output/iconic/04_lead_relay.png" width="300" alt="Which lab held the lead on Epoch's index"> | Which lab held the lead on Epoch's index. [`fig04_lead_relay.py`](iconic/fig04_lead_relay.py) | `iconic.relay` |
+| <img src="output/iconic/05_star_atlas.png" width="300" alt="40,000 Gaia stars by colour and brightness"> | 40,000 Gaia stars by colour and brightness. [`fig05_star_atlas.py`](iconic/fig05_star_atlas.py) | `iconic.starfield` |
+| <img src="output/iconic/06_new_leader.png" width="300" alt="Claude Opus 5.6 on the Artificial Analysis index"> | Claude Opus 5.6 on the Artificial Analysis index. [`fig06_new_leader.py`](iconic/fig06_new_leader.py) | `mint.compare` in a poster |
+| <img src="output/iconic/07_restless_edges.png" width="300" alt="A year of earthquakes drawing the plate boundaries"> | A year of earthquakes drawing the plate boundaries. [`fig07_restless_edges.py`](iconic/fig07_restless_edges.py) | `iconic.starfield` |
+| <img src="output/iconic/08_power_on.png" width="300" alt="40 AI data centres past 200 MW, as their power arrived"> | 40 AI data centres past 200 MW, as their power arrived. [`fig08_power_on.py`](iconic/fig08_power_on.py) | `iconic.stripes` |
+| <img src="output/iconic/09_inside_gpt2.png" width="300" alt="GPT-2 small as a notebook sketch, its parts to scale"> | GPT-2 small as a notebook sketch, its parts to scale. [`fig09_inside_gpt2.py`](iconic/fig09_inside_gpt2.py) | `iconic.mechanism` |
+| <img src="output/iconic/10_charge_bands.png" width="300" alt="5,600 OMol25 molecules sorted by charge"> | 5,600 OMol25 molecules sorted by charge. [`fig10_charge_bands.py`](iconic/fig10_charge_bands.py) | `iconic.starfield` |
+
+Data are vendored in [`iconic/data/`](iconic/data/) with a manifest of URLs, licences and hashes (retrieved 2026-12-21; refresh with `fetch.py` and `fetch_more.py` in that folder). Two limits are printed on the figures: the ARC-AGI-2 costs in Epoch's open copy end in July 2026, and Epoch's index had not scored Claude Opus 5.6 or Sonnet 5.6 on that date. Figure 06 cites seven values from Anthropic's launch post.
+
+*Generator: [`iconic_showcase.py`](iconic_showcase.py)*
 
 ---
 
@@ -696,6 +719,58 @@ Six publication-grade editorial plates built natively with upgraded `mint.table`
 
 ---
 
+## AI Engineering Showcase (Real Public Data)
+
+Seven ship-gated figures, one claim each, built on vendored snapshots of public benchmark data. Every plotted number is read from [`ai_engineering/data/`](ai_engineering/data/) (sources, hashes, licences and credits in [`MANIFEST.json`](ai_engineering/data/MANIFEST.json); refresh with [`fetch.py`](ai_engineering/data/fetch.py)), and every headline number is computed in the figure module and checked with `strict_claims=True`. Each figure is one short module that demonstrates a reusable pattern, held to the design bar in [`ai_engineering/CONTRACT.md`](ai_engineering/CONTRACT.md). Specs are saved beside each PNG in [`output/ai_engineering/`](output/ai_engineering/).
+
+#### 1. Interval ladder: who leads, and who is inside its range (`compare(tie=, aside=)`)
+
+The top 10 FrontierSWE V2 runs (one harness, 34 tasks, mean of five runs), each with its worst and best run drawn as a range. The leader's range is shaded, every mean inside it is coloured, and cost per task rides along as one quiet column. The range is labelled as a range of runs, not a confidence interval. Module: [`fig01_frontierswe_ladder.py`](ai_engineering/fig01_frontierswe_ladder.py).
+
+![Ten FrontierSWE runs ranked with five-run ranges; Claude Fable 5.2 leads at 169 dollars a task with three rivals inside its range](output/ai_engineering/01_frontierswe_ladder.png)
+
+#### 2. Cost–quality frontier, then and now (`relate(label_points="frontier", frontier_before=)`, `style="obsidian"`)
+
+ARC-AGI-2 score against cost per task on a log axis. The current Pareto frontier is the subject, the frontier as of the end of 2025 is the neutral comparison, and every other run is an unlabelled dot. Module: [`fig02_arc_frontier.py`](ai_engineering/fig02_arc_frontier.py).
+
+![Dark ARC-AGI-2 score versus cost per task with the current and end-of-2025 Pareto frontiers](output/ai_engineering/02_arc_agi2_frontier_dark.png)
+
+#### 3. Frontier trend with a fit over the honest period (`trend(connect=False, fit="linear", fit_from=, point_labels=)`)
+
+Epoch Capabilities Index by model release date for 264 models, with the published credible intervals. Record-setters are the subject and a linear fit over them gives the rate in the headline. One line through 2023 misses GPT-4 by 11 points, so the fit starts in 2024 and the note says so. Module: [`fig03_capability_trend.py`](ai_engineering/fig03_capability_trend.py).
+
+![Epoch Capabilities Index by release date with a linear fit over record-setting models since 2024, rising 17 points a year](output/ai_engineering/03_capability_trend.png)
+
+#### 4. Effort ladder: what the top setting buys and costs (`change(dumbbell=True, aside=)`)
+
+Twelve models on CursorBench, each as a dumbbell from its Low run to its highest reasoning level, with the cost multiple as one quiet column. Rows where a lower level costs more than a higher one are named in the note. Matching 78-column terminal capture: [`04_terminal_matrix.txt`](output/ai_engineering/04_terminal_matrix.txt). Module: [`fig04_effort_cost.py`](ai_engineering/fig04_effort_cost.py).
+
+![Dumbbell chart of CursorBench score at low and top reasoning levels for twelve models with a cost multiple column](output/ai_engineering/04_effort_cost.png)
+
+#### 5. Audit before/after in one call (`mintfig.audit.before_after`, `mintfig.audit.bar_inflation`)
+
+A plain-Matplotlib launch chart of the real top four with a cut axis, the verbatim `mint.check` verdict that blocks it, and the `mint.explain` replacement, composed by `before_after(bad_fig, check_result, replacement)`. The inflation factor is computed from the bad chart's own axis ([`05a_bad_launch_chart.png`](output/ai_engineering/05a_bad_launch_chart.png) · [`05b_mint_fixed.png`](output/ai_engineering/05b_mint_fixed.png)). Module: [`fig05_audit_before_after.py`](ai_engineering/fig05_audit_before_after.py).
+
+![Before and after card: a truncated bar chart, the mint.check findings that block it, and the interval replacement](output/ai_engineering/05_audit_before_after.png)
+
+#### 6. Decision card for a pull request, light and dark (`exp.save_pr_card`)
+
+The routing decision the data supports: the new FrontierSWE leader against the model it displaced, score with run ranges beside cost per task. No per-task records are public, so the card says "range of runs" and makes no significance claim. Ready-to-paste `<picture>` Markdown in [`06_eval_pr_card.md`](output/ai_engineering/06_eval_pr_card.md). Module: [`fig06_pr_card.py`](ai_engineering/fig06_pr_card.py).
+
+| Light (`style="folio"`) | Dark (`style="obsidian"`) |
+| :---: | :---: |
+| ![Light decision card comparing FrontierSWE score ranges and cost per task for four models](output/ai_engineering/06_eval_pr_card_light.png) | ![Dark decision card comparing FrontierSWE score ranges and cost per task for four models](output/ai_engineering/06_eval_pr_card_dark.png) |
+
+#### 7. Paired flip ledger (`mintfig.diff.diff_runs`, `mintfig.diff.flip_ledger`)
+
+Two runs paired on the same 500 issues: the issues only one run resolves are drawn as opposed bars, with the net change, its paired 95% interval and the exact McNemar p. `diff_runs` writes the headline and names the runs by model. These February 2026 SWE-bench runs are the newest public per-issue records, and the source line gives the month. Module: [`fig07_paired_flips.py`](ai_engineering/fig07_paired_flips.py).
+
+![Opposed bars of issues gained and lost between two paired runs with the net change interval crossing zero](output/ai_engineering/07_paired_flip_ledger.png)
+
+*Generator: [`ai_engineering_showcase.py`](ai_engineering_showcase.py)*
+
+---
+
 ## Terminal Matrix & True-Color Gallery
 
 High-resolution **2×4 Unicode dot-matrix** charts (`--matrix`), **24-bit ANSI true-color** heatmaps, side-by-side 2-panel layouts (`width >= 104`), rounded terminal KPI summary cards (`mint.card(...).to_terminal()`), and `mintchip table --matrix --theme mint_dark` tables. Each capture is the real output of the command in its title bar, run from the repository root on the JSON spec beside it in `output/terminal/` (the long `mintchip table` command is shortened there; the guide has it in full); all data are synthetic. **[Full guide with runnable Python & CLI snippets →](../docs/terminal-matrix.md)**
@@ -822,4 +897,4 @@ Exact physical millimetre geometry, uniform sans-serif typography and math, Type
 
 ![Nature 4-panel plate CVD and grayscale proof sheet](output/example2_nature_proof.png)
 
-*More publication plates in this folder: [`masterpiece_1_chaos.py`](masterpiece_1_chaos.py), [`masterpiece_2_omics.py`](masterpiece_2_omics.py), [`masterpiece_3_climate.py`](masterpiece_3_climate.py), [`neurips_frontier_scaling.py`](neurips_frontier_scaling.py).*
+*More publication plates in this folder: [`masterpiece_1_chaos.py`](masterpiece_1_chaos.py), [`masterpiece_2_omics.py`](masterpiece_2_omics.py), [`neurips_frontier_scaling.py`](neurips_frontier_scaling.py).*

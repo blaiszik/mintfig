@@ -1596,10 +1596,11 @@ class _Measure:
         weight: str = "normal",
         family: Sequence[str] | str | None = None,
         balance: bool = False,
+        bind: bool = False,
     ) -> list[str]:
         lines: list[str] = []
         for paragraph in str(text).splitlines() or [""]:
-            words = paragraph.split()
+            words = _bind_numbers(paragraph.split()) if bind else paragraph.split()
             if not words:
                 lines.append("")
                 continue
@@ -1612,6 +1613,27 @@ class _Measure:
                     continue
             lines.extend(greedy)
         return lines
+
+
+_BARE_NUMBER = re.compile(r"[^\w\s]?[\d.,]*\d[%\N{MULTIPLICATION SIGN}]?")
+
+
+def _bind_numbers(words: Sequence[str]) -> list[str]:
+    """Words for wrapping, with each number kept beside what it counts.
+
+    "65.3 points" never breaks after 65.3, and a closing "... scores 59." never leaves its
+    number alone on the last line.
+    """
+    out: list[str] = []
+    held = False
+    for i, word in enumerate(words):
+        if held or (i == len(words) - 1 and out and _BARE_NUMBER.fullmatch(word.rstrip(".,;:!?"))):
+            out[-1] = f"{out[-1]} {word}"
+            held = False
+        else:
+            out.append(word)
+            held = bool(_BARE_NUMBER.fullmatch(word)) and i + 1 < len(words) and len(words[i + 1]) <= 12
+    return out
 
 
 @dataclass

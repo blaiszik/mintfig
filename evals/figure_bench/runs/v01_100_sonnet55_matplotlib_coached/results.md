@@ -1,13 +1,13 @@
 # figure-bench results: v01_100_sonnet55_matplotlib_coached (matplotlib-coached arm)
 
-- Passed: **56 / 100** (48 on the first submission); renders outside submit: 0
-- Takeaway number matches the answer key: 93 / 100
-- Reply delivers the figure (<= 60 words of prose): 100 / 100 replies (0 not provided)
-- Time to pass: median 12.9 s, mean 13.7 s, p90 19.2 s, total 765.5 s (first submit median 12.51 s, render median 0.604 s)
-- Core tasks: {'tasks': 75, 'passed': 42, 'passed_first_try': 37, 'answers_correct': 69, 'replies_deliver': 75, 'median_seconds_to_pass': 12.9, 'median_seconds_total': 12.8, 'mean_seconds_to_pass': 13.6, 'p90_seconds_to_pass': 18.7}
+- Passed: **56 / 98** (48 on the first submission); renders outside submit: 0
+- Takeaway number matches the answer key: 91 / 98
+- Reply delivers the figure (<= 60 words of prose): 98 / 98 replies (0 not provided)
+- Time to pass: median 12.9 s, mean 13.7 s, p90 19.2 s, total 765.5 s (first submit median 12.53 s, render median 0.604 s)
+- Core tasks: {'tasks': 73, 'passed': 42, 'passed_first_try': 37, 'answers_correct': 67, 'replies_deliver': 73, 'median_seconds_to_pass': 12.9, 'median_seconds_total': 12.8, 'mean_seconds_to_pass': 13.6, 'p90_seconds_to_pass': 18.7}
 - Held-out tasks: {'tasks': 25, 'passed': 14, 'passed_first_try': 11, 'answers_correct': 24, 'replies_deliver': 25, 'median_seconds_to_pass': 13.1, 'median_seconds_total': 14.1, 'mean_seconds_to_pass': 13.9, 'p90_seconds_to_pass': 19.8}
-- Neutral audit, first submission: {'saved': '86/100', 'clean': '46/100', 'text_legible': '86/86', 'no_text_overlap': '71/86', 'no_text_struck_by_lines': '64/86', 'text_well_formed': '86/86', 'no_text_clipped': '76/86', 'headline_has_number': '86/86', 'headline_correct': '82/86', 'reply_correct': '67/100', 'uncertainty_named': '42/45', 'median_min_text_px': 14.6, 'with_legend': 2}
-- Neutral audit, final submission: {'saved': '98/100', 'clean': '54/100', 'text_legible': '98/98', 'no_text_overlap': '81/98', 'no_text_struck_by_lines': '74/98', 'text_well_formed': '98/98', 'no_text_clipped': '86/98', 'headline_has_number': '98/98', 'headline_correct': '93/98', 'reply_correct': '68/100', 'uncertainty_named': '52/55', 'median_min_text_px': 14.6, 'with_legend': 2}
+- Neutral audit, first submission: {'saved': '84/98', 'clean': '46/98', 'text_legible': '84/84', 'no_text_overlap': '70/84', 'no_text_struck_by_lines': '63/84', 'text_well_formed': '84/84', 'no_text_clipped': '74/84', 'headline_has_number': '84/84', 'headline_correct': '80/84', 'reply_correct': '66/98', 'uncertainty_named': '40/43', 'median_min_text_px': 14.6, 'with_legend': 2}
+- Neutral audit, final submission: {'saved': '96/98', 'clean': '54/98', 'text_legible': '96/96', 'no_text_overlap': '80/96', 'no_text_struck_by_lines': '73/96', 'text_well_formed': '96/96', 'no_text_clipped': '84/96', 'headline_has_number': '96/96', 'headline_correct': '91/96', 'reply_correct': '67/98', 'uncertainty_named': '50/53', 'median_min_text_px': 14.6, 'with_legend': 2}
 
 | Task | Pass | Attempts | Local renders | Time to pass (s) | Total (s) | Render (s) | Answer | Delivery | Failed checks | Takeaway |
 | :--- | :---: | :---: | :---: | ---: | ---: | ---: | :---: | :---: | :--- | :--- |
@@ -100,8 +100,6 @@ Cat-Ni gains with heat but Pt is still 3× faster at 625 K |
 worst SAC seed (816) beats best baseline seed (786) |
 | pt05_alloy_replicates | yes | 1 | 0 | 10.3 | 10.3 | 0.469 | no | pass | — | T6-aged fails the 420 MPa spec: 2 of 8 coupons below it
 (411.4, 416.8 MPa); all 8 T6 pass |
-| pt06_ocean_ph_trend | no | 1 | 0 | — | 11.9 | 0.493 | yes | pass | no_text_struck_by_lines | Southern Ocean acidifies fastest: -0.026 pH/decade
-(-0.051 over 20 yr; ±0.004 95% CI on slope) |
 | pt07_trap_no_speedup | yes | 2 | 0 | 13.1 | 13.1 | 0.937 | no | pass | — | v2 is -2.8 ms vs v1 on average: not a clear speedup
 (95% CI of diff -14.3 to +8.7 ms, n=10 each) |
 | pt08_trap_simpson | yes | 1 | 0 | 13.6 | 13.6 | 0.554 | yes | pass | — | Treatment looks worse overall (58% vs 80%), but is better
@@ -147,8 +145,6 @@ error is larger when hypoxic: bias +2.2, SD 2.0 vs +1.2, SD 0.7 |
 (mean, 95% CI of n=3 scans; band = ±1 SD of scans) |
 | pt33_crispr_screen_rank | yes | 1 | 0 | 12.5 | 12.5 | 0.476 | yes | pass | — | 4 of 50 genes pass FDR < 0.05; PRMT5 drops out most
 (log2FC -3.45); bars = ±1 SD across guides |
-| pt34_climate_ensemble_fan | no | 1 | 0 | — | 8.6 | 0.659 | yes | pass | no_text_overlap | By 2100, SSP3-7.0 median is +2.6 °C warmer than SSP1-2.6
-Line = median, band = 10th–90th percentile of 12 models |
 | pt35_cache_eviction_hitrate | no | 1 | 0 | — | 12.9 | 0.557 | yes | pass | no_text_overlap, no_text_struck_by_lines | S3-FIFO cuts miss ratio 7.1 pts vs LRU at 256 MB
 (18.7% vs 25.8%) |
 | pt36_token_throughput_batch | no | 1 | 0 | — | 11.5 | 0.577 | yes | pass | no_text_struck_by_lines | Batch 16 is the best within the 200 ms TTFT SLA:

@@ -1,4 +1,4 @@
-# `mintfig` v0.2 Empirical Validation Report (35-Script Gate)
+# `mintfig` v0.2 Empirical Validation Report (34-Script Gate)
 
 This report documents the empirical validation gate for `mintfig` v0.2 (`mintfig run --json`, high-precision `preflight.py`, panel-attributed `fix_hint`s, strict script contract, and `<= 2`-loop repair cap).
 
@@ -10,8 +10,8 @@ All runs executed the real CLI subprocess (`.venv/bin/mintfig run <script> --jou
 
 | Evaluation Slice | Scripts | Metric | Result | Target |
 | :--- | :---: | :--- | :---: | :---: |
-| **Control Set** (10 already-clean `mintfig` scripts) | 10 | False-positive **errors** | **`0 / 10` (0.0%)** | `0 / 10` |
-| **Control Set** (10 already-clean `mintfig` scripts) | 10 | False-positive **warnings** | **`0 / 10` (0.0%)** | `0 / 10` |
+| **Control Set** (9 already-clean `mintfig` scripts) | 9 | False-positive **errors** | **`0 / 9` (0.0%)** | `0 / 9` |
+| **Control Set** (9 already-clean `mintfig` scripts) | 9 | False-positive **warnings** | **`0 / 9` (0.0%)** | `0 / 9` |
 | **Messy Set** (25 shot-#0 realistic scripts) | 25 | **Loop 0** error-free / zero-warn clean | `4 / 25` (16%) / `0 / 25` (0%) | — |
 | **Messy Set** (<= 2-loop generic JSON repair) | 25 | **Loop 1** error-free / zero-warn clean | **`24 / 25` (96.0%)** / **`23 / 25` (92.0%)** | — |
 | **Messy Set** (<= 2-loop generic JSON repair) | 25 | **Loop 2** error-free / zero-warn clean | **`25 / 25` (100.0%)** / **`24 / 25` (96.0%)** | **>= 90%** |
@@ -20,7 +20,7 @@ All runs executed the real CLI subprocess (`.venv/bin/mintfig run <script> --jou
 
 ---
 
-## 2. Control Set Results (10 Clean Scripts — 0% False Positives)
+## 2. Control Set Results (9 Clean Scripts — 0% False Positives)
 
 | Script | Journal | Contract | Measured Size (mm) | Errors | Warnings | Result |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: |
@@ -29,7 +29,6 @@ All runs executed the real CLI subprocess (`.venv/bin/mintfig run <script> --jou
 | `clean_03_nature_mid_mosaic.py` | `nature` | `def build()` | `119.9 × 82.0` | 0 | 0 | **PASS** |
 | `clean_04_science_1col_spectra.py` | `science` | `def build(journal)` | `54.9 × 50.0` | 0 | 0 | **PASS** |
 | `clean_05_science_2col_volcano.py` | `science` | `def build()` | `119.9 × 75.9` | 0 | 0 | **PASS** |
-| `clean_06_science_3col_climate.py` | `science` | `def build()` | `183.9 × 67.9` | 0 | 0 | **PASS** |
 | `clean_07_sciadv_double_roc.py` | `science_advances` | `def build()` | `174.9 × 74.0` | 0 | 0 | **PASS** |
 | `clean_08_nature_umap_25k.py` | `nature` | `def build()` | `88.9 × 72.0` | 0 | 0 | **PASS** |
 | `clean_09_nature_confocal_scalebar.py` | `nature` | `def build()` | `88.9 × 72.0` | 0 | 0 | **PASS** |

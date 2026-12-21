@@ -8,7 +8,8 @@ Inspects the actual artists Matplotlib draws during rendering:
 
 Used by :func:`mintfig.explain` to gate ``summary["ship"]`` and reusable on
 saved PNGs via :func:`audit_layout`. Also re-exports the claim audit
-:func:`audit_epistemic` and :func:`build_narrative` so every audit lives at
+:func:`audit_epistemic` and :func:`build_narrative`, and the before/after audit card
+:func:`before_after` with its :func:`bar_inflation` measure, so every audit lives at
 ``mintfig.audit``.
 """
 
@@ -18,9 +19,17 @@ import re
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from ._audit_card import bar_inflation, before_after
 from .epistemic import audit_epistemic, build_narrative
 
-__all__ = ["audit_epistemic", "audit_figure", "audit_layout", "build_narrative"]
+__all__ = [
+    "audit_epistemic",
+    "audit_figure",
+    "audit_layout",
+    "bar_inflation",
+    "before_after",
+    "build_narrative",
+]
 
 if TYPE_CHECKING:
     from matplotlib.figure import Figure
@@ -28,6 +37,20 @@ if TYPE_CHECKING:
 _DOUBLED = re.compile(r"\b(\w+(?:\s+\w+)?)\s+\1\b", re.IGNORECASE)
 _ASCII_MINUS = re.compile(r"(?:^|[\s(\[=:,])-\d")
 _JUNK = re.compile(r"\b(nan|NaN|None|inf|-inf)\b")
+
+
+def drawn_runs(line: Any) -> list[Any]:
+    """The pieces of ``line`` that are drawn, in pixels: a NaN breaks it, and nothing spans the gap."""
+    import numpy as np
+    from matplotlib.path import Path as MplPath
+
+    path = line.get_transform().transform_path(line.get_path())
+    ok = np.isfinite(path.vertices).all(axis=1)
+    if ok.all():
+        return [path]
+    cuts = np.flatnonzero(np.diff(ok.astype(int))) + 1
+    return [MplPath(part) for part, keep in zip(np.split(path.vertices, cuts), np.split(ok, cuts), strict=True)
+            if keep[0] and len(part) >= 2]
 
 
 def audit_figure(
@@ -96,12 +119,12 @@ def audit_figure(
         and ln.get_linewidth() > 0
     ]
     for ln in lines:
-        path = ln.get_transform().transform_path(ln.get_path())
+        runs = drawn_runs(ln)
         dashed = ln.get_linestyle() not in ("-", "solid")
         for text_artist, bbox in shrunk:
             if text_artist.axes is not None and text_artist.axes is not ln.axes:
                 continue
-            if path.intersects_bbox(bbox, filled=False):
+            if any(run.intersects_bbox(bbox, filled=False) for run in runs):
                 what = "dashed reference line" if dashed else "data line"
                 out["struck"].append(f"{text_artist.get_text()!r} crossed by a {what}")
 

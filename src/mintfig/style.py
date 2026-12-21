@@ -36,6 +36,19 @@ EDITORIAL_SERIF_FONTS: tuple[str, ...] = (
     "serif",
 )
 
+#: Crisp technical / Swiss poster monospace stack (eyebrow kickers, indices, tabular metadata).
+EDITORIAL_MONO_FONTS: tuple[str, ...] = (
+    "JetBrains Mono",
+    "IBM Plex Mono",
+    "SF Mono",
+    "Menlo",
+    "PT Mono",
+    "Fira Code",
+    "Consolas",
+    "DejaVu Sans Mono",
+    "monospace",
+)
+
 _DEFAULT_SPEC_SANS: tuple[str, ...] = (
     "Helvetica",
     "Arial",
@@ -106,6 +119,25 @@ def _installed_font_stack(
         if fam.lower() in installed or fam.lower() in _GENERIC_FONT_FAMILIES
     ]
     return filtered or [ordered[0]]
+
+
+def hand_text(theme: Any) -> dict[str, Any]:
+    """Text options for a handwritten note: ``{}`` unless the theme names a hand font.
+
+    Only the best installed hand font is used, at a weight it has (handwriting fonts often
+    ship one), with sans fonts behind it for glyphs it lacks.
+    """
+    wanted = getattr(theme, "hand_family", None)
+    if not wanted:
+        return {}
+    hand = _installed_font_stack(tuple(wanted))[0]
+    weights = {_weight_number(e.weight) for e in font_manager.fontManager.ttflist if e.name.lower() == hand.lower()}
+    weight = min(weights or {400}, key=lambda w: abs(w - 400))
+    return {"fontfamily": [hand, *_installed_font_stack(EDITORIAL_SANS_FONTS)[:1], "DejaVu Sans"], "fontweight": weight}
+
+
+def _weight_number(weight: Any) -> int:
+    return int(weight) if isinstance(weight, (int, float)) else int(font_manager.weight_dict.get(str(weight), 400))
 
 
 def _ordered_font_stack(

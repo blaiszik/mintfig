@@ -137,7 +137,10 @@ def test_compare_emphasis_follows_the_headline() -> None:
     spec = exp.panels["a"].spec  # what the terminal renderer reads
     assert spec["highlight"] == ["xl"] and spec["baseline"] == "baseline"
     colours = _bar_colours(exp)
-    assert colours["baseline"] == to_hex(exp.theme.ink).upper()
+    # the baseline is a neutral comparison tone: darker than context, never the heaviest mark
+    from mintfig._explain.compare import _comparison_tone
+
+    assert colours["baseline"] == _comparison_tone(exp.theme, 0.4).upper()
     assert colours["xl"] not in {colours["small"], colours["baseline"]}
     assert colours["small"] == colours["medium"] == colours["large"]
     word = {t.get_text(): to_hex(t.get_color()).upper() for t in exp.fig.texts}

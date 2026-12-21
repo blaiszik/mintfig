@@ -50,11 +50,15 @@ RUN_SETS: list[tuple[str, str, str]] = [
     ("v01_sonnet55_matplotlib_hook", "v01_all60_matplotlib_hook_sonnet55.json", "matplotlib_hook"),
 ]
 HELDOUT_SEED = 20261128
+RETIRED = ("pt06_ocean_ph_trend", "pt34_climate_ensemble_fan")
 
 
 def heldout_tasks(task_ids: list[str]) -> set[str]:
-    """A seeded third of the 100 task ids, held out of rule changes (all runs, all arms)."""
-    ids = sorted(task_ids)
+    """A seeded third of the original 100 task ids, held out of rule changes (all runs, all arms).
+
+    The two ids retired since still take part, so the recorded split does not move.
+    """
+    ids = sorted({*task_ids, *RETIRED})
     random.Random(HELDOUT_SEED).shuffle(ids)
     return set(ids[: len(ids) // 3])
 

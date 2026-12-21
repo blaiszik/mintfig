@@ -1,6 +1,6 @@
 ---
 name: mintfig
-description: Use when turning 5+ result numbers into a chart, plot, graph or table image in Python (pandas/DataFrame, CSV, benchmarks, ablations, trends, distributions); before sharing a Matplotlib/Seaborn figure, script or Jupyter notebook; or for Nature/Science/Cell/PNAS/NeurIPS plates. For word-sized inline chips or terminal/PR text tables use mintchip. Do NOT use for editing or fixing plotting code itself, non-Python charts, debugging output (test timings, logs, stack traces), or 1–3 scalars.
+description: Use when turning 5+ result numbers into a chart, plot, graph, table image, or animated movie figure in Python (pandas/DataFrame, CSV, benchmarks, ablations, trends, distributions, or live evolving charts paired with rotating 3D structures via mintmatter); before sharing a Matplotlib/Seaborn figure, script or Jupyter notebook; or for Nature/Science/Cell/PNAS/NeurIPS plates. For word-sized inline chips or terminal/PR text tables use mintchip. Do NOT use for editing or fixing plotting code itself, non-Python charts, debugging output (test timings, logs, stack traces), or 1–3 scalars.
 ---
 
 # mintfig: figures that say one thing
@@ -11,7 +11,7 @@ Install: `pip install mintfig` (`"mintfig[pub]"` for publication bundles), `mint
 | :--- | :--- |
 | Chat figure or table (most tasks) | This file down to "Publication Figures" |
 | Intervals, replicates, log axes, units, small n, styles | `references/science.md` |
-| Tidy rows, scorecards, `mint.edit`, `Session`, `brief`, HTML/terminal | `references/recipes.md` |
+| Tidy rows, scorecards, `mint.edit`, `Session`, `brief`, movies, HTML/terminal | `references/recipes.md` |
 | Manuscript or journal plate | `references/publication.md` |
 
 ## Explain in a Conversation (`mint.explain`)
@@ -81,9 +81,11 @@ Zero-script CLI: `mintfig inspect data.csv` and `mintfig plot data.csv --kind au
 | Artifact / inline HTML | `fig.save("fig.html", compact=True)` | single-SVG HTML (`themechange`); never hand-write SVG |
 | Terminal (Ghostty/Kitty/SSH) | `fig.to_text(mode="matrix", width="auto")` | 2×4 dot-matrix + 24-bit ANSI (`NO_COLOR`-safe); `mode="ascii"` for 7-bit |
 | PR / release KPI card | `mint.card(takeaway, metrics, panel=...)` | `.save_pair("pr")` or `.to_terminal()` |
+| Poster | `mint.poster(takeaway, panel)`, `mint.iconic` | `references/recipes.md` |
 | Notebook / Slide | return `fig` / `width="slide"` (1280 px) | inline / PNG |
+| Animated / movie figure | frame loop → `mm.save_animation(frames, "movie.webp"\|".gif"\|".mp4")` or Pillow | `references/recipes.md` |
 
-Reply with takeaway, image, and caption — nothing more. Unsure of surface? Use `mintfig.surface.detect_surface()`, `fig.show()`, `mintfig doctor`, `mintfig mcp` (`ui://mintfig/figure`), or `mintfig demo`. One-flag terminal CLI (no `--out` needed): `mintfig plot|show|diff|watch ... --matrix --style obsidian` and `mintfig card spec.json --terminal`.
+Reply with takeaway, image, and caption — nothing more. Unsure of surface? Use `mintfig.surface.detect_surface()`, `fig.show()`, `mintfig doctor`, `mintfig mcp` (`ui://mintfig/figure`), or `mintfig demo`. Terminal CLI: `mintfig plot|show|diff|watch ... --matrix --style obsidian` and `mintfig card spec.json --terminal`.
 
 ### Already drawn with Matplotlib (`mint.check`)
 
@@ -95,29 +97,39 @@ Before sharing any Matplotlib figure, script, or notebook, run `mint.check(fig, 
 mint.explain(takeaway, *panels,
     kicker=None, subtitle=None, source=None, note=None,
     layout=None, colors=None, color_names=True, density="regular",
-    style="mintfig",        # prism|folio|nordic|obsidian|monograph|mintfig|mint|pine|botanical|editorial|paper|bold|dark|mono|sketch|ink_paper|starlight
+    style="mintfig",        # prism|folio|nordic|obsidian|monograph|mintfig|mint|pine|botanical|editorial|paper|bold|dark|mono|sketch|ink_paper|starlight|swiss|fieldnotes
     palette=None,           # mint|spearmint|matcha|glacier|mineral|default|okabe_ito|tol|earth|ocean|berry
     accent=None, strict=True, width="chat")  # narrow|chat|slide
 
 # Shared: title=, label=, unit=, highlight= (<=3), fmt= ; baseline= on compare/trend/distribution/table
 mint.compare(values, name=None, group=None, value=None, sort=True, zero=True, log=False,
     error=None, inner_error=None, error_label=None, boost=None, boost_label=None,
-    show_delta="auto", n=None, reference=None, facet=False, legend=False)
+    show_delta="auto", n=None, reference=None, facet=False, legend=False,
+    tie=False, tie_label=None,  # shade leader's interval; mark rows inside
+    aside=None, aside_label=None, aside_fmt=None,  # one quiet value column, e.g. cost
+    hollow=None, hollow_label=None)  # open marks for one category
 mint.trend(x, series=None, y=None, data=None, x_label=None, x_unit=None, log=False, log_x=False,
     zero=False, fit=False, band=None, band_label=None, points=None, points_label=None,
-    events=None, regions=None, callouts=None, reference=None, end_values=True, facet=False, legend=False)
-mint.change(before, after, data=None, name=None, labels=("Before", "After"))
+    events=None, regions=None, callouts=None, reference=None, end_values=True, facet=False, legend=False,
+    connect=True, point_labels=None, y_ticks=None,  # dots + whiskers; {x: "name"}; "duration"
+    fit_from=None)  # fit only points at or after this x
+mint.change(before, after, data=None, name=None, labels=("Before", "After"),
+    dumbbell=False, aside=None, aside_label=None, aside_fmt=None)  # a row per item + value column
 mint.distribution(groups, group=None, value=None, stat="median",
     mode="dots", quantiles=20, bins=None, log=False, reference=None, facet=False)  # dots|swarm|quantile|ecdf
 mint.histogram(values, group=None, value=None, bins="auto", stat="median", log=False, reference=None, facet=False)
 mint.relate(x, y, x_label=, y_label=, data=None, x_unit=None, names=None, groups=None,
     fit=False, frontier=False, label_all=False, connect_groups=False, outlined_markers=False,
     line_color=None, marker_colors=None, right_label=None, frame=False,
-    regions=None, callouts=None, log_x=False, log_y=False, reference=None, facet=False, legend=False)
+    regions=None, callouts=None, log_x=False, log_y=False, reference=None, facet=False, legend=False,
+    label_points=None,  # "frontier" or names: label these, mute the rest
+    frontier_before=None, frontier_labels=None,  # earlier vs current frontier
+    x_reference=None)  # vertical guide: value or (value, "label")
 mint.share(parts, name=None, value=None, top=7, kind="bars")  # bars|pie|donut (<=5)
 mint.matrix(values, rows=None, cols=None, value=None, diverging=False, center=0.0,
     normalize=None, show_counts=False, triangle=None, mask_diagonal=False, highlight=None)
-mint.forest(data, error=..., error_label=None, reference=0.0, pooled=None, n=None, log=False, sort=True)
+mint.forest(data, error=..., error_label=None, reference=0.0, pooled=None, n=None, n_label=None,
+    log=False, sort=True)                         # n may hold (n_a, n_b) pairs
 mint.table(rows, columns=None, units=None, highlight=None, baseline=None, bold_best=False,
     sort=None, align=None, fmt=None, bars=None, interval=None, interval_label=None, spark=None,
     group_by=None, highlight_col=None, highlight_col_color=None, highlight_col_fill=None,

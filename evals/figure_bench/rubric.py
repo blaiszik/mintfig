@@ -50,7 +50,7 @@ LEGACY_DOMAINS: dict[str, str] = {
     "03_dose_response": "Pharmacology",
     "04_battery_fade": "Materials / Energy",
     "05_retrofit": "Building Energy",
-    "06_energy_mix": "Climate / Grid",
+    "06_energy_mix": "Energy / Grid",
     "07_gene_change": "Genomics",
     "08_hall_petch": "Materials Science",
     "09_eval_matrix": "ML Evaluation",

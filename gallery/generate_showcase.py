@@ -3,7 +3,7 @@
 Produces deterministic, publication-grade visual examples and comparison figures:
 1. Before vs. After Showcase (Default Matplotlib vs. mintfig Nature 89 mm)
 2. Flagship Nature Double-Column 4-Panel Plate (183 x 118 mm) + Preflight Proof Sheet
-3. One-Line Switch: Nature (183 mm, a/b/c) vs. Science (184 mm, A/B/C) Climate Plate
+3. One-Line Switch: Nature (183 mm, a/b/c) vs. Science (184 mm, A/B/C)
 
 Run via:
     .venv/bin/python gallery/generate_showcase.py
@@ -792,69 +792,32 @@ def build_example2_nature_plate(rng: np.random.Generator) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 
-def _climate_dataset(rng: np.random.Generator) -> dict[str, Any]:
-    """Generate realistic atmospheric physics / global climate anomaly dataset."""
-    years = np.arange(1880, 2025)
-    t_norm = (years - 1880) / (2024 - 1880)
+def _imaging_dataset(rng: np.random.Generator) -> dict[str, Any]:
+    """Synthetic two-photon imaging session: one trace, two tuning curves, seven drug effects."""
+    time_s = np.arange(0.0, 145.0, 1.0)
+    clean = np.zeros_like(time_s)
+    for onset, height in ((14, 0.45), (33, 0.70), (52, 0.55), (71, 1.05), (90, 0.85), (109, 1.45), (128, 1.75)):
+        since = np.clip(time_s - onset, 0.0, None)
+        clean += height * (1.0 - np.exp(-since / 1.5)) * np.exp(-since / 6.0)
+    raw = clean + rng.normal(0.0, 0.075, size=len(time_s))
+    kernel = np.ones(3) / 3.0
+    smooth = np.convolve(np.pad(raw, 1, mode="edge"), kernel, mode="valid")
 
-    # Realistic multi-decadal warming trajectory (early 20th c. bump, mid-century plateau, post-1975 acceleration)
-    trend = (
-        -0.06
-        + 0.24 * np.exp(-((years - 1942) / 14.0) ** 2)
-        + 1.38 * np.clip((years - 1965) / 60.0, 0.0, None) ** 1.42
-        + 0.08 * t_norm
-    )
-    enso = 0.085 * np.sin(2.0 * np.pi * years / 4.3) + rng.normal(0.0, 0.075, size=len(years))
-    annual = trend + enso
-    # 11-year centered rolling mean
-    kernel = np.ones(11) / 11.0
-    rolling = np.convolve(annual, kernel, mode="same")
-    # Fix edges smoothly
-    for i in range(5):
-        rolling[i] = annual[: i + 6].mean()
-        rolling[-(i + 1)] = annual[-(i + 6) :].mean()
-    unc = 0.14 * np.exp(-t_norm * 1.4) + 0.045
+    angle = np.linspace(-85, 85, 69)
+    naive = 0.45 + 0.42 * np.exp(-(((angle - 38.0) / 34.0) ** 2))
+    trained = 0.62 + 2.05 * np.exp(-(((angle - 38.0) / 21.0) ** 2))
 
-    # Zonal-mean warming profile (-90 to +90 deg latitude)
-    lat = np.linspace(-85, 85, 69)
-    early_profile = (
-        0.34
-        + 0.12 * np.cos(np.deg2rad(lat))
-        + 0.45 * np.exp(-((lat - 75.0) / 22.0) ** 2)
-        + 0.10 * np.exp(-((lat + 70.0) / 25.0) ** 2)
-    )
-    recent_profile = (
-        1.02
-        + 0.18 * np.sin(np.deg2rad(lat))
-        + 1.75 * np.exp(-((lat - 78.0) / 20.0) ** 2)
-        + 0.36 * np.exp(-((lat + 72.0) / 22.0) ** 2)
-        + 0.25 * np.exp(-((lat - 38.0) / 18.0) ** 2)
-    )
-    early_sd = 0.08 + 0.05 * np.abs(lat) / 90.0
-    recent_sd = 0.11 + 0.14 * np.clip((lat - 40.0) / 50.0, 0.0, 1.0)
-
-    # Effective radiative forcing (IPCC AR6-inspired realistic magnitudes, W m^-2)
-    agents = [r"$\mathrm{CO}_2$", r"$\mathrm{CH}_4$", "Halocarbons", "Ozone", "Solar", "Land use", "Aerosols"]
-    erf = np.array([2.16, 0.54, 0.41, 0.47, 0.04, -0.20, -1.06])
-    erf_err = np.array([0.26, 0.11, 0.08, 0.22, 0.06, 0.10, 0.52])
-
+    drugs = ["Drug A", "Drug B", "Drug C", "Drug D", "Vehicle", "Drug E", "Drug F"]
+    effect = np.array([2.16, 0.74, 0.55, 0.41, 0.04, -0.28, -1.06])
+    effect_err = np.array([0.26, 0.14, 0.12, 0.20, 0.09, 0.12, 0.34])
     return {
-        "years": years,
-        "annual": annual,
-        "rolling": rolling,
-        "unc": unc,
-        "lat": lat,
-        "early_profile": early_profile,
-        "recent_profile": recent_profile,
-        "early_sd": early_sd,
-        "recent_sd": recent_sd,
-        "agents": agents,
-        "erf": erf,
-        "erf_err": erf_err,
-    }
+        "time_s": time_s, "raw": raw, "smooth": smooth, "angle": angle, "naive": naive, "trained": trained,
+        "naive_sd": 0.07 + 0.05 * naive, "trained_sd": 0.07 + 0.07 * trained,
+        "drugs": drugs, "effect": effect, "effect_err": effect_err,
+    }  # fmt: skip
 
 
-def plot_climate_plate(data: dict[str, Any], journal: str) -> Plate:
+def plot_imaging_plate(data: dict[str, Any], journal: str) -> Plate:
     """Identical plotting code — ONLY `journal` changes between Nature and Science."""
     plate = Plate(
         journal=journal,
@@ -866,130 +829,77 @@ def plot_climate_plate(data: dict[str, Any], journal: str) -> Plate:
         width_ratios=[1.05, 1.0],
     )
     colors = get_palette(plate.spec.default_palette)
-
-    # Panel a / A: Global surface temperature anomaly time series
-    ax_a = plate["a"]
     ann_pt = plate.spec.tick_pt
-    ax_a.axhline(0.0, color="#9CA3AF", linewidth=0.45, linestyle=":", zorder=1)
-    ax_a.axhline(1.5, color=colors[0], linewidth=0.55, linestyle="--", alpha=0.65, zorder=1)
-    ax_a.text(
-        1966,
-        1.55,
-        "+1.5 °C Paris threshold",
-        fontsize=ann_pt,
-        color=colors[0],
-        ha="center",
-        va="bottom",
-    )
 
-    ax_a.fill_between(
-        data["years"],
-        data["rolling"] - 1.96 * data["unc"],
-        data["rolling"] + 1.96 * data["unc"],
-        color=colors[0],
-        alpha=0.16,
-        linewidth=0.0,
-        zorder=2,
-    )
-    ax_a.plot(
-        data["years"],
-        data["annual"],
-        color=colors[1],
-        linewidth=0.55,
-        alpha=0.65,
-        label="Annual mean",
-        zorder=3,
-    )
-    ax_a.plot(
-        data["years"],
-        data["rolling"],
-        color=colors[0],
-        linewidth=1.15,
-        label="11-yr rolling mean",
-        zorder=4,
-    )
-    ax_a.set_xlim(1880, 2024)
-    ax_a.set_ylim(-0.45, 2.15)
-    ax_a.set_xticks([1880, 1900, 1920, 1940, 1960, 1980, 2000, 2020])
+    # Panel a / A: one cell's fluorescence over the session
+    ax_a = plate["a"]
+    ax_a.axhline(0.3, color="#6B7280", linewidth=0.55, linestyle="--", zorder=1)
+    ax_a.text(1, 0.36, "Event threshold", fontsize=ann_pt, color="#4B5563", ha="left", va="bottom")
+    ax_a.plot(data["time_s"], data["raw"], color=colors[1], linewidth=0.55, alpha=0.75, label="Raw", zorder=3)
+    ax_a.plot(data["time_s"], data["smooth"], color=colors[0], linewidth=1.15, label="3 s mean", zorder=4)
+    ax_a.set_xlim(0, 144)
+    ax_a.set_ylim(-0.3, 2.15)
+    ax_a.set_xticks([0, 20, 40, 60, 80, 100, 120, 140])
     ax_a.set_yticks([0.0, 0.5, 1.0, 1.5, 2.0])
-    ax_a.set_xlabel("Year")
-    ax_a.set_ylabel(r"Surface anomaly, $\Delta T$ (°C)")
-    ax_a.legend(loc="upper left", frameon=False, handlelength=1.6)
+    ax_a.set_xlabel("Time (s)")
+    ax_a.set_ylabel(r"Fluorescence, $\Delta F/F_0$")
+    ax_a.legend(loc="upper left", frameon=False, handlelength=1.6, fontsize=ann_pt)
 
-    # Panel b / B: Zonal-mean warming profile across latitude
+    # Panel b / B: orientation tuning before and after training
     ax_b = plate["b"]
-    ax_b.fill_between(
-        data["lat"],
-        data["early_profile"] - data["early_sd"],
-        data["early_profile"] + data["early_sd"],
-        color=colors[3],
-        alpha=0.16,
-        linewidth=0.0,
-    )
-    ax_b.plot(data["lat"], data["early_profile"], color=colors[3], linewidth=1.0, label="1980–2000")
-
-    ax_b.fill_between(
-        data["lat"],
-        data["recent_profile"] - data["recent_sd"],
-        data["recent_profile"] + data["recent_sd"],
-        color=colors[0],
-        alpha=0.16,
-        linewidth=0.0,
-    )
-    ax_b.plot(data["lat"], data["recent_profile"], color=colors[0], linewidth=1.1, label="2005–2024")
-
+    for key, color, name in (("naive", colors[3], "Before training"), ("trained", colors[0], "After training")):
+        mid, sd = data[key], data[f"{key}_sd"]
+        ax_b.fill_between(data["angle"], mid - sd, mid + sd, color=color, alpha=0.16, linewidth=0.0)
+        ax_b.plot(data["angle"], mid, color=color, linewidth=1.1, label=name)
     ax_b.set_xlim(-90, 90)
     ax_b.set_ylim(0.0, 3.5)
-    ax_b.set_xticks([-60, -30, 0, 30, 60])
-    ax_b.set_xticklabels(["60°S", "30°S", "0°", "30°N", "60°N"])
+    ax_b.set_xticks([-90, -45, 0, 45, 90])
     ax_b.set_yticks([0, 1, 2, 3])
-    ax_b.set_xlabel("Latitude")
-    ax_b.set_ylabel(r"Zonal $\Delta T$ (°C)")
-    ax_b.legend(loc="upper left", frameon=False, handlelength=1.5)
-    ax_b.text(50, 3.25, "Arctic\namplification", fontsize=ann_pt, color=colors[0], ha="center", va="top")
+    ax_b.set_xlabel("Stimulus orientation (°)")
+    ax_b.set_ylabel(r"Response, $\Delta F/F_0$")
+    ax_b.legend(loc="upper left", frameon=False, handlelength=1.5, fontsize=ann_pt)
 
-    # Panel c / C: Effective radiative forcing breakdown
+    # Panel c / C: signed effect of each treatment
     ax_c = plate["c"]
-    y_pos = np.arange(len(data["agents"]))
-    bar_colors = [colors[0] if v >= 0 else colors[1] for v in data["erf"]]
+    y_pos = np.arange(len(data["drugs"]))
     ax_c.axvline(0.0, color="#333333", linewidth=0.55, zorder=2)
     ax_c.barh(
         y_pos,
-        data["erf"],
-        xerr=data["erf_err"],
+        data["effect"],
+        xerr=data["effect_err"],
         height=0.62,
-        color=bar_colors,
+        color=[colors[0] if v >= 0 else colors[1] for v in data["effect"]],
         alpha=0.88,
         error_kw={"elinewidth": 0.55, "ecolor": "#222222", "capsize": 1.6, "capthick": 0.55},
         zorder=3,
     )
     ax_c.set_yticks(y_pos)
-    ax_c.set_yticklabels(data["agents"])
+    ax_c.set_yticklabels(data["drugs"])
     ax_c.invert_yaxis()
     ax_c.set_xlim(-1.85, 2.75)
     ax_c.set_xticks([-1, 0, 1, 2])
-    ax_c.set_xlabel(r"Effective radiative forcing ($\mathrm{W\,m^{-2}}$)")
+    ax_c.set_xlabel(r"Change in response, $\Delta F/F_0$")
 
     plate.label_panels()
     return plate
 
 
-def build_example3_nature_vs_science(rng: np.random.Generator) -> dict[str, Any]:
-    """Render identical climate dataset for Nature vs. Science and composite side-by-side."""
-    data = _climate_dataset(rng)
+def build_example3_nature_vs_science() -> dict[str, Any]:
+    """Render one synthetic dataset for Nature and for Science, and composite them side by side."""
+    data = _imaging_dataset(np.random.default_rng(7))
 
     nat_pdf = OUT_DIR / "example3_nature.pdf"
     sci_pdf = OUT_DIR / "example3_science.pdf"
     nat_png = OUT_DIR / "_tmp_example3_nature.png"
     sci_png = OUT_DIR / "_tmp_example3_science.png"
 
-    plate_nat = plot_climate_plate(data, journal="nature")
+    plate_nat = plot_imaging_plate(data, journal="nature")
     rep_nat = plate_nat.preflight(strict=True)
     plate_nat.save(nat_pdf)
     plate_nat.save(nat_png, dpi=320)
     plt.close(plate_nat.fig)
 
-    plate_sci = plot_climate_plate(data, journal="science")
+    plate_sci = plot_imaging_plate(data, journal="science")
     rep_sci = plate_sci.preflight(strict=True)
     plate_sci.save(sci_pdf)
     plate_sci.save(sci_png, dpi=320)
@@ -1107,7 +1017,7 @@ def main() -> None:
     results = {
         "example1": build_example1_before_after(rng),
         "example2": build_example2_nature_plate(rng),
-        "example3": build_example3_nature_vs_science(rng),
+        "example3": build_example3_nature_vs_science(),
     }
     metrics_path = OUT_DIR / "showcase_metrics.json"
     metrics_path.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")

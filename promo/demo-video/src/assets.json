@@ -48,31 +48,31 @@
   },
   "bench": {
     "bench_version": "0.1",
-    "tasks": 100,
+    "tasks": 98,
     "model": "Claude Sonnet 5.5",
     "arms": [
       {
         "key": "mintfig",
         "label": "mintfig",
-        "first": 87.0,
+        "first": 86.7,
         "final": 100.0
       },
       {
         "key": "hook",
         "label": "Matplotlib + mint.check",
-        "first": 57.0,
+        "first": 57.1,
         "final": 91.0
       },
       {
         "key": "coached",
         "label": "coached Matplotlib",
-        "first": 46.0,
+        "first": 46.9,
         "final": null
       },
       {
         "key": "default",
         "label": "default Matplotlib",
-        "first": 31.0,
+        "first": 30.6,
         "final": null
       }
     ]

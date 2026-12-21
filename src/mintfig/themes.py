@@ -76,9 +76,12 @@ class Theme:
     # Typography
     title_family: tuple[str, ...] | None = None
     body_family: tuple[str, ...] | None = None
+    #: Handwritten face for a poster kicker and the notes inside iconic panels (None: none).
+    hand_family: tuple[str, ...] | None = None
     title_scale: float = 1.3
     title_weight: str = "bold"
     allow_serif_title: bool = False
+    kicker_mono: bool = False
     panel_tag_color: str | None = None
 
     # Gridlines, spines & ticks
@@ -369,6 +372,49 @@ SKETCH_THEME = Theme(
     sketch=(0.9, 95.0, 2.0),
     stroke_outline_pt=2.5,
     warn_unless_illustrative=True,
+)
+
+# fieldnotes: a scientist's notebook page. Cream paper, a light book serif, handwritten
+# notes, and two working inks (blue for what to follow, oxblood for what changed). Install
+# ET Book and Virgil/Excalifont for the closest match; the stacks fall back to faces that
+# ship with macOS, Windows and Matplotlib.
+FIELDNOTES_THEME = Theme(
+    name="fieldnotes",
+    description="Cream notebook page with a light book serif, handwritten notes, and blue and oxblood working inks.",
+    background="#FFFFF8",
+    ink="#111111",
+    muted="#5A574E",
+    axis="#8A877C",
+    grid="#EFECDF",
+    context_line="#B9B5A6",
+    context_fill="#DEDACB",
+    zero_line="#111111",
+    halo_alpha=0.92,
+    series_colors=("#2C5A87", "#A00000", "#3F9C78", "#D08A1E"),
+    accent_colors=("#2C5A87", "#A00000", "#3F9C78"),
+    seq_stops=("#F3F1E4", "#CBD5D8", "#94AFC4", "#5C86AB", "#2C5A87", "#173A5C"),
+    div_low=("#1F4A74", "#5C86AB", "#B5C8D6"),
+    div_high=("#E3B5A8", "#C25546", "#8E0F0F"),
+    div_mid="#F4F1E6",
+    title_family=(
+        "et-book", "ETBembo", "ET Book", "Palatino", "Palatino Linotype", "Book Antiqua", "P052",
+        "URW Palladio L", "Iowan Old Style", "Georgia", "DejaVu Serif",
+    ),
+    body_family=(
+        "et-book", "ETBembo", "ET Book", "Palatino", "Palatino Linotype", "Book Antiqua", "P052",
+        "URW Palladio L", "Iowan Old Style", "Georgia", "DejaVu Serif",
+    ),
+    hand_family=(
+        "Virgil", "Virgil GS", "Excalifont", "Patrick Hand", "Bradley Hand", "Noteworthy", "Segoe Print",
+        "Ink Free", "Comic Neue", "Comic Sans MS", "DejaVu Sans",
+    ),
+    title_scale=1.4,
+    title_weight="normal",
+    allow_serif_title=True,
+    panel_tag_color="#A00000",
+    grid_lw=0.4,
+    axis_lw=0.6,
+    line_lw=1.6,
 )
 
 # paper: warm parchment/ivory ground (#FAF7F0) with espresso ink, serif headline,
@@ -744,12 +790,60 @@ STARLIGHT_THEME = replace(
     footer_rule_color="#1D2C4D",
 )
 
+# swiss: pure-white minimalist gallery/poster surface inspired by Swiss design-system
+# cards — crisp geometric sans headlines, monospace kickers, whisper hairlines, and
+# vibrant electric royal blue (#2666EF), emerald (#0E9F6E), crimson (#B91C1C), and
+# Swiss graphite (#1F2937) — min_gray=0.069, min_cvd=0.247.
+SWISS_THEME = Theme(
+    name="swiss",
+    description="Pure-white Swiss editorial poster surface with crisp sans headlines, monospace kickers, and electric blue accent.",
+    background="#FFFFFF",
+    ink="#0B0D12",
+    muted="#595E68",
+    axis="#CBD2DC",
+    grid="#EFF2F6",
+    context_line="#A9B3C1",
+    context_fill="#DCE3EC",
+    zero_line="#0B0D12",
+    halo_alpha=0.95,
+    series_colors=("#2666EF", "#0E9F6E", "#B91C1C", "#1F2937"),
+    accent_colors=("#2666EF", "#0E9F6E", "#B91C1C"),
+    seq_stops=("#EFF4FF", "#C8DBFD", "#8FB5FA", "#538CF5", "#2666EF", "#1842A8"),
+    div_low=("#1842A8", "#4D82F2", "#B5CFFD"),
+    div_high=("#F6C1C1", "#DC5757", "#991B1B"),
+    div_mid="#F3F5F8",
+    title_family=style.EDITORIAL_SANS_FONTS,
+    body_family=style.EDITORIAL_SANS_FONTS,
+    title_scale=1.35,
+    title_weight="bold",
+    kicker_mono=True,
+    panel_tag_color="#595E68",
+    grid_style="-",
+    grid_lw=0.4,
+    grid_both_axes=False,
+    hide_spines=True,
+    axis_lw=0.5,
+    zero_line_lw=0.65,
+    tick_length=0.0,
+    tick_width=0.0,
+    inline_y_ticks=True,
+    line_lw=1.8,
+    context_line_lw=0.9,
+    facet_line_lw=1.5,
+    line_capstyle="round",
+    bar_height=0.62,
+    top_rule=False,
+    top_flag=False,
+    footer_rule=False,
+)
+
 THEMES: dict[str, Theme] = {
     "prism": PRISM_THEME,
     "folio": FOLIO_THEME,
     "nordic": NORDIC_THEME,
     "obsidian": OBSIDIAN_THEME,
     "monograph": MONOGRAPH_THEME,
+    "swiss": SWISS_THEME,
     "mintfig": MINTFIG_THEME,
     "mint": MINT_THEME,
     "pine": PINE_THEME,
@@ -762,6 +856,7 @@ THEMES: dict[str, Theme] = {
     "sketch": SKETCH_THEME,
     "ink_paper": INK_PAPER_THEME,
     "starlight": STARLIGHT_THEME,
+    "fieldnotes": FIELDNOTES_THEME,
 }
 
 THEME_ALIASES: dict[str, str] = {
@@ -772,6 +867,9 @@ THEME_ALIASES: dict[str, str] = {
     "npg_editorial": "folio",
     "pine_obsidian": "obsidian",
     "ivory": "monograph",
+    "poster": "swiss",
+    "gallery": "swiss",
+    "swiss_editorial": "swiss",
     "newspaper": "editorial",
     "warm": "paper",
     "print": "mono",
@@ -782,6 +880,9 @@ THEME_ALIASES: dict[str, str] = {
     "celestial": "starlight",
     "constellation": "starlight",
     "luminous": "starlight",
+    "field_notes": "fieldnotes",
+    "notebook": "fieldnotes",
+    "tufte": "fieldnotes",
 }
 
 

@@ -3601,6 +3601,88 @@ def _render_swarm_braille(
     return lines
 
 
+def _render_change_dumbbell(
+    panel: Panel,
+    *,
+    width: int,
+    style: _Style,
+    ascii_only: bool,
+    muted_hex: str,
+    accent_hex: str,
+) -> list[str]:
+    """``change(dumbbell=True)`` as text: one row per item, both ends on one shared track."""
+    spec = panel.spec
+    before = spec.get("before") or {}
+    after = spec.get("after") or {}
+    if not isinstance(before, Mapping) or not isinstance(after, Mapping):
+        return []
+    items = [
+        (str(k), float(bv), float(after[k]))
+        for k, bv in before.items()
+        if _is_num(bv) and _is_num(after.get(k))
+    ]
+    if not items:
+        return []
+    items.sort(key=lambda it: it[2] - it[1], reverse=True)
+
+    u = panel.unit
+    values = [v for _, bv, av in items for v in (bv, av)]
+    fmt_fn = _formatter(values, spec.get("fmt"), unit=u)
+    lo, hi = min(values), max(values)
+    span = (hi - lo) or 1.0
+    arrow = "->" if ascii_only else "→"
+    open_ch, dot_ch, line_ch = ("o", "*", "-") if ascii_only else ("○", "●", "─")
+
+    aside_raw = spec.get("aside") if isinstance(spec.get("aside"), Mapping) else {}
+    aside_fmt = spec.get("aside_fmt")
+    aside_txt: dict[str, str] = {}
+    for nm, _, _ in items:
+        val = aside_raw.get(nm)
+        if _is_num(val):
+            if isinstance(aside_fmt, str) and "{" in aside_fmt:
+                aside_txt[nm] = aside_fmt.format(float(val))
+            else:
+                aside_txt[nm] = format(float(val), aside_fmt) if isinstance(aside_fmt, str) else _fmt_num(val, ascii_only=ascii_only)
+            if ascii_only:
+                aside_txt[nm] = aside_txt[nm].replace("×", "x")
+    aside_hdr = str(spec.get("aside_label") or "") if aside_txt else ""
+    aside_w = max((len(t) for t in aside_txt.values()), default=0)
+
+    pair_txt = {
+        nm: f"{fmt_fn(bv)} {arrow} {_with_unit(fmt_fn(av), u)} ({_delta_text(av - bv, u, ascii_only=ascii_only)})"
+        for nm, bv, av in items
+    }
+    pair_w = max(len(t) for t in pair_txt.values())
+    fixed = 2 + 1 + 1 + pair_w + (2 + aside_w if aside_w else 0)
+    longest = max(len(nm) for nm, _, _ in items)
+    track_w = max(12, min(24, width - fixed - longest))  # names keep their room before the track grows
+    name_w = max(8, min(longest, width - fixed - track_w))
+
+    labels_raw = spec.get("labels") or ("Before", "After")
+    legend = f"  {'':{name_w}} {open_ch} {labels_raw[0]}   {dot_ch} {labels_raw[1]}"
+    row_len = fixed + name_w + track_w
+    head = legend + aside_hdr.rjust(max(len(aside_hdr) + 2, row_len - len(legend))) if aside_w else legend
+    lines = [style.dim(head).rstrip()]
+    for nm, bv, av in items:
+        col_b = round((bv - lo) / span * (track_w - 1))
+        col_a = round((av - lo) / span * (track_w - 1))
+        track = [" "] * track_w
+        for col in range(min(col_b, col_a), max(col_b, col_a) + 1):
+            track[col] = line_ch
+        track[col_b] = open_ch
+        track[col_a] = dot_ch
+        left, right = min(col_b, col_a), max(col_b, col_a)
+        body = "".join(track)
+        drawn = body[:left] + style.color(body[left:right], muted_hex) + style.color(body[right:], accent_hex, bold=True)
+        if col_a < col_b:
+            drawn = body[:left] + style.color(body[left : left + 1], accent_hex, bold=True) + style.color(body[left + 1 :], muted_hex)
+        row = f"  {_clip_label(nm, name_w, ascii_only=ascii_only).rjust(name_w)} {drawn} {pair_txt[nm].ljust(pair_w)}"
+        if aside_w:
+            row += "  " + style.dim(aside_txt.get(nm, "").rjust(aside_w))
+        lines.append(row.rstrip())
+    return lines
+
+
 def _render_change_braille(
     panel: Panel,
     *,
@@ -4318,6 +4400,16 @@ def _panel_block(
         )
         if rel_lines:
             out.extend(rel_lines)
+            out.extend(first_fact)
+        else:
+            out.extend(_render_facts_panel(panel, width=width, style=style, ascii_only=ascii_only))
+    elif panel.kind == "change" and panel.spec.get("dumbbell"):
+        # A dumbbell is one row per item on a shared track; a slopegraph of many rows tangles.
+        dumb_lines = _render_change_dumbbell(
+            panel, width=width, style=style, ascii_only=ascii_only, muted_hex=muted_hex, accent_hex=accent_hex
+        )
+        if dumb_lines:
+            out.extend(dumb_lines)
             out.extend(first_fact)
         else:
             out.extend(_render_facts_panel(panel, width=width, style=style, ascii_only=ascii_only))

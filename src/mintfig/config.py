@@ -115,7 +115,7 @@ _JOURNAL_CHOICES = frozenset({
 _COLUMNS_CHOICES = frozenset({"single", "mid", "double", "full", "two_thirds", "half", "third"})
 _MODE_CHOICES = frozenset({"explain", "manuscript"})
 _RENDER_STYLE_CHOICES = frozenset({
-    "vesta", "chimerax", "cpk", "ink", "ink_wash", "stipple", "patent", "risograph", "starlight",
+    "vesta", "chimerax", "cpk", "ink", "ink_wash", "stipple", "patent", "risograph", "starlight", "clay",
 })
 _MOLECULE_STYLE_CHOICES = frozenset({
     "acs", "ink", "ink_wash", "stipple", "patent", "risograph", "starlight",
@@ -131,11 +131,11 @@ _CHIP_FORMAT_CHOICES = frozenset({"text", "ansi", "md", "svg", "html"})
 # Fallback theme/palette sets when themes.py has not been imported yet (kept in sync).
 _BUILTIN_STYLES: frozenset[str] = frozenset({
     "prism", "folio", "nordic", "obsidian", "monograph", "mintfig", "mint", "pine",
-    "botanical", "editorial", "paper", "bold", "dark", "mono", "sketch", "ink_paper", "starlight",
+    "botanical", "editorial", "paper", "bold", "dark", "mono", "sketch", "ink_paper", "starlight", "fieldnotes",
     # aliases
     "default", "mint_dark", "npg", "npg_clean", "npg_editorial", "pine_obsidian",
     "ivory", "newspaper", "warm", "print", "hand_drawn", "ink", "drafting", "graphless",
-    "celestial", "constellation", "luminous",
+    "celestial", "constellation", "luminous", "field_notes", "notebook", "tufte",
 })
 _BUILTIN_PALETTES: frozenset[str] = frozenset({
     "default", "okabe_ito", "tol", "earth", "ocean", "berry",

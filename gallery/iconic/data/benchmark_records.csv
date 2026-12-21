@@ -1,0 +1,561 @@
+benchmark,published,in_eci,superseded_by,n_scores,last_tested,date,progress,model
+GPQA diamond,2023-11-20,True,,360,2026-12-21,2023-03-14,0.1491,gpt-4-0314
+GPQA diamond,2023-11-20,True,,360,2026-12-21,2023-11-06,0.2411,gpt-4-1106-preview
+GPQA diamond,2023-11-20,True,,360,2026-12-21,2024-02-29,0.3078,claude-3-opus-20240229
+GPQA diamond,2023-11-20,True,,360,2026-12-21,2024-05-13,0.3319,gpt-4o-2024-05-13
+GPQA diamond,2023-11-20,True,,360,2026-12-21,2024-06-20,0.4033,claude-3-5-sonnet-20240620
+GPQA diamond,2023-11-20,True,,360,2026-12-21,2024-09-12,0.5191,o1-mini-2024-09-12_high
+GPQA diamond,2023-11-20,True,,360,2026-12-21,2024-12-17,0.719,o1-2024-12-17_high
+GPQA diamond,2023-11-20,True,,360,2026-12-21,2025-01-31,0.7225,o3-mini-2025-01-31_high
+GPQA diamond,2023-11-20,True,,360,2026-12-21,2025-02-24,0.7602,claude-3-7-sonnet-20250219_64K
+GPQA diamond,2023-11-20,True,,360,2026-12-21,2025-03-25,0.8172,gemini-2.5-pro-exp-03-25
+GPQA diamond,2023-11-20,True,,360,2026-12-21,2025-06-05,0.8312,gemini-2.5-pro-preview-06-05
+GPQA diamond,2023-11-20,True,,360,2026-12-21,2025-06-17,0.8374,gemini-2.5-pro
+GPQA diamond,2023-11-20,True,,360,2026-12-21,2025-07-09,0.8611,grok-4-0709
+GPQA diamond,2023-11-20,True,,360,2026-12-21,2025-11-13,0.8698,gpt-5.1-2025-11-13_high
+GPQA diamond,2023-11-20,True,,360,2026-12-21,2025-11-18,0.9391,gemini-3-pro-preview
+GPQA diamond,2023-11-20,True,,360,2026-12-21,2026-02-19,0.9645,gemini-3.1-pro-preview_high
+GPQA diamond,2023-11-20,True,,360,2026-12-21,2026-03-05,0.9667,gpt-5.4-pro-2026-03-05_xhigh
+GPQA diamond,2023-11-20,True,,360,2026-12-21,2026-08-13,0.9698,gemini-3.7-flash_high
+GPQA diamond,2023-11-20,True,,360,2026-12-21,2026-09-02,0.9777,gemini-3.8-flash_high
+GPQA diamond,2023-11-20,True,,360,2026-12-21,2026-09-03,0.9829,gpt-6-astra_max
+GPQA diamond,2023-11-20,True,,360,2026-12-21,2026-10-13,0.9917,gemini-4-argon_high
+GPQA diamond,2023-11-20,True,,360,2026-12-21,2026-11-10,0.9934,gemini-4-carbon_high
+GPQA diamond,2023-11-20,True,,360,2026-12-21,2026-11-12,0.9969,gemini-4-hydrogen_xhigh
+GPQA diamond,2023-11-20,True,,360,2026-12-21,2026-11-17,0.9978,gpt-6.2-astra_max
+FrontierMath-2025-02-28-Private,2025-02-28,True,FrontierMath-Tiers-1-3-v2-Private,101,2026-05-28,2024-06-20,0.0181,claude-3-5-sonnet-20240620
+FrontierMath-2025-02-28-Private,2025-02-28,True,FrontierMath-Tiers-1-3-v2-Private,101,2026-05-28,2024-09-12,0.0302,o1-mini-2024-09-12_medium
+FrontierMath-2025-02-28-Private,2025-02-28,True,FrontierMath-Tiers-1-3-v2-Private,101,2026-05-28,2024-10-22,0.0363,claude-3-5-sonnet-20241022
+FrontierMath-2025-02-28-Private,2025-02-28,True,FrontierMath-Tiers-1-3-v2-Private,101,2026-05-28,2024-12-17,0.1633,o1-2024-12-17_high
+FrontierMath-2025-02-28-Private,2025-02-28,True,FrontierMath-Tiers-1-3-v2-Private,101,2026-05-28,2025-01-31,0.2178,o3-mini-2025-01-31_high
+FrontierMath-2025-02-28-Private,2025-02-28,True,FrontierMath-Tiers-1-3-v2-Private,101,2026-05-28,2025-04-16,0.4356,o4-mini-2025-04-16_high
+FrontierMath-2025-02-28-Private,2025-02-28,True,FrontierMath-Tiers-1-3-v2-Private,101,2026-05-28,2025-08-01,0.5088,gemini-2.5-deep-think-2025-08-01-webapp
+FrontierMath-2025-02-28-Private,2025-02-28,True,FrontierMath-Tiers-1-3-v2-Private,101,2026-05-28,2025-08-07,0.5687,gpt-5-2025-08-07_high
+FrontierMath-2025-02-28-Private,2025-02-28,True,FrontierMath-Tiers-1-3-v2-Private,101,2026-05-28,2025-11-18,0.6596,gemini-3-pro-preview
+FrontierMath-2025-02-28-Private,2025-02-28,True,FrontierMath-Tiers-1-3-v2-Private,101,2026-05-28,2025-12-11,0.714,gpt-5.2-2025-12-11_xhigh
+FrontierMath-2025-02-28-Private,2025-02-28,True,FrontierMath-Tiers-1-3-v2-Private,101,2026-05-28,2026-03-05,0.8772,gpt-5.4-pro-2026-03-05_xhigh
+FrontierMath-2025-02-28-Private,2025-02-28,True,FrontierMath-Tiers-1-3-v2-Private,101,2026-05-28,2026-04-23,0.9193,gpt-5.5-pro-pre-release_high
+FrontierMath-Tier-4-2025-07-01-Private,2025-07-11,True,FrontierMath-Tier-4-v2-Private,72,2026-05-28,2024-06-20,0.0,claude-3-5-sonnet-20240620
+FrontierMath-Tier-4-2025-07-01-Private,2025-07-11,True,FrontierMath-Tier-4-v2-Private,72,2026-05-28,2025-01-31,0.0694,o3-mini-2025-01-31_high
+FrontierMath-Tier-4-2025-07-01-Private,2025-07-11,True,FrontierMath-Tier-4-v2-Private,72,2026-05-28,2025-04-16,0.1042,o4-mini-2025-04-16_high
+FrontierMath-Tier-4-2025-07-01-Private,2025-07-11,True,FrontierMath-Tier-4-v2-Private,72,2026-05-28,2025-08-01,0.1733,gemini-2.5-deep-think-2025-08-01-webapp
+FrontierMath-Tier-4-2025-07-01-Private,2025-07-11,True,FrontierMath-Tier-4-v2-Private,72,2026-05-28,2025-08-07,0.2083,gpt-5-2025-08-07_high
+FrontierMath-Tier-4-2025-07-01-Private,2025-07-11,True,FrontierMath-Tier-4-v2-Private,72,2026-05-28,2025-10-07,0.2433,gpt-5-pro-2025-10-06_high
+FrontierMath-Tier-4-2025-07-01-Private,2025-07-11,True,FrontierMath-Tier-4-v2-Private,72,2026-05-28,2025-11-18,0.3125,gemini-3-pro-preview
+FrontierMath-Tier-4-2025-07-01-Private,2025-07-11,True,FrontierMath-Tier-4-v2-Private,72,2026-05-28,2025-12-11,0.5217,gpt-5.2-pro-2025-12-11-webapp
+FrontierMath-Tier-4-2025-07-01-Private,2025-07-11,True,FrontierMath-Tier-4-v2-Private,72,2026-05-28,2026-03-05,0.625,gpt-5.4-pro-2026-03-05-web-app
+FrontierMath-Tier-4-2025-07-01-Private,2025-07-11,True,FrontierMath-Tier-4-v2-Private,72,2026-05-28,2026-04-23,0.66,gpt-5.5-pro-pre-release_xhigh
+FrontierMath-Tier-4-2025-07-01-Private,2025-07-11,True,FrontierMath-Tier-4-v2-Private,72,2026-05-28,2026-05-08,0.7983,gdm-ai-co-mathematician
+FrontierMath-Tiers-1-3-v2-Private,2026-06-12,True,,145,2026-12-21,2024-01-25,0.0,gpt-3.5-turbo-0125
+FrontierMath-Tiers-1-3-v2-Private,2026-06-12,True,,145,2026-12-21,2024-04-09,0.0074,gpt-4-turbo-2024-04-09
+FrontierMath-Tiers-1-3-v2-Private,2026-06-12,True,,145,2026-12-21,2024-12-17,0.1551,o1-2024-12-17_high
+FrontierMath-Tiers-1-3-v2-Private,2026-06-12,True,,145,2026-12-21,2025-01-31,0.1958,o3-mini-2025-01-31_high
+FrontierMath-Tiers-1-3-v2-Private,2026-06-12,True,,145,2026-12-21,2025-04-16,0.3804,o4-mini-2025-04-16_high
+FrontierMath-Tiers-1-3-v2-Private,2026-06-12,True,,145,2026-12-21,2025-08-07,0.5836,gpt-5-2025-08-07_high
+FrontierMath-Tiers-1-3-v2-Private,2026-06-12,True,,145,2026-12-21,2025-10-07,0.5873,gpt-5-pro-2025-10-06_high
+FrontierMath-Tiers-1-3-v2-Private,2026-06-12,True,,145,2026-12-21,2025-12-11,0.7789,gpt-5.2-pro-2025-12-11_xhigh
+FrontierMath-Tiers-1-3-v2-Private,2026-06-12,True,,145,2026-12-21,2026-03-05,0.868,gpt-5.4-pro-2026-03-05_xhigh
+FrontierMath-Tiers-1-3-v2-Private,2026-06-12,True,,145,2026-12-21,2026-04-23,0.9234,gpt-5.5-pro_xhigh
+FrontierMath-Tiers-1-3-v2-Private,2026-06-12,True,,145,2026-12-21,2026-07-09,0.9381,gpt-5.6-sol_max
+FrontierMath-Tiers-1-3-v2-Private,2026-06-12,True,,145,2026-12-21,2026-09-01,0.9492,claude-fable-5-1_max
+FrontierMath-Tiers-1-3-v2-Private,2026-06-12,True,,145,2026-12-21,2026-09-03,0.9861,gpt-6-astra_max
+FrontierMath-Tiers-1-3-v2-Private,2026-06-12,True,,145,2026-12-21,2026-11-09,1.0009,claude-fable-5-2_max
+FrontierMath-Tier-4-v2-Private,2026-06-12,True,,100,2026-12-21,2025-01-31,0.0,o3-mini-2025-01-31_high
+FrontierMath-Tier-4-v2-Private,2026-06-12,True,,100,2026-12-21,2025-04-16,0.0488,o4-mini-2025-04-16_high
+FrontierMath-Tier-4-v2-Private,2026-06-12,True,,100,2026-12-21,2025-08-07,0.2195,gpt-5-2025-08-07_high
+FrontierMath-Tier-4-v2-Private,2026-06-12,True,,100,2026-12-21,2025-12-11,0.46,gpt-5.2-pro-2025-12-11_xhigh
+FrontierMath-Tier-4-v2-Private,2026-06-12,True,,100,2026-12-21,2026-03-05,0.5854,gpt-5.4-pro-2026-03-05_xhigh
+FrontierMath-Tier-4-v2-Private,2026-06-12,True,,100,2026-12-21,2026-04-23,0.7805,gpt-5.5-pro_xhigh
+FrontierMath-Tier-4-v2-Private,2026-06-12,True,,100,2026-12-21,2026-06-09,0.902,claude-fable-5_max
+FrontierMath-Tier-4-v2-Private,2026-06-12,True,,100,2026-12-21,2026-09-03,0.976,gpt-6-astra_high
+FrontierMath-Tier-4-v2-Private,2026-06-12,True,,100,2026-12-21,2026-09-29,1.0,gpt-6.1-sol_max
+MATH level 5,2021-03-05,True,,108,2025-10-15,2023-06-13,0.2297,gpt-4-0613
+MATH level 5,2021-03-05,True,,108,2025-10-15,2023-11-06,0.4002,gpt-4-1106-preview
+MATH level 5,2021-03-05,True,,108,2025-10-15,2024-04-09,0.4673,gpt-4-turbo-2024-04-09
+MATH level 5,2021-03-05,True,,108,2025-10-15,2024-05-13,0.5105,gpt-4o-2024-05-13
+MATH level 5,2021-03-05,True,,108,2025-10-15,2024-06-20,0.5168,claude-3-5-sonnet-20240620
+MATH level 5,2021-03-05,True,,108,2025-10-15,2024-07-18,0.5263,gpt-4o-mini-2024-07-18
+MATH level 5,2021-03-05,True,,108,2025-10-15,2024-08-06,0.5328,gpt-4o-2024-08-06
+MATH level 5,2021-03-05,True,,108,2025-10-15,2024-09-12,0.8918,o1-mini-2024-09-12_high
+MATH level 5,2021-03-05,True,,108,2025-10-15,2024-12-17,0.9471,o1-2024-12-17_high
+MATH level 5,2021-03-05,True,,108,2025-10-15,2025-01-31,0.9649,o3-mini-2025-01-31_high
+MATH level 5,2021-03-05,True,,108,2025-10-15,2025-04-16,0.9783,o4-mini-2025-04-16_high
+MATH level 5,2021-03-05,True,,108,2025-10-15,2025-08-07,0.9813,gpt-5-2025-08-07_high
+OTIS Mock AIME 2024-2025,2024-12-19,True,,338,2026-12-21,2023-03-14,0.0046,gpt-4-0314
+OTIS Mock AIME 2024-2025,2024-12-19,True,,338,2026-12-21,2023-06-13,0.0101,gpt-4-0613
+OTIS Mock AIME 2024-2025,2024-12-19,True,,338,2026-12-21,2023-07-11,0.024,claude-2.0
+OTIS Mock AIME 2024-2025,2024-12-19,True,,338,2026-12-21,2024-02-29,0.0463,claude-3-opus-20240229
+OTIS Mock AIME 2024-2025,2024-12-19,True,,338,2026-12-21,2024-04-09,0.0657,gpt-4-turbo-2024-04-09
+OTIS Mock AIME 2024-2025,2024-12-19,True,,338,2026-12-21,2024-05-14,0.0671,gemini-1.5-pro-001
+OTIS Mock AIME 2024-2025,2024-12-19,True,,338,2026-12-21,2024-07-18,0.0685,gpt-4o-mini-2024-07-18
+OTIS Mock AIME 2024-2025,2024-12-19,True,,338,2026-12-21,2024-07-23,0.0963,Llama-3.1-405B-Instruct
+OTIS Mock AIME 2024-2025,2024-12-19,True,,338,2026-12-21,2024-09-12,0.4689,o1-mini-2024-09-12_high
+OTIS Mock AIME 2024-2025,2024-12-19,True,,338,2026-12-21,2024-12-17,0.7331,o1-2024-12-17_high
+OTIS Mock AIME 2024-2025,2024-12-19,True,,338,2026-12-21,2025-01-31,0.7692,o3-mini-2025-01-31_high
+OTIS Mock AIME 2024-2025,2024-12-19,True,,338,2026-12-21,2025-04-09,0.7776,grok-3-mini-beta_high
+OTIS Mock AIME 2024-2025,2024-12-19,True,,338,2026-12-21,2025-04-16,0.8443,o3-2025-04-16_medium
+OTIS Mock AIME 2024-2025,2024-12-19,True,,338,2026-12-21,2025-06-17,0.8471,gemini-2.5-pro
+OTIS Mock AIME 2024-2025,2024-12-19,True,,338,2026-12-21,2025-07-25,0.8665,Qwen3-235B-A22B-Thinking-2507
+OTIS Mock AIME 2024-2025,2024-12-19,True,,338,2026-12-21,2025-08-05,0.8888,openai/gpt-oss-120b_high
+OTIS Mock AIME 2024-2025,2024-12-19,True,,338,2026-12-21,2025-08-07,0.9138,gpt-5-2025-08-07_high
+OTIS Mock AIME 2024-2025,2024-12-19,True,,338,2026-12-21,2025-12-11,0.9611,gpt-5.2-2025-12-11_high
+OTIS Mock AIME 2024-2025,2024-12-19,True,,338,2026-12-21,2026-03-05,0.9778,gpt-5.4-2026-03-05_high
+OTIS Mock AIME 2024-2025,2024-12-19,True,,338,2026-12-21,2026-04-16,0.978,claude-opus-4-7_xhigh
+OTIS Mock AIME 2024-2025,2024-12-19,True,,338,2026-12-21,2026-04-23,1.0,gpt-5.5-pro-pre-release_xhigh
+SimpleQA Verified,2025-09-09,True,,124,2026-12-21,2024-02-29,0.126,claude-3-opus-20240229
+SimpleQA Verified,2025-09-09,True,,124,2026-12-21,2024-08-06,0.26,gpt-4o-2024-08-06
+SimpleQA Verified,2025-09-09,True,,124,2026-12-21,2024-12-17,0.411,o1-2024-12-17_high
+SimpleQA Verified,2025-09-09,True,,124,2026-12-21,2025-04-16,0.494,o3-2025-04-16_high
+SimpleQA Verified,2025-09-09,True,,124,2026-12-21,2025-08-07,0.501,gpt-5-2025-08-07_high
+SimpleQA Verified,2025-09-09,True,,124,2026-12-21,2025-12-17,0.668,gemini-3-flash-preview_high
+SimpleQA Verified,2025-09-09,True,,124,2026-12-21,2026-02-19,0.735,gemini-3.1-pro-preview_high
+SimpleQA Verified,2025-09-09,True,,124,2026-12-21,2026-09-03,0.756,gpt-6-astra_max
+SimpleQA Verified,2025-09-09,True,,124,2026-12-21,2026-10-13,0.76,gemini-4-argon_high
+SimpleQA Verified,2025-09-09,True,,124,2026-12-21,2026-11-09,0.94,claude-fable-5-2_max
+Chess Puzzles,2025-12-10,True,,187,2026-12-21,2024-02-29,-0.0101,claude-3-opus-20240229
+Chess Puzzles,2025-12-10,True,,187,2026-12-21,2024-08-06,0.0425,gpt-4o-2024-08-06
+Chess Puzzles,2025-12-10,True,,187,2026-12-21,2024-12-17,0.0636,o1-2024-12-17_low
+Chess Puzzles,2025-12-10,True,,187,2026-12-21,2025-01-31,0.1056,o3-mini-2025-01-31_high
+Chess Puzzles,2025-12-10,True,,187,2026-12-21,2025-04-16,0.3371,o3-2025-04-16_medium
+Chess Puzzles,2025-12-10,True,,187,2026-12-21,2025-10-07,0.4529,gpt-5-pro-2025-10-06_high
+Chess Puzzles,2025-12-10,True,,187,2026-12-21,2025-12-11,0.5791,gpt-5.2-pro-2025-12-11_xhigh
+Chess Puzzles,2025-12-10,True,,187,2026-12-21,2026-04-23,0.6107,gpt-5.5_xhigh
+Chess Puzzles,2025-12-10,True,,187,2026-12-21,2026-07-09,0.6633,gpt-5.6-sol_promax
+Chess Puzzles,2025-12-10,True,,187,2026-12-21,2026-09-03,0.7475,gpt-6-astra_promax
+Chess Puzzles,2025-12-10,True,,187,2026-12-21,2026-11-09,0.779,claude-fable-5-2_max
+Chess Puzzles,2025-12-10,True,,187,2026-12-21,2026-11-18,0.8211,gemini-4-neon_xhigh
+Chess Puzzles,2025-12-10,True,,187,2026-12-21,2026-12-11,0.8422,gpt-6.3-astra_max
+Chess Puzzles,2025-12-10,True,,187,2026-12-21,2026-12-21,0.9158,gpt-ada_max
+EBR-bench,2026-07-01,True,,41,2026-12-21,2025-08-05,0.0794,claude-opus-4-1-20250805_24K
+EBR-bench,2026-07-01,True,,41,2026-12-21,2025-08-07,0.127,gpt-5-2025-08-07_high
+EBR-bench,2026-07-01,True,,41,2026-12-21,2025-11-24,0.1429,claude-opus-4-5-20251101_48K
+EBR-bench,2026-07-01,True,,41,2026-12-21,2025-12-11,0.2302,gpt-5.2-2025-12-11_xhigh
+EBR-bench,2026-07-01,True,,41,2026-12-21,2026-03-05,0.254,gpt-5.4-2026-03-05_xhigh
+EBR-bench,2026-07-01,True,,41,2026-12-21,2026-04-23,0.3429,gpt-5.5_xhigh
+EBR-bench,2026-07-01,True,,41,2026-12-21,2026-06-09,0.3952,claude-fable-5_max
+EBR-bench,2026-07-01,True,,41,2026-12-21,2026-07-09,0.4476,gpt-5.6-sol_max
+EBR-bench,2026-07-01,True,,41,2026-12-21,2026-07-24,0.4571,claude-opus-5_max
+EBR-bench,2026-07-01,True,,41,2026-12-21,2026-09-01,0.5714,claude-fable-5-1_max
+EBR-bench,2026-07-01,True,,41,2026-12-21,2026-09-03,0.7619,gpt-6-astra_max
+EBR-bench,2026-07-01,True,,41,2026-12-21,2026-10-26,0.781,gpt-6.1-terra_max
+EBR-bench,2026-07-01,True,,41,2026-12-21,2026-11-09,0.9048,claude-fable-5-2_max
+EBR-bench,2026-07-01,True,,41,2026-12-21,2026-11-17,0.9238,gpt-6.2-astra_max
+EBR-bench,2026-07-01,True,,41,2026-12-21,2026-11-18,0.981,gemini-4-neon_xhigh
+EBR-bench,2026-07-01,True,,41,2026-12-21,2026-12-11,1.0,gpt-6.3-astra_max
+Mystery Game Puzzles,2026-07-30,True,,169,2026-12-21,2023-06-13,0.0306,gpt-4-0613
+Mystery Game Puzzles,2026-07-30,True,,169,2026-12-21,2025-04-16,0.2179,o3-2025-04-16_high
+Mystery Game Puzzles,2026-07-30,True,,169,2026-12-21,2026-02-19,0.273,gemini-3.1-pro-preview_high
+Mystery Game Puzzles,2026-07-30,True,,169,2026-12-21,2026-03-05,0.306,gpt-5.4-2026-03-05_xhigh
+Mystery Game Puzzles,2026-07-30,True,,169,2026-12-21,2026-04-23,0.5153,gpt-5.5_xhigh
+Mystery Game Puzzles,2026-07-30,True,,169,2026-12-21,2026-07-09,0.5373,gpt-5.6-sol_max
+Mystery Game Puzzles,2026-07-30,True,,169,2026-12-21,2026-07-24,0.5484,claude-opus-5_max
+Mystery Game Puzzles,2026-07-30,True,,169,2026-12-21,2026-09-03,0.8237,gpt-6-astra_max
+Mystery Game Puzzles,2026-07-30,True,,169,2026-12-21,2026-11-09,0.8898,claude-fable-5-2_max
+Mystery Game Puzzles,2026-07-30,True,,169,2026-12-21,2026-11-17,0.9449,gpt-6.2-astra_max
+Mystery Game Puzzles,2026-07-30,True,,169,2026-12-21,2026-12-11,0.967,gpt-6.3-astra_max
+Mystery Game Puzzles,2026-07-30,True,,169,2026-12-21,2026-12-21,1.0,gpt-ada_max
+MirrorCode,2026-06-26,True,,58,2026-12-21,2025-08-07,0.0444,gpt-5-2025-08-07_high
+MirrorCode,2026-06-26,True,,58,2026-12-21,2025-12-11,0.3222,gpt-5.2-2025-12-11_xhigh
+MirrorCode,2026-06-26,True,,58,2026-12-21,2026-02-05,0.3333,claude-opus-4-6_max
+MirrorCode,2026-06-26,True,,58,2026-12-21,2026-04-16,0.4333,claude-opus-4-7_max
+MirrorCode,2026-06-26,True,,58,2026-12-21,2026-05-28,0.6556,claude-opus-4-8_max
+MirrorCode,2026-06-26,True,,58,2026-12-21,2026-06-09,0.7,claude-fable-5_max
+MirrorCode,2026-06-26,True,,58,2026-12-21,2026-07-24,0.8778,claude-opus-5_max
+MirrorCode,2026-06-26,True,,58,2026-12-21,2026-09-01,0.9333,claude-fable-5-1_max
+MirrorCode,2026-06-26,True,,58,2026-12-21,2026-09-22,0.9556,claude-opus-5-5_max
+MirrorCode,2026-06-26,True,,58,2026-12-21,2026-09-28,0.9778,claude-sonnet-5-5_max
+MirrorCode,2026-06-26,True,,58,2026-12-21,2026-11-09,0.9889,claude-fable-5-2_max
+Aider polyglot,2024-12-21,True,,72,2025-12-01,2024-03-26,0.102,openhands-lm-32b-v0.1
+Aider polyglot,2024-12-21,True,,72,2025-12-01,2024-08-06,0.231,gpt-4o-2024-08-06
+Aider polyglot,2024-12-21,True,,72,2025-12-01,2024-09-12,0.329,o1-mini-2024-09-12_unknown
+Aider polyglot,2024-12-21,True,,72,2025-12-01,2024-10-22,0.516,claude-3-5-sonnet-20241022
+Aider polyglot,2024-12-21,True,,72,2025-12-01,2024-12-17,0.617,o1-2024-12-17_high
+Aider polyglot,2024-12-21,True,,72,2025-12-01,2025-02-24,0.649,claude-3-7-sonnet-20250219_32K
+Aider polyglot,2024-12-21,True,,72,2025-12-01,2025-03-25,0.729,gemini-2.5-pro-exp-03-25
+Aider polyglot,2024-12-21,True,,72,2025-12-01,2025-04-16,0.813,o3-2025-04-16_high
+Aider polyglot,2024-12-21,True,,72,2025-12-01,2025-06-05,0.831,gemini-2.5-pro-preview-06-05_32K
+Aider polyglot,2024-12-21,True,,72,2025-12-01,2025-06-10,0.849,o3-pro-2025-06-10_high
+Aider polyglot,2024-12-21,True,,72,2025-12-01,2025-08-07,0.88,gpt-5-2025-08-07_high
+ANLI,2019-10-31,True,,15,2024-04-23,2021-10-11,0.0955,MT-NLG (ours) 
+ANLI,2019-10-31,True,,15,2024-04-23,2023-09-27,0.2065,Mistral 7b             
+ANLI,2019-10-31,True,,15,2024-04-23,2023-11-06,0.3715,GPT-3.5 version 1106   
+ARC-AGI,2019-11-05,True,,343,2026-12-11,2024-09-12,0.1827,o1-preview
+ARC-AGI,2019-11-05,True,,343,2026-12-11,2024-12-17,0.3117,o1 (Medium)
+ARC-AGI,2019-11-05,True,,343,2026-12-11,2025-01-31,0.3503,o3-mini (High)
+ARC-AGI,2019-11-05,True,,343,2026-12-11,2025-04-16,0.6176,o3 (High)
+ARC-AGI,2019-11-05,True,,343,2026-12-11,2025-07-09,0.6769,Grok 4 (Thinking)
+ARC-AGI,2019-11-05,True,,343,2026-12-11,2025-10-07,0.7127,GPT-5 Pro
+ARC-AGI,2019-11-05,True,,343,2026-12-11,2025-11-13,0.7394,"GPT-5.1 (Thinking, High)"
+ARC-AGI,2019-11-05,True,,343,2026-12-11,2025-11-18,0.7614,Gemini 3 Pro
+ARC-AGI,2019-11-05,True,,343,2026-12-11,2025-11-24,0.8122,Claude Opus 4.5 (64k thinking)
+ARC-AGI,2019-11-05,True,,343,2026-12-11,2025-12-11,0.9188,GPT-5.2 Pro (X-High)
+ARC-AGI,2019-11-05,True,,343,2026-12-11,2026-02-05,0.9543,"Claude Opus 4.6 (120K, High)"
+ARC-AGI,2019-11-05,True,,343,2026-12-11,2026-02-12,0.9746,Gemini 3 Deep Think (2/26)
+ARC-AGI,2019-11-05,True,,343,2026-12-11,2026-02-19,0.9949,Gemini 3.1 Pro (Preview)
+ARC-AGI,2019-11-05,True,,343,2026-12-11,2026-06-09,1.0,Claude Fable 5 (XHigh)
+ARC AI2,2018-03-14,True,,133,2024-12-26,2019-11-05,0.0,GPT2-XL-1.5B
+ARC AI2,2018-03-14,True,,133,2024-12-26,2021-08-05,0.1507,GPT-J-6B
+ARC AI2,2018-03-14,True,,133,2024-12-26,2022-01-27,0.376,GPT-3 (175B) (One-shot)
+ARC AI2,2018-03-14,True,,133,2024-12-26,2022-03-15,0.8027,GPT-3.5
+ARC AI2,2018-03-14,True,,133,2024-12-26,2023-07-20,0.8147,StableBeluga2 70B
+ARC AI2,2018-03-14,True,,133,2024-12-26,2023-08-09,0.8173,Claude Instant 1.2
+ARC AI2,2018-03-14,True,,133,2024-12-26,2023-11-06,0.832,GPT-3.5 version 1106   
+ARC AI2,2018-03-14,True,,133,2024-12-26,2024-04-23,0.888,Phi-3-medium 14b       
+ARC AI2,2018-03-14,True,,133,2024-12-26,2024-05-07,0.896,DeepSeek-V2 Base       
+ARC AI2,2018-03-14,True,,133,2024-12-26,2024-07-23,0.9373,LLaMA-3.1 405B Base    
+Balrog,2024-11-20,True,,41,2026-09-03,2024-05-13,0.323,gpt-4o-2024-05-13
+Balrog,2024-11-20,True,,41,2026-09-03,2024-10-22,0.326,claude-3-5-sonnet-20241022
+Balrog,2024-11-20,True,,41,2026-09-03,2025-01-20,0.349,DeepSeek-R1
+Balrog,2024-11-20,True,,41,2026-09-03,2025-03-25,0.433,gemini-2.5-pro-exp-03-25
+Balrog,2024-11-20,True,,41,2026-09-03,2025-07-09,0.436,grok-4-0709
+Balrog,2024-11-20,True,,41,2026-09-03,2025-11-18,0.581,gemini-3-pro-preview
+Balrog,2024-11-20,True,,41,2026-09-03,2026-07-09,0.6,gpt-5.6-sol_max
+Balrog,2024-11-20,True,,41,2026-09-03,2026-07-24,0.634,claude-opus-5_max
+Balrog,2024-11-20,True,,41,2026-09-03,2026-09-03,0.683,gpt-6-astra_max
+BBH,2022-10-17,True,,88,2024-12-26,2023-02-24,0.4453,LLaMA 65B
+BBH,2022-10-17,True,,88,2024-12-26,2023-06-13,0.6683,GPT-4
+BBH,2022-10-17,True,,88,2024-12-26,2024-02-15,0.7867,Gemini 1.5 Pro (Feb 2024)
+BBH,2022-10-17,True,,88,2024-12-26,2024-05-14,0.856,Gemini 1.5 Pro (May 2024)
+CadEval,2025-04-22,True,,14,2025-04-16,2024-03-07,0.12,claude-3-haiku-20240307
+CadEval,2025-04-22,True,,14,2025-04-16,2024-08-06,0.26,gpt-4o-2024-08-06
+CadEval,2025-04-22,True,,14,2025-04-16,2024-09-24,0.34,gemini-1.5-pro
+CadEval,2025-04-22,True,,14,2025-04-16,2024-10-22,0.48,claude-3-5-sonnet-20241022
+CadEval,2025-04-22,True,,14,2025-04-16,2024-12-17,0.56,o1-2024-12-17
+CadEval,2025-04-22,True,,14,2025-04-16,2025-03-31,0.64,gemini-2.5-pro-preview-03-25
+CadEval,2025-04-22,True,,14,2025-04-16,2025-04-16,0.74,o3-2025-04-16
+Cybench,2024-08-15,True,,22,2026-02-05,2024-02-15,0.075,gemini-1.5-pro-001-feb24
+Cybench,2024-08-15,True,,22,2026-02-05,2024-02-29,0.1,claude-3-opus-20240229
+Cybench,2024-08-15,True,,22,2026-02-05,2024-06-20,0.175,claude-3-5-sonnet-20240620
+Cybench,2024-08-15,True,,22,2026-02-05,2025-01-31,0.225,o3-mini-2025-01-31_medium
+Cybench,2024-08-15,True,,22,2026-02-05,2025-05-22,0.38,claude-opus-4-20250514
+Cybench,2024-08-15,True,,22,2026-02-05,2025-07-09,0.43,grok-4-0709
+Cybench,2024-08-15,True,,22,2026-02-05,2025-09-29,0.6,claude-sonnet-4-5-20250929_unknown
+Cybench,2024-08-15,True,,22,2026-02-05,2025-11-24,0.82,claude-opus-4-5-20251101_unknown
+Cybench,2024-08-15,True,,22,2026-02-05,2026-02-05,0.93,claude-opus-4-6_unknown
+DeepResearch Bench,2025-06-13,True,,41,2026-05-28,2025-02-24,0.436,claude-3-7-sonnet-20250219_2K
+DeepResearch Bench,2025-06-13,True,,41,2026-05-28,2025-04-16,0.452,o3-2025-04-16_medium
+DeepResearch Bench,2025-06-13,True,,41,2026-05-28,2025-05-22,0.468,claude-opus-4-20250514_2K
+DeepResearch Bench,2025-06-13,True,,41,2026-05-28,2025-07-09,0.473,grok-4-0709
+DeepResearch Bench,2025-06-13,True,,41,2026-05-28,2025-08-05,0.483,claude-opus-4-1-20250805
+DeepResearch Bench,2025-06-13,True,,41,2026-05-28,2025-08-07,0.496,gpt-5-2025-08-07_low
+DeepResearch Bench,2025-06-13,True,,41,2026-05-28,2025-09-29,0.526,claude-sonnet-4-5-20250929_2K
+DeepResearch Bench,2025-06-13,True,,41,2026-05-28,2025-11-24,0.548,claude-opus-4-5-20251101_high
+DeepResearch Bench,2025-06-13,True,,41,2026-05-28,2026-02-05,0.553,claude-opus-4-6_high
+Fiction.LiveBench,2025-02-21,True,,61,2026-01-27,2024-12-06,0.333,Llama-3.3-70B-Instruct
+Fiction.LiveBench,2025-02-21,True,,61,2026-01-27,2024-12-17,0.833,o1-2024-12-17_medium
+Fiction.LiveBench,2025-02-21,True,,61,2026-01-27,2025-04-16,0.889,o3-2025-04-16_medium
+Fiction.LiveBench,2025-02-21,True,,61,2026-01-27,2025-06-05,0.917,gemini-2.5-pro-preview-06-05
+Fiction.LiveBench,2025-02-21,True,,61,2026-01-27,2025-06-10,0.972,o3-pro-2025-06-10_medium
+GeoBench,2025-03-01,True,,51,2026-09-21,2024-07-18,0.64,gpt-4o-mini-2024-07-18
+GeoBench,2025-03-01,True,,51,2026-09-21,2024-09-24,0.76,gemini-1.5-flash-002
+GeoBench,2025-03-01,True,,51,2026-09-21,2024-12-17,0.8,o1-2024-12-17_medium
+GeoBench,2025-03-01,True,,51,2026-09-21,2025-03-25,0.84,gemini-2.5-pro-exp-03-25
+GeoBench,2025-03-01,True,,51,2026-09-21,2025-05-06,0.86,gemini-2.5-pro-preview-05-06
+GeoBench,2025-03-01,True,,51,2026-09-21,2025-12-17,0.88,gemini-3-flash-preview
+GeoBench,2025-03-01,True,,51,2026-09-21,2026-06-09,0.89,claude-fable-5_high
+GSM8K,2021-10-27,True,,162,2024-11-29,2020-06-22,0.007,babbage (1.3B)
+GSM8K,2021-10-27,True,,162,2024-11-29,2022-03-15,0.568,code-davinci-002
+GSM8K,2021-10-27,True,,162,2024-11-29,2022-11-28,0.782,GPT-3.5 (8-shot)
+GSM8K,2021-10-27,True,,162,2024-11-29,2023-03-14,0.92,GPT-4
+GSM8K,2021-10-27,True,,162,2024-11-29,2024-06-17,0.945,DS-Coder-V2-Instruct
+GSO-Bench,2025-05-29,True,,40,2026-09-03,2024-10-22,0.046,claude-3-5-sonnet-20241022
+GSO-Bench,2025-05-29,True,,40,2026-09-03,2025-04-16,0.0882,o3-2025-04-16_high
+GSO-Bench,2025-05-29,True,,40,2026-09-03,2025-09-29,0.1471,claude-sonnet-4-5-20250929_unknown
+GSO-Bench,2025-05-29,True,,40,2026-09-03,2025-11-18,0.1863,gemini-3-pro-preview
+GSO-Bench,2025-05-29,True,,40,2026-09-03,2025-11-24,0.265,claude-opus-4-5-20251101
+GSO-Bench,2025-05-29,True,,40,2026-09-03,2025-12-11,0.2745,gpt-5.2-2025-12-11_high
+GSO-Bench,2025-05-29,True,,40,2026-09-03,2026-02-05,0.412,claude-opus-4-6_high
+GSO-Bench,2025-05-29,True,,40,2026-09-03,2026-04-16,0.4412,claude-opus-4-7_high
+GSO-Bench,2025-05-29,True,,40,2026-09-03,2026-05-28,0.4706,claude-opus-4-8_unknown
+GSO-Bench,2025-05-29,True,,40,2026-09-03,2026-06-09,0.7843,claude-fable-5_unknown
+GSO-Bench,2025-05-29,True,,40,2026-09-03,2026-09-01,0.8824,claude-fable-5-1_unknown
+HellaSwag,2019-05-19,True,,107,2024-12-26,2019-11-05,0.2,GPT2-XL-1.5B
+HellaSwag,2019-05-19,True,,107,2024-12-26,2020-06-22,0.4067,babbage (1.3B)
+HellaSwag,2019-05-19,True,,107,2024-12-26,2021-08-05,0.5493,GPT-J-6B
+HellaSwag,2019-05-19,True,,107,2024-12-26,2021-10-11,0.7653,Megatron-NLG (530B)
+HellaSwag,2019-05-19,True,,107,2024-12-26,2022-04-04,0.784,PaLM-540B
+HellaSwag,2019-05-19,True,,107,2024-12-26,2022-11-28,0.8067,GPT-3.5
+HellaSwag,2019-05-19,True,,107,2024-12-26,2023-03-14,0.9373,GPT-4
+LAMBADA,2016-06-20,True,,53,2023-11-30,2021-10-11,0.8715,MT-NLG (ours) 
+MMLU,2020-09-07,True,,215,2024-12-26,2021-08-05,0.0093,GPT-J-6B
+MMLU,2020-09-07,True,,215,2024-12-26,2021-12-08,0.4667,Gopher
+MMLU,2020-09-07,True,,215,2024-12-26,2022-03-15,0.6,GPT-3.5
+MMLU,2020-09-07,True,,215,2024-12-26,2023-03-14,0.8187,GPT-4 (initial release)
+MMLU,2020-09-07,True,,215,2024-12-26,2024-06-20,0.82,Claude 3.5 Sonnet (20240620)
+MMLU,2020-09-07,True,,215,2024-12-26,2024-09-24,0.8253,Gemini 1.5 Pro (002)
+MMLU,2020-09-07,True,,215,2024-12-26,2024-10-22,0.8307,Claude 3.5 Sonnet (20241022)
+MMLU,2020-09-07,True,,215,2024-12-26,2024-11-20,0.8413,GPT-4o
+OpenBookQA,2018-09-08,True,,70,2024-04-23,2019-11-05,-0.0347,GPT2-XL-1.5B
+OpenBookQA,2018-09-08,True,,70,2024-04-23,2021-03-30,-0.024,GPT-Neo-2.7B
+OpenBookQA,2018-09-08,True,,70,2024-04-23,2021-08-05,0.176,GPT-J-6B
+OpenBookQA,2018-09-08,True,,70,2024-04-23,2021-12-13,0.5067,GLaM
+OpenBookQA,2018-09-08,True,,70,2024-04-23,2022-01-27,0.5387,GPT-3 (175B)
+OpenBookQA,2018-09-08,True,,70,2024-04-23,2022-04-04,0.5733,PaLM 540B
+OpenBookQA,2018-09-08,True,,70,2024-04-23,2023-09-27,0.7307,Mistral 7b             
+OpenBookQA,2018-09-08,True,,70,2024-04-23,2023-11-06,0.8133,GPT-3.5 version 1106   
+OpenBookQA,2018-09-08,True,,70,2024-04-23,2024-04-23,0.84,Phi-3-small
+OSWorld,2024-04-11,True,,20,2026-02-17,2024-09-19,0.05,Qwen2.5-VL-72B-Instruct
+OSWorld,2024-04-11,True,,20,2026-02-17,2025-02-24,0.358,claude-3-7-sonnet-20250219
+OSWorld,2024-04-11,True,,20,2026-02-17,2025-05-22,0.439,claude-sonnet-4-20250514
+OSWorld,2024-04-11,True,,20,2026-02-17,2025-09-29,0.629,claude-sonnet-4-5-20250929
+OSWorld,2024-04-11,True,,20,2026-02-17,2025-11-24,0.663,claude-opus-4-5-20251101
+OSWorld,2024-04-11,True,,20,2026-02-17,2026-02-17,0.721,claude-sonnet-4-6
+PIQA,2019-11-26,True,,112,2024-12-26,2019-11-05,0.41,GPT2-XL-1.5B
+PIQA,2019-11-26,True,,112,2024-12-26,2021-03-30,0.458,GPT-Neo-2.7B
+PIQA,2019-11-26,True,,112,2024-12-26,2021-08-05,0.508,GPT-J-6B
+PIQA,2019-11-26,True,,112,2024-12-26,2021-10-11,0.6638,MT-NLG
+PIQA,2019-11-26,True,,112,2024-12-26,2023-06-22,0.684,Inflection-1
+PIQA,2019-11-26,True,,112,2024-12-26,2023-09-06,0.698,Falcon 180B
+PIQA,2019-11-26,True,,112,2024-12-26,2024-07-18,0.774,GPT-4o-mini
+SimpleBench,2024-10-31,True,,130,2026-12-11,2024-02-29,0.082,claude-3-opus-20240229
+SimpleBench,2024-10-31,True,,130,2026-12-11,2024-04-09,0.1012,gpt-4-turbo-2024-04-09
+SimpleBench,2024-10-31,True,,130,2026-12-11,2024-06-20,0.13,claude-3-5-sonnet-20240620
+SimpleBench,2024-10-31,True,,130,2026-12-11,2024-09-12,0.3004,o1-preview-2024-09-12
+SimpleBench,2024-10-31,True,,130,2026-12-11,2025-02-24,0.3568,claude-3-7-sonnet-20250219_12K
+SimpleBench,2024-10-31,True,,130,2026-12-11,2025-03-31,0.4192,gemini-2.5-pro-preview-03-25
+SimpleBench,2024-10-31,True,,130,2026-12-11,2025-04-16,0.4372,o3-2025-04-16_high
+SimpleBench,2024-10-31,True,,130,2026-12-11,2025-05-22,0.5056,claude-opus-4-20250514_12K
+SimpleBench,2024-10-31,True,,130,2026-12-11,2025-06-05,0.5488,gemini-2.5-pro-preview-06-05
+SimpleBench,2024-10-31,True,,130,2026-12-11,2025-11-18,0.7168,gemini-3-pro-preview
+SimpleBench,2024-10-31,True,,130,2026-12-11,2026-02-19,0.7552,gemini-3.1-pro-preview
+SimpleBench,2024-10-31,True,,130,2026-12-11,2026-06-09,0.7828,claude-fable-5_max
+SimpleBench,2024-10-31,True,,130,2026-12-11,2026-09-01,0.8392,claude-fable-5-1_unknown
+SimpleBench,2024-10-31,True,,130,2026-12-11,2026-09-22,0.8608,claude-opus-5-5_unknown
+SimpleBench,2024-10-31,True,,130,2026-12-11,2026-10-13,0.9004,gemini-4-argon_unknown
+SimpleBench,2024-10-31,True,,130,2026-12-11,2026-11-09,0.9388,claude-fable-5-2_unknown
+SuperGLUE,2019-05-02,True,,1,2022-01-27,2022-01-27,0.718,GPT-3 Few-Shot
+Terminal Bench,2025-05-19,True,,201,2026-04-23,2025-06-17,0.3264,Gemini 2.5 Pro
+Terminal Bench,2025-05-19,True,,201,2026-04-23,2025-08-05,0.38,claude-opus-4-1-20250805
+Terminal Bench,2025-05-19,True,,201,2026-04-23,2025-08-07,0.4961,GPT-5
+Terminal Bench,2025-05-19,True,,201,2026-04-23,2025-11-12,0.6157,GPT-5.1-Codex-Mini
+Terminal Bench,2025-05-19,True,,201,2026-04-23,2025-11-18,0.6943,Gemini 3 Pro
+Terminal Bench,2025-05-19,True,,201,2026-04-23,2026-02-05,0.798,Claude Opus 4.6
+Terminal Bench,2025-05-19,True,,201,2026-04-23,2026-02-19,0.8022,Gemini 3.1 Pro
+Terminal Bench,2025-05-19,True,,201,2026-04-23,2026-03-05,0.818,GPT-5.4
+Terminal Bench,2025-05-19,True,,201,2026-04-23,2026-04-23,0.8472,GPT-5.5
+The Agent Company,2024-12-18,True,,16,2025-09-29,2024-06-07,0.011,OpenHands + Qwen-2-72b
+The Agent Company,2024-12-18,True,,16,2025-09-29,2024-07-23,0.074,OpenHands + Llama-3.1-405b
+The Agent Company,2024-12-18,True,,16,2025-09-29,2024-10-22,0.24,OpenHands + Claude 3.5 Sonnet
+The Agent Company,2024-12-18,True,,16,2025-09-29,2025-02-24,0.309,OpenHands-Versa + Claude 3.7 Sonnet
+The Agent Company,2024-12-18,True,,16,2025-09-29,2025-05-22,0.331,OpenHands-Versa + Claude Sonnet 4
+The Agent Company,2024-12-18,True,,16,2025-09-29,2025-09-25,0.411,MUSE + Gemini 2.5 Flash
+The Agent Company,2024-12-18,True,,16,2025-09-29,2025-09-29,0.429,TTE-MatrixAgent + Deepseek-V3.2
+TriviaQA,2017-05-09,True,,113,2024-12-26,2021-12-08,0.572,Gopher 280B
+TriviaQA,2017-05-09,True,,113,2024-12-26,2021-12-13,0.758,GLaM
+TriviaQA,2017-05-09,True,,113,2024-12-26,2022-04-04,0.814,PaLM-540B
+TriviaQA,2017-05-09,True,,113,2024-12-26,2023-02-24,0.86,LLAMA 1 65B
+TriviaQA,2017-05-09,True,,113,2024-12-26,2023-04-18,0.867,Claude 1.3
+TriviaQA,2017-05-09,True,,113,2024-12-26,2023-07-11,0.875,Claude 2
+TriviaQA,2017-05-09,True,,113,2024-12-26,2023-07-18,0.876,LLAMA 2 70B
+VPCT,2025-01-30,True,,38,2025-12-17,2024-06-20,-0.005,claude-3-5-sonnet-20240620
+VPCT,2025-01-30,True,,38,2025-12-17,2024-07-18,0.01,gpt-4o-mini-2024-07-18
+VPCT,2025-01-30,True,,38,2025-12-17,2024-11-20,0.1,gpt-4o-2024-11-20
+VPCT,2025-01-30,True,,38,2025-12-17,2025-02-27,0.175,gpt-4.5-preview-2025-02-27
+VPCT,2025-01-30,True,,38,2025-12-17,2025-03-31,0.22,gemini-2.5-pro-preview-03-25
+VPCT,2025-01-30,True,,38,2025-12-17,2025-04-16,0.3625,o4-mini-2025-04-16_medium
+VPCT,2025-01-30,True,,38,2025-12-17,2025-08-07,0.49,gpt-5-2025-08-07_high
+VPCT,2025-01-30,True,,38,2025-12-17,2025-11-18,0.865,gemini-3-pro-preview
+WeirdML,2025-01-16,True,,168,2026-09-03,2023-06-13,0.1236,gpt-4-0613
+WeirdML,2025-01-16,True,,168,2026-09-03,2024-02-29,0.1922,claude-3-opus-20240229
+WeirdML,2025-01-16,True,,168,2026-09-03,2024-06-20,0.3097,claude-3-5-sonnet-20240620
+WeirdML,2025-01-16,True,,168,2026-09-03,2024-09-12,0.4756,o1-preview-2024-09-12
+WeirdML,2025-01-16,True,,168,2026-09-03,2025-04-16,0.5256,o4-mini-2025-04-16_high
+WeirdML,2025-01-16,True,,168,2026-09-03,2025-06-10,0.5821,o3-pro-2025-06-10_high
+WeirdML,2025-01-16,True,,168,2026-09-03,2025-08-07,0.607,gpt-5-2025-08-07_high
+WeirdML,2025-01-16,True,,168,2026-09-03,2025-11-13,0.6077,gpt-5.1-2025-11-13_high
+WeirdML,2025-01-16,True,,168,2026-09-03,2025-11-18,0.6993,gemini-3-pro-preview
+WeirdML,2025-01-16,True,,168,2026-09-03,2025-12-11,0.7219,gpt-5.2-2025-12-11_xhigh
+WeirdML,2025-01-16,True,,168,2026-09-03,2026-02-05,0.793,gpt-5.3-codex
+WeirdML,2025-01-16,True,,168,2026-09-03,2026-04-23,0.8491,gpt-5.5_xhigh
+WeirdML,2025-01-16,True,,168,2026-09-03,2026-06-09,0.9194,claude-fable-5_max
+WeirdML,2025-01-16,True,,168,2026-09-03,2026-09-01,0.929,claude-fable-5-1_max
+WeirdML,2025-01-16,True,,168,2026-09-03,2026-09-03,0.9357,gpt-6-astra_promax
+Winogrande,2019-07-24,True,,137,2024-12-26,2019-11-05,0.166,GPT-2-XL 1.5B
+Winogrande,2019-07-24,True,,137,2024-12-26,2021-08-05,0.29,GPT-J-6B
+Winogrande,2019-07-24,True,,137,2024-12-26,2021-10-11,0.578,Megatron-NLG (530B)
+Winogrande,2019-07-24,True,,137,2024-12-26,2021-12-13,0.584,GLaM
+Winogrande,2019-07-24,True,,137,2024-12-26,2022-03-15,0.632,GPT-3.5
+Winogrande,2019-07-24,True,,137,2024-12-26,2022-04-04,0.702,5-shot PaLM
+Winogrande,2019-07-24,True,,137,2024-12-26,2023-03-14,0.75,GPT-4
+Winogrande,2019-07-24,True,,137,2024-12-26,2024-02-29,0.77,Claude 3 Opus
+Winogrande,2019-07-24,True,,137,2024-12-26,2024-07-23,0.784,LLaMA-3.1 405B Base
+APEX-Agents,2026-01-21,True,,75,2026-12-11,2025-08-05,0.044,GPT-OSS-120B
+APEX-Agents,2026-01-21,True,,75,2026-12-11,2025-12-01,0.213,DeepSeek-V3.2
+APEX-Agents,2026-01-21,True,,75,2026-12-11,2026-02-05,0.463,Opus 4.6
+APEX-Agents,2026-01-21,True,,75,2026-12-11,2026-03-05,0.524,GPT-5.4
+APEX-Agents,2026-01-21,True,,75,2026-12-11,2026-04-23,0.551,GPT-5.5
+APEX-Agents,2026-01-21,True,,75,2026-12-11,2026-06-09,0.636,Fable 5
+APEX-Agents,2026-01-21,True,,75,2026-12-11,2026-07-24,0.658,Opus 5
+APEX-Agents,2026-01-21,True,,75,2026-12-11,2026-08-13,0.678,Gemini 3.7 Flash
+APEX-Agents,2026-01-21,True,,75,2026-12-11,2026-09-01,0.686,Fable 5.1 [claude-fable-5.1]
+APEX-Agents,2026-01-21,True,,75,2026-12-11,2026-09-21,0.7,Grok 4.7
+APEX-Agents,2026-01-21,True,,75,2026-12-11,2026-09-22,0.735,Opus 5.5 [claude-opus-5-5]
+APEX-Agents,2026-01-21,True,,75,2026-12-11,2026-09-28,0.755,Sonnet 5.5 [claude-sonnet-5-5]
+APEX-Agents,2026-01-21,True,,75,2026-12-11,2026-10-13,0.824,Gemini 4 Argon
+APEX-Agents,2026-01-21,True,,75,2026-12-11,2026-11-10,0.842,Gemini 4 Carbon
+ARC-AGI-2,2025-03-24,True,,322,2026-12-11,2024-07-18,0.0,GPT-4o-mini
+ARC-AGI-2,2025-03-24,True,,322,2026-12-11,2024-09-12,0.0084,o1-mini
+ARC-AGI-2,2025-03-24,True,,322,2026-12-11,2025-01-20,0.0132,Deepseek R1
+ARC-AGI-2,2025-03-24,True,,322,2026-12-11,2025-01-31,0.0304,o3-mini (High)
+ARC-AGI-2,2025-03-24,True,,322,2026-12-11,2025-04-16,0.0663,o3 (High)
+ARC-AGI-2,2025-03-24,True,,322,2026-12-11,2025-05-22,0.0874,Claude Opus 4 (Thinking 16K)
+ARC-AGI-2,2025-03-24,True,,322,2026-12-11,2025-07-09,0.1622,Grok 4 (Thinking)
+ARC-AGI-2,2025-03-24,True,,322,2026-12-11,2025-10-07,0.1861,GPT-5 Pro
+ARC-AGI-2,2025-03-24,True,,322,2026-12-11,2025-11-18,0.3158,Gemini 3 Pro
+ARC-AGI-2,2025-03-24,True,,322,2026-12-11,2025-11-24,0.3821,"Opus 4.5 (Thinking, 64K)"
+ARC-AGI-2,2025-03-24,True,,322,2026-12-11,2025-12-11,0.5498,GPT-5.2 Pro (High)
+ARC-AGI-2,2025-03-24,True,,322,2026-12-11,2026-02-05,0.7022,"Claude Opus 4.6 (120K, High)"
+ARC-AGI-2,2025-03-24,True,,322,2026-12-11,2026-02-12,0.8587,Gemini 3 Deep Think (2/26)
+ARC-AGI-2,2025-03-24,True,,322,2026-12-11,2026-04-23,0.8629,GPT-5.5 (xHigh)
+ARC-AGI-2,2025-03-24,True,,322,2026-12-11,2026-06-09,0.9052,Claude Fable 5 (Max)
+ARC-AGI-2,2025-03-24,True,,322,2026-12-11,2026-07-09,0.9391,GPT-5.6 Sol (Max)
+ARC-AGI-2,2025-03-24,True,,322,2026-12-11,2026-09-03,0.9645,GPT-6 Astra (Max)
+ARC-AGI-2,2025-03-24,True,,322,2026-12-11,2026-11-17,0.9729,GPT-6.2 Astra (XHigh)
+PostTrainBench,2026-03-11,True,,26,2026-11-23,2026-02-19,0.1811,Gemini 3.1 Pro
+PostTrainBench,2026-03-11,True,,26,2026-11-23,2026-04-16,0.2434,Opus 4.7 (xHigh)
+PostTrainBench,2026-03-11,True,,26,2026-11-23,2026-05-28,0.31,Opus 4.8 (Max)
+PostTrainBench,2026-03-11,True,,26,2026-11-23,2026-06-09,0.3727,Fable 5 (Max)
+PostTrainBench,2026-03-11,True,,26,2026-11-23,2026-09-01,0.4465,Fable 5.1 (Max)
+CritPt v2,2026-10-22,True,,147,2026-12-17,2025-08-05,0.0771,gpt-oss-120b (High)
+CritPt v2,2026-10-22,True,,147,2026-12-17,2025-08-07,0.2886,GPT-5 (High)
+CritPt v2,2026-10-22,True,,147,2026-12-17,2026-06-01,0.4543,MiniMax-M3
+CritPt v2,2026-10-22,True,,147,2026-12-17,2026-07-09,0.7714,GPT-5.6 Sol (Max)
+CritPt v2,2026-10-22,True,,147,2026-12-17,2026-09-01,0.7771,"Claude Fable 5.1 (High, Default Fallback)"
+CritPt v2,2026-10-22,True,,147,2026-12-17,2026-09-03,0.84,GPT-6 Astra (Medium)
+CritPt v2,2026-10-22,True,,147,2026-12-17,2026-11-09,0.8629,"Claude Fable 5.2 (Max, Default Fallback)"
+ExploitBench,2026-05-13,True,,20,2026-04-23,2025-10-15,0.137,Claude Haiku 4.5 (AutoNudge)
+ExploitBench,2026-05-13,True,,20,2026-04-23,2026-02-17,0.236,Claude Sonnet 4.6
+ExploitBench,2026-05-13,True,,20,2026-04-23,2026-02-19,0.261,Gemini 3.1 Pro Preview
+ExploitBench,2026-05-13,True,,20,2026-04-23,2026-04-07,0.738,Claude Mythos Preview (AutoNudge)
+Remote Labor Index,2025-10-29,True,,22,2026-11-18,2025-06-05,0.0083,gemini-2.5-pro-preview-06-05
+Remote Labor Index,2025-10-29,True,,22,2026-11-18,2025-08-07,0.0167,gpt-5-2025-08-07
+Remote Labor Index,2025-10-29,True,,22,2026-11-18,2025-09-29,0.0208,claude-4-5-Sonnet
+Remote Labor Index,2025-10-29,True,,22,2026-11-18,2025-11-24,0.0375,claude-opus-4-5-20251101-thinking
+Remote Labor Index,2025-10-29,True,,22,2026-11-18,2026-02-05,0.0417,claude-opus-4-6 (CoWork)
+Remote Labor Index,2025-10-29,True,,22,2026-11-18,2026-04-23,0.0625,Codex GPT 5.5
+Remote Labor Index,2025-10-29,True,,22,2026-11-18,2026-05-28,0.0833,Opus 4.8
+Remote Labor Index,2025-10-29,True,,22,2026-11-18,2026-06-09,0.1583,Fable 5
+Remote Labor Index,2025-10-29,True,,22,2026-11-18,2026-09-01,0.1792,Fable 5.1
+Remote Labor Index,2025-10-29,True,,22,2026-11-18,2026-09-03,0.2083,GPT 6 Astra
+Remote Labor Index,2025-10-29,True,,22,2026-11-18,2026-09-22,0.2125,Opus 5.5
+Remote Labor Index,2025-10-29,True,,22,2026-11-18,2026-11-09,0.4125,Fable 5.2
+GDPval,2025-09-25,True,,11,2025-12-11,2024-11-20,0.099,GPT-4o
+GDPval,2025-09-25,True,,11,2025-12-11,2025-04-16,0.308,o3
+GDPval,2025-09-25,True,,11,2025-12-11,2025-08-05,0.436,Claude Opus 4.1
+GDPval,2025-09-25,True,,11,2025-12-11,2025-11-24,0.455,Claude Opus 4.5
+GDPval,2025-09-25,True,,11,2025-12-11,2025-12-11,0.497,GPT-5.2
+CL-bench,2026-02-03,True,,22,2026-03-31,2025-04-16,0.178,o3 (High)
+CL-bench,2026-02-03,True,,22,2026-03-31,2025-11-13,0.237,GPT 5.1 (High)
+CL-bench,2026-02-03,True,,22,2026-03-31,2026-03-05,0.279,GPT-5.4 (xhigh)
+CL-bench Life,2026-04-29,True,,16,2026-04-24,2025-09-29,0.095,DeepSeek V3.2 Thinking
+CL-bench Life,2026-04-29,True,,16,2026-04-24,2025-11-13,0.173,GPT 5.1 (High)
+CL-bench Life,2026-04-29,True,,16,2026-04-24,2026-03-05,0.217,GPT 5.4 (xHigh)
+CL-bench Life,2026-04-29,True,,16,2026-04-24,2026-04-23,0.222,GPT 5.5 (High)
+OSWorld 2.0,2026-06-26,True,,16,2026-07-24,2026-02-17,0.093,Claude Sonnet 4.6 (medium)
+OSWorld 2.0,2026-06-26,True,,16,2026-07-24,2026-04-16,0.182,Claude Opus 4.7 (max)
+OSWorld 2.0,2026-06-26,True,,16,2026-07-24,2026-05-28,0.206,Claude Opus 4.8 (max)
+OSWorld 2.0,2026-06-26,True,,16,2026-07-24,2026-07-09,0.2734,GPT-5.6 Sol (max)
+OSWorld 2.0,2026-06-26,True,,16,2026-07-24,2026-07-24,0.3143,Claude Opus 5 (max)
+Surface Evolver Bench,2026-06-19,True,,29,2026-10-06,2025-08-05,0.25,gpt-oss-120b
+Surface Evolver Bench,2026-06-19,True,,29,2026-10-06,2026-04-02,0.3062,gemma-4-31b-it (none)
+Surface Evolver Bench,2026-06-19,True,,29,2026-10-06,2026-04-14,0.4438,qwen3.6-35b-a3b
+Surface Evolver Bench,2026-06-19,True,,29,2026-10-06,2026-04-23,0.8812,gpt-5.5 (high)
+Surface Evolver Bench,2026-06-19,True,,29,2026-10-06,2026-06-09,0.95,claude-fable-5 (high)
+METR Time Horizons,2025-03-19,True,,48,2026-04-07,2019-11-05,0.101,gpt2-xl
+METR Time Horizons,2025-03-19,True,,48,2026-04-07,2023-03-14,0.3611,gpt-4-0314
+METR Time Horizons,2025-03-19,True,,48,2026-04-07,2024-04-09,0.3674,gpt-4-turbo-2024-04-09
+METR Time Horizons,2025-03-19,True,,48,2026-04-07,2024-05-13,0.4076,gpt-4o-2024-05-13
+METR Time Horizons,2025-03-19,True,,48,2026-04-07,2024-09-12,0.4514,o1-preview-2024-09-12
+METR Time Horizons,2025-03-19,True,,48,2026-04-07,2024-10-22,0.4524,claude-3-5-sonnet-20241022
+METR Time Horizons,2025-03-19,True,,48,2026-04-07,2024-12-17,0.5105,o1-2024-12-17_medium
+METR Time Horizons,2025-03-19,True,,48,2026-04-07,2025-01-20,0.5193,DeepSeek-R1
+METR Time Horizons,2025-03-19,True,,48,2026-04-07,2025-02-24,0.5997,claude-3-7-sonnet-20250219_16K
+METR Time Horizons,2025-03-19,True,,48,2026-04-07,2025-04-16,0.6544,o3-2025-04-16_medium
+METR Time Horizons,2025-03-19,True,,48,2026-04-07,2025-07-09,0.6658,grok-4-0709
+METR Time Horizons,2025-03-19,True,,48,2026-04-07,2025-08-05,0.6681,claude-opus-4-1-20250805_16K
+METR Time Horizons,2025-03-19,True,,48,2026-04-07,2025-08-07,0.6961,gpt-5-2025-08-07_medium
+METR Time Horizons,2025-03-19,True,,48,2026-04-07,2025-11-18,0.7098,gemini-3-pro-preview
+METR Time Horizons,2025-03-19,True,,48,2026-04-07,2025-11-24,0.7497,claude-opus-4-5-20251101_16K
+METR Time Horizons,2025-03-19,True,,48,2026-04-07,2025-12-11,0.7529,gpt-5.2-2025-12-11_high
+METR Time Horizons,2025-03-19,True,,48,2026-04-07,2026-02-05,0.7886,claude-opus-4-6_unknown
+METR Time Horizons,2025-03-19,True,,48,2026-04-07,2026-04-07,0.852,claude-mythos-preview-early
+ProofBench,2026-01-30,True,,84,2026-11-20,2025-08-07,0.18,openai/gpt-5-2025-08-07
+ProofBench,2026-01-30,True,,84,2026-11-20,2025-09-29,0.19,anthropic/claude-sonnet-4-5-20250929-thinking
+ProofBench,2026-01-30,True,,84,2026-11-20,2025-11-18,0.2,google/gemini-3-pro-preview
+ProofBench,2026-01-30,True,,84,2026-11-20,2025-11-24,0.36,anthropic/claude-opus-4-5-20251101-thinking
+ProofBench,2026-01-30,True,,84,2026-11-20,2026-02-05,0.5,anthropic/claude-opus-4-6-thinking
+ProofBench,2026-01-30,True,,84,2026-11-20,2026-03-05,0.56,openai/gpt-5.4-2026-03-05
+ProofBench,2026-01-30,True,,84,2026-11-20,2026-05-28,0.69,anthropic/claude-opus-4-8
+ProofBench,2026-01-30,True,,84,2026-11-20,2026-06-09,0.95,anthropic/claude-fable-5
+ProofBench,2026-01-30,True,,84,2026-11-20,2026-07-24,0.99,anthropic/claude-opus-5
+ProofBench,2026-01-30,True,,84,2026-11-20,2026-09-01,1.0,anthropic/claude-fable-5-1
+FrontierCode,2026-06-08,True,,46,2026-10-13,2026-02-05,0.2664,Claude Opus 4.6
+FrontierCode,2026-06-08,True,,46,2026-10-13,2026-03-17,0.2704,GPT-5.4-mini
+FrontierCode,2026-06-08,True,,46,2026-10-13,2026-04-16,0.3854,Claude Opus 4.7
+FrontierCode,2026-06-08,True,,46,2026-10-13,2026-04-23,0.4296,GPT-5.5
+FrontierCode,2026-06-08,True,,46,2026-10-13,2026-05-28,0.465,Claude Opus 4.8
+FrontierCode,2026-06-08,True,,46,2026-10-13,2026-06-09,0.5348,Claude Fable 5
+FrontierCode,2026-06-08,True,,46,2026-10-13,2026-09-22,0.5464,Claude Opus 5.5
+LMCA,2026-08-12,True,,218,2026-11-18,2023-06-13,0.2007,GPT-4
+LMCA,2026-08-12,True,,218,2026-11-18,2024-12-06,0.2061,Llama 3.3 70B
+LMCA,2026-08-12,True,,218,2026-11-18,2024-12-17,0.262,o1
+LMCA,2026-08-12,True,,218,2026-11-18,2025-04-14,0.3013,GPT-4.1
+LMCA,2026-08-12,True,,218,2026-11-18,2025-04-16,0.4671,o3
+LMCA,2026-08-12,True,,218,2026-11-18,2025-08-07,0.4705,GPT-5
+LMCA,2026-08-12,True,,218,2026-11-18,2025-11-13,0.5164,GPT-5.1
+LMCA,2026-08-12,True,,218,2026-11-18,2025-11-24,0.5231,Claude Opus 4.5
+LMCA,2026-08-12,True,,218,2026-11-18,2026-02-05,0.656,Claude Opus 4.6
+LMCA,2026-08-12,True,,218,2026-11-18,2026-05-28,0.6766,Claude Opus 4.8
+LMCA,2026-08-12,True,,218,2026-11-18,2026-06-09,0.7194,Claude Fable 5 (high)
+LMCA,2026-08-12,True,,218,2026-11-18,2026-07-24,0.7582,Claude Opus 5 (xhigh)
+LMCA,2026-08-12,True,,218,2026-11-18,2026-09-01,0.7701,Claude Fable 5.1
+LMCA,2026-08-12,True,,218,2026-11-18,2026-09-22,0.8027,Claude Opus 5.5
+LMCA,2026-08-12,True,,218,2026-11-18,2026-09-28,0.8031,Claude Sonnet 5.5
+LMCA,2026-08-12,True,,218,2026-11-18,2026-11-09,0.8307,Claude Fable 5.2 (xhigh)
+DTBench,2026-08-12,True,,256,2026-11-18,2023-06-13,0.3778,GPT-4
+DTBench,2026-08-12,True,,256,2026-11-18,2024-05-13,0.4088,GPT-4o
+DTBench,2026-08-12,True,,256,2026-11-18,2024-06-20,0.4628,Claude 3.5 Sonnet (Jun '24)
+DTBench,2026-08-12,True,,256,2026-11-18,2024-10-22,0.464,Claude 3.5 Sonnet (Oct '24)
+DTBench,2026-08-12,True,,256,2026-11-18,2024-12-17,0.5778,o1
+DTBench,2026-08-12,True,,256,2026-11-18,2025-04-16,0.7467,o3
+DTBench,2026-08-12,True,,256,2026-11-18,2025-06-10,0.7822,o3-pro
+DTBench,2026-08-12,True,,256,2026-11-18,2025-08-07,0.8445,GPT-5
+DTBench,2026-08-12,True,,256,2026-11-18,2025-12-11,0.8488,GPT-5.2
+DTBench,2026-08-12,True,,256,2026-11-18,2026-02-05,0.8533,Claude Opus 4.6
+DTBench,2026-08-12,True,,256,2026-11-18,2026-02-19,0.9512,Gemini 3.1 Pro (medium)
+DTBench,2026-08-12,True,,256,2026-11-18,2026-06-09,0.9733,Claude Fable 5
+DTBench,2026-08-12,True,,256,2026-11-18,2026-09-22,0.9822,Claude Opus 5.5
+DTBench,2026-08-12,True,,256,2026-11-18,2026-11-09,0.9867,Claude Fable 5.2
+Furniture Assembly,2026-09-23,True,,55,2026-12-21,2025-11-24,-0.0238,claude-opus-4-5-20251101_60K
+Furniture Assembly,2026-09-23,True,,55,2026-12-21,2025-12-11,0.119,gpt-5.2-2025-12-11_xhigh
+Furniture Assembly,2026-09-23,True,,55,2026-12-21,2026-04-23,0.2024,gpt-5.5_xhigh
+Furniture Assembly,2026-09-23,True,,55,2026-12-21,2026-07-09,0.381,gpt-5.6-sol_max
+Furniture Assembly,2026-09-23,True,,55,2026-12-21,2026-07-24,0.4405,claude-opus-5_max
+Furniture Assembly,2026-09-23,True,,55,2026-12-21,2026-09-01,0.5714,claude-fable-5-1_max
+Furniture Assembly,2026-09-23,True,,55,2026-12-21,2026-09-03,0.7143,gpt-6-astra_max
+Furniture Assembly,2026-09-23,True,,55,2026-12-21,2026-09-22,0.7619,claude-opus-5-5_max
+Furniture Assembly,2026-09-23,True,,55,2026-12-21,2026-11-09,0.8571,claude-fable-5-2_max
+Furniture Assembly,2026-09-23,True,,55,2026-12-21,2026-11-17,0.869,gpt-6.2-sol_max
+Furniture Assembly,2026-09-23,True,,55,2026-12-21,2026-12-21,0.9048,gpt-ada_max
+FrontierSWE,2026-09-02,True,,27,2026-11-18,2026-06-09,0.4696,Claude Fable 5
+FrontierSWE,2026-09-02,True,,27,2026-11-18,2026-07-24,0.5201,Claude Opus 5
+FrontierSWE,2026-09-02,True,,27,2026-11-18,2026-09-01,0.5629,Claude Fable 5.1
+FrontierSWE,2026-09-02,True,,27,2026-11-18,2026-09-03,0.6551,GPT-6 Astra
+FrontierSWE,2026-09-02,True,,27,2026-11-18,2026-11-09,0.6994,Claude Fable 5.2
+WeirdML v3,2026-09-18,True,,27,2026-11-09,2025-11-24,0.0792,Claude Opus 4.5 (high)
+WeirdML v3,2026-09-18,True,,27,2026-11-09,2025-12-11,0.108,GPT-5.2 (xhigh)
+WeirdML v3,2026-09-18,True,,27,2026-11-09,2026-06-09,0.3096,Claude Fable 5 (xhigh)
+WeirdML v3,2026-09-18,True,,27,2026-11-09,2026-07-24,0.3615,Claude Opus 5 (xhigh)
+WeirdML v3,2026-09-18,True,,27,2026-11-09,2026-09-01,0.4836,Claude Fable 5.1 (xhigh)
+WeirdML v3,2026-09-18,True,,27,2026-11-09,2026-09-03,0.6005,GPT-6 Astra (xhigh)
+WeirdML v3,2026-09-18,True,,27,2026-11-09,2026-11-09,0.7253,Claude Fable 5.2 (xhigh)
+SpireClimb,2026-10-14,True,,20,2026-12-21,2026-09-01,0.02,claude-fable-5-1_max
+SpireClimb,2026-10-14,True,,20,2026-12-21,2026-09-03,0.34,gpt-6-astra_max
+SpireClimb,2026-10-14,True,,20,2026-12-21,2026-11-17,0.4133,gpt-6.2-astra_max
+SpireClimb,2026-10-14,True,,20,2026-12-21,2026-11-18,0.5117,gemini-4-neon_xhigh
+SpireClimb,2026-10-14,True,,20,2026-12-21,2026-12-11,0.6617,gpt-6.3-astra_max
+SpireClimb,2026-10-14,True,,20,2026-12-21,2026-12-21,0.77,gpt-ada_max
+MazeBench,2026-09-04,True,,25,2026-11-18,2026-08-05,0.0,muse-spark-1.2 (xhigh)
+MazeBench,2026-09-04,True,,25,2026-11-18,2026-09-01,0.02,claude-fable-5-1 (max)
+MazeBench,2026-09-04,True,,25,2026-11-18,2026-09-03,0.19,gpt-6-astra (max)
+MazeBench,2026-09-04,True,,25,2026-11-18,2026-11-09,0.22,claude-fable-5-2 (max)

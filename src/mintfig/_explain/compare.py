@@ -102,9 +102,19 @@ def _bar_panel(
     inner_errors: dict[str, tuple[float, float]] | None = None,
     auto_delta: bool = False,
     fmt: str | None = None,
+    tie_leader: str | None = None,
+    tied: Sequence[str] = (),
+    tie_label: str = "tied with leader",
+    aside_texts: Mapping[str, str] | None = None,
+    aside_label: str | None = None,
+    hollow: Sequence[str] = (),
 ) -> Panel:
     n = len(names)
-    hl_index = {name: i for i, name in enumerate(highlight)}
+    tied_set = set(tied)
+    hollow_set = set(hollow)
+    aside_texts = dict(aside_texts or {})
+    # Bold marks the emphasis: the highlighted names, or the tied set when tie= is on.
+    hl_index = {name: i for i, name in enumerate(highlight or [nm for nm in names if nm in tied_set])}
     counts = dict(counts or {})
 
     def _wrapped(
@@ -158,7 +168,8 @@ def _bar_panel(
         return {1: 5.3, 2: 8.2}.get(lines, 11.0) + extra
 
     def _extras() -> float:
-        return (4.0 if reference and reference[1] else 0.0) + (5.0 if (log or errors) else 0.0)
+        top_label = bool(reference and reference[1]) or tie_leader is not None or bool(aside_label)
+        return (4.0 if top_label else 0.0) + (5.0 if (log or errors) else 0.0)
 
     def _draw(ctx: _Ctx, ax: Axes) -> Callable[[], None] | None:
         sz = ctx.sizes
@@ -170,13 +181,24 @@ def _bar_panel(
         accent = {
             name: col for name, col in ctx.colors.items() if name in names and name != baseline
         }
-        # Bold marks the emphasis: the highlighted names, or (without highlight) the names
-        # coloured elsewhere. A name coloured elsewhere keeps its colour, not the emphasis.
-        emphasis = set(highlight) if highlight else set(accent)
+        tie_color = (
+            ctx.colors.get(tie_leader) or theme.accent_colors[0] if tie_leader is not None else None
+        )
+        # Bold marks the emphasis: the highlighted names (or the tied set), or (without
+        # highlight) the names coloured elsewhere. A name coloured elsewhere keeps its
+        # colour, not the emphasis.
+        emphasis = set(highlight) if highlight else (set(tied_set) if tied_set else set(accent))
+        # The baseline is the comparison, not the subject: a mid tone between ink and the
+        # context grey, so it is never the heaviest (light) or brightest (dark) mark.
+        # A long bar carries more ink than a dot, so a baseline bar takes a lighter tone.
+        comparison = _comparison_tone(theme, 0.6 if dots else 0.4)
 
         def _color(name: str) -> str:
             if name == baseline:
-                return ctx.colors.get(name, theme.ink)
+                pinned = ctx.colors.get(name)
+                return comparison if pinned in (None, theme.ink) else pinned
+            if tie_color is not None and name in tied_set:
+                return tie_color
             if highlight or accent:
                 return accent.get(name, theme.context_fill)
             return theme.context_fill if name in muted_names else ctx.default_color
@@ -219,7 +241,10 @@ def _bar_panel(
                 ax.set_xlim(lo - 0.05 * span, hi + 0.03 * span)
             left = ax.get_xlim()[0]
             stem_color = theme.grid if theme.grid_style != "none" else theme.context_fill
-            dot_colors = [c if c != theme.context_fill else theme.axis for c in colors]
+            # Context dots need more ink than a context bar to be seen, but less than the
+            # comparison and the subject, so the emphasis order holds.
+            context_dot = _comparison_tone(theme, 0.3) if (emphasis or baseline) else theme.axis
+            dot_colors = [c if c != theme.context_fill else context_dot for c in colors]
             if errors:
                 # Thin whiskers with small end caps: the caps stay visible beside the dot,
                 # and the value axis below lets the reader measure each interval.
@@ -247,13 +272,31 @@ def _bar_panel(
                     )
             else:
                 ax.hlines(y, left, vals, color=stem_color, linewidth=0.7, zorder=1)
+            if tie_color is not None and errors is not None and tie_leader is not None:
+                # The tie band: the leader's interval, shaded behind every row.
+                b_lo, b_hi = errors[tie_leader]
+                ax.axvspan(b_lo, b_hi, color=tie_color, alpha=0.13, linewidth=0, zorder=0.5)
+                ax.annotate(
+                    _plain(tie_label, theme),
+                    (0.5 * (b_lo + b_hi), 1.0),
+                    xycoords=("data", "axes fraction"),
+                    xytext=(0.0, 2.5),
+                    textcoords="offset points",
+                    ha="center",
+                    va="bottom",
+                    fontsize=sz.small,
+                    fontweight="bold",
+                    color=ctx.text_color(tie_color),
+                    annotation_clip=False,
+                )
+            open_mark = [nm in hollow_set for nm in names]
             dots_art = ax.scatter(
                 vals,
                 y,
                 s=(5.2 * sz.scale) ** 2,
-                color=dot_colors,
-                edgecolor=theme.background,
-                linewidth=0.6,
+                facecolor=[theme.background if o else c for o, c in zip(open_mark, dot_colors, strict=True)],
+                edgecolor=[c if o else theme.background for o, c in zip(open_mark, dot_colors, strict=True)],
+                linewidth=[1.3 * sz.scale if o else 0.6 for o in open_mark],
                 zorder=3,
             )
             tag_points(ctx, dots_art, vals, y, _mark_records())
@@ -272,6 +315,11 @@ def _bar_panel(
             }
             if theme.bar_edgecolor is not None and theme.bar_edge_lw > 0:
                 bar_kw["edgecolor"] = theme.bar_edgecolor
+            if hollow_set:
+                # Open bars: the category is the outline, the colour still the emphasis.
+                bar_kw["color"] = [theme.background if nm in hollow_set else c for nm, c in zip(names, colors, strict=True)]
+                bar_kw["edgecolor"] = [c if nm in hollow_set else bar_kw.get("edgecolor", c) for nm, c in zip(names, colors, strict=True)]
+                bar_kw["linewidth"] = [1.2 * sz.scale if nm in hollow_set else theme.bar_edge_lw for nm in names]
             tag_each(ctx, ax.barh(y, vals, **bar_kw).patches, _mark_records())
             if boost_arr is not None:
                 for yi, b_val, b_ext, col, nm in zip(y, vals, boost_arr, colors, names, strict=True):
@@ -307,7 +355,20 @@ def _bar_panel(
         elif errors:
             # Intervals need a scale to be read: a light value axis like trend's.
             minus = theme.minus_sign
-            ax.xaxis.set_major_locator(MaxNLocator(nbins=4, steps=[1, 2, 2.5, 5, 10]))
+            cover = (float(lows.min()), float(highs.max()))
+            if reference is not None:
+                cover = (min(cover[0], reference[0]), max(cover[1], reference[0]))
+            # The coarsest round step whose outer ticks, which the axis is widened to,
+            # leave no dead margin: at most a quarter of the data span past the marks.
+            c_span = (cover[1] - cover[0]) or abs(cover[1]) or 1.0
+            for nbins in (4, 6, 8):
+                locator = MaxNLocator(nbins=nbins, steps=[1, 2, 2.5, 5, 10])
+                ticks = locator.tick_values(*ax.get_xlim())
+                below = max((t for t in ticks if t <= cover[0]), default=cover[0])
+                above = min((t for t in ticks if t >= cover[1]), default=cover[1])
+                if (cover[0] - below) + (above - cover[1]) <= 0.25 * c_span:
+                    break
+            ax.xaxis.set_major_locator(locator)
             ax.xaxis.set_major_formatter(
                 FuncFormatter(lambda v, _p, m=minus, a=ax.xaxis: _tick_label(v, m, a))
             )
@@ -317,9 +378,6 @@ def _bar_panel(
                     axis="x", color=theme.grid, linestyle=theme.grid_style, linewidth=theme.grid_lw
                 )
             ax.set_axisbelow(True)
-            cover = (float(lows.min()), float(highs.max()))
-            if reference is not None:
-                cover = (min(cover[0], reference[0]), max(cover[1], reference[0]))
             ax._mintfig_cover = cover  # type: ignore[attr-defined]
             _cover_with_ticks(ax.xaxis, *cover)
         else:
@@ -386,6 +444,67 @@ def _bar_panel(
             # an interval) or inside the bar's end (bars).
             value_notes.append((value_note, float(lo_v if dots else value), float(value), col))
 
+        aside_notes: list[Any] = []
+        if aside_texts and aside_label:
+            # One quiet value column right of the plot, right-aligned under its header.
+            def _w(text: str, weight: str = "normal") -> float:
+                return ctx.measure.width_pt(text, sz.small, weight)
+
+            col_pt = max(
+                [_w(aside_texts[nm], "bold" if nm in emphasis else "normal") for nm in names if nm in aside_texts]
+                + [_w(aside_label)]
+            )
+            right_pt = 1.6 * sz.small + col_pt
+            for yi, name in zip(y, names, strict=True):
+                if name not in aside_texts:
+                    continue
+                aside_notes.append(
+                    ax.annotate(
+                        _plain(aside_texts[name], theme),
+                        (1.0, yi),
+                        xycoords=("axes fraction", "data"),
+                        xytext=(right_pt, 0.0),
+                        textcoords="offset points",
+                        ha="right",
+                        va="center",
+                        fontsize=sz.small,
+                        color=theme.ink if name in emphasis else theme.muted,
+                        fontweight="bold" if name in emphasis else "normal",
+                        annotation_clip=False,
+                    )
+                )
+            ax.annotate(
+                _plain(aside_label, theme),
+                (1.0, 1.0),
+                xycoords="axes fraction",
+                xytext=(right_pt, 2.5),
+                textcoords="offset points",
+                ha="right",
+                va="bottom",
+                fontsize=sz.small,
+                color=theme.muted,
+                annotation_clip=False,
+            )
+
+        def _clear_aside() -> None:
+            """Widen the value axis until no value label reaches into the aside column."""
+            if not aside_notes:
+                return
+            renderer = ctx.fig.canvas.get_renderer()
+            for _ in range(4):
+                frame = ax.get_window_extent(renderer)
+                col_x0 = min(note.get_window_extent(renderer).x0 for note in aside_notes)
+                reach = max(note.get_window_extent(renderer).x1 for note, *_rest in value_notes)
+                room = col_x0 - 0.8 * sz.small * ctx.fig.dpi / 72.0
+                if reach <= room:
+                    return
+                lo_x, hi_x = ax.get_xlim()
+                per_px = (hi_x - lo_x) / max(frame.width, 1.0)
+                if ax.get_xscale() == "log":
+                    ax.set_xlim(lo_x, hi_x * 10 ** ((reach - room) * 1.1 * math.log10(hi_x / lo_x) / max(frame.width, 1.0)))
+                else:
+                    ax.set_xlim(lo_x, hi_x + (reach - room) * 1.1 * per_px)
+
         if auto_delta and reference is None and not log and boosts is None:
             _draw_brackets(
                 ctx,
@@ -405,7 +524,7 @@ def _bar_panel(
             ref_value, ref_text = reference
             ax.axvline(
                 ref_value,
-                color=theme.ink,
+                color=_comparison_tone(theme),  # a comparison, so not the heaviest mark
                 linewidth=0.7,
                 linestyle=(0, (3, 2)),
                 zorder=4,
@@ -425,7 +544,7 @@ def _bar_panel(
                 )
 
         if reference is None:
-            return None
+            return _clear_aside if aside_notes else None
         ref_x = reference[0]
 
         def _clear_reference() -> None:
@@ -475,6 +594,7 @@ def _bar_panel(
                             panel=ctx.key,
                         )
                     )
+            _clear_aside()
 
         return _clear_reference
 
@@ -505,11 +625,24 @@ def _bar_panel(
         _draw=_draw,
         measure_note=measure_note,
         color_items=tuple(nm for nm in names if nm not in muted_names),
-        color_focus=tuple(highlight),
-        color_mode="highlight" if highlight else "uniform",
-        uses_default=not highlight,
+        color_focus=tuple(highlight) if highlight else ((tie_leader,) if tie_leader else ()),
+        color_mode="highlight" if (highlight or tie_leader) else "uniform",
+        uses_default=not (highlight or tie_leader),
         color_baseline=baseline,
     )
+
+
+def _comparison_tone(theme: Theme, ink_share: float = 0.6) -> str:
+    """A neutral between ink and the context grey (``ink_share`` of the way to ink).
+
+    At the default it is the baseline's mark colour: heavier than context, lighter
+    (light themes) or dimmer (dark themes) than ink and the accent, so emphasis runs
+    subject, then comparison, then context.
+    """
+    from matplotlib.colors import to_hex, to_rgb
+
+    ink, ctx_fill = to_rgb(theme.ink), to_rgb(theme.context_fill)
+    return to_hex(tuple(ink_share * a + (1.0 - ink_share) * b for a, b in zip(ink, ctx_fill, strict=True)))
 
 
 #: At most this many claimed differences are bracketed in one compare panel.
@@ -886,6 +1019,13 @@ def compare(
     show_delta: bool | str = "auto",
     facet: bool = False,
     legend: bool = False,
+    tie: bool | str = False,
+    tie_label: str | None = None,
+    aside: Mapping[str, Any] | str | None = None,
+    aside_label: str | None = None,
+    aside_fmt: str | None = None,
+    hollow: str | Sequence[str] | None = None,
+    hollow_label: str | None = None,
 ) -> Panel:
     """How do items differ in size? Sorted horizontal bars, grouped bars, or dot-interval marks.
 
@@ -909,6 +1049,21 @@ def compare(
     in the same order in each, on one shared value axis; ``error=`` then takes one
     number or ``{category: {item: interval}}`` (a column name, or ``(low, high)``
     columns, with tidy rows).
+
+    Leaderboard ladders (single series only):
+
+    - ``tie=True`` (needs ``error=``) shades the leader's interval and draws every item
+      whose value falls inside it in one accent colour: the items the data cannot
+      separate from the leader. ``tie="name"`` uses that item's interval instead;
+      ``tie_label=`` names the band (default ``"tied with leader"``). Not combined
+      with ``highlight=``.
+    - ``aside={name: number}`` (or a column name with tabular ``values``) adds one quiet
+      value column at the right edge, headed ``aside_label=`` (required) and formatted
+      with ``aside_fmt=`` (e.g. ``"${:.2f}"``): a second quantity that rides along
+      with each row, such as cost per item.
+    - ``hollow=[names]`` draws those items as open marks: one named category (say
+      which with ``hollow_label=``, e.g. ``"open weights"``) that leaves colour free
+      for the emphasis.
     """
     from .._tabular import (
         extract_records,
@@ -928,6 +1083,22 @@ def compare(
             f"compare(show_delta={show_delta!r}) is not a delta mode.",
             fix_hint='Use show_delta="auto" (bracket a difference the takeaway states), True '
             "(inline deltas against baseline=) or False.",
+        )
+    ladder_opts = [
+        arg
+        for arg, used in (
+            ("tie=", tie not in (False, None)),
+            ("aside=", aside is not None),
+            ("hollow=", hollow is not None),
+        )
+        if used
+    ]
+    if ladder_opts and (
+        (facet is not False and facet is not None) or group is not None or is_nested_compare(values)
+    ):
+        raise ExplainError(
+            f"compare({', '.join(ladder_opts)}) works on a single series only.",
+            fix_hint="Drop group=/facet=/nested values, or drop " + ", ".join(ladder_opts) + ".",
         )
     if facet is not False and facet is not None:
         return _faceted(
@@ -1053,6 +1224,20 @@ def compare(
                     str(r.get(name_col, "")): (r.get(lo_c), r.get(hi_c)) for r in t_rows
                 }
         values, error, n, boost = tabular
+    if isinstance(aside, str):
+        if not is_tabular(raw_values_obj):
+            raise ExplainError(
+                f"compare(aside={aside!r}) names a column, but values is not a table.",
+                fix_hint="Pass aside={name: number}, or pass rows / a DataFrame as values with name= and value=.",
+            )
+        a_cols, a_rows = extract_records(raw_values_obj, what="compare(values)")
+        if aside not in a_cols:
+            raise ExplainError(
+                f"compare(aside={aside!r}) is not a column of values.",
+                fix_hint=f"Use one of: {', '.join(map(repr, a_cols[:12]))}.",
+            )
+        a_name_col = name or (a_cols[0] if a_cols else "")
+        aside = {str(r.get(a_name_col, "")): r.get(aside) for r in a_rows}
     data = _named_values(values, "compare(values)")
     names = list(data)
     order = _sort_order(sort)
@@ -1122,6 +1307,77 @@ def compare(
                 "compare(show_delta=True) cannot be combined with boost=.",
                 fix_hint="Drop either show_delta=True or boost= so value labels stay unambiguous.",
             )
+    tie_leader: str | None = None
+    tied: list[str] = []
+    if tie is not False and tie is not None:
+        if errors is None:
+            raise ExplainError(
+                "compare(tie=...) needs error= to know the leader's interval.",
+                fix_hint="Pass error={name: (low, high)} with error_label=, or drop tie=.",
+            )
+        if hl:
+            raise ExplainError(
+                "compare(tie=...) colours the tied items itself; it cannot be combined with highlight=.",
+                fix_hint="Drop highlight= (the tied items take the accent), or drop tie=.",
+            )
+        if tie is True:
+            tie_leader = max(names, key=lambda nm: data[nm])
+        elif isinstance(tie, str) and tie in data:
+            tie_leader = tie
+        else:
+            raise ExplainError(
+                f"compare(tie={tie!r}) must be True (the top item) or one of the item names.",
+                fix_hint=f"Use tie=True, or one of: {', '.join(map(repr, names[:12]))}.",
+            )
+        t_lo, t_hi = errors[tie_leader]
+        tied = [nm for nm in names if t_lo <= data[nm] <= t_hi]
+    if tie_label is not None and tie_leader is None:
+        raise ExplainError(
+            "compare(tie_label=...) names the band drawn by tie=.",
+            fix_hint="Pass tie=True as well, or drop tie_label=.",
+        )
+    aside_map: dict[str, float] = {}
+    if aside is not None:
+        if not isinstance(aside, Mapping):
+            raise ExplainError(
+                f"compare(aside=...) must map item names to numbers, got {type(aside).__name__}.",
+                fix_hint='Pass aside={"A": 0.75, "B": 0.07}, or a column name with tabular values.',
+            )
+        if not aside_label or not str(aside_label).strip():
+            raise ExplainError(
+                "compare(aside=...) needs aside_label= to head the value column.",
+                fix_hint='Name the quantity and its unit, e.g. aside_label="Cost / issue".',
+            )
+        unknown_aside = [str(k) for k in aside if str(k) not in data]
+        if unknown_aside:
+            raise ExplainError(
+                f"compare(aside) names {unknown_aside[:4]!r}, which are not in values.",
+                fix_hint=f"Use names from: {', '.join(map(repr, names[:12]))}.",
+            )
+        for k, v in aside.items():
+            fv = _to_float(v, f"compare(aside[{k!r}])")
+            if math.isfinite(fv):
+                aside_map[str(k)] = fv
+    elif aside_label is not None or aside_fmt is not None:
+        raise ExplainError(
+            "compare(aside_label=/aside_fmt=) describe the aside= value column.",
+            fix_hint="Pass aside={name: number} as well, or drop aside_label=/aside_fmt=.",
+        )
+    hollow_names: list[str] = []
+    if hollow is not None:
+        wanted_hollow = [hollow] if isinstance(hollow, str) else [str(h) for h in hollow]
+        bad_hollow = [h for h in wanted_hollow if h not in data]
+        if bad_hollow:
+            raise ExplainError(
+                f"compare(hollow) names {bad_hollow[:4]!r}, which are not in values.",
+                fix_hint=f"Use names from: {', '.join(map(repr, names[:12]))}.",
+            )
+        hollow_names = list(dict.fromkeys(wanted_hollow))
+    elif hollow_label is not None:
+        raise ExplainError(
+            "compare(hollow_label=...) names the items drawn by hollow=.",
+            fix_hint="Pass hollow=[names] as well, or drop hollow_label=.",
+        )
     counts = _compare_counts(n, names) if n is not None else {}
     boost_map: dict[str, float] | None = None
     if boost is not None:
@@ -1424,6 +1680,34 @@ def compare(
             facts.append(f"intervals against {ref_shown}{ref_named}: " + "; ".join(parts))
         facts.append(_interval_mode_text(modes, "intervals"))
 
+    aside_texts: dict[str, str] = {}
+    if aside_map:
+        aside_fn = _formatter(list(aside_map.values()), aside_fmt)
+        aside_texts = {nm: aside_fn(aside_map[nm]) for nm in names if nm in aside_map}
+        listed = "; ".join(f"{nm} {aside_texts[nm]}" for nm in ranking if nm in aside_texts)
+        facts.append(f"{aside_label}: {listed}")
+    if tie_leader is not None:
+        others_tied = [nm for nm in ranking if nm in tied and nm != tie_leader]
+        apart_n = len(names) - len(tied)
+        facts.append(
+            f"tied with {tie_leader} (value inside its {ci_name} {_span(tie_leader)}): "
+            + (_and_list([f"{nm} {_u(data[nm])}" for nm in others_tied]) if others_tied else "none")
+            + f"; {apart_n} of {len(names)} items lie outside it"
+        )
+        tied_aside = [nm for nm in tied if nm in aside_map]
+        if len(tied_aside) >= 2:
+            lo_nm = min(tied_aside, key=lambda nm: aside_map[nm])
+            hi_nm = max(tied_aside, key=lambda nm: aside_map[nm])
+            facts.append(
+                f"{aside_label} of the {len(tied)} tied items: {aside_texts[lo_nm]} ({lo_nm}) "
+                f"to {aside_texts[hi_nm]} ({hi_nm}), "
+                f"{_ratio_text(aside_map[hi_nm] / aside_map[lo_nm]) if aside_map[lo_nm] > 0 else 'n/a'} apart"
+            )
+    if hollow_names:
+        facts.append(
+            f"{hollow_label or 'open marks'}: {_and_list([nm for nm in ranking if nm in hollow_names])}"
+        )
+
     what = label or "values"
     describe = (
         f"{'Dot plot' if (not zero or errors or log) else 'Bar chart'} of {what} for {len(names)} items"
@@ -1438,6 +1722,9 @@ def compare(
             "log scale" if log else None,
             f"intervals: {error_label}" if errors and error_label else None,
             "thick bar: inner interval" if inner_errors is not None else None,
+            f"open {'dots' if (not zero or errors or log) else 'bars'}: {hollow_label}"
+            if hollow_names and hollow_label
+            else None,
         )
         if nt
     ]
@@ -1482,6 +1769,13 @@ def compare(
             fmt=fmt,
             n=dict(counts) or None,
             show_delta=None if show_delta == "auto" else show_delta,
+            tie=(True if tie is True else tie_leader) if tie_leader is not None else None,
+            tie_label=tie_label,
+            aside={nm: aside_map[nm] for nm in data if nm in aside_map} or None,
+            aside_label=aside_label if aside_map else None,
+            aside_fmt=aside_fmt if aside_map else None,
+            hollow=hollow_names or None,
+            hollow_label=hollow_label if hollow_names else None,
         ),
         facts=facts,
         describe=describe,
@@ -1497,6 +1791,12 @@ def compare(
         boosts=boost_vals,
         auto_delta=show_delta == "auto",
         fmt=fmt,
+        tie_leader=tie_leader,
+        tied=tied,
+        tie_label=tie_label or "tied with leader",
+        aside_texts=aside_texts,
+        aside_label=aside_label if aside_texts else None,
+        hollow=hollow_names,
     )
     panel.alt_facts = alt_facts
     return panel

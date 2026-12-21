@@ -1,6 +1,6 @@
 {
   "control_set": {
-    "total": 10,
+    "total": 9,
     "false_positive_errors": 0,
     "false_positive_warnings": 0,
     "clean_pass_rate": 1.0
@@ -90,19 +90,6 @@
       "dimensions_mm": {
         "width": 119.89,
         "height": 75.86
-      },
-      "issues": []
-    },
-    {
-      "script": "clean_06_science_3col_climate.py",
-      "journal": "science",
-      "exit_code": 0,
-      "ok": true,
-      "errors": 0,
-      "warnings": 0,
-      "dimensions_mm": {
-        "width": 183.9,
-        "height": 67.9
       },
       "issues": []
     },

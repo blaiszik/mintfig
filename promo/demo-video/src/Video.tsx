@@ -537,7 +537,7 @@ const Explain: React.FC = () => {
 
 const ARM_COLOR: Record<string, string> = { mintfig: C.mint, hook: C.blue, coached: C.amber, default: C.red };
 
-// figure-bench rates read by make_assets.py from the committed 100-task submissions.
+// figure-bench rates read by make_assets.py from the committed 98-task submissions.
 const StatRow: React.FC<{
   label: string;
   rows: { name: string; pct: number; color: string }[];

@@ -1356,6 +1356,72 @@ def _tool_definitions() -> list[dict[str, Any]]:
             "_meta": dict(_UI_META),
         },
         {
+            "name": "mint_poster",
+            "title": "Render Swiss Editorial Poster Card",
+            "description": (
+                "Render a minimalist Swiss editorial poster card (square 1:1, portrait 4:5, or "
+                "landscape 16:9) framing 1–4 mintfig panels with an uppercase monospace kicker, "
+                "bold headline, subtitle, optional 01/02/03 numbered takeaway columns, and a "
+                "dual-corner footer. Returns a terminal summary, PNG image, facts, and interactive MCP App UI."
+            ),
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "takeaway": {
+                        "type": "string",
+                        "description": "Bold headline sentence at the top of the poster.",
+                    },
+                    "panels": {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": 4,
+                        "description": "1–4 mintfig panel spec objects rendered in the centered hero zone.",
+                        "items": {"type": "object"},
+                    },
+                    "kicker": {
+                        "type": "string",
+                        "description": "Optional uppercase monospace eyebrow label (e.g. 'TIP / SOLVED ALPHA').",
+                    },
+                    "subtitle": {
+                        "type": "string",
+                        "description": "Optional editorial context deck under the headline.",
+                    },
+                    "points": {
+                        "oneOf": [
+                            {"type": "string", "enum": ["auto"]},
+                            {"type": "array", "maxItems": 4},
+                        ],
+                        "description": (
+                            "Optional bottom 01/02/03 numbered takeaway columns: 'auto' (derived from "
+                            "computed panel facts) or a list of {title, body, index?} objects."
+                        ),
+                    },
+                    "author": {"type": "string", "description": "Left footer author / handle / source."},
+                    "tagline": {"type": "string", "description": "Right footer tagline / series note."},
+                    "aspect": {
+                        "type": "string",
+                        "enum": ["square", "portrait", "landscape", "1:1", "4:5", "16:9"],
+                        "description": "Canvas aspect ratio (default 'square' 1:1).",
+                    },
+                    "layout": {"description": "Optional 2D panel layout grid (e.g. [['a', 'b']])."},
+                    "style": dict(style_prop),
+                    "palette": dict(palette_prop),
+                    "accent": {"type": "string", "description": "Optional hex accent color (e.g. '#2666EF')."},
+                    "colors": {"type": "object", "description": "Optional entity-to-color-slot pins."},
+                    "color_names": {
+                        "type": "boolean",
+                        "description": "Highlight named entities in the headline (default false).",
+                    },
+                    "out": {
+                        "type": "string",
+                        "description": _OUT_DESCRIPTION,
+                    },
+                },
+                "required": ["takeaway", "panels"],
+            },
+            "_meta": dict(_UI_META),
+        },
+        {
             "name": "mint_edit",
             "title": "Edit Existing mintfig Figure",
             "description": (
@@ -1669,6 +1735,7 @@ _TOOL_ANNOTATIONS: dict[str, dict[str, bool]] = {
     "mint_check": {"readOnlyHint": False, "destructiveHint": True, "idempotentHint": False, "openWorldHint": True},
     "mint_plot_file": _WRITES_OUT,
     "mint_card": _WRITES_OUT,
+    "mint_poster": _WRITES_OUT,
     "mint_edit": _WRITES_OUT,
     "mint_diff": _WRITES_OUT,
     "mint_chip": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
@@ -2107,6 +2174,7 @@ class MCPServer:
             "mint_check": self._tool_mint_check,
             "mint_plot_file": self._tool_mint_plot_file,
             "mint_card": self._tool_mint_card,
+            "mint_poster": self._tool_mint_poster,
             "mint_edit": self._tool_mint_edit,
             "mint_diff": self._tool_mint_diff,
             "mint_chip": self._tool_mint_chip,
@@ -2511,6 +2579,102 @@ class MCPServer:
             }
         finally:
             plt.close(summary_card.fig)
+
+    def _tool_mint_poster(self, args: Mapping[str, Any]) -> dict[str, Any]:
+        _ensure_agg_backend()
+        import matplotlib.pyplot as plt
+
+        from .poster import poster_from_json
+
+        takeaway = args.get("takeaway")
+        panels = args.get("panels")
+        if not isinstance(takeaway, str) or not takeaway.strip():
+            raise ValueError("mint_poster requires a non-empty 'takeaway' string.")
+        if not isinstance(panels, Sequence) or isinstance(panels, (str, bytes)) or not panels:
+            raise ValueError("mint_poster requires a non-empty 'panels' list.")
+
+        spec: dict[str, Any] = {"takeaway": takeaway, "panels": list(panels)}
+        for key in (
+            "kicker",
+            "subtitle",
+            "points",
+            "author",
+            "tagline",
+            "aspect",
+            "layout",
+            "style",
+            "palette",
+            "accent",
+            "colors",
+            "color_names",
+        ):
+            if args.get(key) is not None:
+                spec[key] = args[key]
+
+        out_path = _validate_out(args.get("out"), "mint_poster")
+        poster_card = poster_from_json(spec)
+        try:
+            if out_path:
+                poster_card.save(out_path)
+
+            summ = poster_card.summary()
+            term_text = poster_card.to_text(width=72)
+            png_b64 = _themed_png_b64(poster_card)
+            html_fragment = poster_card.to_html(compact=True)
+
+            facts = list(summ.get("facts") or [])
+            issues = list(summ.get("issues") or [])
+            ship = bool(poster_card.ship)
+            meta_block: dict[str, Any] = {
+                "takeaway": poster_card.takeaway,
+                "aspect": poster_card.aspect,
+                "style": poster_card.theme.name,
+                "ship": ship,
+                "facts": facts,
+                "issues": issues,
+            }
+            if out_path:
+                meta_block["out"] = str(Path(out_path).resolve())
+
+            text_content = (
+                f"{term_text}\n\n"
+                f"```json\n{json.dumps(meta_block, indent=2, ensure_ascii=False, default=str)}\n```"
+            )
+            structured: dict[str, Any] = {
+                "tool": "mint_poster",
+                "takeaway": poster_card.takeaway,
+                "aspect": poster_card.aspect,
+                "style": poster_card.theme.name,
+                "ship": ship,
+                "facts": facts,
+                "issues": issues,
+                "html": html_fragment,
+                "text": term_text,
+            }
+            if out_path:
+                structured["out"] = str(Path(out_path).resolve())
+
+            self._last_figure = {
+                "tool": "mint_poster",
+                "takeaway": poster_card.takeaway,
+                "ship": ship,
+                "facts": facts,
+                "issues": issues,
+                "html": html_fragment,
+                "text": term_text,
+            }
+
+            return {
+                "isError": False,
+                "content": [
+                    {"type": "text", "text": text_content},
+                    {"type": "image", "data": png_b64, "mimeType": "image/png"},
+                ],
+                "structuredContent": structured,
+                "_meta": dict(_UI_META),
+            }
+        finally:
+            plt.close(poster_card.fig)
 
     def _tool_mint_edit(self, args: Mapping[str, Any]) -> dict[str, Any]:
         _ensure_agg_backend()

@@ -66,7 +66,7 @@ python evals/figure_bench/external_bridge.py audit-outputs /path/to/external_out
 
 ## 3. What `figure-bench` Tests That External Benchmarks Miss
 
-Running **MatPlotBench** + **PandasPlotBench** alongside **figure-bench v0.1 (100 tasks)** gives complementary evidence:
+Running **MatPlotBench** + **PandasPlotBench** alongside **figure-bench v0.1 (98 tasks)** gives complementary evidence:
 
 - **External benchmarks** verify broad generalization across third-party prompts, gallery plot types, and DataFrame wrangling tasks written by other teams.
 - **`figure-bench v0.1`** specifically stress-tests the failure modes that external benchmarks rarely grade:

@@ -1,0 +1,23 @@
+{
+  "takeaway": "Claude 4.6 Opus gains 24 issues and loses 30 against Claude 4.5 Opus, a net change within noise",
+  "subtitle": "Same 500 issues, paired · whisker is the Newcombe 95% CI · exact McNemar p = 0.497",
+  "source": "SWE-bench Verified leaderboard, swebench.com (mini-SWE-agent v2.0.0 runs); retrieved 2026-12-05; runs submitted February 2026; Claude 4.5 Opus ran at high reasoning effort",
+  "style": "folio",
+  "layout": [
+    [
+      "a"
+    ]
+  ],
+  "panels": [
+    {
+      "kind": "diff.flip_ledger",
+      "base": "Claude 4.5 Opus",
+      "head": "Claude 4.6 Opus",
+      "gained": 24,
+      "lost": 30,
+      "both": 354,
+      "neither": 92,
+      "noun": "issues"
+    }
+  ]
+}

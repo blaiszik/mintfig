@@ -1,13 +1,13 @@
 # figure-bench results: v01_100_sonnet55_matplotlib_hook (matplotlib-hook arm)
 
-- Passed: **91 / 100** (57 on the first submission); renders outside submit: 0
-- Takeaway number matches the answer key: 73 / 100
-- Reply delivers the figure (<= 60 words of prose): 100 / 100 replies (0 not provided)
-- Time to pass: median 13.0 s, mean 14.1 s, p90 21.1 s, total 1285.3 s (first submit median 11.08 s, render median 0.611 s)
-- Core tasks: {'tasks': 75, 'passed': 68, 'passed_first_try': 41, 'answers_correct': 53, 'replies_deliver': 75, 'median_seconds_to_pass': 13.0, 'median_seconds_total': 14.2, 'mean_seconds_to_pass': 14.1, 'p90_seconds_to_pass': 21.1}
+- Passed: **89 / 98** (56 on the first submission); renders outside submit: 0
+- Takeaway number matches the answer key: 71 / 98
+- Reply delivers the figure (<= 60 words of prose): 98 / 98 replies (0 not provided)
+- Time to pass: median 13.0 s, mean 14.1 s, p90 21.1 s, total 1258.6 s (first submit median 11.22 s, render median 0.611 s)
+- Core tasks: {'tasks': 73, 'passed': 66, 'passed_first_try': 40, 'answers_correct': 51, 'replies_deliver': 73, 'median_seconds_to_pass': 13.0, 'median_seconds_total': 14.2, 'mean_seconds_to_pass': 14.2, 'p90_seconds_to_pass': 21.1}
 - Held-out tasks: {'tasks': 25, 'passed': 23, 'passed_first_try': 16, 'answers_correct': 20, 'replies_deliver': 25, 'median_seconds_to_pass': 13.0, 'median_seconds_total': 13.6, 'mean_seconds_to_pass': 14.1, 'p90_seconds_to_pass': 18.5}
-- Neutral audit, first submission: {'saved': '97/100', 'clean': '57/100', 'text_legible': '94/97', 'no_text_overlap': '86/97', 'no_text_struck_by_lines': '77/97', 'text_well_formed': '82/97', 'no_text_clipped': '91/97', 'headline_has_number': '81/97', 'headline_correct': '58/97', 'reply_correct': '84/100', 'uncertainty_named': '36/55', 'median_min_text_px': 15.3, 'with_legend': 36}
-- Neutral audit, final submission: {'saved': '100/100', 'clean': '91/100', 'text_legible': '100/100', 'no_text_overlap': '99/100', 'no_text_struck_by_lines': '95/100', 'text_well_formed': '99/100', 'no_text_clipped': '98/100', 'headline_has_number': '95/100', 'headline_correct': '73/100', 'reply_correct': '84/100', 'uncertainty_named': '39/57', 'median_min_text_px': 15.3, 'with_legend': 37}
+- Neutral audit, first submission: {'saved': '95/98', 'clean': '56/98', 'text_legible': '92/95', 'no_text_overlap': '84/95', 'no_text_struck_by_lines': '76/95', 'text_well_formed': '81/95', 'no_text_clipped': '89/95', 'headline_has_number': '79/95', 'headline_correct': '56/95', 'reply_correct': '82/98', 'uncertainty_named': '36/53', 'median_min_text_px': 15.3, 'with_legend': 34}
+- Neutral audit, final submission: {'saved': '98/98', 'clean': '89/98', 'text_legible': '98/98', 'no_text_overlap': '97/98', 'no_text_struck_by_lines': '93/98', 'text_well_formed': '97/98', 'no_text_clipped': '96/98', 'headline_has_number': '93/98', 'headline_correct': '71/98', 'reply_correct': '82/98', 'uncertainty_named': '39/55', 'median_min_text_px': 15.3, 'with_legend': 35}
 
 | Task | Pass | Attempts | Local renders | Time to pass (s) | Total (s) | Render (s) | Answer | Delivery | Failed checks | Takeaway |
 | :--- | :---: | :---: | :---: | ---: | ---: | ---: | :---: | :---: | :--- | :--- |
@@ -72,7 +72,6 @@ Lift 95% CI 4.9–7.1. |
 | pt03_arrhenius_kinetics | yes | 1 | 0 | 15.9 | 15.9 | 0.616 | no | pass | — | Pt stays faster at all T; Ni gap narrows 13× → 3× |
 | pt04_rl_seed_curves | yes | 1 | 0 | 13.2 | 13.2 | 0.567 | yes | pass | — | SAC-tuned leads: 838 vs 749 (TD3), 704 (PPO) |
 | pt05_alloy_replicates | yes | 1 | 0 | 11.0 | 11.0 | 0.498 | no | pass | — | T6-aged: 2 of 8 coupons fall below 420 MPa; T6 clears all 8 |
-| pt06_ocean_ph_trend | yes | 3 | 0 | 16.8 | 16.8 | 1.636 | yes | pass | — | Southern Ocean loses 0.026 pH per decade, fastest of three |
 | pt07_trap_no_speedup | yes | 1 | 0 | 14.2 | 14.2 | 0.495 | yes | pass | — | Dots: trials. Black: mean ± 95% CI. |
 | pt08_trap_simpson | yes | 3 | 0 | 18.8 | 18.8 | 1.604 | yes | pass | — | Treatment beats control in both strata (95 vs 90%, 52 vs 40%);
 the overall 58 vs 80% gap is case mix |
@@ -105,7 +104,6 @@ to infra (46) is the top error |
 (bias 2.24 vs 1.21 points) |
 | pt32_xrd_phase_shift | yes | 3 | 0 | 20.5 | 20.5 | 1.653 | yes | pass | — | Δ2θ = 0.70 ± 0.01° |
 | pt33_crispr_screen_rank | yes | 3 | 0 | 15.4 | 15.4 | 1.558 | yes | pass | — | 4 genes pass FDR < 0.05; PRMT5 is strongest at −3.45 |
-| pt34_climate_ensemble_fan | yes | 1 | 0 | 9.9 | 9.9 | 0.471 | yes | pass | — | 2100 warming gap: 2.60 °C (SSP3-7.0 vs SSP1-2.6) |
 | pt35_cache_eviction_hitrate | no | 3 | 0 | — | 20.1 | 1.558 | yes | pass | no_text_struck_by_lines | S3-FIFO misses 7.1 points less than LRU at 256 MB |
 | pt36_token_throughput_batch | yes | 3 | 0 | 21.0 | 21.0 | 1.491 | yes | pass | — | Batch 16 gives 748 tok/s, the most within the 200 ms SLA |
 | pt37_flaky_ci_heatmap | yes | 1 | 0 | 10.3 | 10.3 | 0.549 | no | pass | — | Flakiness is concentrated in auth_oauth, W04–W06 |

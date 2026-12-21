@@ -6,8 +6,10 @@ Worked code to copy from. `rows` is a `list[dict]` or a DataFrame; each section 
 - [Model-release charts](#model-release-charts)
 - [Intervals, deltas, regions and fits](#intervals-deltas-regions-and-fits)
 - [Waterfall, timeline and flow](#waterfall-timeline-and-flow)
+- [Iconic forms: one memorable silhouette](#iconic-forms-one-memorable-silhouette)
 - [Editing a saved figure](#editing-a-saved-figure)
 - [Several figures: sessions and briefs](#several-figures-sessions-and-briefs)
+- [Animated and movie figures](#animated-and-movie-figures)
 - [HTML and terminal output](#html-and-terminal-output)
 
 ## Tidy rows and tables
@@ -61,6 +63,85 @@ mint.relate(
     frontier=True, label_all=True, connect_groups=True, log_x=True,
     x_label="Cost ($/M tokens)", y_label="Score (%)", unit="%",
 )
+```
+
+## Showcase patterns on real benchmark data
+
+Seven worked figures live in `gallery/ai_engineering/` (one short module each, data vendored with a
+manifest). The calls below are the reusable part; compute every headline number from the same data
+you plot and keep `strict_claims=True`.
+
+```python
+# Interval ladder: shade the leader's interval, mark who sits inside it, one quiet value column.
+# Name the interval for what it is: a Wilson CI, or "worst to best of five runs" for a run range.
+mint.compare(
+    scores, error=run_ranges, error_label="worst to best of five runs",
+    tie=True, tie_label="leader's range of runs",
+    aside=cost_per_task, aside_label="Cost / task", aside_fmt="${:,.0f}",
+    hollow=open_weight_names, hollow_label="open weights",   # optional: one named category
+    label="Score, mean of five runs", unit="%", zero=False, show_delta=False,
+)
+# Cost-quality frontier, then and now: label only what the claim needs, ring the headline points
+mint.relate(
+    cost, score, names=names, log_x=True, frontier=True,
+    frontier_before=released_before_cutoff, frontier_labels=("End of 2025", "Now"),
+    label_points=["Top of frontier", "First point from another lab"],
+    highlight=[best_under_budget_now, best_under_budget_then],
+    x_reference=(1.0, "$1 a task"),
+    x_label="Cost per task (USD, log scale)", y_label="Score (%)", unit="%",
+)
+# Frontier trend with a fit: record-setters as the subject, the fit over the honest period only
+mint.trend(
+    release_dates, {"Record at release": records, "Other models": others},
+    band=interval_by_series, band_label="credible interval", highlight="Record at release",
+    connect=False, fit="linear", fit_from="2024-01-01", end_values=False,
+    point_labels={"2026-11-09": "Newest record-setter"}, label="Capability index",
+)
+# Log trend with a doubling fit: dated items, whiskers, duration ticks, a few named landmarks
+mint.trend(
+    release_dates, {"Record at release": records, "Other models": others},
+    band=ci_by_series, band_label="95% CI", highlight="Record at release",
+    connect=False, log=True, fit="log", y_ticks="duration", end_values=False,
+    point_labels={"2025-02-24": "Claude 3.7 Sonnet"}, label="50% time horizon", unit="min",
+)
+# Effort ladder: one dumbbell per item from the low to the top setting, the cost multiple beside it
+mint.change(
+    score_at_low, score_at_top, labels=("Low", "Top level"), dumbbell=True,
+    aside=cost_multiple, aside_label="Cost multiple", aside_fmt="{:.1f}×",
+    label="Score", unit="%",
+)
+# Ratio forest from per-item records, with a count pair per row and a pooled row
+mint.forest(
+    ratio_by_run, error=bootstrap_ci, error_label="bootstrap 95% CI",
+    reference=(1.0, "same cost"), n=resolved_and_unresolved_counts, n_label="Resolved / not",
+    pooled={"label": "Median of 11 runs", "value": 1.69, "lo": 1.45, "hi": 1.78},
+    label="Unresolved ÷ resolved median cost", unit="×", fmt=".2f",
+)
+```
+
+```python
+# Audit before/after: the offending chart, the verdict that blocks it, and the replacement
+from mintfig.audit import bar_inflation, before_after
+
+blown = bar_inflation(ax)                      # drawn vs true bar ratio on a cut axis
+report = mint.check(bad_fig, strict_claims=True)
+fixed = mint.explain("The top four all sit inside the leader's range of runs",
+                     mint.compare(scores, error=run_ranges, tie=True, label="Score", unit="%"))
+card = before_after(
+    bad_fig, report, fixed,
+    takeaway=f"A cut axis draws a 7.6-point gap as bars {blown['drawn_ratio']:.1f}× taller",
+    quantities=[{"name": "taller", "value": blown["drawn_ratio"], "how": "ratio"}],
+)
+
+# Paired flip ledger: two runs on the same items; the library writes the headline
+from mintfig.diff import diff_runs
+
+result = diff_runs(
+    {"model": "Model A", "items": {"issue-1": 1, "issue-2": 0}},   # item id -> passed
+    {"model": "Model B", "items": {"issue-1": 0, "issue-2": 1}},
+    noun="issues", metric_label="Resolved",
+)
+result.explanation.save("paired_flips.png")    # opposed bars, net change, exact McNemar p
 ```
 
 ## Intervals, deltas, regions and fits
@@ -119,6 +200,39 @@ mint.flow(
 )
 ```
 
+## Iconic forms: one memorable silhouette
+
+`mint.iconic` holds six forms for figures that should be recognised at a glance. They are ordinary
+panels, so facts, claim checks, `mint.load` and `mint.explain` all work; `mint.poster` gives them room.
+
+| Form | Reach for it when | Silhouette |
+| :--- | :--- | :--- |
+| `mint.iconic.stripes(rows)` | many things climb one scale, or years × months | lit rows, a tick at the threshold |
+| `mint.iconic.starfield(x, y)` | hundreds to 40,000 points and a leading edge or a shape | dim cloud, lit record trail |
+| `mint.iconic.strata(layers)` | a cost-quality frontier has a history | tide bands, a budget line |
+| `mint.iconic.relay(steps, end)` | a record passes between at most four holders | coloured skyline |
+| `mint.iconic.coil(points)` | a yearly cycle is changing | one turn a year, the latest lit |
+| `mint.iconic.mechanism(stages)` | a system has parts whose sizes matter | a pen sketch, drawn to scale |
+
+```python
+panel = mint.iconic.relay(
+    [["2024-02-29", "Anthropic", 125.9, "Claude 3 Opus"], ["2024-05-13", "OpenAI", 128.7, "GPT-4o"]],
+    end="2024-09-01", label_points=["GPT-4o"], label="Capability index",
+)
+print(panel.facts)                       # write the headline from these
+card = mint.poster("OpenAI took the lead in May 2024", panel, style="monograph",
+                   source="Who measured it; retrieved when", strict_claims=True)
+card.save("lead.png")
+```
+
+- `starfield(equal=True, frame=False, value=...)` draws a map; `stripes(threshold=...)` ticks the moment each row passes.
+- For the notebook look, `mint.poster(..., style="fieldnotes", panel_titles=False)` with `mechanism`, or `mm.specimens` for structures.
+- One idea, one accent, everything else quiet. Compute each headline number from the plotted rows.
+- Test a median or cutoff before printing it; if the number moves with the cutoff, state only what holds.
+- Check the newest row of every column you plot. A source can have fresh scores and stale costs.
+- `ramp=` is `ember`, `aurora` or `tide` for magnitude, `diverge` for above/below a norm, `stellar` only
+  when an axis already shows the same quantity.
+
 ## Editing a saved figure
 
 `mint.edit` takes a saved PNG (the spec is embedded), a JSON spec or an `Explanation`, and changes only what you name. `mint.load(path)` returns the figure itself.
@@ -158,6 +272,38 @@ report.save("eval_brief.md")     # eval_brief.md + eval_brief_figures/fig_01.png
 ```
 
 Outside a session, `mint.brief("Title", "prose", fig1, "## Section", fig2, ...)` mixes prose, headings and figures (or saved PNGs and specs) in order. The CLI equivalent is `mintfig brief f1.png f2.png --title "..." --out report.html`.
+
+## Animated and movie figures
+
+Both `mintfig` and `mintmatter` make it easy to turn progressive time-series charts, parameter sweeps, or synchronized charts + rotating 3D molecules/crystals into smooth, flicker-free movies (`.webp`, `.gif`, `.apng`, `.html`, or `.mp4`/`.webm` with `ffmpeg`):
+
+```python
+import numpy as np
+from PIL import Image
+import mintfig as mint
+
+# Progressive mintfig chart movie (use mintmatter.save_animation when installed for locked-palette GIFs)
+frames = []
+steps = np.arange(0, 49)
+loss = 0.54 + 3.88 * np.exp(-steps / 14.5)
+for t in range(4, len(steps), 2):
+    fig = mint.explain(
+        f"Active learning reaches {loss[t]:.2f} kcal/mol by batch {steps[t]}",
+        mint.trend(steps[: t + 1], {"Active learning": loss[: t + 1]}, x_label="Batch", label="MAE", unit="kcal/mol"),
+        style="folio",
+        width="slide",
+    )
+    mpl_fig = fig.figure()
+    mpl_fig.canvas.draw()
+    frames.append(np.ascontiguousarray(np.asarray(mpl_fig.canvas.buffer_rgba())[:, :, :3]))
+    fig.close()
+
+# Save true 24-bit animated WebP with Pillow — or use mintmatter.save_animation(frames, "movie.gif", fps=18, palette_mode="global")
+pil = [Image.fromarray(f) for f in frames]
+pil[0].save("learning_movie.webp", save_all=True, append_images=pil[1:], duration=60, loop=0, quality=92)
+```
+
+When `mintmatter` is installed, use `mm.animate_structure("LiCoO2.cif", out="spin.webp", render_style="ink_wash"|"starlight")` for one-call 360° 3D turntables, or combine live `mintfig` / Matplotlib panels with `render_structure_3d(..., fixed_bounds=True, bound_radius=...)` and encode with `mm.save_animation(frames, "movie.webp" | "movie.gif" | "movie.mp4", fps=18, palette_mode="global", bg_hex=...)` (zero palette flicker and zero background drift; see `mintmatter/gallery/plate_l_movies.py`).
 
 ## HTML and terminal output
 

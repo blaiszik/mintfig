@@ -13,8 +13,8 @@ All quantitative measurements below come directly from `pypdf` PDF MediaBox/font
 | Stock Matplotlib (Before) | *Nature* single | `162.56 × 121.92` | `89.0` (≤170 H) | **+73.56** | `29.0 KB` | `DejaVuSans`, `Cmr10`, `Cmmi10` (`/Type3`) | **4 (FAIL)** | **FAIL** (3 failures) |
 | `example1_nature_single.pdf` | *Nature* single | `89.00 × 64.00` | `89.0` (≤170 H) | `0.00` | `29.7 KB` | `Helvetica` (`/Type0`) | `0` | **PASS** (0 warns, 0 fails) |
 | `example2_nature_plate.pdf` | *Nature* double | `183.00 × 118.00` | `183.0` (≤170 H) | `0.00` | `985.5 KB` | `Helvetica`, `Helvetica-Bold` (`/Type0`) | `0` | **PASS** (8/8 checks) |
-| `example3_nature.pdf` | *Nature* full | `183.00 × 104.00` | `183.0` (≤170 H) | `0.00` | `34.3 KB` | `Helvetica`, `Helvetica-Bold` (`/Type0`) | `0` | **PASS** (0 warns, 0 fails) |
-| `example3_science.pdf` | *Science* 3-col | `184.00 × 104.00` | `184.0` (≤180 H) | `0.00` | `34.1 KB` | `Helvetica`, `Helvetica-Bold` (`/Type0`) | `0` | **PASS** (0 warns, 0 fails) |
+| `example3_nature.pdf` | *Nature* full | `183.00 × 104.00` | `183.0` (≤170 H) | `0.00` | `30.7 KB` | `Helvetica`, `Helvetica-Bold` (`/Type0`) | `0` | **PASS** (0 warns, 0 fails) |
+| `example3_science.pdf` | *Science* 3-col | `184.00 × 104.00` | `184.0` (≤180 H) | `0.00` | `30.4 KB` | `Helvetica`, `Helvetica-Bold` (`/Type0`) | `0` | **PASS** (0 warns, 0 fails) |
 
 ---
 
@@ -49,7 +49,7 @@ All quantitative measurements below come directly from `pypdf` PDF MediaBox/font
 ### 6. Hybrid Vector / Raster PDF Size
 * **Published benchmark:** Journals enforce upload limits (typically ≤10 MB per figure) and editorial vector workflows freeze or crash in Illustrator when single-cell UMAPs or genome-wide scatter plots embed 25,000–100,000 vector circles.
 * **`mintfig` result:** `save_figure(..., rasterize_above=10_000)` selectively rasterizes dense data collections (`PathCollection`, `QuadMesh`, etc.) at journal combo DPI (`500 DPI` for *Nature*, `600 DPI` for *Science*) while keeping every axis spine, tick, colorbar label, scale bar, and cluster text as crisp vector geometry:
-  * Pure vector 3-panel climate plates (`example3_nature.pdf`, `example3_science.pdf`): **`34.3 KB`** and **`34.1 KB`**.
+  * Pure vector 3-panel plates (`example3_nature.pdf`, `example3_science.pdf`): **`30.7 KB`** and **`30.4 KB`**.
   * 4-panel multi-modal biology plate with a `310 × 232` confocal micrograph **plus** a **25,000-point** UMAP scatter (`example2_nature_plate.pdf`): **`985.5 KB` (`0.96 MB`)**—well under 1 MB while remaining razor-sharp at print magnification.
 
 ### 7. Adobe Illustrator & Production Editability (Type 42 vs. Type 3)

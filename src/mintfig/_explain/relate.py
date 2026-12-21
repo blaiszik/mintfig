@@ -11,6 +11,7 @@ import numpy as np
 from matplotlib.axes import Axes
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch, Rectangle
+from matplotlib.path import Path as MplPath
 from matplotlib.ticker import (
     FixedLocator,
     FuncFormatter,
@@ -21,6 +22,7 @@ from matplotlib.ticker import (
 from matplotlib.transforms import Bbox
 
 from ..annotations import _relax_positions_pt
+from .compare import _comparison_tone
 from .core import (
     MAX_COLORED_SERIES,
     MAX_FACETS,
@@ -136,6 +138,26 @@ _COMPACT_LOG_LADDERS: tuple[tuple[float, ...], ...] = (
 )
 
 
+def _plain_log_text(v: float, minus: str) -> str:
+    """A log tick as a plain number ("0.01", "1", "20", "10,000")."""
+    if v <= 0 or not math.isfinite(v):
+        return ""
+    rounded = round(v)
+    if abs(v - rounded) <= 1e-9 * max(1.0, abs(v)):
+        return f"{rounded:,}" if abs(rounded) >= 10_000 else str(rounded)
+    return _tick_label(v, minus)
+
+
+def _plain_decades(axis: Any, lims: tuple[float, float], minus: str) -> tuple[float, float]:
+    """Decade ticks between 0.001 and 100,000 read as plain numbers ("0.01", "1", "10"),
+    which a reader names more readily than "10⁻²"."""
+    ticks = [float(t) for t in axis.get_major_locator().tick_values(*lims)]
+    shown = [t for t in ticks if lims[0] * (1 - 1e-9) <= t <= lims[1] * (1 + 1e-9)]
+    if shown and all(1e-3 * (1 - 1e-9) <= t <= 1e5 * (1 + 1e-9) for t in shown):
+        axis.set_major_formatter(FuncFormatter(lambda v, _p: _plain_log_text(v, minus)))
+    return lims
+
+
 def _editorial_log_ticks(
     axis: Any,
     lo: float,
@@ -145,10 +167,11 @@ def _editorial_log_ticks(
     data_lo: float,
     data_hi: float,
 ) -> tuple[float, float]:
-    """Human-readable log ticks for compact spans (< 2.5 decades), delegating wider spans to ``_narrow_log_ticks``."""
+    """Human-readable log ticks for compact spans (< 2.5 decades), delegating wider spans to
+    ``_narrow_log_ticks`` (decades, labelled as plain numbers between 0.001 and 100,000)."""
     lo = lo if lo > 0 else hi / 10.0
     if hi <= lo or math.log10(hi / lo) >= 2.5:
-        return _narrow_log_ticks(axis, lo, hi, minus, extend=False, data_hi=data_hi)
+        return _plain_decades(axis, _narrow_log_ticks(axis, lo, hi, minus, extend=False, data_hi=data_hi), minus)
 
     k0 = math.floor(math.log10(lo)) - 1
     k1 = math.ceil(math.log10(hi)) + 1
@@ -167,18 +190,10 @@ def _editorial_log_ticks(
                 chosen = [c for c in cands if lo * (1.0 - 1e-9) <= c <= hi * (1.0 + 1e-9)]
             break
     if not chosen:
-        return _narrow_log_ticks(axis, lo, hi, minus, extend=False, data_hi=data_hi)
-
-    def _plain_log_label(v: float, _pos: Any) -> str:
-        if v <= 0 or not math.isfinite(v):
-            return ""
-        rounded = round(v)
-        if abs(v - rounded) <= 1e-9 * max(1.0, abs(v)):
-            return f"{rounded:,}" if abs(rounded) >= 10_000 else str(rounded)
-        return _tick_label(v, minus)
+        return _plain_decades(axis, _narrow_log_ticks(axis, lo, hi, minus, extend=False, data_hi=data_hi), minus)
 
     axis.set_major_locator(FixedLocator(chosen))
-    axis.set_major_formatter(FuncFormatter(_plain_log_label))
+    axis.set_major_formatter(FuncFormatter(lambda v, _p: _plain_log_text(v, minus)))
     axis.set_minor_locator(NullLocator())
     axis.set_minor_formatter(NullFormatter())
     return lo, hi
@@ -208,12 +223,16 @@ def relate(
     log_x: bool = False,
     log_y: bool = False,
     reference: float | tuple[float, str] | None = None,
+    x_reference: float | tuple[float, str] | None = None,
     unit: str | None = None,
     x_unit: str | None = None,
     callouts: Sequence[tuple[Any, float, str]] | None = None,
     regions: Sequence[tuple[Any, Any, str]] | None = None,
     facet: bool = False,
     legend: bool | str = False,
+    label_points: str | Sequence[str] | None = None,
+    frontier_before: Sequence[bool] | str | None = None,
+    frontier_labels: Sequence[str] | None = None,
 ) -> Panel:
     """Do two measures move together? A scatter with both axes named.
 
@@ -233,10 +252,24 @@ def relate(
     with a top-right square-swatch legend (``legend="swatch"``) and curvature-aware
     effort labels; ``right_label=`` adds a quiet top-right subtitle and
     ``frame=True`` draws a crisp hairline border around the panel.
-    ``reference=(value, "label")`` draws a horizontal line at that y.
+    ``reference=(value, "label")`` draws a horizontal line at that y;
+    ``x_reference=(value, "label")`` draws a quiet vertical guide at that x, named at
+    the top (a budget, a deadline, a threshold the headline is about). A y axis whose
+    values are all non-negative starts at zero rather than below it.
     ``facet=True`` (with ``groups=``, 2-12 groups) draws one small scatter per group
     on shared x and y axes, the other groups' points in grey behind it; ``fit=True``
     then fits each facet.
+
+    Labels are placed so each one is nearer its own point than any other point (and
+    clear of markers and other labels); where no spot nearby qualifies, the label moves
+    out and a thin leader line connects it to its point. ``label_points="frontier"``
+    (with ``frontier=``) or ``label_points=[names]`` labels only those points and draws
+    them in the figure colour while every other point stays a muted, unlabelled dot.
+    ``frontier_before=`` (one boolean per point, or a boolean column of ``data=``) marks
+    the points that existed at an earlier date: their frontier is drawn as a neutral
+    line beneath the current frontier, which becomes the subject (accent line and
+    points, the rest muted). ``frontier_labels=("End of 2025", "Now")`` names the two
+    lines directly at their ends.
     """
     legend_mode: bool | str
     if isinstance(legend, bool):
@@ -305,6 +338,21 @@ def relate(
             f"relate(frontier={frontier!r}) must be a bool or direction string.",
             fix_hint="Use frontier=True (upper-left: high y, low x) or 'upper-right'/'lower-left'/'lower-right'.",
         )
+    if isinstance(frontier_before, str):
+        if data is None:
+            raise ExplainError(
+                f"relate(frontier_before={frontier_before!r}) names a column, but no data= was given.",
+                fix_hint="Pass data= with that boolean column, or a list of booleans (one per point).",
+            )
+        from .._tabular import extract_records
+
+        fb_cols, fb_rows = extract_records(data, what="relate(data)")
+        if frontier_before not in fb_cols:
+            raise ExplainError(
+                f"relate(frontier_before={frontier_before!r}) is not a column of data.",
+                fix_hint=f"Use one of: {', '.join(map(repr, fb_cols[:12]))}.",
+            )
+        frontier_before = [row.get(frontier_before) for row in fb_rows]
     if data is not None:
         from .._tabular import resolve_relate_table
 
@@ -337,6 +385,59 @@ def relate(
             fix_hint='Pass groups aligned with x and y, e.g. groups=["A", "A", "B", ...].',
         )
     group_names = list(dict.fromkeys(point_groups)) if point_groups is not None else []
+    before_raw: list[bool] | None = None
+    if frontier_before is not None:
+        flags = list(frontier_before)
+        if len(flags) != xs.size or not all(isinstance(f, (bool, np.bool_)) or f in (0, 1) for f in flags):
+            raise ExplainError(
+                "relate(frontier_before) must give one boolean per point.",
+                fix_hint="Pass [True, False, ...] aligned with x and y: True where the point existed at the earlier date.",
+            )
+        if frontier_mode is None:
+            raise ExplainError(
+                "relate(frontier_before=...) compares two frontiers, so it needs frontier=.",
+                fix_hint="Pass frontier=True (or a direction) as well.",
+            )
+        before_raw = [bool(f) for f in flags]
+    if frontier_labels is not None:
+        if before_raw is None or isinstance(frontier_labels, str) or len(list(frontier_labels)) != 2:
+            raise ExplainError(
+                "relate(frontier_labels=...) names the earlier and the current frontier.",
+                fix_hint='Pass frontier_before= as well, and two labels, e.g. ("End of 2025", "Now").',
+            )
+        frontier_labels = [str(t) for t in frontier_labels]
+    if label_points is not None:
+        if label_all:
+            raise ExplainError(
+                "relate(label_points=...) and label_all=True both choose what to label.",
+                fix_hint="Pass one of them.",
+            )
+        if facet or group_names:
+            raise ExplainError(
+                "relate(label_points=...) labels chosen points of an ungrouped scatter.",
+                fix_hint="Drop groups=/facet=, or use highlight= for up to three points.",
+            )
+        if isinstance(label_points, str) and label_points != "frontier":
+            label_points = [label_points]
+        if label_points == "frontier":
+            if frontier_mode is None:
+                raise ExplainError(
+                    'relate(label_points="frontier") needs frontier=.',
+                    fix_hint="Pass frontier=True (or a direction) as well, or name the points to label.",
+                )
+        elif point_names is None:
+            raise ExplainError(
+                "relate(label_points=[...]) needs names= to find the points.",
+                fix_hint="Pass names=[...] aligned with x and y (or a column name with data=).",
+            )
+        else:
+            label_points = [str(nm) for nm in label_points]
+            missing_lp = [nm for nm in label_points if nm not in point_names]
+            if missing_lp:
+                raise ExplainError(
+                    f"relate(label_points) names {missing_lp[:4]!r}, which are not points.",
+                    fix_hint="Use names from names=.",
+                )
     if facet:
         blocked = [
             arg
@@ -346,6 +447,7 @@ def relate(
                 ("connect_groups=True", connect_groups),
                 ("callouts=", bool(callouts)),
                 ("regions=", bool(regions)),
+                ("x_reference=", x_reference is not None),
             )
             if used
         ]
@@ -407,6 +509,17 @@ def relate(
             fix_hint="Pass highlight= with group names (each facet is one group), or drop facet=True.",
         )
     ref = _reference_line(reference, "relate(reference)")
+    x_ref = _reference_line(x_reference, "relate(x_reference)")
+    if x_ref is not None and not math.isfinite(x_ref[0]):
+        raise ExplainError(
+            f"relate(x_reference) must be a finite number, got {x_ref[0]!r}.",
+            fix_hint='Use x_reference=(1.0, "$1 a task").',
+        )
+    if log_x and x_ref is not None and x_ref[0] <= 0:
+        raise ExplainError(
+            "relate(x_reference) must be positive on a log x axis.",
+            fix_hint="Drop the guide or log_x=True.",
+        )
     spec_points = {
         "x": _jsonable(xs),
         "y": _jsonable(ys),
@@ -414,6 +527,11 @@ def relate(
         "groups": point_groups,
     }
     xs, ys = xs[keep], ys[keep]
+    before_mask = (
+        np.array([f for f, ok in zip(before_raw, keep, strict=True) if ok], dtype=bool)
+        if before_raw is not None
+        else None
+    )
     if point_names is not None:
         point_names = [nm for nm, ok in zip(point_names, keep, strict=True) if ok]
     if point_groups is not None:
@@ -562,6 +680,40 @@ def relate(
             )
         else:
             facts.append(f"Pareto frontier ({frontier_mode}): {len(frontier_idx)} of {xs.size} points")
+    before_idx: list[int] = []
+    if before_mask is not None and frontier_mode is not None:
+        sub = np.flatnonzero(before_mask)
+        if sub.size:
+            before_idx = [int(sub[i]) for i in _pareto_indices(fx[sub], fy[sub], frontier_mode)]
+        then_name = frontier_labels[0] if frontier_labels else "earlier frontier"
+        listed = (
+            ", ".join(point_names[i] for i in before_idx)
+            if point_names is not None
+            else f"{len(before_idx)} points"
+        )
+        facts.append(
+            f"{then_name} (points marked frontier_before, {len(before_idx)} of {int(sub.size)}): {listed}"
+        )
+        moved = [i for i in frontier_idx if not before_mask[i]]
+        facts.append(f"{len(moved)} of {len(frontier_idx)} current frontier points are new since then")
+    if x_ref is not None:
+        n_within = int((xs <= x_ref[0]).sum())
+        facts.append(
+            f"vertical guide at x = {_sig_text(x_ref[0])}"
+            + (f" ({x_ref[1]})" if x_ref[1] else "")
+            + f": {n_within} of {xs.size} points at or below it"
+        )
+    label_idx: list[int] = []
+    if label_points == "frontier":
+        label_idx = list(frontier_idx)
+    elif label_points is not None and point_names is not None:
+        label_idx = list(dict.fromkeys(point_names.index(nm) for nm in label_points if nm in point_names))
+    # The current frontier is the subject when it is compared with an earlier one; chosen
+    # labels are the subject otherwise. Everything else is a muted, unlabelled dot.
+    accent_idx = set(frontier_idx) if before_mask is not None else set(label_idx)
+    quiet_rest = before_mask is not None or label_points is not None
+    # highlight= beside a quiet subject rings the points a headline names, in their role's colour
+    ringed_hl = quiet_rest and bool(hl) and not group_names
     if n_dropped:
         facts.append(
             f"{n_dropped} point{'s' if n_dropped > 1 else ''} with a missing value dropped"
@@ -730,6 +882,29 @@ def relate(
                     linewidth=0.9 if outlined_markers else 0.4,
                     zorder=5 if outlined_markers else (3 if focus_group else 2),
                 ), mask)
+        elif quiet_rest:
+            acc_mask = np.zeros(xs.size, bool)
+            acc_mask[list(accent_idx)] = True
+            rest = ~is_focus & ~acc_mask
+            _point_marks(ctx, ax.scatter(
+                xs[rest],
+                ys[rest],
+                s=(3.6 * sz.scale) ** 2,
+                color=_comparison_tone(theme, 0.3),
+                edgecolor=theme.background,
+                linewidth=0.4,
+                zorder=2,
+            ), rest)
+            sel = ~is_focus & acc_mask
+            _point_marks(ctx, ax.scatter(
+                xs[sel],
+                ys[sel],
+                s=(4.8 * sz.scale) ** 2,
+                color=ctx.default_color,
+                edgecolor=theme.background,
+                linewidth=0.6,
+                zorder=5,
+            ), sel)
         else:
             base_color = theme.axis if called else ctx.default_color
             _point_marks(ctx, ax.scatter(
@@ -747,17 +922,27 @@ def relate(
         called_points: list[tuple[str, int, str]] = []
         for i, name in enumerate(called):
             idx = point_names.index(name)  # type: ignore[union-attr]
-            col = marker_color_map.get(name) or ctx.colors.get(
-                name, theme.accent_colors[i % len(theme.accent_colors)]
-            )
+            ringed = ringed_hl
+            if ringed:
+                # Beside a quiet subject the points a headline names keep their role's
+                # colour (subject, earlier frontier or context) and gain a size and a ring.
+                col = (
+                    ctx.default_color
+                    if idx in accent_idx
+                    else _comparison_tone(theme, 0.55 if idx in before_idx else 0.3)
+                )
+            else:
+                col = marker_color_map.get(name) or ctx.colors.get(
+                    name, theme.accent_colors[i % len(theme.accent_colors)]
+                )
             _point_marks(ctx, ax.scatter(
                 [xs[idx]],
                 [ys[idx]],
-                s=((7.2 if outlined_markers else 5.4) * sz.scale) ** 2,
+                s=((7.2 if outlined_markers else (6.4 if ringed else 5.4)) * sz.scale) ** 2,
                 color=col,
-                edgecolor=theme.ink if outlined_markers else theme.background,
-                linewidth=0.9 if outlined_markers else 0.7,
-                zorder=6 if outlined_markers else 5,
+                edgecolor=theme.ink if (outlined_markers or ringed) else theme.background,
+                linewidth=0.9 if outlined_markers else (1.1 * sz.scale if ringed else 0.7),
+                zorder=6 if (outlined_markers or ringed) else 5,
             ), [idx])
             called_points.append((name, idx, col))
         if ref is not None:
@@ -775,7 +960,31 @@ def relate(
                     color=theme.muted,
                     bbox=ctx.halo_bbox(0.1),
                 )
-        if label_all or outlined_markers:
+        x_ref_art: Any = None
+        if x_ref is not None:
+            ax.axvline(
+                x_ref[0],
+                color=_comparison_tone(theme),
+                linewidth=0.7 * sz.scale,
+                linestyle=(0, (3, 2)),
+                zorder=1.5,
+                label="_xref",
+            )
+            if x_ref[1]:
+                x_ref_art = ax.annotate(
+                    _plain(x_ref[1], theme),
+                    (x_ref[0], 1.0),
+                    xycoords=("data", "axes fraction"),
+                    xytext=(3.0, -1.0),
+                    textcoords="offset points",
+                    ha="left",
+                    va="top",
+                    fontsize=sz.small,
+                    color=theme.muted,
+                    zorder=4,
+                    bbox=ctx.halo_bbox(0.1),
+                )
+        if label_all or outlined_markers or label_idx:
             ax.margins(
                 x=0.12 if outlined_markers else 0.10,
                 y=0.18 if outlined_markers else 0.14,
@@ -790,10 +999,21 @@ def relate(
                 if axis is ax.yaxis and ref is not None:
                     data_lo = min(data_lo, ref[0])
                     data_hi = max(data_hi, ref[0])
+                if axis is ax.xaxis and x_ref is not None:
+                    data_lo = min(data_lo, x_ref[0])
+                    data_hi = max(data_hi, x_ref[0])
+                    lo_v, hi_v = min(lo_v, x_ref[0]), max(hi_v, x_ref[0])
                 lims = _editorial_log_ticks(
                     axis, lo_v, hi_v, minus, data_lo=data_lo, data_hi=data_hi
                 )
                 (ax.set_xlim if axis is ax.xaxis else ax.set_ylim)(*lims)
+        if not log_y:
+            # Non-negative values (scores, counts, rates) never get an axis below zero:
+            # the margin shrinks to a marker's padding under the zero line.
+            y_floor = min(float(ys.min()), ref[0] if ref is not None else math.inf)
+            lo_v, hi_v = ax.get_ylim()
+            if y_floor >= 0 and lo_v < 0 < hi_v:
+                ax.set_ylim(-0.025 * hi_v, hi_v)
         if region_items:
             saved_xlim, saved_ylim = ax.get_xlim(), ax.get_ylim()
             for r0, r1, _r_lbl in region_items:
@@ -808,7 +1028,28 @@ def relate(
             ax.set_xlim(*saved_xlim)
             ax.set_ylim(*saved_ylim)
 
-        if frontier_mode is not None and len(frontier_idx) >= 2:
+        line_names: list[tuple[list[int], str, str]] = []
+        if before_mask is not None and frontier_mode is not None:
+            # Two frontiers: the earlier one in a neutral line, the current one the subject.
+            then_col = _comparison_tone(theme, 0.55)
+            now_col = ctx.default_color
+            for f_idx, col, lw, z in ((before_idx, then_col, 1.1, 2.5), (frontier_idx, now_col, 1.6, 3.5)):
+                if len(f_idx) >= 2:
+                    ax.plot(
+                        xs[f_idx],
+                        ys[f_idx],
+                        color=col,
+                        linewidth=lw * sz.scale,
+                        solid_joinstyle="round",
+                        zorder=z,
+                        label="_frontier",
+                    )
+            if frontier_labels:
+                if before_idx:
+                    line_names.append((before_idx, frontier_labels[0], then_col))
+                if frontier_idx:
+                    line_names.append((frontier_idx, frontier_labels[1], now_col))
+        elif frontier_mode is not None and len(frontier_idx) >= 2:
             ax.plot(
                 xs[frontier_idx],
                 ys[frontier_idx],
@@ -906,8 +1147,26 @@ def relate(
                     else:
                         prefer_below_map[i_cur] = False
 
-        point_notes: list[tuple[Any, bool, bool | None]] = []
+        point_notes: list[tuple[Any, bool, bool | None, int | None]] = []
         labeled_indices: set[int] = set()
+        # Frontier line names sit at each line's end; placed after the point labels.
+        line_notes: list[tuple[Any, bool, bool | None, int | None]] = []
+        for f_idx, f_text, f_col in line_names:
+            end_i = max(f_idx, key=lambda i: float(fx[i]))
+            note = ax.annotate(
+                _plain(f_text, theme),
+                (xs[end_i], ys[end_i]),
+                xytext=(8.0, 0.0),
+                textcoords="offset points",
+                ha="left",
+                va="center",
+                fontsize=sz.small,
+                fontweight="bold",
+                color=ctx.text_color(f_col),
+                zorder=6,
+                bbox=ctx.halo_bbox(0.12),
+            )
+            line_notes.append((note, False, None, -1))
         for name, idx, col in called_points:
             labeled_indices.add(idx)
             right_half = (fx[idx] - fx.min()) > 0.62 * (np.ptp(fx) or 1.0)
@@ -920,11 +1179,11 @@ def relate(
                 va="bottom",
                 fontsize=sz.small,
                 fontweight="bold",
-                color=theme.ink if outlined_markers else ctx.text_color(col),
+                color=theme.ink if (outlined_markers or ringed_hl) else ctx.text_color(col),
                 zorder=6,
                 bbox=ctx.halo_bbox(0.12),
             )
-            point_notes.append((note, right_half, prefer_below_map.get(idx)))
+            point_notes.append((note, right_half, prefer_below_map.get(idx), idx))
         if label_all and point_names is not None:
             # Label frontier points first so they claim the cleanest spots, then remaining points.
             ordered_idx = [i for i in frontier_idx if i not in labeled_indices] + [
@@ -958,7 +1217,32 @@ def relate(
                     zorder=6 if outlined_markers else 5,
                     bbox=ctx.halo_bbox(0.10),
                 )
-                point_notes.append((note, right_half, pref))
+                point_notes.append((note, right_half, pref, idx))
+        if label_idx and point_names is not None:
+            for idx in sorted(label_idx, key=lambda i: -float(fy[i])):
+                if idx in labeled_indices:
+                    continue
+                labeled_indices.add(idx)
+                right_half = (fx[idx] - fx.min()) > 0.62 * (np.ptp(fx) or 1.0)
+                if frontier_mode is not None and idx in frontier_idx:
+                    # a frontier point's empty side is the one nothing dominates it from
+                    right_half = _FRONTIER_MODES[frontier_mode][0] < 0
+                note = ax.annotate(
+                    _plain(point_names[idx], theme),
+                    (xs[idx], ys[idx]),
+                    xytext=(-6.0 if right_half else 6.0, 4.5),
+                    textcoords="offset points",
+                    ha="right" if right_half else "left",
+                    va="bottom",
+                    fontsize=sz.small,
+                    color=theme.ink,
+                    zorder=6,
+                    bbox=ctx.halo_bbox(0.10),
+                )
+                point_notes.append((note, right_half, None, idx))
+        # Line names first (beyond each line's end), then the points from the top down:
+        # the crowded top of a rising frontier gets the first pick of spots.
+        point_notes[:0] = line_notes
 
         right_lbl_art: Any = None
         if right_label_clean is not None:
@@ -977,23 +1261,85 @@ def relate(
             )
 
         def _clear_point_notes(extra_boxes: Sequence[Bbox] = ()) -> None:
+            """Place each label where it is nearer its own point than any other point, clear
+            of markers, labels and lines; where nothing nearby qualifies, farther out with a
+            thin leader line to its point."""
             if not point_notes:
                 return
             renderer = ctx.fig.canvas.get_renderer()
             ax_box = ax.get_window_extent(renderer)
             pts_disp = ax.transData.transform(np.column_stack([xs, ys]))
-            marker_pad_px = ((4.2 if outlined_markers else 2.6) * sz.scale) * ctx.fig.dpi / 72.0
+            px_per_pt = ctx.fig.dpi / 72.0
+            marker_pad_px = ((4.2 if outlined_markers else 2.6) * sz.scale) * px_per_pt
             avoid_paths = [
                 ln.get_transform().transform_path(ln.get_path())
                 for ln in ax.lines
-                if ln.get_visible() and ln.get_label() in {"_fit", "_frontier", "_trajectory"}
+                if ln.get_visible() and ln.get_label() in {"_fit", "_frontier", "_trajectory", "_xref"}
             ]
             placed: list[Bbox] = list(extra_boxes)
             if right_lbl_art is not None:
                 placed.append(right_lbl_art.get_window_extent(renderer))
-            for note, right_half, pref_below in point_notes:
+            if x_ref_art is not None:
+                # The guide's name sits at the top, on whichever side of it covers fewer points.
+                def _covered(side: float) -> int:
+                    x_ref_art.set_position((3.0 * side, -1.0))
+                    x_ref_art.set_ha("left" if side > 0 else "right")
+                    bb_ = x_ref_art.get_window_extent(renderer).padded(2.0 * px_per_pt)
+                    return sum(1 for p_ in pts_disp if bb_.contains(p_[0], p_[1]))
+
+                side_best = min((1.0, -1.0), key=_covered)
+                _covered(side_best)
+                placed.append(x_ref_art.get_window_extent(renderer))
+            leader_paths: list[Any] = []
+
+            def _leader_ends(bb: Bbox, j: int) -> tuple[tuple[float, float], tuple[float, float]]:
+                px_, py_ = pts_disp[j]
+                return (px_, py_), (min(max(px_, bb.x0), bb.x1), min(max(py_, bb.y0), bb.y1))
+
+            def _dist(bb: Bbox, j: int) -> float:
+                px_, py_ = pts_disp[j]
+                dx_ = max(bb.x0 - px_, 0.0, px_ - bb.x1)
+                dy_ = max(bb.y0 - py_, 0.0, py_ - bb.y1)
+                return math.hypot(dx_, dy_)
+
+            def _assess(bb: Bbox, own: int | None) -> tuple[int, int, int, int, int]:
+                outside = int(
+                    not (
+                        bb.x0 >= ax_box.x0 - 2
+                        and bb.x1 <= ax_box.x1 + 2
+                        and bb.y0 >= ax_box.y0 - 2
+                        and bb.y1 <= ax_box.y1 + 2
+                    )
+                )
+                n_other = sum(1 for pb in placed if bb.overlaps(pb))
+                padded = Bbox.from_extents(
+                    bb.x0 - marker_pad_px, bb.y0 - marker_pad_px, bb.x1 + marker_pad_px, bb.y1 + marker_pad_px
+                )
+                n_marker = sum(
+                    1
+                    for j in range(xs.size)
+                    if j != own and padded.contains(pts_disp[j, 0], pts_disp[j, 1])
+                )
+                ambiguous = 0
+                if own is not None:
+                    d_own = _dist(bb, own)
+                    # nearer its own point by a clear margin, not by a pixel
+                    margin = 0.5 * d_own + 2.0 * px_per_pt
+                    ambiguous = int(
+                        any(_dist(bb, j) < d_own + margin for j in range(xs.size) if j != own)
+                    )
+                n_line = sum(1 for path in [*avoid_paths, *leader_paths] if path.intersects_bbox(bb, filled=False))
+                return outside, n_other, n_marker, ambiguous, n_line
+
+            def _leader_hits(bb: Bbox, own: int) -> int:
+                """Labels a leader from ``own`` to ``bb`` would cross."""
+                p0, p1 = _leader_ends(bb, own)
+                seg = MplPath([p0, p1])
+                return sum(1 for pb in placed if seg.intersects_bbox(pb, filled=False))
+
+            def _near_cands(right_half: bool, pref_below: bool | None) -> tuple[tuple[float, float, str, str], ...]:
                 if pref_below is True:
-                    cands: tuple[tuple[float, float, str, str], ...] = (
+                    return (
                         (0.0, -9.5, "center", "top"),
                         (7.5, -7.5, "left", "top"),
                         (-7.5, -7.5, "right", "top"),
@@ -1005,101 +1351,130 @@ def relate(
                         (-9.5, 0.0, "right", "center"),
                         (0.0, 13.0, "center", "bottom"),
                     )
-                elif pref_below is False:
-                    cands = (
+                if pref_below is False:
+                    side, other = ((-7.5, "right"), (7.5, "left")) if right_half else ((7.5, "left"), (-7.5, "right"))
+                    return (
                         (0.0, 9.5, "center", "bottom"),
-                        (-7.5, 7.5, "right", "bottom")
-                        if right_half
-                        else (7.5, 7.5, "left", "bottom"),
-                        (7.5, 7.5, "left", "bottom")
-                        if right_half
-                        else (-7.5, 7.5, "right", "bottom"),
+                        (side[0], 7.5, side[1], "bottom"),
+                        (other[0], 7.5, other[1], "bottom"),
                         (0.0, 13.0, "center", "bottom"),
                         (0.0, -9.5, "center", "top"),
-                        (-7.5, -7.5, "right", "top")
-                        if right_half
-                        else (7.5, -7.5, "left", "top"),
-                        (7.5, -7.5, "left", "top")
-                        if right_half
-                        else (-7.5, -7.5, "right", "top"),
-                        (-9.5, 0.0, "right", "center")
-                        if right_half
-                        else (9.5, 0.0, "left", "center"),
-                        (9.5, 0.0, "left", "center")
-                        if right_half
-                        else (-9.5, 0.0, "right", "center"),
+                        (side[0], -7.5, side[1], "top"),
+                        (other[0], -7.5, other[1], "top"),
+                        (side[0] * 9.5 / 7.5, 0.0, side[1], "center"),
+                        (other[0] * 9.5 / 7.5, 0.0, other[1], "center"),
                         (0.0, -13.0, "center", "top"),
                     )
+                if right_half:
+                    return (
+                        (-6.0, 5.0, "right", "bottom"),
+                        (-6.0, -5.0, "right", "top"),
+                        (-8.0, 0.0, "right", "center"),
+                        (0.0, 9.0, "center", "bottom"),
+                        (0.0, -9.0, "center", "top"),
+                        (6.0, -5.0, "left", "top"),
+                        (6.0, 5.0, "left", "bottom"),
+                        (8.0, 0.0, "left", "center"),
+                    )
+                return (
+                    (6.0, 5.0, "left", "bottom"),
+                    (6.0, -5.0, "left", "top"),
+                    (8.0, 0.0, "left", "center"),
+                    (0.0, 9.0, "center", "bottom"),
+                    (0.0, -9.0, "center", "top"),
+                    (-6.0, 5.0, "right", "bottom"),
+                    (-6.0, -5.0, "right", "top"),
+                    (-8.0, 0.0, "right", "center"),
+                )
+
+            # Farther spots, joined to the point by a leader line: 12 directions, 5 radii.
+            far_cands: list[tuple[float, float, str, str]] = []
+            for radius in (16.0, 24.0, 34.0, 48.0, 64.0):
+                for ang in range(0, 360, 30):
+                    ca, sa = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+                    ha = "left" if ca > 0.3 else ("right" if ca < -0.3 else "center")
+                    va = "bottom" if sa > 0.3 else ("top" if sa < -0.3 else "center")
+                    far_cands.append((radius * ca, radius * sa, ha, va))
+
+            def _try(note: Any, cand: tuple[float, float, str, str], own: int | None) -> tuple[tuple[int, ...], Bbox]:
+                note.set_position((cand[0], cand[1]))
+                note.set_ha(cand[2])
+                note.set_va(cand[3])
+                bb = note.get_window_extent(renderer)
+                return _assess(bb, own), bb
+
+            leaders: dict[int, Any] = {}
+            own_boxes: list[tuple[int | None, Bbox, Any]] = []
+            for note, right_half, pref_below, own in point_notes:
+                best: tuple[float, float, str, str] | None = None
+                best_key: tuple[int, ...] = (999,) * 5
+                if own == -1:  # a line's name: just past the line's end
+                    own = None
+                    cands = ((8.0, 0.0, "left", "center"), (7.0, 6.0, "left", "bottom"), (7.0, -6.0, "left", "top"))
                 else:
-                    cands = (
-                        (
-                            (-6.0, 5.0, "right", "bottom"),
-                            (-6.0, -5.0, "right", "top"),
-                            (-8.0, 0.0, "right", "center"),
-                            (0.0, 9.0, "center", "bottom"),
-                            (0.0, -9.0, "center", "top"),
-                            (6.0, -5.0, "left", "top"),
-                            (6.0, 5.0, "left", "bottom"),
-                            (8.0, 0.0, "left", "center"),
-                            (-8.0, 11.0, "right", "bottom"),
-                            (-8.0, -11.0, "right", "top"),
-                            (10.0, -9.0, "left", "top"),
-                        )
-                        if right_half
-                        else (
-                            (6.0, 5.0, "left", "bottom"),
-                            (6.0, -5.0, "left", "top"),
-                            (8.0, 0.0, "left", "center"),
-                            (0.0, 9.0, "center", "bottom"),
-                            (0.0, -9.0, "center", "top"),
-                            (-6.0, 5.0, "right", "bottom"),
-                            (-6.0, -5.0, "right", "top"),
-                            (-8.0, 0.0, "right", "center"),
-                            (8.0, -10.0, "left", "top"),
-                            (8.0, 11.0, "left", "bottom"),
-                            (-8.0, 11.0, "right", "bottom"),
-                        )
-                    )
-                best = cands[0]
-                best_score: tuple[int, ...] = (999, 999, 999, 999)
-                for dx, dy, ha, va in cands:
-                    note.set_position((dx, dy))
-                    note.set_ha(ha)
-                    note.set_va(va)
-                    bb = note.get_window_extent(renderer)
-                    outside = int(
-                        not (
-                            bb.x0 >= ax_box.x0 - 2
-                            and bb.x1 <= ax_box.x1 + 2
-                            and bb.y0 >= ax_box.y0 - 2
-                            and bb.y1 <= ax_box.y1 + 2
-                        )
-                    )
-                    n_other = sum(1 for pb in placed if bb.overlaps(pb))
-                    n_line = sum(1 for p in avoid_paths if p.intersects_bbox(bb, filled=False))
-                    if pref_below is not None:
-                        n_marker = sum(
-                            1
-                            for j in range(xs.size)
-                            if (
-                                pts_disp[j, 0] + marker_pad_px > bb.x0
-                                and pts_disp[j, 0] - marker_pad_px < bb.x1
-                                and pts_disp[j, 1] + marker_pad_px > bb.y0
-                                and pts_disp[j, 1] - marker_pad_px < bb.y1
-                            )
-                        )
-                        score: tuple[int, ...] = (outside, n_other, n_marker, n_line)
-                    else:
-                        score = (outside, n_other, n_line, 0)
-                    if score < best_score:
-                        best_score = score
-                        best = (dx, dy, ha, va)
-                    if score == (0, 0, 0, 0):
+                    cands = _near_cands(right_half, pref_below)
+                for cand in cands:
+                    score, _bb = _try(note, cand, own)
+                    if score < best_key:
+                        best, best_key = cand, score
+                    if score == (0, 0, 0, 0, 0):
                         break
+                use_leader = False
+                if best_key[:4] != (0, 0, 0, 0) and own is not None:
+                    # outside, overlaps a label, covers a marker or sits nearer another point:
+                    # move out, where a leader line says whose label it is
+                    far_best, far_key = None, (999,) * 5
+                    for cand in far_cands:
+                        score, f_bb = _try(note, cand, own)
+                        key = (score[0], score[1] + _leader_hits(f_bb, own), score[2], 0, score[4])
+                        if key < far_key:
+                            far_best, far_key = cand, key
+                        if key == (0, 0, 0, 0, 0):
+                            break
+                    if far_best is not None and far_key < best_key:
+                        best, use_leader = far_best, True
+                assert best is not None
                 note.set_position((best[0], best[1]))
                 note.set_ha(best[2])
                 note.set_va(best[3])
-                placed.append(note.get_window_extent(renderer))
+                bb = note.get_window_extent(renderer)
+                placed.append(bb)
+                own_boxes.append((own, bb, note))
+                if use_leader and own is not None:
+                    leaders[own] = (note, bb)
+                    leader_paths.append(MplPath(list(_leader_ends(bb, own))))
+            # A label whose nearest point is not its own, or a labelled point whose nearest
+            # label is not its own, gets a leader line that says whose label it is.
+            for own, bb, note in own_boxes:
+                if own is None or own in leaders:
+                    continue
+                d_own = _dist(bb, own)
+                if any(_dist(bb, j) < d_own - 0.5 for j in range(xs.size) if j != own) or any(
+                    o2 != own and o2 is not None and _dist(b2, own) < d_own - 0.5 for o2, b2, _n in own_boxes
+                ):
+                    leaders[own] = (note, bb)
+            inv = ax.transData.inverted()
+            for own, (note, bb) in leaders.items():
+                px_, py_ = pts_disp[own]
+                tx = min(max(px_, bb.x0), bb.x1)
+                ty = min(max(py_, bb.y0), bb.y1)
+                length = math.hypot(tx - px_, ty - py_)
+                if length < marker_pad_px * 1.5:
+                    continue
+                start = marker_pad_px / length
+                p0 = inv.transform((px_ + (tx - px_) * start, py_ + (ty - py_) * start))
+                p1 = inv.transform((tx, ty))
+                ax.add_line(
+                    Line2D(
+                        [p0[0], p1[0]],
+                        [p0[1], p1[1]],
+                        color=theme.muted,
+                        linewidth=0.6 * sz.scale,
+                        zorder=4.5,
+                        label="_leader",
+                        clip_on=False,
+                    )
+                )
 
         def _draw_card_frame() -> None:
             if not frame:
@@ -1323,9 +1698,13 @@ def relate(
         "log_x": log_x or None,
         "log_y": log_y or None,
         "reference": list(ref) if ref else None,
+        "x_reference": list(x_ref) if x_ref else None,
         "regions": regions_spec or None,
         "callouts": callouts_spec or None,
         "legend": legend_mode or None,
+        "label_points": label_points,
+        "frontier_before": before_raw,
+        "frontier_labels": list(frontier_labels) if frontier_labels else None,
     }
     if facet:
         spec["facet"] = True
@@ -1375,9 +1754,9 @@ def relate(
         _draw=_draw,
         _frames=_card_frames if frame else None,
         color_items=tuple(dict.fromkeys([*group_names, *(point_names or [])])),
-        color_focus=tuple(hl_groups or [*group_names, *hl]),
-        color_mode="highlight" if (hl_groups or hl) else ("series" if group_names else "uniform"),
-        uses_default=not group_names and not hl,
+        color_focus=() if ringed_hl else tuple(hl_groups or [*group_names, *hl]),
+        color_mode="uniform" if ringed_hl else ("highlight" if (hl_groups or hl) else ("series" if group_names else "uniform")),
+        uses_default=ringed_hl or (not group_names and not hl),
     )
 
 

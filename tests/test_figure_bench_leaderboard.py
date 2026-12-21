@@ -64,7 +64,7 @@ def test_all_three_seed_submissions_pass_verification() -> None:
         errors = verify_submission.verify_submission_file(path)
         assert errors == [], f"{path.name} failed verification: {errors}"
 
-    # Verify full 100-task and 60-task v0.1 sweep entries exist and pass invariants
+    # Verify full 98-task and 59-task v0.1 sweep entries exist and pass invariants
     for name in (
         "v01_all100_mintfig_sonnet55.json",
         "v01_all100_matplotlib_hook_sonnet55.json",
@@ -72,8 +72,8 @@ def test_all_three_seed_submissions_pass_verification() -> None:
     ):
         sub = _load_seed(name)
         assert sub["split"] == "all"
-        assert sub["task_count"] == 100
-        assert len(sub["per_task"]) == 100
+        assert sub["task_count"] == 98
+        assert len(sub["per_task"]) == 98
         assert "timing_summary" in sub["provenance"]
         assert sub["per_task"][0].get("timing") is not None
 
@@ -84,8 +84,8 @@ def test_all_three_seed_submissions_pass_verification() -> None:
     ):
         sub = _load_seed(name)
         assert sub["split"] == "all"
-        assert sub["task_count"] == 60
-        assert len(sub["per_task"]) == 60
+        assert sub["task_count"] == 59
+        assert len(sub["per_task"]) == 59
 
     # CLI exit code 0 on submissions directory
     assert verify_submission.main([str(SUBMISSIONS_DIR)]) == 0

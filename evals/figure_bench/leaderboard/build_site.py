@@ -29,14 +29,14 @@ if str(HERE) not in sys.path:
 
 import verify_submission
 
-# Canonical figure-bench v0.1 track architecture (6 tracks across 100 tasks: 25 dev, 50 public-test, 25 heldout).
+# Canonical figure-bench v0.1 track architecture (6 tracks across 98 tasks: 25 dev, 48 public-test, 25 heldout).
 TRACK_CATALOG: list[dict[str, Any]] = [
     {
         "id": "science_uncertainty",
         "name": "Science & Uncertainty",
-        "total_tasks": 28,
-        "splits": {"dev": 10, "public-test": 10, "heldout": 8},
-        "summary": "Multi-seed ablations, dose-response, meta-analysis forests, survival curves, reliability diagrams, Bland–Altman agreement, XRD/Raman spectra, CRISPR ranks, climate ensembles, and PK profiles.",
+        "total_tasks": 26,
+        "splits": {"dev": 10, "public-test": 8, "heldout": 8},
+        "summary": "Multi-seed ablations, dose-response, meta-analysis forests, survival curves, reliability diagrams, Bland–Altman agreement, XRD/Raman spectra, CRISPR ranks, and PK profiles.",
     },
     {
         "id": "swe_coding",
@@ -119,7 +119,7 @@ def load_submissions(
 
         loaded.append(data)
 
-    # Full runs first: a 15-task seed must never outrank a 100-task run. Within a task
+    # Full runs first: a 15-task seed must never outrank a full run. Within a task
     # count, rank by first-submit clean, the one metric graded the same way in every arm.
     loaded.sort(
         key=lambda item: (
@@ -480,7 +480,7 @@ def render_html(
       <div class="title-row">
         <h1>figure-bench</h1>
         <span class="badge badge-wip">figure-bench v0.1 (work in progress)</span>
-        <span class="badge badge-accent">100 tasks · 6 tracks · library-agnostic</span>
+        <span class="badge badge-accent">98 tasks · 6 tracks · library-agnostic</span>
       </div>
       <p class="subtitle">
         Open benchmark measuring whether AI agents and plotting libraries produce <strong>legible, truthful, uncertainty-aware figures</strong> at real display widths (700 px chat, 450 px phone/IDE, 1280 px slides, dark mode, terminal).
@@ -571,8 +571,8 @@ def render_html(
   </section>
 
   <div class="section-head">
-    <h2>Track Breakdown Overview (6 Tracks · 100 Tasks)</h2>
-    <span class="hint">25 dev (<code>tasks/</code>) · 50 frozen public-test (<code>public_test/</code>) · 25 held-out (<code>heldout/</code>)</span>
+    <h2>Track Breakdown Overview (6 Tracks · 98 Tasks)</h2>
+    <span class="hint">25 dev (<code>tasks/</code>) · 48 frozen public-test (<code>public_test/</code>) · 25 held-out (<code>heldout/</code>)</span>
   </div>
 
   <section class="tracks-grid" id="tracks-grid"></section>

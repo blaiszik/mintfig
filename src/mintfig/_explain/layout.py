@@ -26,7 +26,7 @@ from matplotlib.ticker import (
 from matplotlib.transforms import Bbox
 
 from ..specs import JournalSpec, get_spec, mm_to_in
-from ..style import _installed_font_stack, pin_text_fonts
+from ..style import EDITORIAL_MONO_FONTS, _installed_font_stack, pin_text_fonts
 from ..themes import (
     EXPLAIN_PALETTES,
     MINTFIG_THEME,
@@ -1559,6 +1559,7 @@ class Explanation:
         dark_style: str = "dark",
         include_facts: bool = True,
         include_reproduce: bool = True,
+        sep: str = ".",
     ) -> dict[str, Any]:
         """Render light + dark PNGs and ready-to-paste GitHub PR Markdown into ``out_dir``."""
         from ..pr_card import save_pr_card as _save_pr_card
@@ -1572,7 +1573,95 @@ class Explanation:
             dark_style=dark_style,
             include_facts=include_facts,
             include_reproduce=include_reproduce,
+            sep=sep,
         )
+
+    def to_poster(
+        self,
+        *,
+        aspect: str | tuple[float, float] = "square",
+        points: str | Sequence[Any] | None = None,
+        kicker: str | None = None,
+        subtitle: str | None = None,
+        author: str | None = None,
+        tagline: str | None = None,
+        style: str | Theme | None = None,
+        palette: str | ExplainPalette | None = None,
+        accent: str | None = None,
+        color_names: bool = False,
+    ) -> Any:
+        """Frame this figure as a Swiss editorial :class:`~mintfig.PosterCard`."""
+        from ..poster import poster as _build_poster
+
+        resolved_style: str | Theme
+        if style is not None:
+            resolved_style = style
+        elif self.theme.name == "mintfig":
+            resolved_style = "swiss"
+        else:
+            resolved_style = self.theme
+
+        return _build_poster(
+            self.takeaway,
+            *[p.to_spec() for p in self.panels.values()],
+            kicker=kicker if kicker is not None else self.kicker,
+            subtitle=subtitle if subtitle is not None else self.subtitle,
+            points=points,
+            author=author if author is not None else self.source,
+            tagline=tagline if tagline is not None else self.note,
+            aspect=aspect,
+            layout=self.layout,
+            style=resolved_style,
+            palette=palette if palette is not None else self.palette,
+            accent=accent if accent is not None else self.accent,
+            colors=self.colors or self.entity_colors or None,
+            color_names=color_names,
+        )
+
+    def save_poster(
+        self,
+        path: str | Path,
+        *,
+        aspect: str | tuple[float, float] = "square",
+        points: str | Sequence[Any] | None = None,
+        kicker: str | None = None,
+        subtitle: str | None = None,
+        author: str | None = None,
+        tagline: str | None = None,
+        style: str | Theme | None = None,
+        palette: str | ExplainPalette | None = None,
+        accent: str | None = None,
+        color_names: bool = False,
+        scale: float = 2.0,
+        embed: bool = True,
+        write_spec: bool = False,
+        compact: bool = False,
+    ) -> dict[str, Any]:
+        """Render and save this figure as a Swiss editorial poster card (PNG, SVG, PDF, or HTML)."""
+        import matplotlib.pyplot as plt
+
+        card = self.to_poster(
+            aspect=aspect,
+            points=points,
+            kicker=kicker,
+            subtitle=subtitle,
+            author=author,
+            tagline=tagline,
+            style=style,
+            palette=palette,
+            accent=accent,
+            color_names=color_names,
+        )
+        try:
+            return card.save(
+                path,
+                scale=scale,
+                embed=embed,
+                write_spec=write_spec,
+                compact=compact,
+            )
+        finally:
+            plt.close(card.fig)
 
     def to_html(self, interactive: bool = True, *, compact: bool = False) -> str:
         """Render a self-contained interactive HTML document for this figure.
@@ -2444,8 +2533,20 @@ def _explain_impl(
                     rule="takeaway_too_long",
                 )
         kicker_display = kicker_clean.upper() if kicker_clean else None
+        kicker_family = (
+            _installed_font_stack(EDITORIAL_MONO_FONTS, require_bold=False)
+            if theme.kicker_mono
+            else None
+        )
+        kicker_weight = "normal" if theme.kicker_mono else "bold"
         kicker_lines = (
-            measure.wrap(kicker_display, content_pt, sizes.foot, "bold")
+            measure.wrap(
+                kicker_display,
+                content_pt,
+                sizes.foot,
+                kicker_weight,
+                family=kicker_family,
+            )
             if kicker_display
             else []
         )
@@ -2642,15 +2743,20 @@ def _explain_impl(
                 ink=theme.ink,
             )
             for line in kicker_lines:
+                k_kw: dict[str, Any] = {
+                    "ha": "left",
+                    "va": "top",
+                    "fontsize": sizes.foot,
+                    "fontweight": kicker_weight,
+                    "color": kicker_color,
+                }
+                if kicker_family is not None:
+                    k_kw["fontfamily"] = kicker_family
                 k_art = fig.text(
                     _fx(margin),
                     _fy(cursor),
                     _plain(line, theme),
-                    ha="left",
-                    va="top",
-                    fontsize=sizes.foot,
-                    fontweight="bold",
-                    color=kicker_color,
+                    **k_kw,
                 )
                 k_art._mintfig_kicker = True  # type: ignore[attr-defined]
                 cursor += _line_mm(sizes.foot)
@@ -2981,6 +3087,8 @@ def _explain_impl(
             for check in report.issues:
                 if check.rule == "dimensions":
                     continue  # height is reported above as too_tall, in chat terms
+                if check.rule == "font_family" and spec.name == "screen" and theme.hand_family:
+                    continue  # a notebook theme sets its text in a book serif on purpose
                 if check.rule == "text_overlaps" and angled_headers:
                     ov = check.details.get("overlaps") or []
                     mod = check.details.get("moderate_overlaps") or []
@@ -3128,8 +3236,18 @@ def registered_kinds() -> tuple[str, ...]:
 
 def _load_panel_namespace(namespace: str | None = None) -> None:
     """Import the ``mintfig.panels`` entry point named ``namespace`` (all when None), once."""
+    from importlib import import_module
     from importlib.metadata import entry_points
 
+    # Kinds mintfig's own modules register on import (diff.flip_ledger, audit.exhibit,
+    # iconic.stripes ...).
+    for ns, module in {
+        "diff": "mintfig.diff",
+        "audit": "mintfig._audit_card",
+        "iconic": "mintfig.iconic",
+    }.items():
+        if namespace in (None, ns):
+            import_module(module)
     for ep in entry_points(group=PANEL_ENTRY_POINT_GROUP):
         if (namespace is not None and ep.name != namespace) or ep.name in _LOADED_NAMESPACES:
             continue

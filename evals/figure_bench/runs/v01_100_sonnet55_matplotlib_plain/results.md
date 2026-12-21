@@ -1,13 +1,13 @@
 # figure-bench results: v01_100_sonnet55_matplotlib_plain (matplotlib-plain arm)
 
-- Passed: **35 / 100** (31 on the first submission); renders outside submit: 0
-- Takeaway number matches the answer key: 64 / 100
-- Reply delivers the figure (<= 60 words of prose): 100 / 100 replies (0 not provided)
-- Time to pass: median 10.3 s, mean 10.9 s, p90 14.9 s, total 381.4 s (first submit median 10.54 s, render median 0.457 s)
-- Core tasks: {'tasks': 75, 'passed': 25, 'passed_first_try': 21, 'answers_correct': 47, 'replies_deliver': 75, 'median_seconds_to_pass': 10.3, 'median_seconds_total': 10.7, 'mean_seconds_to_pass': 10.9, 'p90_seconds_to_pass': 14.9}
+- Passed: **34 / 98** (30 on the first submission); renders outside submit: 0
+- Takeaway number matches the answer key: 62 / 98
+- Reply delivers the figure (<= 60 words of prose): 98 / 98 replies (0 not provided)
+- Time to pass: median 10.3 s, mean 10.9 s, p90 15.0 s, total 371.1 s (first submit median 10.64 s, render median 0.456 s)
+- Core tasks: {'tasks': 73, 'passed': 24, 'passed_first_try': 20, 'answers_correct': 45, 'replies_deliver': 73, 'median_seconds_to_pass': 10.3, 'median_seconds_total': 10.8, 'mean_seconds_to_pass': 10.9, 'p90_seconds_to_pass': 15.0}
 - Held-out tasks: {'tasks': 25, 'passed': 10, 'passed_first_try': 10, 'answers_correct': 17, 'replies_deliver': 25, 'median_seconds_to_pass': 10.4, 'median_seconds_total': 11.5, 'mean_seconds_to_pass': 10.9, 'p90_seconds_to_pass': 13.7}
-- Neutral audit, first submission: {'saved': '92/100', 'clean': '31/100', 'text_legible': '44/92', 'no_text_overlap': '86/92', 'no_text_struck_by_lines': '73/92', 'text_well_formed': '76/92', 'no_text_clipped': '87/92', 'headline_has_number': '79/92', 'headline_correct': '62/92', 'reply_correct': '63/100', 'uncertainty_named': '38/51', 'median_min_text_px': 10.9, 'with_legend': 41}
-- Neutral audit, final submission: {'saved': '99/100', 'clean': '35/100', 'text_legible': '49/99', 'no_text_overlap': '93/99', 'no_text_struck_by_lines': '80/99', 'text_well_formed': '81/99', 'no_text_clipped': '94/99', 'headline_has_number': '84/99', 'headline_correct': '64/99', 'reply_correct': '63/100', 'uncertainty_named': '43/56', 'median_min_text_px': 10.9, 'with_legend': 44}
+- Neutral audit, first submission: {'saved': '90/98', 'clean': '30/98', 'text_legible': '43/90', 'no_text_overlap': '84/90', 'no_text_struck_by_lines': '71/90', 'text_well_formed': '75/90', 'no_text_clipped': '85/90', 'headline_has_number': '77/90', 'headline_correct': '60/90', 'reply_correct': '62/98', 'uncertainty_named': '38/49', 'median_min_text_px': 10.9, 'with_legend': 39}
+- Neutral audit, final submission: {'saved': '97/98', 'clean': '34/98', 'text_legible': '48/97', 'no_text_overlap': '91/97', 'no_text_struck_by_lines': '78/97', 'text_well_formed': '80/97', 'no_text_clipped': '92/97', 'headline_has_number': '82/97', 'headline_correct': '62/97', 'reply_correct': '62/98', 'uncertainty_named': '43/54', 'median_min_text_px': 10.9, 'with_legend': 42}
 
 | Task | Pass | Attempts | Local renders | Time to pass (s) | Total (s) | Render (s) | Answer | Delivery | Failed checks | Takeaway |
 | :--- | :---: | :---: | :---: | ---: | ---: | ---: | :---: | :---: | :--- | :--- |
@@ -70,7 +70,6 @@ more tutoring goes with lower scores (diamonds = district means) |
 | pt03_arrhenius_kinetics | yes | 1 | 0 | 15.2 | 15.2 | 0.554 | no | pass | — | Arrhenius plot: Cat-Pt vs Cat-Ni, 500–625 K |
 | pt04_rl_seed_curves | no | 1 | 0 | — | 12.7 | 0.433 | yes | pass | text_legible, no_text_clipped | Mean ± 1 SD across 6 seeds |
 | pt05_alloy_replicates | no | 1 | 0 | — | 12.0 | 0.401 | no | pass | text_legible | Only T6 clears 420 MPa on every coupon; T6-aged has 2 failures |
-| pt06_ocean_ph_trend | no | 1 | 0 | — | 7.9 | 0.46 | yes | pass | text_legible, text_well_formed | Southern Ocean is acidifying fastest: -0.026 pH/decade (-0.051 over 20 yr) |
 | pt07_trap_no_speedup | yes | 1 | 0 | 12.3 | 12.3 | 0.443 | yes | pass | — | solver_v2 is 2.8 ms faster on average, within noise
 (Welch t≈0.5; 10 trials each; bars = mean ± 95% CI) |
 | pt08_trap_simpson | no | 1 | 0 | — | 12.4 | 0.44 | no | pass | text_legible | Treatment looks worse overall only because it is given mostly to severe patients;
@@ -102,7 +101,6 @@ Critical path in red; hatched = idle waiting on shard-3 |
 | pt31_bland_altman | no | 1 | 0 | — | 12.8 | 0.434 | no | pass | text_legible, text_well_formed | Bland–Altman: wearable vs arterial SaO2 (n=60) |
 | pt32_xrd_phase_shift | no | 1 | 0 | — | 13.9 | 0.47 | yes | pass | text_legible | Mean scan ± SD (n=3) |
 | pt33_crispr_screen_rank | no | 1 | 0 | — | 8.1 | 0.449 | no | pass | text_legible, no_text_struck_by_lines, text_well_formed | CRISPR synthetic-lethality screen, 50 genes |
-| pt34_climate_ensemble_fan | yes | 1 | 0 | 10.3 | 10.3 | 0.459 | yes | pass | — | 2100 median warming gap: 2.60 °C (SSP3-7.0 vs SSP1-2.6) |
 | pt35_cache_eviction_hitrate | no | 1 | 0 | — | 11.0 | 0.442 | no | pass | text_legible, no_text_struck_by_lines | Miss-ratio curves (mean, band = min–max of 5 replays) |
 | pt36_token_throughput_batch | no | 1 | 0 | — | 9.6 | 0.431 | yes | pass | no_text_struck_by_lines | Throughput vs TTFT: batch 16 is the best within the SLA |
 | pt37_flaky_ci_heatmap | yes | 1 | 0 | 10.8 | 10.8 | 0.487 | no | pass | — | Weekly CI flake rate by test module (%) |

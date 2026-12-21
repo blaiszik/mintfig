@@ -19,6 +19,7 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
+from ._explain.core import ExplainError
 from ._explain.layout import Explanation, _reader_path, load
 
 __all__ = [
@@ -79,6 +80,7 @@ def save_pr_card(
     dark_style: str = "dark",
     include_facts: bool = True,
     include_reproduce: bool = True,
+    sep: str = ".",
 ) -> dict[str, Any]:
     """Render light + dark PNGs and ready-to-paste GitHub PR Markdown.
 
@@ -107,6 +109,9 @@ def save_pr_card(
     include_reproduce:
         Include copy-paste ``mintfig explain`` reproduce commands inside the
         ``<details>`` block.
+    sep:
+        Separator between ``name`` and the variant in the PNG filenames: ``"."``
+        (default) writes ``<name>.light.png``; ``"_"`` writes ``<name>_light.png``.
 
     Returns
     -------
@@ -115,6 +120,12 @@ def save_pr_card(
         ``markdown``, and the underlying ``light`` / ``dark`` summaries.
     """
     import matplotlib.pyplot as plt
+
+    if sep not in {".", "_", "-"}:
+        raise ExplainError(
+            f"save_pr_card(sep={sep!r}) is not a filename separator.",
+            fix_hint='Use sep="." (fig.light.png), "_" (fig_light.png) or "-" (fig-light.png).',
+        )
 
     owned_figs: list[Any] = []
     try:
@@ -147,8 +158,8 @@ def save_pr_card(
         target_dir = Path(out_dir)
         target_dir.mkdir(parents=True, exist_ok=True)
         stem = _normalize_stem(name)
-        light_path = target_dir / f"{stem}.light.png"
-        dark_path = target_dir / f"{stem}.dark.png"
+        light_path = target_dir / f"{stem}{sep}light.png"
+        dark_path = target_dir / f"{stem}{sep}dark.png"
         md_path = target_dir / f"{stem}.md"
 
         light_summary = light_exp.save(light_path)
@@ -208,8 +219,8 @@ def save_pr_card(
                         "**Reproduce from embedded `mintfig:spec`:**",
                         "```bash",
                         f"mintfig explain {repro_target} --show-spec",
-                        f"mintfig explain {repro_target} --out {stem}.light.png",
-                        f"mintfig explain {repro_target} --style {dark_style} --out {stem}.dark.png",
+                        f"mintfig explain {repro_target} --out {light_path.name}",
+                        f"mintfig explain {repro_target} --style {dark_style} --out {dark_path.name}",
                         "```",
                     ]
                 )

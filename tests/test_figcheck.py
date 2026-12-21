@@ -702,3 +702,13 @@ def test_check_notebook_and_cli_ipynb(tmp_path: Path, capsys: pytest.CaptureFixt
     bad_nb = tmp_path / "broken.ipynb"
     bad_nb.write_text("{}", encoding="utf-8")
     assert cli_main(["check", str(bad_nb)]) == 2
+
+
+@pytest.mark.parametrize("method", ["quiver", "barbs"])
+def test_vector_glyphs_do_not_create_uncertainty_bands(method: str) -> None:
+    fig, ax = plt.subplots()
+    x, y = np.mgrid[-2:3, -2:3]
+    getattr(ax, method)(x, y, -y, x)
+    assert "interval_unlabelled" not in _rules(mint.check(fig))
+    ax.fill_between([-1, 0, 1], [0, 0, 0], [0.5, 1, 0.5])
+    assert "interval_unlabelled" in _rules(mint.check(fig))

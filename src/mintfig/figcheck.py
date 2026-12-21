@@ -819,10 +819,11 @@ def _read_violins(
 ) -> tuple[dict[str, dict[str, float]], str, set[int]]:
     """Detect Matplotlib/Seaborn violinplot bodies and extract per-group stats."""
     from matplotlib.collections import LineCollection, PathCollection, PolyCollection
+    from matplotlib.quiver import Barbs, Quiver
 
     candidates: list[tuple[Any, str, float, list[tuple[float, float]]]] = []
     for coll in ax.collections:
-        if isinstance(coll, PolyCollection) and not isinstance(coll, PathCollection) and coll.get_visible():
+        if isinstance(coll, PolyCollection) and not isinstance(coll, (PathCollection, Quiver, Barbs)) and coll.get_visible():
             prof = _violin_body_profile(coll)
             if prof is not None:
                 candidates.append((coll, *prof))
@@ -937,6 +938,7 @@ def _read_band_envelope(coll: Any) -> dict[str, Any] | None:
 def _read_axes(ax: Any, index: int, cands: _Candidates) -> dict[str, Any]:
     from matplotlib.collections import PathCollection, PolyCollection, QuadMesh
     from matplotlib.image import AxesImage
+    from matplotlib.quiver import Barbs, Quiver
 
     panel: dict[str, Any] = {"axes": index, "kind": "empty", "title": ax.get_title() or None,
                              "x_label": ax.get_xlabel() or None, "y_label": ax.get_ylabel() or None,
@@ -1263,6 +1265,9 @@ def _read_axes(ax: Any, index: int, cands: _Candidates) -> dict[str, Any]:
                 else:
                     for v in sorted({round(x, 8) for x in vals}):
                         cands.levels.append(("heatmap cell", v))
+            continue
+        # Local arrow polygons encode vectors, not the boundary of an interval.
+        if isinstance(coll, (Quiver, Barbs)):
             continue
         if isinstance(coll, PolyCollection) and not isinstance(coll, PathCollection):
             panel["bands"] = panel.get("bands", 0) + 1
@@ -1594,6 +1599,7 @@ def check(
     dpi: float | None = None,
     bbox_inches: str | None = None,
     strict_claims: bool | None = None,
+    eval_audit: bool | None = None,
 ) -> FigureCheck:
     """Audit a Matplotlib figure against its own data and at the size it will be read.
 
@@ -1615,6 +1621,11 @@ def check(
     strict_claims
         ``True`` makes a contradicted claim number an error that blocks ``ship``; by
         default it is a warning. ``None`` reads ``MINTFIG_STRICT_CLAIMS``.
+    eval_audit
+        Controls AI-benchmark audit warnings (``eval_missing_uncertainty``,
+        ``eval_claim_inside_noise``, ``eval_linear_multidecade_cost``): ``None``
+        (default) auto-triggers on benchmark/eval figures, ``True`` forces them on,
+        and ``False`` disables them.
 
     Returns
     -------
@@ -1688,7 +1699,7 @@ def check(
         if truncated is not None:
             issues.append(_issue(
                 "bar_baseline_nonzero", "error",
-                f"Bars start at zero but the value axis runs {truncated[0]}–{truncated[1]}, "
+                f"Bar length is read from zero, but the value axis runs {truncated[0]}–{truncated[1]}, "
                 "so bar lengths overstate the differences.",
                 "Let the value axis include 0 (drop set_ylim/set_xlim on it), or draw points "
                 "(ax.plot(..., 'o')) if the differences are what matters.",
@@ -1747,6 +1758,19 @@ def check(
             "Use 'viridis' or 'cividis' for one-sided values, 'RdBu_r' centred on 0 for signed ones.",
         ))
     report.pop("banned_colormaps", None)
+
+    if eval_audit is not False:
+        from ._eval_audit import audit_eval_rules
+
+        issues.extend(
+            audit_eval_rules(
+                figure,
+                panels,
+                claim_text=claim_text,
+                all_text=all_text,
+                eval_audit=eval_audit,
+            )
+        )
 
     order = {"error": 0, "claim_number_mismatch": 1}
     issues.sort(key=lambda i: order.get(i["severity"], order.get(i["rule"], 2)))
@@ -1860,16 +1884,18 @@ def _audit(fig: Any, texts: list[Any], renderer: Any, *, size: tuple[int, int] |
         if id(ln) not in grid and ln.get_visible() and len(ln.get_xdata()) >= 2
         and ln.get_linestyle() not in ("None", "", " ") and ln.get_linewidth() > 0
     ]
+    from .audit import drawn_runs
+
     struck = []
     for ln in lines:
-        path = ln.get_transform().transform_path(ln.get_path())
+        runs = drawn_runs(ln)
         dashed = ln.get_linestyle() not in ("-", "solid")
         for t, b in shrunk:
             if t.axes is not None and t.axes is not ln.axes:
                 continue
             if _masked(t, legend_texts):
                 continue
-            if path.intersects_bbox(b, filled=False):
+            if any(run.intersects_bbox(b, filled=False) for run in runs):
                 what = "dashed reference line" if dashed else "data line"
                 struck.append(f"{t.get_text()[:30]!r} crossed by a {what}")
     if struck:

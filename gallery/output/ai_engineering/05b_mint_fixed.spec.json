@@ -1,0 +1,48 @@
+{
+  "takeaway": "The top four FrontierSWE models sit within 7.6 points, all inside the leader's range of runs",
+  "subtitle": "Five runs per model on one harness; the band is the leader's range",
+  "source": "FrontierSWE V2 leaderboard, frontierswe.com, via Epoch AI Benchmarking Hub, epoch.ai/benchmarks; retrieved 2026-12-05",
+  "style": "folio",
+  "layout": [
+    [
+      "a"
+    ]
+  ],
+  "panels": [
+    {
+      "kind": "compare",
+      "values": {
+        "Claude Fable 5.2": 69.94018470588233,
+        "GPT-6 Astra": 65.50757455882352,
+        "Gemini 4 Neon": 62.42778235294119,
+        "Claude Opus 5.5": 62.33098823529411
+      },
+      "sort": true,
+      "zero": true,
+      "error": {
+        "Claude Fable 5.2": [
+          62.05,
+          79.19
+        ],
+        "GPT-6 Astra": [
+          55.11000000000001,
+          73.0
+        ],
+        "Gemini 4 Neon": [
+          53.56000000000001,
+          70.3
+        ],
+        "Claude Opus 5.5": [
+          51.99,
+          71.52
+        ]
+      },
+      "error_label": "worst to best of five runs",
+      "show_delta": false,
+      "tie": true,
+      "tie_label": "leader's range of runs",
+      "label": "Score, mean of five runs",
+      "unit": "%"
+    }
+  ]
+}

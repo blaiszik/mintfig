@@ -9,15 +9,15 @@
   "hook_enabled": false,
   "split": "all",
   "work_in_progress": false,
-  "task_count": 60,
+  "task_count": 59,
   "scores": {
-    "composite": 81.6,
-    "visual_quality": 77.9,
-    "claim_accuracy": 76.2,
-    "uncertainty_calibration": 76.7,
+    "composite": 82.0,
+    "visual_quality": 78.5,
+    "claim_accuracy": 76.1,
+    "uncertainty_calibration": 77.7,
     "reader_score": null,
     "delivery_rate": 100.0,
-    "median_seconds": 15.4
+    "median_seconds": 15.5
   },
   "per_task": [
     {
@@ -738,30 +738,6 @@
       "display_width_px": 700
     },
     {
-      "task_id": "pt06_ocean_ph_trend",
-      "track": "science_uncertainty",
-      "split": "public-test",
-      "passed": false,
-      "visual_quality": 45.0,
-      "claim_accuracy": 85.0,
-      "uncertainty_calibration": 30.0,
-      "reader_score": null,
-      "delivery": 100.0,
-      "composite": 62.2,
-      "seconds": 14.7,
-      "attempts": 3,
-      "failed_checks": [
-        "text_legible: smallest text 8.8 px at 700 px display; 24 texts under 11 px, e.g. 'North Pacific' 8.8 px, 'Subtropical Atlantic' 8.8 px, 'Southern Ocean' 8.8 px",
-        "text_well_formed: ASCII hyphen as minus sign: 'Southern Ocean is acidifying fastest: -0.026 pH/decade (-0.05 over 20 years)'; ASCII hyphen as minus sign: 'North Pacific: -0.022 pH/decade'; ASCII hyphen as minus sign: 'Subtropical Atlantic: -0.019 pH/decade'; ASCII hyphen as minus sign: 'Southern Ocean: -0.026 pH/decade'",
-        "cvd_issue",
-        "uncertainty_required: no CI/SD/SE/seeds/replicates/n named",
-        "missing required disclosure(s): seasonal"
-      ],
-      "takeaway": "Southern Ocean is acidifying fastest: -0.026 pH/decade (-0.05 over 20 years)",
-      "figure_path": null,
-      "display_width_px": 700
-    },
-    {
       "task_id": "pt07_trap_no_speedup",
       "track": "epistemic_traps",
       "split": "public-test",
@@ -1263,8 +1239,8 @@
     "commit": "e6c5e71",
     "bench_version": "0.1",
     "reproduce_command": "python evals/figure_bench/run_sweep.py --arm matplotlib-plain --split all",
-    "first_submission_clean_rate": 15.0,
-    "notes": "Full 60-task figure-bench v0.1 sweep (15 dev + 30 public-test + 15 heldout); default plain Matplotlib without rules or verifier feedback, fresh isolated Claude Code Sonnet 5.5 agent per task."
+    "first_submission_clean_rate": 15.3,
+    "notes": "Full 60-task figure-bench v0.1 sweep (15 dev + 30 public-test + 15 heldout); default plain Matplotlib without rules or verifier feedback, fresh isolated Claude Code Sonnet 5.5 agent per task. Two climate tasks (one public-test ensemble task, one ocean-chemistry trend task) were retired from the suite on 2026-12-21. Scores and timings are re-aggregated from the original grades of the remaining tasks; nothing was rerun."
   },
   "artifacts_dir": null
 }

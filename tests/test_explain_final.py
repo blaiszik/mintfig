@@ -515,7 +515,7 @@ def test_baseline_round_trips_through_the_spec_and_the_png(tmp_path) -> None:
     assert mint.load(spec).to_spec() == spec
 
 
-def test_baseline_is_drawn_in_ink_and_takes_no_palette_colour() -> None:
+def test_baseline_is_neutral_and_takes_no_palette_colour() -> None:
     result = mint.explain(
         T,
         mint.compare({"ctrl": 5.0, "a": 3.0, "b": 2.0}, baseline="ctrl", highlight="a"),
@@ -532,7 +532,9 @@ def test_baseline_is_drawn_in_ink_and_takes_no_palette_colour() -> None:
     }
     from matplotlib.colors import to_rgba
 
-    assert bars["ctrl"] == to_rgba(ink)
+    from mintfig._explain.compare import _comparison_tone
+
+    assert bars["ctrl"] == to_rgba(_comparison_tone(result.theme, 0.4))  # neutral, lighter than ink
     assert bars["a"] == to_rgba(result.theme.accent_colors[0])  # the highlight keeps red
     # "b" is coloured in the trend, so it keeps that colour here, without the emphasis
     b_line = {ln.get_label(): ln.get_color() for ln in result["b"].get_lines()}["b"]

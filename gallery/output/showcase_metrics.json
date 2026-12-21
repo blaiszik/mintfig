@@ -134,14 +134,14 @@
       "journal": "nature",
       "width_mm": 183.0,
       "height_mm": 104.0,
-      "size_kb": 34.3,
+      "size_kb": 30.7,
       "font_subtypes": [
         "/Type0"
       ],
       "font_names": [
-        "/BSRLKI+Helvetica",
-        "/CJIGXG+Helvetica",
-        "/EYIZPP+Helvetica-Bold"
+        "/DFTRRF+Helvetica",
+        "/EYIZPP+Helvetica-Bold",
+        "/SKQVDD+Helvetica-Oblique"
       ],
       "type3_count": 0,
       "preflight_passed": true,
@@ -154,19 +154,19 @@
           "message": "width 183.0 mm matches 'double' (183.0 mm); height 104.0 mm <= 170.0 mm"
         },
         {
-          "rule": "pdf_fonts",
+          "rule": "vector_fonts",
           "status": "pass",
-          "message": "Zero Type 3 fonts; 3 editable font ref(s) (BSRLKI+Helvetica, CJIGXG+Helvetica, EYIZPP+Helvetica-Bold)"
+          "message": "Zero Type 3 fonts; 3 editable font ref(s) (DFTRRF+Helvetica, EYIZPP+Helvetica-Bold, SKQVDD+Helvetica-Oblique)"
         },
         {
           "rule": "font_family",
           "status": "pass",
-          "message": "All embedded PDF fonts are sans-serif (Helvetica, Helvetica-Bold)"
+          "message": "All embedded PDF fonts are sans-serif (Helvetica, Helvetica-Bold, Helvetica-Oblique)"
         },
         {
           "rule": "file_size",
           "status": "pass",
-          "message": "PDF file size 34.3 KB (0.03 MB) <= 10.0 MB"
+          "message": "PDF file size 30.7 KB (0.03 MB) <= 10.0 MB"
         }
       ]
     },
@@ -175,14 +175,14 @@
       "journal": "science",
       "width_mm": 184.0,
       "height_mm": 104.0,
-      "size_kb": 34.1,
+      "size_kb": 30.4,
       "font_subtypes": [
         "/Type0"
       ],
       "font_names": [
-        "/BSRLKI+Helvetica",
-        "/CJIGXG+Helvetica",
-        "/EKZFVT+Helvetica-Bold"
+        "/DFTRRF+Helvetica",
+        "/EKZFVT+Helvetica-Bold",
+        "/SKQVDD+Helvetica-Oblique"
       ],
       "type3_count": 0,
       "preflight_passed": true,
@@ -195,19 +195,19 @@
           "message": "width 184.0 mm matches 'full' (184.0 mm); height 104.0 mm <= 180.0 mm"
         },
         {
-          "rule": "pdf_fonts",
+          "rule": "vector_fonts",
           "status": "pass",
-          "message": "Zero Type 3 fonts; 3 editable font ref(s) (BSRLKI+Helvetica, CJIGXG+Helvetica, EKZFVT+Helvetica-Bold)"
+          "message": "Zero Type 3 fonts; 3 editable font ref(s) (DFTRRF+Helvetica, EKZFVT+Helvetica-Bold, SKQVDD+Helvetica-Oblique)"
         },
         {
           "rule": "font_family",
           "status": "pass",
-          "message": "All embedded PDF fonts are sans-serif (Helvetica, Helvetica-Bold)"
+          "message": "All embedded PDF fonts are sans-serif (Helvetica, Helvetica-Bold, Helvetica-Oblique)"
         },
         {
           "rule": "file_size",
           "status": "pass",
-          "message": "PDF file size 34.1 KB (0.03 MB) <= 10.0 MB"
+          "message": "PDF file size 30.4 KB (0.03 MB) <= 10.0 MB"
         }
       ]
     },

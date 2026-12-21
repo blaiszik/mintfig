@@ -3,7 +3,7 @@
 The README's mintcheck.gif (src/ReadmeGifs.tsx, composition ReadmeCheck) shows only what
 this script writes: the before/after PNGs and the `mintfig check plot.py` transcripts are
 produced by running the CLI on the two scripts below, and the figure-bench rates are read
-from the committed 100-task submissions.
+from the committed 98-task submissions.
 
 Run from this folder with mintfig's venv: ../../.venv/bin/python make_assets.py
 """
@@ -202,7 +202,7 @@ def bench() -> dict:
         sub = json.loads((SUBMISSIONS / fname).read_text(encoding="utf-8"))
         first = sub["provenance"]["first_submission_clean_rate"]
         num, den = map(int, rows["First submission"][sweep].split("/"))
-        assert den == sub["task_count"] == 100 and 100.0 * num / den == first, (
+        assert den == sub["task_count"] == 98 and round(100.0 * num / den, 1) == first, (
             key,
             num,
             den,
@@ -214,7 +214,7 @@ def bench() -> dict:
                 "key": key,
                 "label": label,
                 "first": first,
-                "final": 100.0 * num / den if key in FEEDBACK_ARMS else None,
+                "final": float(round(100.0 * num / den)) if key in FEEDBACK_ARMS else None,
             }
         )
     return {

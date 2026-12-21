@@ -85,10 +85,12 @@ print(summary["panels"][0]["facts"][1])  # lowest: High dose −1.4% (n=62)
 
 ![A chart drawn in a plain terminal: training curves, one spec as a PNG and as terminal text, a 24-bit colour heatmap, and a scatter switching to --no-color glyphs](https://raw.githubusercontent.com/blaiszik/mintfig/main/gallery/output/terminal/matrix_showcase.gif)
 
-- **14 forms & 15 themes:** Zero-based bars, direct labels, and named intervals across compare, trend, change, distribution, histogram, relate, share, matrix, forest, table, card, waterfall, timeline, and flow — paired with 15 CVD/greyscale-verified styles (`style="folio"`, `"obsidian"`, `"prism"`, …) and 11 palettes. [Forms](https://github.com/blaiszik/mintfig/blob/main/docs/forms.md) · [Themes](https://github.com/blaiszik/mintfig/blob/main/docs/themes.md) · [Gallery with code](https://github.com/blaiszik/mintfig/blob/main/gallery/README.md).
+- **14 forms & 19 themes:** Zero-based bars, direct labels, and named intervals across compare, trend, change, distribution, histogram, relate, share, matrix, forest, table, card, waterfall, timeline, and flow — paired with 19 CVD/greyscale-verified styles (`style="folio"`, `"obsidian"`, `"prism"`, `"ink_paper"`, `"starlight"`, …) and 11 palettes. [Forms](https://github.com/blaiszik/mintfig/blob/main/docs/forms.md) · [Themes](https://github.com/blaiszik/mintfig/blob/main/docs/themes.md) · [Gallery with code](https://github.com/blaiszik/mintfig/blob/main/gallery/README.md).
+- **Iconic posters (`mint.poster` + `mint.iconic`):** Stripes, starfield, strata, relay, coil and mechanism forms for dense real data, with the headline checked against the plotted rows. [Ten worked posters](https://github.com/blaiszik/mintfig/blob/main/gallery/README.md#iconic-posters-on-real-data).
+- **Animated & movie figures:** Rasterize progressive `mintfig` frames (or pair live charts with 360° rotating 3D molecules and crystals via [`mintmatter`](https://github.com/blaiszik/mintmatter)) into flicker-free 24-bit `.webp`, locked-global-palette `.gif`, `.apng`, interactive `.html`, or `.mp4` movies (`mm.animate_structure` / `mm.save_animation`). [Movie recipes](https://github.com/blaiszik/mintfig/blob/main/skills/mintfig/references/recipes.md#animated-and-movie-figures).
 - **Publication plates (`mint.Plate`):** Skip the publisher formatting guide — `mintfig run plot.py --journal nature --bundle out/` locks exact millimetre column widths for *Nature*, *Science*, *Cell*, PNAS, and NeurIPS, embeds fonts in PDFs, and writes CVD/greyscale proof sheets (`pip install "mintfig[pub]"`). [Publication guide](https://github.com/blaiszik/mintfig/blob/main/docs/publication.md).
 
-![The same three-panel climate figure built for Nature (183 mm) and Science (184 mm) by changing one journal argument](https://raw.githubusercontent.com/blaiszik/mintfig/main/gallery/output/nature_vs_science.png)
+![The same three-panel figure built for Nature (183 mm) and Science (184 mm) by changing one journal argument](https://raw.githubusercontent.com/blaiszik/mintfig/main/gallery/output/nature_vs_science.png)
 
 ---
 
@@ -152,7 +154,7 @@ print(report["ship"])  # True
 
 ![The figure this snippet draws: three bars from a zero baseline with error bars, the y axis labelled Test accuracy (95% CI, 5 seeds), titled Full model beats no retrieval by 8 points of accuracy](https://raw.githubusercontent.com/blaiszik/mintfig/main/gallery/output/readme_comparison/check_fixed.png)
 
-![A 19-second loop: a Matplotlib bar chart whose title claims 12 points where the data show 8, with a truncated axis and 8 px labels; the real mintfig check output for it; the fixed figure passing; the mint.explain version; and the benchmark results on 100 synthetic tasks](https://raw.githubusercontent.com/blaiszik/mintfig/main/gallery/output/readme_comparison/mintcheck.gif)
+![A 19-second loop: a Matplotlib bar chart whose title claims 12 points where the data show 8, with a truncated axis and 8 px labels; the real mintfig check output for it; the fixed figure passing; the mint.explain version; and the benchmark results on 98 synthetic tasks](https://raw.githubusercontent.com/blaiszik/mintfig/main/gallery/output/readme_comparison/mintcheck.gif)
 
 *Note on claim checking:* Headline number checking is a best-effort helper — it catches clear mismatches against plotted data (emitting `claim_number_mismatch`; opt-in blocking via `strict_claims=True` or `--strict-claims`) and marks anything it cannot bind as `claim_number_unverified` ([method & rates](https://github.com/blaiszik/mintfig/blob/main/docs/claim-check.md)).
 
@@ -160,11 +162,11 @@ print(report["ship"])  # True
 
 ## Measured on `figure-bench v0.1`
 
-On `figure-bench v0.1` (100 synthetic tasks, one Claude Sonnet 5.5 run per task and arm), the share of figures free of layout defects on **first submit** was **87%** for `mintfig`, **57%** for Matplotlib + `mint.check` hook, **46%** for prompt-coached Matplotlib, and **31%** for default Matplotlib — all graded by the same five neutral checks (legibility at reading width, no overlaps, not struck by lines, well formed, not clipped).
+On `figure-bench v0.1` (98 synthetic tasks, one Claude Sonnet 5.5 run per task and arm), the share of figures free of layout defects on **first submit** was **87%** for `mintfig`, **57%** for Matplotlib + `mint.check` hook, **47%** for prompt-coached Matplotlib, and **31%** for default Matplotlib — all graded by the same five neutral checks (legibility at reading width, no overlaps, not struck by lines, well formed, not clipped).
 
-After check feedback and retries, the two arms that receive feedback reach **100%** (`mintfig`) and **91%** (the hook); coached and default arms get no feedback, so their 54% and 35% final rates are not directly comparable. On the 25 held-out tasks the composite score is 96.1 for `mintfig` against 95.9 for coached Matplotlib, and coached Matplotlib leads on two of the task families. Caveats: tasks are synthetic, one model was tested, runs were measured on `mintfig` 0.3.x, and this project authored both the library and the grader.
+After check feedback and retries, the two arms that receive feedback reach **100%** (`mintfig`) and **91%** (the hook); coached and default arms get no feedback, so their 55% and 35% final rates are not directly comparable. On the 25 held-out tasks the composite score is 96.1 for `mintfig` against 95.9 for coached Matplotlib, and coached Matplotlib leads on two of the task families. Caveats: tasks are synthetic, one model was tested, runs were measured on `mintfig` 0.3.x, and this project authored both the library and the grader.
 
-![figure-bench v0.1, 100 tasks per arm, Claude Sonnet 5.5: layout-defect-free on first submit 87% mintfig, 57% Matplotlib + mint.check hook, 46% coached Matplotlib, 31% default Matplotlib; after check feedback and retries (mintfig and hook arms only) 100% and 91%](https://raw.githubusercontent.com/blaiszik/mintfig/main/docs/assets/figure_bench/arms_overview.png)
+![figure-bench v0.1, 98 tasks per arm, Claude Sonnet 5.5: layout-defect-free on first submit 87% mintfig, 57% Matplotlib + mint.check hook, 47% coached Matplotlib, 31% default Matplotlib; after check feedback and retries (mintfig and hook arms only) 100% and 91%](https://raw.githubusercontent.com/blaiszik/mintfig/main/docs/assets/figure_bench/arms_overview.png)
 
 *Green bars: first submit across all four arms (like-for-like). Grey bars: final rates for the two arms with check feedback and retries.*
 

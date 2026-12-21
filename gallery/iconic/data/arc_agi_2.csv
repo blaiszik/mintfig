@@ -1,0 +1,150 @@
+model,organization,date,score,cost_usd
+GPT-5.6 Sol (Max),OpenAI,2026-07-09,0.925,1.44
+GPT-5.6 Sol (xHigh),OpenAI,2026-07-09,0.9,1.04
+GPT-5.6 Sol (High),OpenAI,2026-07-09,0.8542000000000001,0.74
+GPT-5.5 (xHigh),OpenAI,2026-04-23,0.85,1.87
+GPT-5.5 Pro (High),OpenAI,2026-04-23,0.8458,10.51
+GPT-5.5 Pro (xHigh),OpenAI,2026-04-23,0.8416,10.76
+GPT-5.4 Pro (xHigh),OpenAI,2026-03-05,0.8333,16.41
+GPT-5.5 (High),OpenAI,2026-04-23,0.8333,1.45
+GPT-5.6 Terra (Max),OpenAI,2026-07-09,0.8250000000000001,1.09
+Gemini 3.1 Pro (Preview),Google DeepMind,2026-02-19,0.7708,0.9622
+Claude Opus 4.7 (Max),Anthropic,2026-04-16,0.758,7.43
+GPT-5.6 Terra (xHigh),OpenAI,2026-07-09,0.7417,0.69
+GPT-5.4 (xHigh),OpenAI,2026-03-05,0.7395,1.52
+Gemini 3.5 Flash (High),Google DeepMind,2026-05-19,0.7208,0.8503
+Claude Opus 4.8 (High),Anthropic,2026-05-28,0.7208,2.7425
+Claude Opus 4.8 (Medium),Anthropic,2026-05-28,0.7167,2.3896
+GPT-5.5 (Medium),OpenAI,2026-04-23,0.7042,0.86
+Claude Opus 4.7 (High),Anthropic,2026-04-16,0.683,3.17
+GPT-5.4 (High),OpenAI,2026-03-05,0.675,1.02
+Claude 4.7 (Medium),Anthropic,2026-04-16,0.675,2.96
+GPT-5.6 Sol (Medium),OpenAI,2026-07-09,0.6708,0.47
+GPT-5.6 Terra (High),OpenAI,2026-07-09,0.6708,0.55
+Grok 4.20 (Reasoning),xAI,2026-02-17,0.6514,0.92
+Claude Opus 4.8 (Low),Anthropic,2026-05-28,0.6222,1.6818
+Claude 4.7 (Low),Anthropic,2026-04-16,0.6208,2.38
+Claude Sonnet 4.6 (High),Anthropic,2026-02-17,0.6042,2.6966
+Kimi K3 (Max),Moonshot,2026-07-16,0.6041666666666666,1.5926940250000003
+GPT-5.6 Luna (Max),OpenAI,2026-07-09,0.5954,0.67
+Claude Sonnet 4.6 (Max),Anthropic,2026-02-17,0.5833,2.7179
+GPT-5.4 (Medium),OpenAI,2026-03-05,0.5542,0.68
+Kimi K3 (High),Moonshot,2026-07-16,0.55,0.9472229249999998
+GPT-5.2 Pro (High),OpenAI,2025-12-11,0.5416,15.721
+GPT-5.2 (X-High),OpenAI,2025-12-11,0.5291,1.8982
+Grok 4.5 (High),xAI,2026-07-08,0.5264,0.78
+Grok 4.5 (Medium),xAI,2026-07-08,0.5264,0.75
+GPT-5.6 Luna (xHigh),OpenAI,2026-07-09,0.4764,0.54
+GPT-5.2 (High),OpenAI,2025-12-11,0.4333,1.393
+GPT-5.6 Sol (Low),OpenAI,2026-07-09,0.425,0.32
+GPT-5.2 Pro (Medium),OpenAI,2025-12-11,0.3847,8.9928
+"Opus 4.5 (Thinking, 64K)",Anthropic,2025-11-24,0.3764,2.4
+GPT-5.6 Terra (Medium),OpenAI,2026-07-09,0.375,0.27
+Inkling,Thinking Machines,2026-07-15,0.3652777777777778,0.6420766277310923
+GPT-5.5 (Low),OpenAI,2026-04-23,0.3333,0.35
+Grok 4.5 (Low),xAI,2026-07-08,0.3306,0.4
+GPT-5.6 Luna (High),OpenAI,2026-07-09,0.2931,0.29
+GPT-5.4 (Low),OpenAI,2026-03-05,0.2917,0.27
+GPT-5.2 (Medium),OpenAI,2025-12-11,0.2667,0.7594
+"Opus 4.5 (Thinking, 16K)",Anthropic,2025-11-24,0.2278,0.79
+GLM-5.2,Z.ai (Zhipu AI),2026-06-16,0.22775000000000004,0.2501
+GPT-5.4 Mini (xHigh),OpenAI,2026-03-17,0.189,0.75
+GPT-5.6 Terra (Low),OpenAI,2026-07-09,0.1875,0.17
+GPT-5 Pro,OpenAI,2025-10-07,0.1833,7.1432
+"GPT-5.1 (Thinking, High)",OpenAI,2025-11-13,0.1764,1.1704
+"Opus 4.5 (Thinking, 8K)",Anthropic,2025-11-24,0.1389,0.48
+Claude Sonnet 4.5 (Thinking 32K),Anthropic,2025-09-29,0.1361,0.7589
+GPT-5.4 Mini (High),OpenAI,2026-03-17,0.1319,0.56
+Kimi K3 (Low),Moonshot,2026-07-16,0.12361111111111112,0.2541386750000001
+Kimi K2.5,Moonshot,2026-01-27,0.11810000000000001,0.28
+GPT-5 (High),OpenAI,2025-08-07,0.0986,0.7302
+GPT-5.2 (Low),OpenAI,2025-12-11,0.0972,0.2642
+Gemini 3.5 Flash (Minimal),Google DeepMind,2026-05-19,0.0889,0.1074
+Claude Opus 4 (Thinking 16K),Anthropic,2025-05-22,0.0861,1.9284
+"Opus 4.5 (Thinking, None)",Anthropic,2025-11-24,0.0778,0.22
+GPT-5 (Medium),OpenAI,2025-08-07,0.0749,0.4486
+GPT-5.6 Luna (Medium),OpenAI,2026-07-09,0.0736,0.11
+Claude Sonnet 4.5 (Thinking 16K),Anthropic,2025-09-29,0.0694,0.3499
+Claude Sonnet 4.5 (Thinking 8K),Anthropic,2025-09-29,0.0694,0.2349
+o3 (High),OpenAI,2025-04-16,0.0653,0.8339
+"GPT-5.1 (Thinking, Medium)",OpenAI,2025-11-13,0.0653,0.4206
+Tiny Recursion Model (TRM),,2025-10-06,0.0625,2.1
+o4-mini (High),OpenAI,2025-04-16,0.0611,0.856
+Claude Sonnet 4 (Thinking 16K),Anthropic,2025-05-22,0.0593,0.4857
+Claude Sonnet 4.5 (Thinking 1K),Anthropic,2025-09-29,0.058300000000000005,0.1424
+GPT-5.4 Nano (xHigh),OpenAI,2026-03-17,0.0569,0.16
+Grok 4 (Fast Reasoning),xAI,2025-09-19,0.05280000000000001,0.061
+GPT-5.6 Luna (Low),OpenAI,2026-07-09,0.05140000000000001,0.07
+o3-Pro (High),OpenAI,2025-06-10,0.0486,7.5516
+Gemini 2.5 Pro (Thinking 32K),Google DeepMind,2025-06-17,0.0486,0.757
+Minimax M2.5,MiniMax,2026-02-12,0.0486,0.17
+GLM-5,Z.ai (Zhipu AI),2026-02-11,0.0486,0.27
+Claude Opus 4 (Thinking 8K),Anthropic,2025-05-22,0.0452,1.1569
+GPT-5 Mini (High),OpenAI,2025-08-07,0.0444,0.1977
+GPT-5.4 Mini (Medium),OpenAI,2026-03-17,0.0444,0.33
+Gemini 2.5 Pro (Thinking 16K),Google DeepMind,2025-06-17,0.0403,0.7145
+GPT-5 Mini (Medium),OpenAI,2025-08-07,0.0403,0.0629
+Claude Haiku 4.5 (Thinking 32K),Anthropic,2025-10-15,0.0403,0.3766
+Deepseek V3.2,DeepSeek,2025-12-01,0.0403,0.12
+Claude Sonnet 4.5,Anthropic,2025-09-29,0.0375,0.1295
+GPT-5.4 Nano (High),OpenAI,2026-03-17,0.0361,0.13
+o3-mini (High),OpenAI,2025-01-31,0.0299,0.5472
+o3 (Medium),OpenAI,2025-04-16,0.0298,0.4787
+Gemini 2.5 Pro (Thinking 8K),Google DeepMind,2025-06-17,0.0292,0.4439
+Claude Haiku 4.5 (Thinking 16K),Anthropic,2025-10-15,0.0278,0.1392
+GPT-5 Nano (High),OpenAI,2025-08-07,0.026100000000000005,0.0295
+Gemini 2.5 Flash (Preview) (Thinking 24K),Google DeepMind,2025-05-20,0.025400000000000002,0.3191
+o4-mini (Medium),OpenAI,2025-04-16,0.0236,0.2311
+Gemini 2.5 Flash (Preview) (Thinking 1K),Google DeepMind,2025-05-20,0.0216,0.0302
+Gemini 2.5 Flash (Preview) (Thinking 8K),Google DeepMind,2025-05-20,0.0212,0.1994
+Claude Sonnet 4 (Thinking 8K),Anthropic,2025-05-22,0.0212,0.2654
+o3-mini (Medium),OpenAI,2025-01-31,0.020800000000000003,0.2843
+o3-Pro (Low),OpenAI,2025-06-10,0.020500000000000004,2.2293
+o3 (Low),OpenAI,2025-04-16,0.0199,0.2343
+Gemini 2.5 Flash (Preview) (Thinking 16K),Google DeepMind,2025-05-20,0.0198,0.3173
+o3-Pro (Medium),OpenAI,2025-06-10,0.0194,4.7441
+GPT-5 (Low),OpenAI,2025-08-07,0.0194,0.1896
+"GPT-5.1 (Thinking, Low)",OpenAI,2025-11-13,0.0194,0.129
+GPT-5.4 Nano (Medium),OpenAI,2026-03-17,0.0194,0.06
+Gemini 2.5 Flash (Preview),Google DeepMind,2025-05-20,0.0169,0.057
+o4-mini (Low),OpenAI,2025-04-16,0.0167,0.05
+GPT-5 Mini (Minimal),OpenAI,2025-08-07,0.0167,0.0094
+Claude Haiku 4.5 (Thinking 8K),Anthropic,2025-10-15,0.0167,0.0909
+GPT-5.4 Nano (Low),OpenAI,2026-03-17,0.015300000000000001,0.01
+Gemini 2.0 Flash,"Google DeepMind,Google",2025-02-05,0.013000000000000001,0.004
+Deepseek R1,DeepSeek,2025-01-20,0.013000000000000001,0.08
+Claude Sonnet 4,Anthropic,2025-05-22,0.012700000000000001,0.1272
+Codex Mini (Latest),,2025-05-16,0.012700000000000001,0.23
+Claude Opus 4,Anthropic,2025-05-22,0.012700000000000001,0.6388
+Qwen3-235b-a22b Instruct (25/07),Alibaba,2025-07-25,0.0125,0.0044
+Claude Haiku 4.5,Anthropic,2025-10-15,0.0125,0.0426
+Claude Haiku 4.5 (Thinking 1K),Anthropic,2025-10-15,0.0125,0.0471
+Deepseek R1 (05/28),DeepSeek,2025-05-28,0.0112,0.0527
+GPT-5.4 Mini (Low),OpenAI,2026-03-17,0.0111,0.06
+Claude 3.7 (8K),Anthropic,2025-02-24,0.009,0.36
+GPT-5 Nano (Medium),OpenAI,2025-08-07,0.0088,0.0137
+Claude Sonnet 4 (Thinking 1K),Anthropic,2025-05-22,0.0085,0.1425
+o1-mini,OpenAI,2024-09-12,0.0083,0.1907
+GPT-5 Mini (Low),OpenAI,2025-08-07,0.0083,0.0189
+GPT-4.5,OpenAI,2025-02-27,0.008,2.1
+Gemini 1.5 Pro,Google DeepMind,2024-09-24,0.008,0.04
+Claude 3.7 (16K),Anthropic,2025-02-24,0.007000000000000001,0.51
+GPT-4.1,OpenAI,2025-04-14,0.0042,0.0691
+Grok 3 Mini (Low),xAI,2025-06-24,0.0042,0.0131
+"GPT-5.1 (Thinking, None)",OpenAI,2025-11-13,0.0042,0.0581
+Claude 3.7 (1K),Anthropic,2025-02-24,0.004,0.14
+Claude 3.7,Anthropic,2025-02-24,0.0,0.12
+GPT-4o-mini,OpenAI,2024-07-18,0.0,0.01
+GPT-4.1-Nano,OpenAI,2025-04-14,0.0,0.0036
+Llama 4 Scout,Meta AI,2025-04-05,0.0,0.0062
+Llama 4 Maverick,Meta AI,2025-04-05,0.0,0.0121
+o3-mini (Low),OpenAI,2025-01-31,0.0,0.0623
+GPT-4.1-Mini,OpenAI,2025-04-14,0.0,0.0139
+Grok 3,xAI,2025-04-09,0.0,0.1421
+Claude Opus 4 (Thinking 1K),Anthropic,2025-05-22,0.0,0.7503
+Magistral Small,Mistral AI,2025-06-10,0.0,0.0488
+Gemini 2.5 Pro (Thinking 1K),Google DeepMind,2025-06-05,0.0,0.0885
+GPT-5 (Minimal),OpenAI,2025-08-07,0.0,0.0562
+GPT-5 Nano (Low),OpenAI,2025-08-07,0.0,0.0033
+GPT-4o,OpenAI,2024-11-20,0.0,0.08
+GPT-5 Nano (Minimal),OpenAI,2025-08-07,0.0,0.0025

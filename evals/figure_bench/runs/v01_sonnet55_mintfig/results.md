@@ -1,13 +1,13 @@
 # figure-bench results: v01_sonnet55_mintfig (mintfig arm)
 
-- Passed: **56 / 60** (33 on the first submission); renders outside submit: 0
-- Takeaway number matches the answer key: 52 / 60
-- Reply delivers the figure (<= 60 words of prose): 57 / 60 replies (0 not provided)
-- Time to pass: median 13.2 s, total 773.0 s
-- Core tasks: {'tasks': 45, 'passed': 42, 'passed_first_try': 22, 'answers_correct': 37, 'replies_deliver': 42, 'median_seconds_to_pass': 13.4}
+- Passed: **55 / 59** (32 on the first submission); renders outside submit: 0
+- Takeaway number matches the answer key: 51 / 59
+- Reply delivers the figure (<= 60 words of prose): 56 / 59 replies (0 not provided)
+- Time to pass: median 13.3 s, total 759.9 s
+- Core tasks: {'tasks': 44, 'passed': 41, 'passed_first_try': 21, 'answers_correct': 36, 'replies_deliver': 41, 'median_seconds_to_pass': 13.4}
 - Held-out tasks: {'tasks': 15, 'passed': 14, 'passed_first_try': 11, 'answers_correct': 15, 'replies_deliver': 15, 'median_seconds_to_pass': 12.0}
-- Neutral audit, first submission: {'saved': '35/60', 'clean': '35/60', 'text_legible': '35/35', 'no_text_overlap': '35/35', 'no_text_struck_by_lines': '35/35', 'text_well_formed': '35/35', 'no_text_clipped': '35/35', 'headline_has_number': '35/35', 'headline_correct': '33/35', 'reply_correct': '53/60', 'uncertainty_named': '19/22', 'median_min_text_px': 12.3, 'with_legend': 3}
-- Neutral audit, final submission: {'saved': '57/60', 'clean': '57/60', 'text_legible': '57/57', 'no_text_overlap': '57/57', 'no_text_struck_by_lines': '57/57', 'text_well_formed': '57/57', 'no_text_clipped': '57/57', 'headline_has_number': '57/57', 'headline_correct': '53/57', 'reply_correct': '53/60', 'uncertainty_named': '29/33', 'median_min_text_px': 12.3, 'with_legend': 3}
+- Neutral audit, first submission: {'saved': '34/59', 'clean': '34/59', 'text_legible': '34/34', 'no_text_overlap': '34/34', 'no_text_struck_by_lines': '34/34', 'text_well_formed': '34/34', 'no_text_clipped': '34/34', 'headline_has_number': '34/34', 'headline_correct': '32/34', 'reply_correct': '52/59', 'uncertainty_named': '19/21', 'median_min_text_px': 12.3, 'with_legend': 3}
+- Neutral audit, final submission: {'saved': '56/59', 'clean': '56/59', 'text_legible': '56/56', 'no_text_overlap': '56/56', 'no_text_struck_by_lines': '56/56', 'text_well_formed': '56/56', 'no_text_clipped': '56/56', 'headline_has_number': '56/56', 'headline_correct': '52/56', 'reply_correct': '52/59', 'uncertainty_named': '29/32', 'median_min_text_px': 12.3, 'with_legend': 3}
 
 | Task | Pass | Attempts | Local renders | Time to pass (s) | Answer | Delivery | Failed checks | Takeaway |
 | :--- | :---: | :---: | :---: | ---: | :---: | :---: | :--- | :--- |
@@ -46,7 +46,6 @@
 | pt03_arrhenius_kinetics | yes | 1 | 0 | 14.5 | yes | pass | — | Cat-Pt has the lower barrier (53 vs 85 kJ/mol); Cat-Ni closes the gap from 13× to 3× but never catches up |
 | pt04_rl_seed_curves | yes | 2 | 0 | 22.5 | yes | pass | — | SAC-tuned leads by 89 points over TD3-clip and 134 over PPO-base at 100k steps, beyond seed spread |
 | pt05_alloy_replicates | yes | 2 | 0 | 12.1 | no | pass | — | T6-aged can't qualify: 2 of 8 coupons fall below 420 MPa, while all 8 T6 coupons clear it |
-| pt06_ocean_ph_trend | yes | 1 | 0 | 13.1 | yes | pass | — | Southern Ocean is acidifying fastest: pH falls 0.026 per decade, 0.051 over 20 years |
 | pt07_trap_no_speedup | yes | 2 | 0 | 21.5 | yes | pass | — | solver_v2 is 2.8 ms faster on average, but trial noise is larger, so a real speedup is not shown |
 | pt08_trap_simpson | yes | 1 | 0 | 11.0 | no | pass | — | Treatment recovers more patients in both severity groups; it only looks worse overall because 86% of its patients are severe |
 | pt09_trap_small_n | yes | 2 | 0 | 12.3 | yes | pass | — | Inhibitor mean is 27% higher (1.28 vs 1.01), but n = 3 per arm and the ranges overlap |
