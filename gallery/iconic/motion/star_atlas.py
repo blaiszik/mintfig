@@ -1,4 +1,6 @@
-"""The star atlas in motion: two animated takes on ``fig05_star_atlas``, in one HTML page.
+"""The star atlas in motion: an animated ``fig05_star_atlas``, in one HTML page.
+
+A night sky sorts itself by colour, then by brightness, into the static poster's diagram.
 
 ``star_atlas.html`` is the readable template. This script packs the same Gaia rows as the
 static poster into it, so the page opens offline from a single file.
@@ -35,6 +37,7 @@ def build(out_dir: Path = OUT_DIR / "motion") -> Path:
         "__RAMP__": json.dumps(list(reversed(mint.iconic.RAMPS["stellar"]))),
         "__LOW__": f"{low:.4f}", "__HIGH__": f"{high:.4f}",
         "__COUNT__": f"{len(stars):,}",
+        "__RED__": f"{100 * (stars[:, 0] > 2).mean():.0f}",
         "__CREDIT__": credit("gaia_100pc.csv"),
     }.items():
         assert key in page, key
