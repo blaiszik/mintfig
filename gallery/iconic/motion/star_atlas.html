@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Star atlas in motion</title>
+<meta name="claude:search" content="Two animated versions of one star chart, a Hertzsprung-Russell diagram of 40,000 Gaia stars. In the first, a scattered night sky sorts itself by colour and brightness into the chart. In the second, a camera flies along the main sequence, past giants and white dwarfs, then rises to show the whole plate. Each has play, pause and a scrubber. Dark midnight look with glowing blue, white, orange and red points.">
+<style>
+:root{color-scheme:dark;--bg:#080C18;--ink:#EEF4FF;--muted:#93A6C8;--line:#24324f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip}
+main{max-width:1320px;margin:0 auto;padding:clamp(20px,3vw,40px) clamp(16px,3vw,40px)}
+h1{font-size:clamp(28px,3.4vw,40px);line-height:1.08;margin:0 0 6px;letter-spacing:-.01em;text-wrap:balance}
+main>p{margin:0 0 28px;color:var(--muted);max-width:66ch}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,3vw,48px)}
+@media(max-width:940px){.pair{grid-template-columns:minmax(0,620px);justify-content:center}}
+figure{margin:0}
+.stage{position:relative;aspect-ratio:4/5;container-type:inline-size;overflow:hidden;background:var(--bg);outline:1px solid var(--line)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.art{--u:calc(100cqw/800);position:absolute;inset:0;pointer-events:none}
+.art>*{position:absolute;margin:0;opacity:0}
+.k{left:calc(51*var(--u));top:calc(58*var(--u));font:max(10px,calc(11.6*var(--u)))/1.4 Menlo,"DejaVu Sans Mono",monospace;color:var(--muted)}
+.big{left:calc(51*var(--u));top:calc(88*var(--u));width:calc(640*var(--u));font-weight:700;font-size:calc(39.5*var(--u));line-height:1.215;letter-spacing:-.012em}
+.big small{display:block;font-size:max(12px,calc(19*var(--u)));font-weight:400;letter-spacing:0;color:var(--muted);margin-top:calc(6*var(--u))}
+.sub{left:calc(51*var(--u));top:calc(243*var(--u));width:calc(440*var(--u));font-size:max(10px,calc(15*var(--u)));line-height:1.43;color:var(--muted)}
+.ax{font-size:max(9px,calc(12.4*var(--u)));line-height:1;color:var(--muted);white-space:nowrap}
+.cap{font-size:max(10px,calc(13.6*var(--u)));line-height:1.25;text-align:center;transform:translate(-50%,-50%);white-space:nowrap;color:var(--muted)}
+.cap b{display:block;color:var(--ink)}
+.src{left:calc(51*var(--u));right:calc(51*var(--u));top:calc(937*var(--u));font-size:max(9px,calc(12.4*var(--u)));line-height:1.4;color:var(--muted)}
+figcaption{padding-top:14px}
+figcaption h2{font-size:21px;line-height:1.2;margin:0 0 4px}
+figcaption p{margin:0;color:var(--muted);max-width:58ch}
+.bar{display:flex;align-items:center;gap:14px;margin-top:8px}
+button{font:inherit;font-size:16px;min-height:44px;min-width:84px;padding:0 16px;color:var(--bg);background:var(--ink);border:0;border-radius:4px;cursor:pointer}
+button:hover{background:#fff}
+:focus-visible{outline:2px solid #FFB56B;outline-offset:3px}
+input[type=range]{flex:1;height:44px;margin:0;background:none;appearance:none;-webkit-appearance:none;cursor:pointer}
+input::-webkit-slider-runnable-track{height:3px;background:var(--line);border-radius:2px}
+input::-moz-range-track{height:3px;background:var(--line);border-radius:2px}
+input::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-6.5px;border-radius:50%;background:var(--ink)}
+input::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:var(--ink)}
+.solo .pair{grid-template-columns:minmax(0,min(100%,calc((100vh - 170px)*.8)));justify-content:center}
+.solo main>h1,.solo main>p,.solo figure:not(.on){display:none}
+</style></head><body>
+<main>
+<h1>Two ways to set the star atlas in motion</h1>
+<p>Every point is one of the __COUNT__ Gaia stars on the original plate, and both versions finish on that plate.</p>
+<div class="pair">
+<figure id="fig-sorting"><div class="stage"></div>
+<figcaption><h2>A. Sorting the sky</h2><p>The stars move. A scattered sky sorts itself by colour, then by brightness, and the diagram falls out.</p>
+<div class="bar"><button id="play-sorting">Pause</button><input id="seek-sorting" type="range" min="0" max="1" step="0.0005" value="0" aria-label="Position in Sorting the sky"></div></figcaption></figure>
+<figure id="fig-flight"><div class="stage"></div>
+<figcaption><h2>B. Flight through the diagram</h2><p>The camera moves. It skims the main sequence from red to blue, passes the giants and white dwarfs, then climbs.</p>
+<div class="bar"><button id="play-flight">Pause</button><input id="seek-flight" type="range" min="0" max="1" step="0.0005" value="0" aria-label="Position in Flight through the diagram"></div></figcaption></figure>
+</div>
+</main>
+<script>
+{
+// ---------------------------------------------------------------- data
+// Little-endian uint16 pairs: (BP-RP + 0.6) * 1000 and (absolute G magnitude + 1) * 100.
+const STARS = "__STARS__";
+const RAMP = __RAMP__, LOW = __LOW__, HIGH = __HIGH__;
+const bytes = Uint8Array.from(atob(STARS), c => c.charCodeAt(0));
+const packed = new Uint16Array(bytes.buffer), N = packed.length / 2;
+const data = new Float32Array(N * 2), rand = new Float32Array(N * 4);
+let seed = 20261221;
+const rnd = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+for (let i = 0; i < N; i++) { data[2*i] = packed[2*i] / 1000 - .6; data[2*i+1] = packed[2*i+1] / 100 - 1; }
+for (let i = 0; i < N * 4; i++) rand[i] = rnd();
+
+// Plate geometry in poster units (800 x 1000), measured from the static figure.
+const px = c => 159.7 + 123.9 * c, py = m => 378.8 + 28.92 * m;
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const ease = (t, a, b) => { const x = clamp((t - a) / (b - a)); return x * x * (3 - 2 * x); };
+const during = (t, a, b, f = .55) => Math.min(ease(t, a, a + f), 1 - ease(t, b - f, b));
+
+// ---------------------------------------------------------------- shaders
+const lin = h => [1, 3, 5].map(i => (parseInt(h.slice(i, i + 2), 16) / 255) ** 2.2);
+const COMMON = `#version 300 es
+precision highp float;
+layout(location=0) in vec2 d; layout(location=1) in vec4 r;
+uniform float t, T, ppu; uniform vec3 ramp[7]; uniform vec2 lim;
+out vec3 col; out float soft;
+const float TAU = 6.2831853;
+vec2 plate(vec2 d){ return vec2(159.7 + 123.9*d.x, 378.8 + 28.92*d.y); }
+vec3 tint(float c){ float x = clamp((c - lim.x)/(lim.y - lim.x), 0., 1.)*6.; int i = int(min(floor(x), 5.));
+  return mix(ramp[i], ramp[i+1], x - float(i)); }
+float ez(float x){ x = clamp(x, 0., 1.); return x*x*x*(x*(x*6. - 15.) + 10.); }
+float twinkle(float amt){ float n = floor(3. + r.w*9.); return 1. + amt*sin(TAU*(n*t/T + r.z)); }
+void put(vec2 p, float size, vec3 c, float energy){           // size: diameter in poster units
+  float s = size*ppu, m = max(s, 2.);
+  gl_Position = vec4(p.x/400. - 1., 1. - p.y/500., 0., 1.);
+  gl_PointSize = m; col = c*energy*(s*s)/(m*m);
+}
+`;
+const SORTING = COMMON + `
+vec2 swirl(vec2 a, vec2 b, float e, float k){ vec2 v = b - a; return mix(a, b, e) + vec2(-v.y, v.x)*k*sin(3.14159*e); }
+void main(){
+  vec2 home = plate(d);
+  float rad = 760.*sqrt(r.x), ang = TAU*r.y + .012*(t < T*.5 ? t : t - T)*(1.6 - rad/900.);
+  vec2 sky = vec2(400., 560.) + rad*vec2(cos(ang), sin(ang));
+  float hue = clamp((d.x + .5)/4.6, 0., 1.);
+  float e1 = ez((t - 2.5 - 1.7*hue - .7*r.z)/2.3);
+  float e2 = ez((t - 8.0 - 1.3*r.w - .5*r.z)/2.2);
+  float back = ez((t - 17.2 - 1.2*r.z)/2.6);
+  vec2 curtain = vec2(home.x + (r.x - .5)*7., 600. + 230.*(2.*r.w - 1.)*(.86 + .22*r.x*r.x));
+  vec2 p = swirl(sky, curtain, e1, .2);
+  p.y = mix(p.y, home.y, e2); p.x = mix(p.x, home.x, e2);
+  p = swirl(p, sky, back, -.16);
+  float order = e1*(1. - back);
+  // Apparent brightness in the opening sky: true absolute magnitude at a random distance under 100 pc.
+  float app = d.y + 5.*log(100.*pow(r.w, .3333))/2.302585 - 5.;
+  float glare = clamp(pow(10., -.15*(app - 11.8)), .3, 6.5);
+  float arrive = exp(-pow((e2 - .93)/.05, 2.))*step(.001, e2)*(1. - back);
+  float size = mix(1.15 + .62*glare, 1.75, order);
+  float energy = mix(.20*glare, mix(1.05, .62, e2), order);
+  float head = mix(mix(.3, 1., smoothstep(285., 370., p.y)), 1., e2*(1. - back))*mix(1. - .75*smoothstep(900., 930., p.y), 1., order);
+  soft = 0.;
+  vec3 c = mix(mix(vec3(.66,.78,1.), tint(d.x), .5), tint(d.x), smoothstep(0., .4, order));
+  put(p, size, c, energy*head*twinkle(mix(.45, .28, order))*(1. + 1.1*arrive));
+}`;
+const FLIGHT = COMMON + `
+uniform vec2 at; uniform vec4 cam; uniform float flatten;      // cam: heading, pitch, distance, fade
+const float F = 800.;
+void main(){
+  vec2 rel = plate(d) - at, h = vec2(sin(cam.x), -cos(cam.x));
+  float f = dot(rel, h), side = dot(rel, vec2(-h.y, h.x));
+  float g = sqrt(-2.*log(max(r.x, 1e-4)))*cos(TAU*r.y);        // depth: Gaussian, flattened for the plate
+  float z = g*6.5*flatten;
+  float up = f*cos(cam.y) + z*sin(cam.y), depth = cam.z + f*sin(cam.y) - z*cos(cam.y);
+  soft = 0.; col = vec3(0.); gl_Position = vec4(2., 2., 2., 1.); gl_PointSize = 1.;
+  if (depth < 5.) return;
+  float s = F/depth;
+  float blur = clamp((cam.z*.8 - depth)/depth, 0., 5.)*3.4*flatten;
+  float core = 1.75*pow(max(s, .2), .42), size = core + blur;
+  soft = clamp(blur/(core + 1.), 0., 1.);
+  float sy = 500. - up*s, quiet = 1. - flatten*max(.95*smoothstep(850., 905., sy), .7*(1. - smoothstep(170., 270., sy))*step(sy, 270.));
+  float energy = .62*mix(1., 1.7, flatten)*quiet*pow(core/size, 1.35)*smoothstep(5., 16., depth);
+  put(vec2(400. + side*s, 500. - up*s), size, tint(d.x), energy*twinkle(.28)*cam.w);
+}`;
+const DOT = `#version 300 es
+precision highp float; in vec3 col; in float soft; out vec4 o;
+void main(){ float q = length(gl_PointCoord - .5)*2.;
+  float star = exp(-q*q*3.2)*smoothstep(1., .8, q), disc = smoothstep(1., .55, q)*(.8 + .3*q*q);
+  o = vec4(col*mix(star, disc, soft), 1.); }`;
+const QUAD = `#version 300 es
+out vec2 uv; void main(){ vec2 p = vec2(gl_VertexID & 1, gl_VertexID >> 1); uv = p; gl_Position = vec4(p*2. - 1., 0., 1.); }`;
+const BLUR = `#version 300 es
+precision highp float; in vec2 uv; uniform sampler2D a; uniform vec2 dir; uniform bool down; out vec4 o;
+void main(){ if (down) { o = .25*(texture(a, uv + dir) + texture(a, uv - dir) + texture(a, uv + vec2(dir.x, -dir.y)) + texture(a, uv + vec2(-dir.x, dir.y))); return; }
+  vec4 s = texture(a, uv)*.2270270; s += (texture(a, uv + dir*1.3846154) + texture(a, uv - dir*1.3846154))*.3162162;
+  s += (texture(a, uv + dir*3.2307692) + texture(a, uv - dir*3.2307692))*.0702703; o = s; }`;
+const FINAL = `#version 300 es
+precision highp float; in vec2 uv; uniform sampler2D a, b, c; uniform vec3 bg; uniform float glow; out vec4 o;
+void main(){ vec3 x = texture(a, uv).rgb*1.35 + (texture(b, uv).rgb*.42 + texture(c, uv).rgb*.34)*glow;
+  float m = max(max(x.r, x.g), max(x.b, 1e-5)), k = 1. - exp(-m);          // compress by the peak channel: hue survives
+  vec3 y = x/m*k; y = mix(y, vec3(k), .10*smoothstep(2., 7., m));
+  y = bg + y*(1. - bg);
+  float n = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233)))*43758.5453) - .5;
+  o = vec4(pow(y, vec3(1./2.2)) + n/255., 1.); }`;
+
+// ---------------------------------------------------------------- renderer
+function renderer(canvas, vertex) {
+  const gl = canvas.getContext('webgl2', {alpha: false, antialias: false, preserveDrawingBuffer: true});
+  if (!gl) return null;
+  const hdr = gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float');
+  const program = (v, f) => { const p = gl.createProgram();
+    for (const [k, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const h = gl.createShader(k);
+      gl.shaderSource(h, s); gl.compileShader(h);
+      if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(h)); gl.attachShader(p, h); }
+    gl.linkProgram(p); const at = {}; return {p, u: n => at[n] ??= gl.getUniformLocation(p, n)}; };
+  const dots = program(vertex, DOT), blur = program(QUAD, BLUR), final = program(QUAD, FINAL);
+  const vao = gl.createVertexArray(), empty = gl.createVertexArray(); gl.bindVertexArray(vao);
+  [[data, 2], [rand, 4]].forEach(([a, n], i) => { gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 0, 0); });
+  const target = (w, h) => { const tex = gl.createTexture(), fb = gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_2D, tex);
+    if (hdr) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null);
+    else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    return {tex, fb, w, h, free() { gl.deleteTexture(tex); gl.deleteFramebuffer(fb); }}; };
+  let rt = [];
+  const size = () => { const w = Math.max(2, Math.round(canvas.clientWidth * Math.min(devicePixelRatio || 1, 2))), h = Math.round(w * 1.25);
+    if (canvas.width === w && canvas.height === h && rt.length) return;
+    canvas.width = w; canvas.height = h; rt.forEach(x => x.free());
+    rt = [target(w, h), target(w >> 2, h >> 2), target(w >> 2, h >> 2), target(w >> 4, h >> 4), target(w >> 4, h >> 4)]; };
+  const pass = (from, to, dx, dy, down = 0) => { gl.bindFramebuffer(gl.FRAMEBUFFER, to.fb); gl.viewport(0, 0, to.w, to.h);
+    gl.bindTexture(gl.TEXTURE_2D, from.tex); gl.uniform2f(blur.u('dir'), dx / from.w, dy / from.h); gl.uniform1i(blur.u('down'), down);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
+  return (t, T, glow, extra) => {
+    size(); const [scene, a, b, c, d] = rt;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, scene.fb); gl.viewport(0, 0, scene.w, scene.h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.useProgram(dots.p); gl.bindVertexArray(vao); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+    gl.uniform1f(dots.u('t'), t); gl.uniform1f(dots.u('T'), T); gl.uniform1f(dots.u('ppu'), scene.w / 800);
+    gl.uniform3fv(dots.u('ramp'), RAMP.flatMap(lin)); gl.uniform2f(dots.u('lim'), LOW, HIGH);
+    extra?.(gl, dots.u); gl.drawArrays(gl.POINTS, 0, N); gl.disable(gl.BLEND);
+    gl.bindVertexArray(empty); gl.useProgram(blur.p); gl.activeTexture(gl.TEXTURE0); gl.uniform1i(blur.u('a'), 0);
+    pass(scene, a, 1, 1, 1); pass(a, b, 1, 0); pass(b, a, 0, 1);
+    pass(a, c, 1, 1, 1); pass(c, d, 1, 0); pass(d, c, 0, 1); pass(c, d, 2, 0); pass(d, c, 0, 2);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); gl.useProgram(final.p);
+    [scene, a, c].forEach((x, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x.tex); gl.uniform1i(final.u('abc'[i]), i); });
+    gl.uniform1f(final.u('glow'), glow); gl.uniform3fv(final.u('bg'), lin('#080C18')); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.activeTexture(gl.TEXTURE0);
+  };
+}
+
+// ---------------------------------------------------------------- poster text
+const U = n => `calc(${n}*var(--u))`;
+const at = (x, y) => `left:${U(x)};top:${U(y)}`;
+const plateText = note => `
+  <p class="k" data-g="kick">GAIA DR3 / WITHIN 100 PARSECS</p>
+  <p class="big" data-g="title">Plot 40,000 nearby stars<br>by colour and brightness,<br>and their life story appears</p>
+  <p class="sub" data-g="title">A random sample of __COUNT__ well-measured stars, each tinted by its own colour from blue-hot to red-cool.</p>
+  <span class="ax" data-g="y" style="${at(51, 321)}">Absolute magnitude, G (brighter is up)</span>
+  ${[0, 5, 10, 15].map(m => `<span class="ax" data-g="y" style="${at(65, py(m))};transform:translate(-100%,-50%)">${m}</span>`).join('')}
+  ${[0, 1, 2, 3, 4].map(c => `<span class="ax" data-g="x" style="${at(px(c), 875)};transform:translate(-50%,-50%)">${c}</span>`).join('')}
+  <span class="ax" data-g="x" style="${at(411, 898)};transform:translate(-50%,-50%)">Colour index, BP − RP (blue stars left, red stars right)</span>
+  <p class="cap" data-g="caps" style="${at(414, 389)}"><b>Giants</b>swollen old stars</p>
+  <p class="cap" data-g="caps" style="${at(525, 569)}"><b>Main sequence</b>burning hydrogen</p>
+  <p class="cap" data-g="caps" style="${at(346, 722)}"><b>White dwarfs</b>burnt-out cores</p>
+  <p class="src" data-g="kick">__CREDIT__. ${note}</p>`;
+const beat = (g, a, b = '') => `<p class="big" data-g="${g}">${a}${b && `<small>${b}</small>`}</p>`;
+
+// Smooth interpolation through keyframes with no overshoot (monotone cubic).
+function track(ts, vs) {
+  const n = ts.length, h = [], s = [], m = Array(n).fill(0);
+  for (let i = 0; i < n - 1; i++) { h[i] = ts[i+1] - ts[i]; s[i] = (vs[i+1] - vs[i]) / h[i]; }
+  m[0] = s[0];
+  for (let i = 1; i < n - 1; i++) if (s[i-1] * s[i] > 0) { const a = 2*h[i] + h[i-1], b = h[i] + 2*h[i-1]; m[i] = (a + b) / (a/s[i-1] + b/s[i]); }
+  return t => { t = clamp(t, ts[0], ts[n-1]); let i = 0; while (i < n - 2 && t > ts[i+1]) i++;
+    const x = (t - ts[i]) / h[i], y = 1 - x;
+    return vs[i]*(1 + 2*x)*y*y + m[i]*h[i]*x*y*y + vs[i+1]*x*x*(3 - 2*x) - m[i+1]*h[i]*x*x*y; };
+}
+// time, colour index, magnitude, heading (deg), pitch (deg), distance
+const PATH = [
+  [0,    4.15, 13.9, -60, 77,  64],
+  [5,    3.05, 11.2, -60, 77,  74],
+  [9,    1.90,  8.2, -58, 76,  66],
+  [12.5, 0.92,  5.1, -48, 73,  72],
+  [15,   0.66,  3.2, -10, 66, 105],
+  [17.6, 1.12,  1.2,  26, 55, 150],
+  [21,   0.95, 14.4, -40, 58, 185],
+  [24,   0.25, 12.6, -56, 66, 120],
+  [28.5, 0, 0, 0, 0, 800]];
+const PLATE_AT = PATH.length - 1, key = i => PATH.map(k => k[i]);
+const cx = track(key(0), PATH.map((k, i) => i === PLATE_AT ? 400 : px(k[1])));
+const cy = track(key(0), PATH.map((k, i) => i === PLATE_AT ? 500 : py(k[2])));
+const head = track(key(0), key(3)), pitch = track(key(0), key(4)), dist = track(key(0), PATH.map(k => Math.log(k[5])));
+
+const STYLES = {
+  sorting: { T: 21, rest: 14.5, shader: SORTING, glow: t => 1 - .62*during(t, 9.5, 19, 2),
+    html: beat('b1', 'Take 40,000 nearby stars.') + beat('b2', 'Sort them by colour.') + beat('b3', 'Then lift them by brightness.') + plateText('Opening sky positions are random.'),
+    text: t => ({ b1: 1 - ease(t, 2.6, 3.1) + ease(t, 20.3, 20.9), b2: during(t, 3.1, 8.1), b3: during(t, 8.1, 11.5),
+      title: during(t, 11.6, 17.6, .8), kick: 1, x: during(t, 4.6, 17.6, .8), y: during(t, 9.0, 17.6, .8), caps: during(t, 12.2, 17.4, .8) }) },
+  flight: { T: 34.5, rest: 30, shader: FLIGHT, glow: t => 1 - .62*ease(t, 25, 28.5),
+    html: beat('b1', 'Main sequence', 'burning hydrogen, from cool red stars') + beat('b2', 'Main sequence', 'to hot blue ones') + beat('b3', 'Giants', 'swollen old stars') +
+      beat('b4', 'White dwarfs', 'burnt-out cores') + `<span class="ax" data-g="read" style="${at(51, 910)}"></span>` + plateText('Depth is added for the flight only.'),
+    text: t => ({ b1: during(t, .6, 7), b2: during(t, 7.1, 13.8), b3: during(t, 15.4, 18.9), b4: during(t, 20.4, 25.4),
+      read: during(t, .6, 25.6), kick: 1 - ease(t, 33.7, 34.4), title: during(t, 27.4, 34.4, .8), x: during(t, 28, 34.4, .7), y: during(t, 28, 34.4, .7), caps: during(t, 28.4, 34.4, .7) }),
+    uniforms: t => (gl, u) => { gl.uniform2f(u('at'), cx(t), cy(t));
+      gl.uniform4f(u('cam'), head(t) * Math.PI / 180, pitch(t) * Math.PI / 180, Math.exp(dist(t)), Math.min(ease(t, 0, 1.2), 1 - ease(t, 33.6, 34.4)));
+      gl.uniform1f(u('flatten'), 1 - ease(t, 24.2, 28.3)); },
+    tick: (t, el) => { el.read.textContent = `Now at colour index ${((cx(t) - 159.7) / 123.9).toFixed(1).replace('-', '−')}, magnitude ${((cy(t) - 378.8) / 28.92).toFixed(1).replace('-', '−')}`; } }
+};
+
+// ---------------------------------------------------------------- players
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches, players = {};
+for (const [name, S] of Object.entries(STYLES)) {
+  const fig = document.getElementById('fig-' + name), stage = fig.querySelector('.stage');
+  const button = document.getElementById('play-' + name), seek = document.getElementById('seek-' + name);
+  stage.innerHTML = `<canvas role="img" aria-label="Animated colour and brightness chart of 40,000 nearby stars"></canvas><div class="art">${S.html}</div>`;
+  const draw = renderer(stage.firstChild, S.shader), groups = [...stage.querySelectorAll('[data-g]')];
+  const named = Object.fromEntries(groups.map(e => [e.dataset.g, e]));
+  const P = players[name] = { t: still ? S.rest : 0, playing: !still, seen: false,
+    show() { const {T} = S, o = S.text(P.t); for (const e of groups) e.style.opacity = clamp(o[e.dataset.g]).toFixed(3);
+      S.tick?.(P.t, named); draw?.(P.t, T, S.glow(P.t), S.uniforms?.(P.t)); seek.value = P.t / T; },
+    set(on) { P.playing = on; button.textContent = on ? 'Pause' : 'Play'; },
+    step(dt) { if (P.playing && P.seen) { P.t = (P.t + dt) % S.T; P.show(); } } };
+  if (!draw) stage.insertAdjacentHTML('beforeend', '<p style="position:absolute;inset:45% 10% auto;text-align:center">This animation needs WebGL 2, which this browser has turned off.</p>');
+  button.onclick = () => P.set(!P.playing);
+  seek.oninput = () => { P.set(false); P.t = Math.min(+seek.value, .9999) * S.T; P.show(); };
+  new IntersectionObserver(([e]) => P.seen = e.isIntersecting, {threshold: .05}).observe(stage);
+  new ResizeObserver(() => P.show()).observe(stage);
+  P.set(P.playing);
+}
+const route = () => { const n = location.hash.slice(1); document.body.classList.toggle('solo', n in STYLES);
+  for (const k in STYLES) document.getElementById('fig-' + k).classList.toggle('on', k === n); };
+addEventListener('hashchange', route); route();
+let last = performance.now();
+const loop = now => { const dt = Math.min((now - last) / 1000, .1); last = now; for (const k in players) players[k].step(dt); requestAnimationFrame(loop); };
+requestAnimationFrame(loop);
+}
+</script></body></html>
