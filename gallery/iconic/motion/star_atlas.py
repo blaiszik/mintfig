@@ -1,6 +1,6 @@
 """The star atlas in motion: an animated ``fig05_star_atlas``, in one HTML page.
 
-A night sky sorts itself by colour, then by brightness, into the static poster's diagram.
+A night sky sorts itself by color, then by brightness, into the static poster's diagram.
 
 ``star_atlas.html`` is the readable template. This script packs the same Gaia rows as the
 static poster into it, so the page opens offline from a single file.
@@ -25,12 +25,12 @@ TEMPLATE = Path(__file__).with_name("star_atlas.html")
 
 def build(out_dir: Path = OUT_DIR / "motion") -> Path:
     stars = np.array([(float(r["bp_rp"]), float(r["abs_g_mag"])) for r in rows("gaia_100pc.csv")])
-    colour, mag = stars.T
-    stars = stars[(colour >= -0.6) & (colour <= 4.6) & (mag >= -1) & (mag <= 16.5)]
+    color, mag = stars.T
+    stars = stars[(color >= -0.6) & (color <= 4.6) & (mag >= -1) & (mag <= 16.5)]
     packed = np.rint((stars + (0.6, 1.0)) * (1000, 100)).astype("<u2")
     assert np.abs(packed / (1000, 100) - (0.6, 1.0) - stars).max() < 1e-6, "packing must be lossless"
 
-    low, high = np.percentile(stars[:, 0], [0.5, 99.5])  # the static poster's colour limits
+    low, high = np.percentile(stars[:, 0], [0.5, 99.5])  # the static poster's color limits
     page = TEMPLATE.read_text(encoding="utf-8")
     for key, value in {
         "__STARS__": base64.b64encode(packed.tobytes()).decode(),

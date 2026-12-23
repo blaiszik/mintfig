@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Star atlas in motion</title>
-<meta name="claude:search" content="An animated star chart, a Hertzsprung-Russell diagram of 40,000 Gaia stars. A scattered night sky sorts itself by colour into a glowing spectrum, then by brightness into the diagram, and the main sequence, giants and white dwarfs light up in turn. Play, pause, scrub or jump between steps. Dark midnight poster with blue, white, orange and red points and streaking trails.">
+<meta name="claude:search" content="An animated star chart, a Hertzsprung-Russell diagram of 40,000 Gaia stars. A scattered night sky sorts itself by color into a glowing spectrum, then by brightness into the diagram, and the main sequence, giants and white dwarfs light up in turn. Play, pause, scrub or jump between steps. Dark midnight poster with blue, white, orange and red points and streaking trails.">
 <style>
 :root{color-scheme:dark;--bg:#080C18;--ink:#EEF4FF;--muted:#93A6C8;--line:#24324f}
 *{box-sizing:border-box;min-width:0}
@@ -35,7 +35,7 @@ nav button{padding:0 4px;color:var(--muted)}
 nav button:hover,nav button[aria-current=true]{color:var(--ink)}
 </style></head><body>
 <main>
-<div class="stage" id="stage"><canvas id="sky" role="img" aria-label="Animated chart of 40,000 nearby stars by colour and brightness"></canvas><div class="art" id="art"></div></div>
+<div class="stage" id="stage"><canvas id="sky" role="img" aria-label="Animated chart of 40,000 nearby stars by color and brightness"></canvas><div class="art" id="art"></div></div>
 <div class="bar"><button id="play">Pause</button><input id="seek" type="range" min="0" max="1" step="0.0002" value="0" aria-label="Position in the animation"></div>
 <nav id="steps" aria-label="Jump to a step"></nav>
 </main>
@@ -59,8 +59,8 @@ const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const ease = (t, a, b) => { const x = clamp((t - a) / (b - a)); return x * x * (3 - 2 * x); };
 const during = (t, a, b, f = .6) => Math.min(ease(t, a, a + f), 1 - ease(t, b - f, b));
 
-// The middle step is a real distribution: height is the smoothed count of stars at each colour.
-// Within a colour, brighter stars sit higher, so nothing has to cross over on the way to the diagram.
+// The middle step is a real distribution: height is the smoothed count of stars at each color.
+// Within a color, brighter stars sit higher, so nothing has to cross over on the way to the diagram.
 {
   const STEP = .01, bins = 540, SIGMA = 4.5, count = new Float32Array(bins), dens = new Float32Array(bins);
   const bin = c => clamp(Math.floor((c + .7) / STEP), 0, bins - 1);
@@ -200,15 +200,15 @@ const U = n => `calc(${n}*var(--u))`, at = (x, y) => `left:${U(x)};top:${U(y)}`;
 $('art').innerHTML = `
   <p class="k" data-g="fixed">GAIA DR3 / WITHIN 100 PARSECS</p>
   <p class="big" data-g="b1">Take 40,000 nearby stars.</p>
-  <p class="big" data-g="b2">Sort them by colour.</p>
-  <p class="sub up" data-g="b2s">Taller means more stars. 69% of them sit to the right of colour index 2.</p>
+  <p class="big" data-g="b2">Sort them by color.</p>
+  <p class="sub up" data-g="b2s">Taller means more stars. 69% of them sit to the right of color index 2.</p>
   <p class="big" data-g="b3">Then lift them by brightness.</p>
-  <h1 class="big" data-g="title">Plot 40,000 nearby stars<br>by colour and brightness,<br>and their life story appears</h1>
-  <p class="sub" data-g="title">A random sample of 39,987 well-measured stars, each tinted by its own colour from blue-hot to red-cool.</p>
+  <h1 class="big" data-g="title">Plot 40,000 nearby stars<br>by color and brightness,<br>and their life story appears</h1>
+  <p class="sub" data-g="title">A random sample of 39,987 well-measured stars, each tinted by its own color from blue-hot to red-cool.</p>
   <span class="ax" data-g="y" style="${at(51, 321)}">Absolute magnitude, G (brighter is up)</span>
   ${[0, 5, 10, 15].map(m => `<span class="ax" data-g="y" style="${at(65, py(m))};transform:translate(-100%,-50%)">${m}</span>`).join('')}
   ${[0, 1, 2, 3, 4].map(c => `<span class="ax" data-g="x" style="${at(px(c), 875)};transform:translate(-50%,-50%)">${c}</span>`).join('')}
-  <span class="ax" data-g="x" style="${at(411, 898)};transform:translate(-50%,-50%)">Colour index, BP − RP (blue stars left, red stars right)</span>
+  <span class="ax" data-g="x" style="${at(411, 898)};transform:translate(-50%,-50%)">Color index, BP − RP (blue stars left, red stars right)</span>
   <p class="cap" data-g="main" style="${at(525, 569)}"><b>Main sequence</b>burning hydrogen</p>
   <p class="cap" data-g="giants" style="${at(414, 389)}"><b>Giants</b>swollen old stars</p>
   <p class="cap" data-g="dwarfs" style="${at(346, 722)}"><b>White dwarfs</b>burnt-out cores</p>
@@ -217,7 +217,7 @@ const OUT = 24.8;
 const text = t => ({ fixed: 1, b1: 1 - ease(t, 2.7, 3.3) + ease(t, 28.1, 28.7), b2: during(t, 3.4, 9.8), b2s: during(t, 6.6, 9.8), b3: during(t, 9.9, 13.6),
   title: during(t, 13.8, OUT, .9), x: during(t, 5.2, OUT, .9), y: during(t, 10.8, OUT, .9),
   main: during(t, 15.2, OUT, .7), giants: during(t, 17.2, OUT, .7), dwarfs: during(t, 19.2, OUT, .7) });
-const STEPS = [['Sky', 0], ['Colour', 2.6], ['Brightness', 9.6], ['Life story', 13.8]];
+const STEPS = [['Sky', 0], ['Color', 2.6], ['Brightness', 9.6], ['Life story', 13.8]];
 
 // ---------------------------------------------------------------- player
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
