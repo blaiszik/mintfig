@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Star atlas in motion</title>
-<meta name="claude:search" content="An animated star chart, a Hertzsprung-Russell diagram of 40,000 Gaia stars. A scattered night sky sorts itself by color into a glowing spectrum, then by brightness into the diagram, and the main sequence, giants and white dwarfs light up in turn. Play, pause, scrub or jump between steps. Dark midnight poster with blue, white, orange and red points and streaking trails.">
+<meta name="claude:search" content="An animated star chart, a Hertzsprung-Russell diagram of 40,000 Gaia stars. A scattered night sky sorts itself by color into a glowing spectrum, then by brightness into the diagram, and the main sequence, giants and white dwarfs light up in turn, and a theoretical curve traces them. Play, pause, scrub or jump between steps. Dark midnight poster with blue, white, orange and red points and streaking trails.">
 <style>
 :root{color-scheme:dark;--bg:#080C18;--ink:#EEF4FF;--muted:#93A6C8;--line:#24324f}
 *{box-sizing:border-box;min-width:0}
@@ -19,6 +19,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .ax{font-size:max(9px,calc(12.4*var(--u)));line-height:1;color:var(--muted);white-space:nowrap}
 .cap{font-size:max(10px,calc(13.6*var(--u)));line-height:1.25;text-align:center;transform:translate(-50%,-50%);white-space:nowrap;color:var(--muted)}
 .cap b{display:block;color:var(--ink)}
+.art svg{inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .src{left:calc(51*var(--u));right:calc(51*var(--u));top:calc(937*var(--u));font-size:max(9px,calc(12.4*var(--u)));line-height:1.4;color:var(--muted)}
 .bar{display:flex;align-items:center;gap:14px;padding:4px 16px 0}
 button{font:inherit;min-height:44px;color:inherit;background:none;border:0;border-radius:4px;cursor:pointer}
@@ -44,6 +45,7 @@ nav button:hover,nav button[aria-current=true]{color:var(--ink)}
 // ---------------------------------------------------------------- data
 // Little-endian uint16 pairs: (BP-RP + 0.6) * 1000 and (absolute G magnitude + 1) * 100.
 const STARS = "__STARS__";
+const MODEL = __MODEL__;      // color, magnitude along the model curve, faint to bright
 const RAMP = __RAMP__, LOW = __LOW__, HIGH = __HIGH__;
 const packed = new Uint16Array(Uint8Array.from(atob(STARS), c => c.charCodeAt(0)).buffer), N = packed.length / 2;
 const data = new Float32Array(N * 2), rand = new Float32Array(N * 4), stack = new Float32Array(N);
@@ -74,14 +76,14 @@ const during = (t, a, b, f = .6) => Math.min(ease(t, a, a + f), 1 - ease(t, b - 
 }
 
 // ---------------------------------------------------------------- shaders
-const T = 28.8, REST = 22.4;
+const T = 31.8, REST = 26;
 const lin = h => [1, 3, 5].map(i => (parseInt(h.slice(i, i + 2), 16) / 255) ** 2.2);
 const DOTS = `#version 300 es
 precision highp float;
 layout(location=0) in vec2 d; layout(location=1) in vec4 r; layout(location=2) in float pile;
 uniform float t, ppu; uniform vec3 ramp[7], spot; uniform vec2 lim;
 out vec3 col; out vec2 l; out float len, spike;
-const float TAU = 6.2831853, T = 28.8;
+const float TAU = 6.2831853, T = 31.8;
 vec3 tint(float c){ float x = clamp((c - lim.x)/(lim.y - lim.x), 0., 1.)*6.; int i = int(min(floor(x), 5.));
   return mix(ramp[i], ramp[i+1], x - float(i)); }
 float ez(float x){ x = clamp(x, 0., 1.); x = 1. - pow(1. - x, 1.3); return x*x*x*(x*(x*6. - 15.) + 10.); }
@@ -92,7 +94,7 @@ vec2 star(float t, out vec3 e){
   vec2 home = vec2(159.77 + 124.01*d.x, 377.13 + 28.94*d.y);
   float rad = 760.*sqrt(r.x), ang = TAU*r.y + .013*(t < T*.5 ? t : t - T)*(1.7 - rad/800.);
   vec2 sky = vec2(400., 560.) + rad*vec2(cos(ang), sin(ang));
-  e = vec3(ez((t - 2.6 - 1.9*hue - .7*r.z)/2.6), ez((t - 9.6 - 1.7*hue - .4*r.z)/2.4), ez((t - 24.6 - 1.*hue - .6*r.w)/2.6));
+  e = vec3(ez((t - 2.6 - 1.9*hue - .7*r.z)/2.6), ez((t - 9.6 - 1.7*hue - .4*r.z)/2.4), ez((t - 27.6 - 1.*hue - .6*r.w)/2.6));
   vec2 p = swirl(sky, vec2(home.x, pile), e.x, .3);
   p = swirl(p, home, e.y, .1);
   return swirl(p, sky, e.z, -.22);
@@ -209,14 +211,25 @@ $('art').innerHTML = `
   ${[0, 5, 10, 15].map(m => `<span class="ax" data-g="y" style="${at(65, py(m))};transform:translate(-100%,-50%)">${m}</span>`).join('')}
   ${[0, 1, 2, 3, 4].map(c => `<span class="ax" data-g="x" style="${at(px(c), 875)};transform:translate(-50%,-50%)">${c}</span>`).join('')}
   <span class="ax" data-g="x" style="${at(411, 898)};transform:translate(-50%,-50%)">Color index, BP − RP (blue stars left, red stars right)</span>
+  <svg viewBox="0 0 800 1000" data-g="model"><path id="under" stroke="#080C18" stroke-opacity=".6" stroke-width="4.2"/><path id="curve" stroke="#74E8FF" stroke-width="1.5"/>
+    <circle id="halo" r="7" fill="#74E8FF" fill-opacity=".28"/><circle id="tip" r="2.4" fill="#fff"/></svg>
+  <p class="cap" data-g="age" style="${at(430, 478)}"><b>Model curve</b>stars 4 billion years old</p>
   <p class="cap" data-g="main" style="${at(525, 569)}"><b>Main sequence</b>burning hydrogen</p>
   <p class="cap" data-g="giants" style="${at(414, 389)}"><b>Giants</b>swollen old stars</p>
   <p class="cap" data-g="dwarfs" style="${at(346, 722)}"><b>White dwarfs</b>burnt-out cores</p>
-  <p class="src" data-g="fixed">__CREDIT__. Opening sky positions are random.</p>`;
-const OUT = 24.8;
-const text = t => ({ fixed: 1, b1: 1 - ease(t, 2.7, 3.3) + ease(t, 28.1, 28.7), b2: during(t, 3.4, 9.8), b2s: during(t, 6.6, 9.8), b3: during(t, 9.9, 13.6),
+  <p class="src" data-g="fixed">__CREDIT__. Opening sky positions are random. Model: PARSEC v1.2S.</p>`;
+const line = MODEL.map(([c, m]) => `${px(c).toFixed(1)} ${py(m).toFixed(1)}`).join('L');
+for (const id of ['under', 'curve']) $(id).setAttribute('d', 'M' + line);
+const reach = $('curve').getTotalLength();
+function trace(p) {      // draw the model curve up to fraction p, with a bright tip while it moves
+  for (const id of ['under', 'curve']) $(id).style.strokeDasharray = `${reach * p} ${reach * 2}`;
+  const {x, y} = $('curve').getPointAtLength(reach * p);
+  for (const id of ['halo', 'tip']) { $(id).setAttribute('cx', x); $(id).setAttribute('cy', y); $(id).style.opacity = 1 - ease(p, .97, 1); }
+}
+const OUT = 27.8;
+const text = t => ({ fixed: 1, b1: 1 - ease(t, 2.7, 3.3) + ease(t, 31.1, 31.7), b2: during(t, 3.4, 9.8), b2s: during(t, 6.6, 9.8), b3: during(t, 9.9, 13.6),
   title: during(t, 13.8, OUT, .9), x: during(t, 5.2, OUT, .9), y: during(t, 10.8, OUT, .9),
-  main: during(t, 15.2, OUT, .7), giants: during(t, 17.2, OUT, .7), dwarfs: during(t, 19.2, OUT, .7) });
+  main: during(t, 15.2, OUT, .7), giants: during(t, 17.2, OUT, .7), dwarfs: during(t, 19.2, OUT, .7), model: during(t, 21.4, OUT, .5), age: during(t, 23.2, OUT, .7) });
 const STEPS = [['Sky', 0], ['Color', 2.6], ['Brightness', 9.6], ['Life story', 13.8]];
 
 // ---------------------------------------------------------------- player
@@ -228,8 +241,8 @@ const steps = [...$('steps').children];
 function show() {
   const o = text(time);
   for (const e of parts) { const a = clamp(o[e.dataset.g]); e.style.opacity = a.toFixed(3); e.style.translate = `0 ${((1 - a) * 6).toFixed(2)}px`; }
-  draw?.(time, [during(time, 15, 17.4, .8), during(time, 17, 19.4, .8), during(time, 19, 21.6, .8)], 1 - .62 * during(time, 11, 26.5, 2.5));
-  $('seek').value = time / T;
+  draw?.(time, [during(time, 15, 17.4, .8), during(time, 17, 19.4, .8), during(time, 19, 21.6, .8)], 1 - .62 * during(time, 11, 29.5, 2.5));
+  trace(ease(time, 21.5, 24.6)); $('seek').value = time / T;
   const now = STEPS.findLastIndex(s => time >= s[1]); steps.forEach((b, i) => b.setAttribute('aria-current', i === now));
 }
 const set = on => { playing = on; $('play').textContent = on ? 'Pause' : 'Play'; };

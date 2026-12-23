@@ -6,14 +6,20 @@ A night sky sorts itself by color, then by brightness, into the static poster's 
 static poster into it, so the page opens offline from a single file.
 
     python -m gallery.iconic.motion.star_atlas
+
+Needs ``pip install mintmatter``: its H-R diagram panel checks the stars and the model curve
+before they are animated.
 """
 
 from __future__ import annotations
 
 import base64
+import csv
 import json
+import tempfile
 from pathlib import Path
 
+import mintmatter as mm
 import numpy as np
 
 import mintfig as mint
@@ -21,12 +27,27 @@ import mintfig as mint
 from .._common import OUT_DIR, credit, rows
 
 TEMPLATE = Path(__file__).with_name("star_atlas.html")
+MODEL = Path(__file__).with_name("parsec_4gyr.csv")
+
+
+def check(stars: np.ndarray, model: np.ndarray) -> None:
+    """Refuse to animate unless mintmatter's H-R panel passes its audit and counts the same stars."""
+    panel = mm.hr_diagram(*stars.T.tolist(), isochrones={"4.0 Gyr": tuple(model.T.tolist())})
+    with tempfile.TemporaryDirectory() as folder:
+        result = mm.figure(panel, takeaway=f"{len(stars):,} nearby stars follow the 4.0 Gyr model",
+                           out=str(Path(folder) / "check.png"))
+    counted = {f["quantity"]: f["value"] for facts in result["facts"].values() for f in facts}["n_stars"]
+    assert result["ship"] and not result["issues"] and counted == len(stars), result["issues"]
 
 
 def build(out_dir: Path = OUT_DIR / "motion") -> Path:
     stars = np.array([(float(r["bp_rp"]), float(r["abs_g_mag"])) for r in rows("gaia_100pc.csv")])
     color, mag = stars.T
     stars = stars[(color >= -0.6) & (color <= 4.6) & (mag >= -1) & (mag <= 16.5)]
+    with MODEL.open(encoding="utf-8") as handle:
+        track = csv.DictReader(line for line in handle if not line.startswith("#"))
+        model = np.array([(float(r["bp_rp"]), float(r["abs_g_mag"])) for r in track])
+    check(stars, model)
     packed = np.rint((stars + (0.6, 1.0)) * (1000, 100)).astype("<u2")
     assert np.abs(packed / (1000, 100) - (0.6, 1.0) - stars).max() < 1e-6, "packing must be lossless"
 
@@ -35,6 +56,7 @@ def build(out_dir: Path = OUT_DIR / "motion") -> Path:
     for key, value in {
         "__STARS__": base64.b64encode(packed.tobytes()).decode(),
         "__RAMP__": json.dumps(list(reversed(mint.iconic.RAMPS["stellar"]))),
+        "__MODEL__": json.dumps(model.tolist()),
         "__LOW__": f"{low:.4f}", "__HIGH__": f"{high:.4f}",
         "__COUNT__": f"{len(stars):,}",
         "__RED__": f"{100 * (stars[:, 0] > 2).mean():.0f}",

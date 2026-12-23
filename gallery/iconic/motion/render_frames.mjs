@@ -8,7 +8,7 @@ import {join, resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
 const [page, out, first, last, fps = 60, width = 1080] = process.argv.slice(2);
-const LOOP = 28.8, W = +width, H = W * 1.25, profile = mkdtempSync(join(tmpdir(), 'atlas-'));
+const LOOP = 31.8, W = +width, H = W * 1.25, profile = mkdtempSync(join(tmpdir(), 'atlas-'));
 mkdirSync(out, {recursive: true});
 const chrome = spawn(process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--hide-scrollbars',
