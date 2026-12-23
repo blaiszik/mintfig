@@ -1,0 +1,82 @@
+{
+  "schema_version": "0.2",
+  "journal": "nature",
+  "display_name": "Nature Portfolio",
+  "spec_version": "2025.1",
+  "spec_source_url": "https://www.nature.com/nature/for-authors/final-submission",
+  "dimensions_mm": {
+    "width": 183.0,
+    "height": 121.1
+  },
+  "takeaway": "The MLIP predicts held-out forces to 29.6 meV/\u00c5 MAE and energies to 6.0 meV/atom",
+  "takeaway_subtitle": null,
+  "caption": "The MLIP predicts held-out forces to 29.6 meV/\u00c5 MAE and energies to 6.0 meV/atom. a, Energies of 25,000 structures: MAE 6.0 meV/atom. MLIP energy (eV/atom); dashed: y = x; colour: log count, 58 \u00d7 58 bins; spec stores the binned counts. b, Forces, 240,000 components: MAE 29.6 meV/\u00c5. MLIP force component (eV/\u00c5); dashed: y = x; colour: log count, 124 \u00d7 124 bins; spec stores the binned counts. c, The equivariant model needs 6\u00d7 fewer structures to reach target. Force MAE (meV/\u00c5); mean of 5 repeats, band \u00b11 s.d.; dashed: power-law fit, exponent in labels; \u25cb: target reached. d, 3d metals carry the largest force errors: Fe 60 meV/\u00c5, Li 12 meV/\u00c5. Force MAE (meV/\u00c5); grey tiles: no data; outlined: highlighted elements. e, MLIP phonons run soft: 0.28 THz RMS, up to 0.47 THz below DFT. Frequency (THz); DFT solid, MLIP dashed. Source: All data synthetic, generated from stated parameters with fixed seeds (see the plate script).",
+  "label": "fig:fig1",
+  "reproduce_sha256": null,
+  "panels": [
+    {
+      "key": "a",
+      "title": null,
+      "xlabel": "DFT energy (eV/atom)",
+      "ylabel": "MLIP energy (eV/atom)",
+      "note": null,
+      "series": [],
+      "colormaps": [
+        "mintmatter_parity_density"
+      ],
+      "has_colorbar": true,
+      "xscale": "linear",
+      "yscale": "linear"
+    },
+    {
+      "key": "b",
+      "title": null,
+      "xlabel": "DFT force component (eV/\u00c5)",
+      "ylabel": "MLIP force component (eV/\u00c5)",
+      "note": null,
+      "series": [],
+      "colormaps": [
+        "mintmatter_parity_density"
+      ],
+      "has_colorbar": true,
+      "xscale": "linear",
+      "yscale": "linear"
+    },
+    {
+      "key": "c",
+      "title": null,
+      "xlabel": "Training-set size N",
+      "ylabel": "Force MAE (meV/\u00c5)",
+      "note": null,
+      "series": [],
+      "colormaps": [],
+      "has_colorbar": false,
+      "xscale": "log",
+      "yscale": "log"
+    },
+    {
+      "key": "d",
+      "title": null,
+      "xlabel": null,
+      "ylabel": null,
+      "note": null,
+      "series": [],
+      "colormaps": [],
+      "has_colorbar": false,
+      "xscale": "linear",
+      "yscale": "linear"
+    },
+    {
+      "key": "e",
+      "title": null,
+      "xlabel": null,
+      "ylabel": "Frequency (THz)",
+      "note": null,
+      "series": [],
+      "colormaps": [],
+      "has_colorbar": false,
+      "xscale": "linear",
+      "yscale": "linear"
+    }
+  ]
+}

@@ -1,0 +1,382 @@
+{
+ "plate": "09",
+ "name": "journal_transform",
+ "ship": {
+  "nature": {
+   "explain": true,
+   "manuscript": true
+  },
+  "acs": {
+   "explain": true,
+   "manuscript": true
+  },
+  "science": {
+   "explain": true,
+   "manuscript": true
+  },
+  "aps": {
+   "explain": true,
+   "manuscript": true
+  }
+ },
+ "blocking": {
+  "nature": {
+   "explain": [],
+   "manuscript": []
+  },
+  "acs": {
+   "explain": [],
+   "manuscript": []
+  },
+  "science": {
+   "explain": [],
+   "manuscript": []
+  },
+  "aps": {
+   "explain": [],
+   "manuscript": []
+  }
+ },
+ "sizes_mm": {
+  "nature": {
+   "explain": [
+    183.0,
+    87.9
+   ],
+   "manuscript": [
+    183.0,
+    61.0
+   ]
+  },
+  "acs": {
+   "explain": [
+    177.8,
+    99.8
+   ],
+   "manuscript": [
+    177.8,
+    65.3
+   ]
+  },
+  "science": {
+   "explain": [
+    184.0,
+    94.0
+   ],
+   "manuscript": [
+    184.0,
+    65.3
+   ]
+  },
+  "aps": {
+   "explain": [
+    179.3,
+    133.0
+   ],
+   "manuscript": [
+    179.3,
+    82.2
+   ]
+  }
+ },
+ "expected_width_mm": {
+  "nature": 183.0,
+  "acs": 177.8,
+  "science": 184.0,
+  "aps": 179.3
+ },
+ "original": {
+  "file": "09_journal_transform_comparison.png",
+  "claimed_width_mm": {
+   "nature": 183.0,
+   "acs": 177.8,
+   "science": 184.0,
+   "aps": 178.0
+  },
+  "actual_size_mm": [
+   244.1,
+   432.4
+  ]
+ },
+ "paths": {
+  "nature": {
+   "explain": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/showcase/09_journal_transform_nature.png",
+   "manuscript": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/showcase/09_journal_transform_nature_manuscript.png"
+  },
+  "acs": {
+   "explain": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/showcase/09_journal_transform_acs.png",
+   "manuscript": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/showcase/09_journal_transform_acs_manuscript.png"
+  },
+  "science": {
+   "explain": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/showcase/09_journal_transform_science.png",
+   "manuscript": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/showcase/09_journal_transform_science_manuscript.png"
+  },
+  "aps": {
+   "explain": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/showcase/09_journal_transform_aps.png",
+   "manuscript": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/showcase/09_journal_transform_aps_manuscript.png"
+  },
+  "sheet_explain": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/showcase/09_journal_transform.png",
+  "sheet_manuscript": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/showcase/09_journal_transform_manuscript.png"
+ },
+ "takeaway": "The surface holds 21% Ti³⁺, and the cubic pattern fits with Rwp = 12.3%",
+ "facts": {
+  "a": [
+   {
+    "quantity": "peak_position",
+    "value": 458.6,
+    "unit": "eV",
+    "item": "Ti^{4+} 2p_{3/2}",
+    "method": "parabola-refined maximum of the fitted component",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Peak position of Ti⁴⁺ 2p3/2: 458.6 eV (parabola-refined maximum of the fitted component)"
+   },
+   {
+    "quantity": "fwhm",
+    "value": 1.12,
+    "unit": "eV",
+    "item": "Ti^{4+} 2p_{3/2}",
+    "method": "full width at half maximum of the component",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "FWHM of Ti⁴⁺ 2p3/2: 1.12 eV (full width at half maximum of the component)"
+   },
+   {
+    "quantity": "area_fraction",
+    "value": 52.46,
+    "unit": "%",
+    "item": "Ti^{4+} 2p_{3/2}",
+    "method": "share of the summed component areas",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Area fraction of Ti⁴⁺ 2p3/2: 52.46% (share of the summed component areas)"
+   },
+   {
+    "quantity": "peak_position",
+    "value": 464.3,
+    "unit": "eV",
+    "item": "Ti^{4+} 2p_{1/2}",
+    "method": "parabola-refined maximum of the fitted component",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Peak position of Ti⁴⁺ 2p1/2: 464.3 eV (parabola-refined maximum of the fitted component)"
+   },
+   {
+    "quantity": "fwhm",
+    "value": 1.44,
+    "unit": "eV",
+    "item": "Ti^{4+} 2p_{1/2}",
+    "method": "full width at half maximum of the component",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "FWHM of Ti⁴⁺ 2p1/2: 1.44 eV (full width at half maximum of the component)"
+   },
+   {
+    "quantity": "area_fraction",
+    "value": 26.23,
+    "unit": "%",
+    "item": "Ti^{4+} 2p_{1/2}",
+    "method": "share of the summed component areas",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Area fraction of Ti⁴⁺ 2p1/2: 26.23% (share of the summed component areas)"
+   },
+   {
+    "quantity": "peak_position",
+    "value": 457.0,
+    "unit": "eV",
+    "item": "Ti^{3+} 2p_{3/2}",
+    "method": "parabola-refined maximum of the fitted component",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Peak position of Ti³⁺ 2p3/2: 457 eV (parabola-refined maximum of the fitted component)"
+   },
+   {
+    "quantity": "fwhm",
+    "value": 1.241,
+    "unit": "eV",
+    "item": "Ti^{3+} 2p_{3/2}",
+    "method": "full width at half maximum of the component",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "FWHM of Ti³⁺ 2p3/2: 1.241 eV (full width at half maximum of the component)"
+   },
+   {
+    "quantity": "area_fraction",
+    "value": 14.21,
+    "unit": "%",
+    "item": "Ti^{3+} 2p_{3/2}",
+    "method": "share of the summed component areas",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Area fraction of Ti³⁺ 2p3/2: 14.21% (share of the summed component areas)"
+   },
+   {
+    "quantity": "peak_position",
+    "value": 462.7,
+    "unit": "eV",
+    "item": "Ti^{3+} 2p_{1/2}",
+    "method": "parabola-refined maximum of the fitted component",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Peak position of Ti³⁺ 2p1/2: 462.7 eV (parabola-refined maximum of the fitted component)"
+   },
+   {
+    "quantity": "fwhm",
+    "value": 1.561,
+    "unit": "eV",
+    "item": "Ti^{3+} 2p_{1/2}",
+    "method": "full width at half maximum of the component",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "FWHM of Ti³⁺ 2p1/2: 1.561 eV (full width at half maximum of the component)"
+   },
+   {
+    "quantity": "area_fraction",
+    "value": 7.1,
+    "unit": "%",
+    "item": "Ti^{3+} 2p_{1/2}",
+    "method": "share of the summed component areas",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Area fraction of Ti³⁺ 2p1/2: 7.1% (share of the summed component areas)"
+   },
+   {
+    "quantity": "area_fraction",
+    "value": 78.69,
+    "unit": "%",
+    "item": "Ti⁴⁺ 2p",
+    "method": "both doublet components",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Area fraction of Ti⁴⁺ 2p: 78.69% (both doublet components)"
+   },
+   {
+    "quantity": "doublet_splitting",
+    "value": 5.7,
+    "unit": "eV",
+    "item": "Ti⁴⁺ 2p",
+    "method": "BE(Ti⁴⁺ 2p1/2) − BE(Ti⁴⁺ 2p3/2)",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Spin-orbit splitting of Ti⁴⁺ 2p: 5.7 eV (BE(Ti⁴⁺ 2p1/2) − BE(Ti⁴⁺ 2p3/2))"
+   },
+   {
+    "quantity": "doublet_area_ratio",
+    "value": 2.0,
+    "unit": "",
+    "item": "Ti⁴⁺ 2p",
+    "method": "major/minor component area; expected 2:1 for a p level (2j+1)",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Doublet area ratio of Ti⁴⁺ 2p: 2 (major/minor component area; expected 2:1 for a p level (2j+1))"
+   },
+   {
+    "quantity": "area_fraction",
+    "value": 21.31,
+    "unit": "%",
+    "item": "Ti³⁺ 2p",
+    "method": "both doublet components",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Area fraction of Ti³⁺ 2p: 21.31% (both doublet components)"
+   },
+   {
+    "quantity": "doublet_splitting",
+    "value": 5.7,
+    "unit": "eV",
+    "item": "Ti³⁺ 2p",
+    "method": "BE(Ti³⁺ 2p1/2) − BE(Ti³⁺ 2p3/2)",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Spin-orbit splitting of Ti³⁺ 2p: 5.7 eV (BE(Ti³⁺ 2p1/2) − BE(Ti³⁺ 2p3/2))"
+   },
+   {
+    "quantity": "doublet_area_ratio",
+    "value": 2.0,
+    "unit": "",
+    "item": "Ti³⁺ 2p",
+    "method": "major/minor component area; expected 2:1 for a p level (2j+1)",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Doublet area ratio of Ti³⁺ 2p: 2 (major/minor component area; expected 2:1 for a p level (2j+1))"
+   },
+   {
+    "quantity": "doublet_splitting",
+    "value": 5.7,
+    "unit": "eV",
+    "item": "Ti⁴⁺ 2p",
+    "method": "supplied by the caller",
+    "provenance": "supplied",
+    "text": null,
+    "sentence": "Spin-orbit splitting of Ti⁴⁺ 2p: 5.7 eV (supplied by the caller; supplied, not computed from the plotted data)"
+   },
+   {
+    "quantity": "calibration",
+    "value": "C 1s = 284.8 eV",
+    "unit": "",
+    "item": null,
+    "method": "binding-energy scale reference",
+    "provenance": "supplied",
+    "text": null,
+    "sentence": "Binding-energy reference: C 1s = 284.8 eV (binding-energy scale reference; supplied, not computed from the plotted data)"
+   }
+  ],
+  "b": [
+   {
+    "quantity": "strongest_reflection",
+    "value": 14.06,
+    "unit": "°",
+    "item": "(100)",
+    "method": "maximum of the observed intensity",
+    "provenance": "computed",
+    "text": "Strongest reflection (100) at 2θ = 14.06°, Cu Kα1",
+    "sentence": "Strongest reflection (100) at 2θ = 14.06°, Cu Kα1"
+   },
+   {
+    "quantity": "indexed_reflections",
+    "value": 8,
+    "unit": "",
+    "item": null,
+    "method": "labelled reflections",
+    "provenance": "computed",
+    "text": "8 indexed reflections",
+    "sentence": "8 indexed reflections"
+   },
+   {
+    "quantity": "r_wp",
+    "value": 12.293,
+    "unit": "%",
+    "item": null,
+    "method": "from observed and calculated profiles, weights 1/σ²",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Rwp: 12.29% (from observed and calculated profiles, weights 1/σ²)"
+   },
+   {
+    "quantity": "r_p",
+    "value": 6.216,
+    "unit": "%",
+    "item": null,
+    "method": "from observed and calculated profiles",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Rp: 6.216% (from observed and calculated profiles)"
+   },
+   {
+    "quantity": "chi2",
+    "value": 3.4558,
+    "unit": "",
+    "item": null,
+    "method": "Σw(Yobs − Ycalc)²/(N − 0), weights 1/σ²",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "χ²: 3.456 (Σw(Yobs − Ycalc)²/(N − 0), weights 1/σ²)"
+   }
+  ]
+ },
+ "values": {
+  "ti3_share": 21.31,
+  "r_wp": 12.293
+ }
+}

@@ -1,0 +1,30 @@
+{
+  "schema_version": "0.2",
+  "ok": true,
+  "journal": "science",
+  "spec_version": "2026.1",
+  "spec_source_url": "https://www.science.org/content/page/instructions-preparing-revised-manuscript",
+  "dimensions_mm": {
+    "width": 121.0,
+    "height": 121.7
+  },
+  "summary": {
+    "errors": 0,
+    "warnings": 0,
+    "passed": 16
+  },
+  "recommended_max_loops": 2,
+  "issues": [],
+  "artifacts": {
+    "out_dir": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/plate_f_bundle",
+    "figure_pdf": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/plate_f_bundle/figure.pdf",
+    "figure_svg": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/plate_f_bundle/figure.svg",
+    "preview_png": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/plate_f_bundle/preview.png",
+    "proof_png": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/plate_f_bundle/proof.png",
+    "figure_tex": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/plate_f_bundle/figure.tex",
+    "caption_txt": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/plate_f_bundle/caption.txt",
+    "reproduce_py": null,
+    "report_json": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/plate_f_bundle/report.json",
+    "figure_json": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/plate_f_bundle/figure.json"
+  }
+}

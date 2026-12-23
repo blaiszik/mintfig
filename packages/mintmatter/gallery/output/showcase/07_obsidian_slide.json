@@ -1,0 +1,245 @@
+{
+ "plate": "07",
+ "name": "obsidian_slide",
+ "journal": null,
+ "columns": null,
+ "screen_width": "slide",
+ "expected_width_mm": 240.0,
+ "original": {
+  "file": "07_obsidian_dark_presentation.png",
+  "claimed_width_mm": null,
+  "actual_size_mm": [
+   239.9,
+   106.6
+  ]
+ },
+ "ship": {
+  "explain": true
+ },
+ "blocking": {
+  "explain": []
+ },
+ "warnings": {
+  "explain": []
+ },
+ "sizes_mm": {
+  "explain": [
+   240.0,
+   109.9
+  ]
+ },
+ "paths": {
+  "explain": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/showcase/07_obsidian_slide.png"
+ },
+ "takeaway": "Cubic α-CsPbI₃ has a direct 1.73 eV gap at R between I 5p and Pb 6p states",
+ "facts": {
+  "a": [
+   {
+    "quantity": "formula",
+    "value": "CsPbI3",
+    "unit": "",
+    "item": null,
+    "method": "reduced, from one cell's atoms",
+    "provenance": "computed",
+    "text": "Formula CsPbI3 (reduced, from one cell's atoms)",
+    "sentence": "Formula CsPbI3 (reduced, from one cell's atoms)"
+   },
+   {
+    "quantity": "space_group",
+    "value": "Pm-3m",
+    "unit": "",
+    "item": null,
+    "method": "as given with the structure",
+    "provenance": "supplied",
+    "text": "Space group Pm-3m (as given with the structure)",
+    "sentence": "Space group Pm-3m (as given with the structure)"
+   },
+   {
+    "quantity": "species",
+    "value": 3,
+    "unit": "",
+    "item": null,
+    "method": "",
+    "provenance": "computed",
+    "text": "3 species: Cs, Pb, I",
+    "sentence": "3 species: Cs, Pb, I"
+   },
+   {
+    "quantity": "atoms_per_cell",
+    "value": 5,
+    "unit": "",
+    "item": null,
+    "method": "",
+    "provenance": "computed",
+    "text": "5 atoms per cell",
+    "sentence": "5 atoms per cell"
+   },
+   {
+    "quantity": "cell_a",
+    "value": 6.29,
+    "unit": "Å",
+    "item": null,
+    "method": "from the cell vectors",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "a: 6.29 Å (from the cell vectors)"
+   },
+   {
+    "quantity": "cell_b",
+    "value": 6.29,
+    "unit": "Å",
+    "item": null,
+    "method": "from the cell vectors",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "b: 6.29 Å (from the cell vectors)"
+   },
+   {
+    "quantity": "cell_c",
+    "value": 6.29,
+    "unit": "Å",
+    "item": null,
+    "method": "from the cell vectors",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "c: 6.29 Å (from the cell vectors)"
+   },
+   {
+    "quantity": "cell_alpha",
+    "value": 90.0,
+    "unit": "°",
+    "item": null,
+    "method": "from the cell vectors",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "α: 90° (from the cell vectors)"
+   },
+   {
+    "quantity": "cell_beta",
+    "value": 90.0,
+    "unit": "°",
+    "item": null,
+    "method": "from the cell vectors",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "β: 90° (from the cell vectors)"
+   },
+   {
+    "quantity": "cell_gamma",
+    "value": 90.0,
+    "unit": "°",
+    "item": null,
+    "method": "from the cell vectors",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "γ: 90° (from the cell vectors)"
+   },
+   {
+    "quantity": "cell_volume",
+    "value": 248.858,
+    "unit": "Å³",
+    "item": null,
+    "method": "|det(cell)|",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Cell volume: 248.9 Å³ (|det(cell)|)"
+   },
+   {
+    "quantity": "atoms_drawn",
+    "value": 45,
+    "unit": "",
+    "item": null,
+    "method": "",
+    "provenance": "computed",
+    "text": "45 atoms drawn",
+    "sentence": "45 atoms drawn"
+   },
+   {
+    "quantity": "coordination_number",
+    "value": 6,
+    "unit": "",
+    "item": "Pb",
+    "method": "octahedron, 1 per cell",
+    "provenance": "computed",
+    "text": "PbI6 octahedron: Pb coordination 6, 1 per cell",
+    "sentence": "PbI6 octahedron: Pb coordination 6, 1 per cell"
+   },
+   {
+    "quantity": "polyhedron_shape",
+    "value": "octahedron",
+    "unit": "",
+    "item": "PbI6",
+    "method": "ligand-angle match to ideal polyhedra",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Polyhedron of PbI6: octahedron (ligand-angle match to ideal polyhedra)"
+   },
+   {
+    "quantity": "mean_bond_length",
+    "value": 3.145,
+    "unit": "Å",
+    "item": "Pb–I",
+    "method": "mean centre–ligand distance over 6 bonds",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Mean bond length of Pb–I: 3.145 Å (mean centre–ligand distance over 6 bonds)"
+   }
+  ],
+  "b": [
+   {
+    "quantity": "k_path",
+    "value": "Γ–X–M–R–Γ",
+    "unit": "",
+    "item": null,
+    "method": "7 bands",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "k-path: Γ–X–M–R–Γ (7 bands)"
+   },
+   {
+    "quantity": "band_gap",
+    "value": 1.73,
+    "unit": "eV",
+    "item": null,
+    "method": "direct, at R; lowest band energy above E_F minus highest below",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Band gap: 1.73 eV (direct, at R; lowest band energy above EF minus highest below)"
+   },
+   {
+    "quantity": "gap_type",
+    "value": "direct",
+    "unit": "",
+    "item": null,
+    "method": "at R",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Gap type: direct (at R)"
+   },
+   {
+    "quantity": "vbm",
+    "value": 0.0,
+    "unit": "eV",
+    "item": "R",
+    "method": "",
+    "provenance": "computed",
+    "text": "Valence-band maximum at R: -0.000 eV relative to E_F",
+    "sentence": "Valence-band maximum at R: -0.000 eV relative to EF"
+   },
+   {
+    "quantity": "cbm",
+    "value": 1.73,
+    "unit": "eV",
+    "item": "R",
+    "method": "",
+    "provenance": "computed",
+    "text": "Conduction-band minimum at R: 1.730 eV relative to E_F",
+    "sentence": "Conduction-band minimum at R: 1.730 eV relative to EF"
+   }
+  ]
+ },
+ "values": {
+  "band_gap": 1.73,
+  "gap_type": "direct"
+ }
+}

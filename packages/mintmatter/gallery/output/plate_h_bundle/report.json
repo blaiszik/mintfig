@@ -1,0 +1,30 @@
+{
+  "schema_version": "0.2",
+  "ok": true,
+  "journal": "wiley",
+  "spec_version": "2026.1",
+  "spec_source_url": "https://advanced.onlinelibrary.wiley.com/hub/journal/15214095/author-guidelines",
+  "dimensions_mm": {
+    "width": 178.0,
+    "height": 168.7
+  },
+  "summary": {
+    "errors": 0,
+    "warnings": 0,
+    "passed": 16
+  },
+  "recommended_max_loops": 2,
+  "issues": [],
+  "artifacts": {
+    "out_dir": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/plate_h_bundle",
+    "figure_pdf": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/plate_h_bundle/figure.pdf",
+    "figure_svg": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/plate_h_bundle/figure.svg",
+    "preview_png": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/plate_h_bundle/preview.png",
+    "proof_png": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/plate_h_bundle/proof.png",
+    "figure_tex": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/plate_h_bundle/figure.tex",
+    "caption_txt": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/plate_h_bundle/caption.txt",
+    "reproduce_py": null,
+    "report_json": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/plate_h_bundle/report.json",
+    "figure_json": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/plate_h_bundle/figure.json"
+  }
+}

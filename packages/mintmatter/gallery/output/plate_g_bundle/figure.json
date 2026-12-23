@@ -1,0 +1,66 @@
+{
+  "schema_version": "0.2",
+  "journal": "acs",
+  "display_name": "ACS Publications",
+  "spec_version": "2026.1",
+  "spec_source_url": "https://researcher-resources.acs.org/publish/author_guidelines?coden=jacsat",
+  "dimensions_mm": {
+    "width": 177.8,
+    "height": 125.0
+  },
+  "takeaway": "At 0.90 V vs. RHE the single Fe site sits at +2.6, bound to four N at 2.00 \u00c5",
+  "takeaway_subtitle": null,
+  "caption": "At 0.90 V vs. RHE the single Fe site sits at +2.6, bound to four N at 2.00 \u00c5. (a) Edge moves +1.80 eV from 0.30 to 0.90 V: Fe at +2.6. Normalised absorption; Fe K-edge; normalised here: pre-edge line 7065\u20137095 eV, post-edge line 7150\u20137195 eV, edge step at E0; dots: E0 (maximum of d\u03bc/dE); dashed: E0 of FeN\u2084, 0.90 V; key: name (formal oxidation state): E0; FeN\u2084, 0.90 V thick. (b) First shell: 3.9 N at 2.00 \u00c5, R-factor 0.003. |\u03c7(R)| (\u00c5\u207b\u00b3); Fe K-edge; FT of k\u00b2\u03c7(k), 3\u201311.5 \u00c5\u207b\u00b9, Hanning sills dk = 1 \u00c5\u207b\u00b9; R not phase-corrected (peaks sit about 0.3\u20130.5 \u00c5 short of bond lengths); data (solid), fit (dashed); shaded: fit window 1\u20132.1 \u00c5; R-factor 0.003. (c) Square-planar FeN\u2084, Fe\u2013N 2.00 \u00c5. C\u2082\u2080H\u2081\u2082FeN\u2084, 37 atoms viewed face-on; square-planar FeN\u2084 units shaded; Fe orange, H white, C dark grey, N blue. (d) *OH removal limits ORR: \u03b7 = 0.43 V. \u0394G (eV); ORR at U = 1.23 V vs. RHE, 298 K; bars: intermediates; FeN\u2084 (highlighted); arrow: limiting step. Source: SYNTHETIC spectra and energies generated from one FeN4 model with stated parameters (seed 20261130).",
+  "label": "fig:fig1",
+  "reproduce_sha256": null,
+  "panels": [
+    {
+      "key": "a",
+      "title": null,
+      "xlabel": "Energy (eV), Fe K-edge",
+      "ylabel": "Normalised \u03bc(E)",
+      "note": null,
+      "series": [],
+      "colormaps": [],
+      "has_colorbar": false,
+      "xscale": "linear",
+      "yscale": "linear"
+    },
+    {
+      "key": "b",
+      "title": null,
+      "xlabel": "R + \u0394R (\u00c5)",
+      "ylabel": "|\u03c7(R)| (\u00c5$^{\\mathregular{{-}3}}$)",
+      "note": null,
+      "series": [],
+      "colormaps": [],
+      "has_colorbar": false,
+      "xscale": "linear",
+      "yscale": "linear"
+    },
+    {
+      "key": "c",
+      "title": null,
+      "xlabel": null,
+      "ylabel": null,
+      "note": null,
+      "series": [],
+      "colormaps": [],
+      "has_colorbar": false,
+      "xscale": "linear",
+      "yscale": "linear"
+    },
+    {
+      "key": "d",
+      "title": null,
+      "xlabel": "Reaction coordinate",
+      "ylabel": "\u0394G (eV)",
+      "note": null,
+      "series": [],
+      "colormaps": [],
+      "has_colorbar": false,
+      "xscale": "linear",
+      "yscale": "linear"
+    }
+  ]
+}

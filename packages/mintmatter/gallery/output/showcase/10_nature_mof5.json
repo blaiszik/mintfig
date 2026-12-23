@@ -1,0 +1,176 @@
+{
+ "plate": "10",
+ "name": "nature_mof5",
+ "journal": "nature",
+ "columns": "double",
+ "screen_width": null,
+ "expected_width_mm": 183.0,
+ "original": {
+  "file": "10_nature_mof5_reticular_pore.png",
+  "claimed_width_mm": 183.0,
+  "actual_size_mm": [
+   239.9,
+   111.9
+  ]
+ },
+ "ship": {
+  "explain": true,
+  "manuscript": true
+ },
+ "blocking": {
+  "explain": [],
+  "manuscript": []
+ },
+ "warnings": {
+  "explain": [],
+  "manuscript": []
+ },
+ "sizes_mm": {
+  "explain": [
+   183.0,
+   86.4
+  ],
+  "manuscript": [
+   183.0,
+   59.5
+  ]
+ },
+ "paths": {
+  "explain": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/showcase/10_nature_mof5.png",
+  "manuscript": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/showcase/10_nature_mof5_manuscript.png"
+ },
+ "takeaway": "MOF-5 takes up 2.8 times the N₂ of activated carbon, a BET area of 3,990 m² g⁻¹",
+ "facts": {
+  "a": [
+   {
+    "quantity": "formula",
+    "value": "C96H48O56Zn32",
+    "unit": "",
+    "item": null,
+    "method": "from the atoms drawn",
+    "provenance": "computed",
+    "text": "Formula C96H48O56Zn32 (from the atoms drawn)",
+    "sentence": "Formula C96H48O56Zn32 (from the atoms drawn)"
+   },
+   {
+    "quantity": "species",
+    "value": 4,
+    "unit": "",
+    "item": null,
+    "method": "",
+    "provenance": "computed",
+    "text": "4 species: Zn, H, C, O",
+    "sentence": "4 species: Zn, H, C, O"
+   },
+   {
+    "quantity": "molar_mass",
+    "value": 4189.54,
+    "unit": "g/mol",
+    "item": null,
+    "method": "IUPAC 2021 standard atomic weights",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Molar mass: 4190 g/mol (IUPAC 2021 standard atomic weights)"
+   },
+   {
+    "quantity": "atoms_drawn",
+    "value": 232,
+    "unit": "",
+    "item": null,
+    "method": "",
+    "provenance": "computed",
+    "text": "232 atoms drawn",
+    "sentence": "232 atoms drawn"
+   }
+  ],
+  "b": [
+   {
+    "quantity": "adsorbate",
+    "value": "N2",
+    "unit": "",
+    "item": null,
+    "method": "",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Adsorbate: N2"
+   },
+   {
+    "quantity": "temperature",
+    "value": 77.0,
+    "unit": "K",
+    "item": null,
+    "method": "",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Temperature: 77 K"
+   },
+   {
+    "quantity": "uptake",
+    "value": 982.8,
+    "unit": "cm³ (STP) g⁻¹",
+    "item": "MOF-5",
+    "method": "adsorption branch at P/P0 = 0.95",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Uptake of MOF-5: 982.8 cm³ (STP) g⁻¹ (adsorption branch at P/P0 = 0.95)"
+   },
+   {
+    "quantity": "uptake",
+    "value": 352.7,
+    "unit": "cm³ (STP) g⁻¹",
+    "item": "Activated carbon",
+    "method": "at P/P0 = 0.95",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Uptake of Activated carbon: 352.7 cm³ (STP) g⁻¹ (at P/P0 = 0.95)"
+   },
+   {
+    "quantity": "uptake_ratio",
+    "value": 2.79,
+    "unit": "",
+    "item": "MOF-5 / Activated carbon",
+    "method": "uptake at P/P0 = 0.95",
+    "provenance": "computed",
+    "text": "MOF-5 takes up 2.8× the Activated carbon uptake at P/P0 = 0.95",
+    "sentence": "MOF-5 takes up 2.8× the Activated carbon uptake at P/P0 = 0.95"
+   },
+   {
+    "quantity": "hysteresis",
+    "value": "none",
+    "unit": "",
+    "item": "MOF-5",
+    "method": "",
+    "provenance": "computed",
+    "text": "No hysteresis for MOF-5: the branches agree within 1% of the maximum uptake",
+    "sentence": "No hysteresis for MOF-5: the branches agree within 1% of the maximum uptake"
+   },
+   {
+    "quantity": "bet_area",
+    "value": 3990.0,
+    "unit": "m² g⁻¹",
+    "item": "MOF-5",
+    "method": "BET fit over P/P0 0.03 to 0.08, C = 135, σ(N2) = 0.162 nm²",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "BET surface area of MOF-5: 3990 m² g⁻¹ (BET fit over P/P0 0.03 to 0.08, C = 135, σ(N2) = 0.162 nm²)"
+   },
+   {
+    "quantity": "pore_volume",
+    "value": 1.52,
+    "unit": "cm³ g⁻¹",
+    "item": "MOF-5",
+    "method": "Gurvich rule at P/P0 = 0.95",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Total pore volume of MOF-5: 1.52 cm³ g⁻¹ (Gurvich rule at P/P0 = 0.95)"
+   }
+  ]
+ },
+ "values": {
+  "bet_area": 3990.0,
+  "pore_volume": 1.52,
+  "uptake_ratio": 2.79,
+  "formula": "C96H48O56Zn32"
+ },
+ "caption": "MOF-5 takes up 2.8 times the N₂ of activated carbon, a BET area of 3,990 m² g⁻¹. The Zn₄O(BDC)₃ cage with its central pore, and the 77 K N₂ adsorption–desorption isotherm. a, MOF-5 cage fragment, C₉₆H₄₈O₅₆Zn₃₂: Zn₄O nodes and BDC linkers. C₉₆H₄₈O₅₆Zn₃₂, 232 atoms; coordination polyhedra shaded; Zn blue, O red, C dark grey, H white; translucent sphere: pore. b, Type-I N₂ uptake: BET area 3,990 m² g⁻¹, pore volume 1.52 cm³ g⁻¹. N₂ uptake (STP) (cm³ g⁻¹); N₂; filled circles: adsorption; open circles: desorption. Source: Cage: mintmatter example builder (cleaned, see script). Isotherm: synthetic, not measured."
+}

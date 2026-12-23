@@ -6,7 +6,7 @@ Use `mintfig` whenever five or more result numbers should become a chart, plot, 
 
 - **1–3 scalar numbers or routine coding tasks** (edits, bug fixes, tests, git, stack traces, configs) → reply in prose. Do **not** plot.
 - **Inline word-sized sparklines, intervals, or terminal/PR text tables** → use `mintchip` (or the `mint_chip` MCP tool).
-- **5+ numbers, comparisons, trends, distributions, multi-panel arguments, Matplotlib audits, interactive HTML/MCP App views, or journal plates** → use `mintfig`.
+- **5+ numbers, comparisons, trends, distributions, multi-panel arguments, animated movie figures (live charts, or paired with rotating 3D structures via `mintmatter`), Matplotlib audits, interactive HTML/MCP App views, or journal plates** → use `mintfig`.
 
 ## MCP Tools (`uvx --from "mintfig[chip]" mintfig mcp`)
 

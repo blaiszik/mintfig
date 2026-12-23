@@ -1,0 +1,261 @@
+{
+ "plate": "03b",
+ "name": "wiley_electrode_kinetics",
+ "journal": "wiley",
+ "columns": "double",
+ "screen_width": null,
+ "expected_width_mm": 178.0,
+ "original": {
+  "file": "03_adv_mater_battery_4panel.png",
+  "claimed_width_mm": 180.0,
+  "actual_size_mm": [
+   239.9,
+   193.5
+  ]
+ },
+ "ship": {
+  "explain": true,
+  "manuscript": true
+ },
+ "blocking": {
+  "explain": [],
+  "manuscript": []
+ },
+ "warnings": {
+  "explain": [
+   {
+    "rule": "chartjunk_hints",
+    "severity": "warning",
+    "blocks_ship": false,
+    "message": "Tufte data-ink hint(s): 3 heavy gridline axes (> 0.65 pt)"
+   }
+  ],
+  "manuscript": [
+   {
+    "rule": "matter_nyquist_fit_method",
+    "severity": "warning",
+    "blocks_ship": false,
+    "message": "axes 1 (matter.nyquist) draws supplied fits for Bare Ni foam, Co-doped NiOOH without the circuit they come from."
+   }
+  ]
+ },
+ "sizes_mm": {
+  "explain": [
+   178.0,
+   144.3
+  ],
+  "manuscript": [
+   178.0,
+   88.3
+  ]
+ },
+ "paths": {
+  "explain": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/showcase/03b_wiley_electrode_kinetics.png",
+  "manuscript": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/showcase/03b_wiley_electrode_kinetics_manuscript.png"
+ },
+ "takeaway": "Co doping cuts the charge-transfer resistance of NiOOH by 65%",
+ "facts": {
+  "a": [
+   {
+    "quantity": "e_pa",
+    "value": 0.7779,
+    "unit": "V vs. RHE",
+    "item": "Bare Ni foam",
+    "method": "extreme current on the anodic sweep, from zero current (no baseline correction)",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Anodic peak potential Epa of Bare Ni foam: 0.7779 V vs. RHE (extreme current on the anodic sweep, from zero current (no baseline correction))"
+   },
+   {
+    "quantity": "i_pa",
+    "value": 2.2009,
+    "unit": "mA cm⁻²",
+    "item": "Bare Ni foam",
+    "method": "extreme current on the anodic sweep, from zero current (no baseline correction)",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Anodic peak current of Bare Ni foam: 2.201 mA cm⁻² (extreme current on the anodic sweep, from zero current (no baseline correction))"
+   },
+   {
+    "quantity": "e_pc",
+    "value": 0.6221,
+    "unit": "V vs. RHE",
+    "item": "Bare Ni foam",
+    "method": "extreme current on the cathodic sweep, from zero current (no baseline correction)",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Cathodic peak potential Epc of Bare Ni foam: 0.6221 V vs. RHE (extreme current on the cathodic sweep, from zero current (no baseline correction))"
+   },
+   {
+    "quantity": "i_pc",
+    "value": -2.2009,
+    "unit": "mA cm⁻²",
+    "item": "Bare Ni foam",
+    "method": "extreme current on the cathodic sweep, from zero current (no baseline correction)",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Cathodic peak current of Bare Ni foam: −2.201 mA cm⁻² (extreme current on the cathodic sweep, from zero current (no baseline correction))"
+   },
+   {
+    "quantity": "delta_e_p",
+    "value": 155.9,
+    "unit": "mV",
+    "item": "Bare Ni foam",
+    "method": "Epa − Epc",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Peak separation ΔEp of Bare Ni foam: 155.9 mV (Epa − Epc)"
+   },
+   {
+    "quantity": "e_half",
+    "value": 0.7,
+    "unit": "V vs. RHE",
+    "item": "Bare Ni foam",
+    "method": "(Epa + Epc)/2",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Half-wave potential E½ of Bare Ni foam: 0.7 V vs. RHE ((Epa + Epc)/2)"
+   },
+   {
+    "quantity": "e_pa",
+    "value": 0.7277,
+    "unit": "V vs. RHE",
+    "item": "Co-doped NiOOH",
+    "method": "extreme current on the anodic sweep, from zero current (no baseline correction)",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Anodic peak potential Epa of Co-doped NiOOH: 0.7277 V vs. RHE (extreme current on the anodic sweep, from zero current (no baseline correction))"
+   },
+   {
+    "quantity": "i_pa",
+    "value": 3.933,
+    "unit": "mA cm⁻²",
+    "item": "Co-doped NiOOH",
+    "method": "extreme current on the anodic sweep, from zero current (no baseline correction)",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Anodic peak current of Co-doped NiOOH: 3.933 mA cm⁻² (extreme current on the anodic sweep, from zero current (no baseline correction))"
+   },
+   {
+    "quantity": "e_pc",
+    "value": 0.6723,
+    "unit": "V vs. RHE",
+    "item": "Co-doped NiOOH",
+    "method": "extreme current on the cathodic sweep, from zero current (no baseline correction)",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Cathodic peak potential Epc of Co-doped NiOOH: 0.6723 V vs. RHE (extreme current on the cathodic sweep, from zero current (no baseline correction))"
+   },
+   {
+    "quantity": "i_pc",
+    "value": -3.933,
+    "unit": "mA cm⁻²",
+    "item": "Co-doped NiOOH",
+    "method": "extreme current on the cathodic sweep, from zero current (no baseline correction)",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Cathodic peak current of Co-doped NiOOH: −3.933 mA cm⁻² (extreme current on the cathodic sweep, from zero current (no baseline correction))"
+   },
+   {
+    "quantity": "delta_e_p",
+    "value": 55.3,
+    "unit": "mV",
+    "item": "Co-doped NiOOH",
+    "method": "Epa − Epc",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Peak separation ΔEp of Co-doped NiOOH: 55.3 mV (Epa − Epc)"
+   },
+   {
+    "quantity": "e_half",
+    "value": 0.7,
+    "unit": "V vs. RHE",
+    "item": "Co-doped NiOOH",
+    "method": "(Epa + Epc)/2",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Half-wave potential E½ of Co-doped NiOOH: 0.7 V vs. RHE ((Epa + Epc)/2)"
+   }
+  ],
+  "b": [
+   {
+    "quantity": "r_s",
+    "value": 3.15549,
+    "unit": "Ω cm²",
+    "item": "Bare Ni foam",
+    "method": "Kåsa circle fit to points 3–42 of 42 (high-frequency arc, apex to the following minimum); real-axis intercepts",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Series resistance Rs of Bare Ni foam: 3.155 Ω cm² (Kåsa circle fit to points 3–42 of 42 (high-frequency arc, apex to the following minimum); real-axis intercepts)"
+   },
+   {
+    "quantity": "r_ct",
+    "value": 42.3166,
+    "unit": "Ω cm²",
+    "item": "Bare Ni foam",
+    "method": "Kåsa circle fit to points 3–42 of 42 (high-frequency arc, apex to the following minimum); real-axis intercepts",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Charge-transfer resistance Rct of Bare Ni foam: 42.32 Ω cm² (Kåsa circle fit to points 3–42 of 42 (high-frequency arc, apex to the following minimum); real-axis intercepts)"
+   },
+   {
+    "quantity": "apex_frequency",
+    "value": 201.78,
+    "unit": "Hz",
+    "item": "Bare Ni foam",
+    "method": "frequency of the high-frequency arc's apex",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Arc apex frequency of Bare Ni foam: 201.8 Hz (frequency of the high-frequency arc's apex)"
+   },
+   {
+    "quantity": "r_s",
+    "value": 2.91955,
+    "unit": "Ω cm²",
+    "item": "Co-doped NiOOH",
+    "method": "Kåsa circle fit to points 2–35 of 42 (high-frequency arc, apex to the following minimum); real-axis intercepts",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Series resistance Rs of Co-doped NiOOH: 2.92 Ω cm² (Kåsa circle fit to points 2–35 of 42 (high-frequency arc, apex to the following minimum); real-axis intercepts)"
+   },
+   {
+    "quantity": "r_ct",
+    "value": 14.6041,
+    "unit": "Ω cm²",
+    "item": "Co-doped NiOOH",
+    "method": "Kåsa circle fit to points 2–35 of 42 (high-frequency arc, apex to the following minimum); real-axis intercepts",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Charge-transfer resistance Rct of Co-doped NiOOH: 14.6 Ω cm² (Kåsa circle fit to points 2–35 of 42 (high-frequency arc, apex to the following minimum); real-axis intercepts)"
+   },
+   {
+    "quantity": "apex_frequency",
+    "value": 353.818,
+    "unit": "Hz",
+    "item": "Co-doped NiOOH",
+    "method": "frequency of the high-frequency arc's apex",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Arc apex frequency of Co-doped NiOOH: 353.8 Hz (frequency of the high-frequency arc's apex)"
+   },
+   {
+    "quantity": "rct_change",
+    "value": -65.49,
+    "unit": "%",
+    "item": "Co-doped NiOOH vs Bare Ni foam",
+    "method": "(Rct of Co-doped NiOOH − Rct of Bare Ni foam) / Rct of Bare Ni foam",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Change in Rct of Co-doped NiOOH vs Bare Ni foam: −65.49% ((Rct of Co-doped NiOOH − Rct of Bare Ni foam) / Rct of Bare Ni foam)"
+   }
+  ]
+ },
+ "values": {
+  "rct_change": -65.49,
+  "r_ct_bare": 42.3166,
+  "r_ct_doped": 14.6041,
+  "delta_e_p_bare": 155.9,
+  "delta_e_p_doped": 55.3
+ },
+ "caption": "Co doping cuts the charge-transfer resistance of NiOOH by 65%. Cyclic voltammetry and impedance of bare and Co-doped NiOOH on Ni foam. a) Co doping narrows ΔEp from 156 to 55 mV. Current density (mA cm⁻²); 20 mV s⁻¹ in 1.0 M KOH; anodic current positive (IUPAC); Co-doped NiOOH (highlighted), Bare Ni foam (grey). b) Rct falls from 42.3 to 14.6 Ω cm². −Z'' (Ω cm²); 1:1 axes; filled: Co-doped NiOOH; open: Bare Ni foam; lines: supplied fit (Randles). Source: Synthetic CV and impedance (Randles circuit, seed 77); not measurements."
+}

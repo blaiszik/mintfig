@@ -1,0 +1,182 @@
+{
+ "plate": "17",
+ "name": "acs_lead_optimisation",
+ "journal": "acs",
+ "columns": "double",
+ "screen_width": null,
+ "expected_width_mm": 177.8,
+ "original": {
+  "file": "17_jacs_ai_drug_discovery_mixed_plate.png",
+  "claimed_width_mm": 178.0,
+  "actual_size_mm": [
+   239.9,
+   115.7
+  ]
+ },
+ "ship": {
+  "explain": true,
+  "manuscript": true
+ },
+ "blocking": {
+  "explain": [],
+  "manuscript": []
+ },
+ "warnings": {
+  "explain": [
+   {
+    "rule": "matter_axis_missing_unit",
+    "severity": "warning",
+    "blocks_ship": false,
+    "message": "axes 2 (matter.chem_space) labels its numeric x axis 'Potency pIC50' with no unit."
+   }
+  ],
+  "manuscript": [
+   {
+    "rule": "matter_axis_missing_unit",
+    "severity": "warning",
+    "blocks_ship": false,
+    "message": "axes 2 (matter.chem_space) labels its numeric x axis 'Potency pIC50' with no unit."
+   }
+  ]
+ },
+ "sizes_mm": {
+  "explain": [
+   177.8,
+   98.2
+  ],
+  "manuscript": [
+   177.8,
+   63.6
+  ]
+ },
+ "paths": {
+  "explain": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/showcase/17_acs_lead_optimisation.png",
+  "manuscript": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/showcase/17_acs_lead_optimisation_manuscript.png"
+ },
+ "takeaway": "MM-41 pairs pIC50 8.70 with a 128 min microsomal half-life",
+ "facts": {
+  "a": [
+   {
+    "quantity": "formula",
+    "value": "C16H28N2O4",
+    "unit": "",
+    "item": null,
+    "method": "atom labels plus implicit hydrogens on carbon",
+    "provenance": "computed",
+    "text": "Formula C16H28N2O4 (atom labels plus implicit hydrogens on carbon)",
+    "sentence": "Formula C16H28N2O4 (atom labels plus implicit hydrogens on carbon)"
+   },
+   {
+    "quantity": "molar_mass",
+    "value": 312.41,
+    "unit": "g/mol",
+    "item": null,
+    "method": "IUPAC 2021 standard atomic weights",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Molar mass: 312.4 g/mol (IUPAC 2021 standard atomic weights)"
+   },
+   {
+    "quantity": "rings",
+    "value": 1,
+    "unit": "",
+    "item": null,
+    "method": "smallest set of rings up to 7 atoms",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Rings: 1 (smallest set of rings up to 7 atoms)"
+   },
+   {
+    "quantity": "wedge_stereocentres",
+    "value": 3,
+    "unit": "",
+    "item": null,
+    "method": "atoms at the narrow end of a wedge or hash bond",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Stereocentres drawn with wedges: 3 (atoms at the narrow end of a wedge or hash bond)"
+   }
+  ],
+  "b": [
+   {
+    "quantity": "formula",
+    "value": "C9H8O4",
+    "unit": "",
+    "item": null,
+    "method": "atom labels plus implicit hydrogens on carbon",
+    "provenance": "computed",
+    "text": "Formula C9H8O4 (atom labels plus implicit hydrogens on carbon)",
+    "sentence": "Formula C9H8O4 (atom labels plus implicit hydrogens on carbon)"
+   },
+   {
+    "quantity": "molar_mass",
+    "value": 180.16,
+    "unit": "g/mol",
+    "item": null,
+    "method": "IUPAC 2021 standard atomic weights",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Molar mass: 180.2 g/mol (IUPAC 2021 standard atomic weights)"
+   },
+   {
+    "quantity": "rings",
+    "value": 1,
+    "unit": "",
+    "item": null,
+    "method": "smallest set of rings up to 7 atoms",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Rings: 1 (smallest set of rings up to 7 atoms)"
+   },
+   {
+    "quantity": "wedge_stereocentres",
+    "value": 0,
+    "unit": "",
+    "item": null,
+    "method": "atoms at the narrow end of a wedge or hash bond",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Stereocentres drawn with wedges: 0 (atoms at the narrow end of a wedge or hash bond)"
+   }
+  ],
+  "c": [
+   {
+    "quantity": "candidates",
+    "value": 800,
+    "unit": "",
+    "item": null,
+    "method": "",
+    "provenance": "computed",
+    "text": "800 candidates and 2 named leads",
+    "sentence": "800 candidates and 2 named leads"
+   },
+   {
+    "quantity": "pareto_front",
+    "value": 8,
+    "unit": "",
+    "item": null,
+    "method": "max x, max y",
+    "provenance": "computed",
+    "text": "8 points on the Pareto front (max x, max y), including MM-19, MM-41",
+    "sentence": "8 points on the Pareto front (max x, max y), including MM-19, MM-41"
+   },
+   {
+    "quantity": "in_target",
+    "value": 84,
+    "unit": "",
+    "item": "target window",
+    "method": "",
+    "provenance": "computed",
+    "text": "84 of 800 candidates (10.5%) fall in the target window; leads inside: MM-19, MM-41",
+    "sentence": "84 of 800 candidates (10.5%) fall in the target window; leads inside: MM-19, MM-41"
+   }
+  ]
+ },
+ "values": {
+  "mm41_pic50": 8.7,
+  "mm41_t_half": 128.0,
+  "in_target": 84,
+  "pareto_front": 8
+ },
+ "caption": "MM-41 pairs pIC50 8.70 with a 128 min microsomal half-life. Lead structure with stereochemistry, a charge map of an acylating motif, and a potency–stability screen. (a) Lead MM-41: 312.4 g/mol, 3 stereocentres. Skeletal formula of C₁₆H₂₈N₂O₄; wedges: 3 stereocentres; shaded: hydrophobic group (teal), H-bond donors and acceptors (red). (b) Acylating motif (aspirin), model charges: the acetyl C is most positive. Skeletal formula of C₉H₈O₄; field: Model partial charge (e) (blue negative, red positive). (c) MM-19 and MM-41 on the Pareto front; 84 compounds in the window. Microsomal half-life t½ (min); grey: 800 candidates; line: Pareto front (max x, max y); filled: named leads; dashed box: target window. Source: Structures and charges: mintmatter example builders (model charges). Screen: synthetic, seed 55."
+}

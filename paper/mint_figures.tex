@@ -1,0 +1,191 @@
+\documentclass[10pt,twocolumn]{article}
+
+\usepackage[top=0.56in,bottom=0.60in,left=0.62in,right=0.62in,columnsep=0.25in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{titlesec}
+\usepackage[font=small,labelfont=bf,skip=3pt]{caption}
+\usepackage[numbers,sort&compress]{natbib}
+
+% Mint palette accents
+\definecolor{MintPrimary}{HTML}{0F766E}
+\definecolor{MintDark}{HTML}{13221D}
+\definecolor{MintMuted}{HTML}{55646B}
+\definecolor{MintRule}{HTML}{D6E2DF}
+\definecolor{CodeBg}{HTML}{F6F9F8}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=MintPrimary,
+  citecolor=MintPrimary,
+  urlcolor=MintPrimary,
+  pdftitle={Mint Figures: Publication-Grade Visual Interfaces for Scientific and Coding Agents},
+  pdfauthor={Ben Blaiszik}
+}
+
+% Clean editorial section styling (keep headings attached to following paragraph)
+\titleformat{\section}{\normalsize\bfseries\color{MintDark}}{\thesection.}{0.45em}{}[\vspace{-3pt}\color{MintRule}\rule{\linewidth}{0.55pt}]
+\titlespacing*{\section}{0pt}{8pt}{4pt}
+\titleformat{\subsection}{\small\bfseries\color{MintPrimary}}{\thesubsection}{0.45em}{}
+\titlespacing*{\subsection}{0pt}{5pt}{2pt}
+
+% Compact code listings
+\lstset{
+  basicstyle=\ttfamily\scriptsize\color{MintDark},
+  backgroundcolor=\color{CodeBg},
+  frame=single,
+  rulecolor=\color{MintRule},
+  framerule=0.5pt,
+  xleftmargin=4pt,
+  xrightmargin=4pt,
+  aboveskip=4pt,
+  belowskip=4pt,
+  breaklines=true,
+  columns=fullflexible,
+  showstringspaces=false,
+  keywordstyle=\bfseries\color{MintPrimary},
+  commentstyle=\itshape\color{MintMuted},
+  stringstyle=\color{MintDark},
+}
+
+\setlength{\parskip}{2.4pt}
+\setlength{\parindent}{0pt}
+\setlength{\bibsep}{1.5pt}
+\renewcommand{\bibfont}{\footnotesize}
+
+\begin{document}
+
+% ---- Full-width title & abstract banner ----------------------------------
+\twocolumn[{
+  \begin{@twocolumnfalse}
+    {\color{MintPrimary}\rule{1.2in}{2.5pt}}\par\vspace{4pt}
+    {\footnotesize\ttfamily\bfseries\color{MintPrimary} SOFTWARE PAPER \enspace$\cdot$\enspace MINT FIGURES}\par\vspace{3pt}
+    {\LARGE\bfseries\color{MintDark} Mint Figures: Publication-Grade Visual Interfaces\par\vspace{1pt} for Scientific and Coding Agents}\par\vspace{6pt}
+    {\normalsize\bfseries Ben Blaiszik}\par\vspace{1pt}
+    {\small\color{MintMuted} Globus Labs, University of Chicago \enspace$\cdot$\enspace \href{https://github.com/blaiszik/mintfig}{mintfig} $\cdot$ \href{https://github.com/blaiszik/mintmatter}{mintmatter} $\cdot$ \href{https://github.com/blaiszik/mintchip}{mintchip}}\par\vspace{7pt}
+    \begin{minipage}{\textwidth}
+      \small
+      \textbf{Abstract.}
+      Coding and research agents can now execute complex scientific workflows, parse experimental datasets, and refactor codebases in minutes. As execution accelerates, clear visual communication becomes the primary interface between agents and humans. We introduce \textbf{Mint Figures}, an open-source, model-agnostic suite of three composable Python packages, agent skills, Model Context Protocol (MCP) servers, and open benchmarks that equip agents with publication-grade visual defaults, light guardrails, and exact-millimetre layouts across terminals, chat clients, slide decks, and manuscripts: (1)~\texttt{mintfig} (v0.5.1) for headline-first editorial figures, 2$\times$4 dot-matrix terminal charts, interactive HTML/MCP views, and journal plates; (2)~\texttt{mintmatter} (v0.1.0) for 39 materials and chemistry panel kinds backed by built-in scientific file readers and exact publisher/slide presets; and (3)~\texttt{mintchip} for zero-dependency Tufte-inspired inline graphics and shared-scale tables. On \texttt{figure-bench v0.1} (100 tasks per arm, Claude Sonnet~5.5), 87\% of \texttt{mintfig} figures ship layout-defect-free on first submit (versus 46\% for prompt-coached Matplotlib and 31\% for default Matplotlib), reaching 100\% with feedback and retries.
+    \end{minipage}\par\vspace{7pt}
+    {\color{MintRule}\rule{\textwidth}{0.7pt}}\par\vspace{6pt}
+  \end{@twocolumnfalse}
+}]
+
+% -------------------------------------------------------------------------
+\section{Introduction}
+
+Autonomous coding and research agents---operating in Claude Code, Codex, Cursor, Gemini CLI, Antigravity, notebooks, and scientific workbenches such as Claude Science---now complete multi-step analyses at high speed. Yet the human-facing output of an agent session often lags behind its computational capability: dense walls of numbers that readers must parse mentally, or default Matplotlib scripts~\cite{hunter2007matplotlib} whose labels shrink to illegibility in chat and whose dimensions rarely match a meeting slide or journal column.
+
+Researchers, meanwhile, value crisp visuals in their own manuscripts and group-meeting slide decks, but lose substantial time reconciling publisher column widths, minimum font sizes, panel-tag rules, and domain conventions (such as reversed FTIR/XPS axes, equal Nyquist aspect ratios, and calibrated scale bars).
+
+\textbf{Mint Figures} addresses both workflows with a unified, model-agnostic visual communication layer written in Python and distributed under the MIT license. Rather than imposing a single monolithic plotting API, the suite forms a lightweight escalation ladder (Table~\ref{tab:ladder}) spanning inline micro-graphics (\texttt{mintchip}), general editorial figures and terminal charts (\texttt{mintfig}), and domain-specific scientific plates (\texttt{mintmatter}).
+
+\begin{table}[b]
+  \centering
+  \caption{The Mint Figures escalation ladder across human--agent reporting surfaces.}
+  \label{tab:ladder}
+  \scriptsize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{} >{\bfseries\raggedright\arraybackslash}p{0.23\columnwidth} >{\raggedright\arraybackslash}p{0.34\columnwidth} >{\raggedright\arraybackslash}p{0.38\columnwidth} @{}}
+    \toprule
+    Package & Best fit & Surfaces \& strengths \\
+    \midrule
+    \texttt{mintchip}~\cite{blaiszik2026mintchip} & Inline trends, CIs, deltas, shared-scale tables & Zero deps, $<$15\,ms startup; ANSI, Markdown, SVG, HTML, SWE pipes \\
+    \texttt{mintfig}~\cite{blaiszik2026mintfig} & Multi-panel charts, benchmarks, journal plates & 14 forms, 15 CVD-safe themes, SSH \texttt{-\/-matrix}, MCP Apps, \texttt{mint.Plate} \\
+    \texttt{mintmatter}~\cite{blaiszik2026mintmatter} & Materials \& chemistry lab files, slides, papers & 39 domain panels, built-in readers, 6 journals + 16:9 dark slides, \texttt{mm.edit} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% -------------------------------------------------------------------------
+\newpage
+\section{Suite Architecture}
+
+\subsection{\texttt{mintfig}: Editorial Figures, Terminal Charts, and Plates}
+
+\texttt{mintfig} provides two complementary workflows built atop Matplotlib. First, \texttt{mint.explain(takeaway, *panels)} composes 1--4 panel message-first figures from 14 semantic forms (\texttt{compare}, \texttt{trend}, \texttt{distribution}, \texttt{histogram}, \texttt{forest}, \texttt{table}, \texttt{card}, and seven others) paired with 15 colour-vision-deficiency (CVD) and greyscale-verified themes (\texttt{folio}, \texttt{obsidian}, \texttt{prism}, \ldots). Every rendered figure emits structured \texttt{facts} computed from the plotted data and supports retina PNG, hover-to-cite HTML, interactive MCP App views (\texttt{ui://mintfig/figure}), and 2$\times$4 dot-matrix terminal rendering (\texttt{-\/-matrix}) in 24-bit ANSI over SSH (Figure~\ref{fig:mintfig}).
+
+Second, \texttt{mint.Plate} locks exact millimetre geometry and embedded-font PDF export for major publication venues (\textit{Nature}, \textit{Science}, \textit{Cell}, PNAS, NeurIPS). For existing Matplotlib or Seaborn scripts, \texttt{with mint.style(width="chat"):} upgrades typography with zero rewrite, and \texttt{mint.check} offers a lightweight pass to flag common defects such as tiny reading-width text, truncated bar baselines, or unlabelled error bars.
+
+\begin{figure*}[t]
+  \centering
+  \begin{minipage}[c]{0.57\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/fig1a_mintfig_folio.png}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.41\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/fig1b_mintfig_matrix.png}
+  \end{minipage}
+  \caption{\textbf{\texttt{mintfig} across editorial and terminal surfaces.} Left: a three-panel editorial plate (\texttt{style="folio"}) built in one \texttt{mint.explain} call combining a log-scale ECDF, quantile-sampled beeswarm traces, and a scorecard table with 95\% CI whiskers and sparklines. Right: a 2$\times$4 dot-matrix terminal chart (\texttt{mintfig show -\/-matrix}) with 24-bit colour for remote SSH sessions.}
+  \label{fig:mintfig}
+\end{figure*}
+
+\subsection{\texttt{mintmatter}: Materials and Chemistry Plates}
+
+\texttt{mintmatter} extends \texttt{mintfig} via standard Python entry points (\texttt{mintfig.panels} and \texttt{mintfig.mcp}) with 39 domain panel kinds spanning structure and phase (\texttt{xrd}, \texttt{crystal}, \texttt{molecule}, \texttt{molecule3d}, \texttt{operando\_contour}), spectroscopy (\texttt{spectrum}, \texttt{xps}, \texttt{xanes}, \texttt{exafs}), electronic structure and dynamics (\texttt{band\_dos}, \texttt{phonon}, \texttt{rdf}, \texttt{msd}), thermodynamics (\texttt{convex\_hull}, \texttt{ternary}, \texttt{pourbaix}, \texttt{isotherm}, \texttt{arrhenius}), electrochemistry (\texttt{cv}, \texttt{nyquist}, \texttt{lsv}, \texttt{tafel}, \texttt{gcd}, \texttt{dqdv}, \texttt{cycling}, \texttt{rate\_capability}), catalysis (\texttt{reaction\_profile}, \texttt{volcano}), microscopy (\texttt{micrograph}, \texttt{eds\_map}, \texttt{line\_profile}), and materials screening (\texttt{ashby}, \texttt{chem\_space}, \texttt{periodic\_table}, \texttt{parity\_density}, \texttt{learning\_curve}).
+
+Built-in readers ingest \texttt{CIF}, \texttt{POSCAR}/\texttt{CONTCAR}, \texttt{XYZ}/\texttt{extXYZ}, \texttt{.xy}/\texttt{.xye}, JCAMP-DX, BioLogic \texttt{.mpt}, Gamry \texttt{.DTA}, and calibrated TIFF files with no extra dependencies; optional \texttt{mintmatter[io]} bridges \texttt{pymatgen}~\cite{ong2013pymatgen}, \texttt{ASE}~\cite{larsen2017ase}, RDKit~\cite{rdkit}, and RosettaSciIO. Every panel computes citable quantities directly from its inputs and refuses to assume unstated wavelengths, reference electrodes, or pixel calibrations.
+
+Each figure targets exact publisher specifications (\textit{Nature}: 89/183\,mm at 6.5\,pt; \textit{Science}: 57/121\,mm at 7\,pt; \textit{ACS}/\textit{JACS}: 84.6/177.8\,mm at 7\,pt; \textit{Wiley}: 85/178\,mm at 10\,pt; \textit{RSC}: 83/171\,mm at 7\,pt; \textit{APS}: 85.7/179.3\,mm at 9\,pt) or presentation slide regions (\texttt{16:9}/\texttt{4:3} \texttt{two\_thirds}, \texttt{half}, \texttt{third}, \texttt{full} at 18\,pt body text, light or \texttt{obsidian} dark). Every saved PNG embeds its complete declarative JSON specification, enabling \texttt{mm.edit} to retarget a figure from chat (\texttt{mode="explain"}) to a clean journal submission (\texttt{mode="manuscript"}, pure white ground, drafted \texttt{caption.txt}, PDF/SVG bundle) or a dark meeting slide without resending raw data (Figure~\ref{fig:mintmatter}).
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.90\textwidth]{figures/fig2_mintmatter_chem.png}
+  \caption{\textbf{\texttt{mintmatter} exact-millimetre chemistry plate (\textit{ACS} double column, 177.8\,mm, \texttt{style="folio"}).} (a)~Flat 2D skeletal structure with wedge/hash stereocentres and pharmacophore shading (3-pentyl hydrophobic tail in teal; amide and primary amine H-bond motifs in coral); (b)~aspirin partial-charge contour map using standard chemistry polarity (red $\delta^-$ electron-rich oxygens, blue $\delta^+$ electrophilic carbonyl carbons) with curved nucleophilic attack arrow; (c)~synthetic 800-compound potency--stability Pareto screen with target window.}
+  \label{fig:mintmatter}
+\end{figure*}
+
+\subsection{\texttt{mintchip}: Word-Sized Graphics for Agent Prose}
+
+Inspired by Tufte's sparklines~\cite{tufte2006beautiful}, \texttt{mintchip} renders 18 bare, 1$\times$-legible inline graphics (\texttt{spark}, \texttt{ci}, \texttt{dist}, \texttt{delta}, \texttt{bar}, \texttt{bullet}, \texttt{strip}, \texttt{heat}, \texttt{status}, and more) and shared-scale small-multiple tables directly inside sentences across plain text, 24-bit ANSI, Markdown, SVG, and zero-JS popover HTML. Implemented strictly in the Python standard library ($<$15\,ms startup), \texttt{mintchip} also includes 10 zero-dependency parsers (\texttt{git-diff}, \texttt{hyperfine}, \texttt{pytest-benchmark}, \texttt{go-bench}, \texttt{cargo-bench}, \texttt{junit}, \texttt{github-actions}, \texttt{k6}, \texttt{esbuild}, \texttt{chrome-trace}) and noise-gated CI regression diffs (\texttt{mintchip diff}).
+
+% -------------------------------------------------------------------------
+\section{Agent-First Interfaces}
+
+All three packages expose consistent Python, CLI (\texttt{-\/-json}, exit codes \texttt{0}/\texttt{1}/\texttt{2}), skill (\texttt{SKILL.md}), and MCP stdio interfaces so agents can adopt them globally in one setup step:
+
+\begin{lstlisting}[language=bash]
+pip install "mintfig[chip]" mintmatter
+mintchip skill --install --global
+mintfig skill --install --global && mintfig mcp --install
+\end{lstlisting}
+
+Installing \texttt{mintmatter} automatically registers \texttt{matter\_inspect}, \texttt{matter\_figure}, \texttt{matter\_edit}, and \texttt{matter\_check} into \texttt{mintfig mcp} alongside \texttt{mintfig}'s seven core tools (\texttt{mint\_explain}, \texttt{mint\_check}, \texttt{mint\_plot\_file}, \texttt{mint\_card}, \texttt{mint\_edit}, \texttt{mint\_diff}, \texttt{mint\_chip}). Ready-to-install Claude Code plugins and Gemini CLI extensions are bundled in each repository.
+
+% -------------------------------------------------------------------------
+\section{Benchmarks and Evaluation}
+
+To evaluate visual quality systematically, we built \texttt{figure-bench v0.1}, an open, library-agnostic benchmark of 100 tasks spanning scientific uncertainty, software benchmarks, narrow/mobile layouts, and visual traps. Across 100 tasks per arm on Claude Sonnet~5.5 graded by five neutral reading-width layout checks (Figure~\ref{fig:bench}), \textbf{87\%} of \texttt{mintfig} figures shipped layout-defect-free on first submit, compared with \textbf{57\%} for Matplotlib + \texttt{mint.check}, \textbf{46\%} for prompt-coached Matplotlib, and \textbf{31\%} for default Matplotlib; with feedback and retries, the \texttt{mintfig} and hook arms reached \textbf{100\%} and \textbf{91\%}, respectively.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.96\columnwidth]{figures/fig3_figure_bench.png}
+  \caption{\textbf{\texttt{figure-bench v0.1} (100 tasks/arm, Claude Sonnet~5.5).} Green: first-submit layout-defect-free rate across all four arms. Grey: final rate after check feedback and retries (\texttt{mintfig} and hook arms).}
+  \label{fig:bench}
+\end{figure}
+
+In \texttt{mintmatter}, an optional domain-review layer (\texttt{mm.check\_matter}, \texttt{mm.review}, \texttt{mm.fix}) checks 44 domain rule families (69 tier-specific data/heuristic checks) and verifies headline numbers against computed facts. On the synthetic \texttt{matter-bench} regression corpus (128 figures), the audit caught 74/74 seeded defects (0/68 clean false positives), and claim matching caught 265/265 direct-phrasing errors (38 kinds) and 82/114 (71.9\%) paraphrased errors (37 kinds) with 0 false mismatches. Because both benchmarks use synthetic tasks co-authored with the libraries, these figures serve as regression baselines rather than in-the-wild accuracy estimates; automated checking remains early and evolving, and a blind human-reader study is planned next.
+
+% -------------------------------------------------------------------------
+\section{Availability, Scope, and Acknowledgements}
+
+All three MIT-licensed packages are available on PyPI (Python~$\ge$~3.10) and GitHub: \href{https://github.com/blaiszik/mintfig}{\texttt{mintfig}}, \href{https://github.com/blaiszik/mintmatter}{\texttt{mintmatter}}, and \href{https://github.com/blaiszik/mintchip}{\texttt{mintchip}}, backed by over 5,300 automated tests across Linux and macOS. \texttt{mintmatter} performs no new scientific modelling (no Rietveld refinement, DFT, or circuit fitting), and gallery examples use seeded synthetic data unless citing published crystal structures.
+
+\textbf{Acknowledgements.} \texttt{mintfig}, \texttt{mintchip}, and \texttt{mintmatter} were built with Google Gemini Neon, Gemini Carbon, Anthropic Claude Opus~5.5, and Fable~5.2. Special thanks to the Google team for providing free access to Carbon and Neon via the Antigravity Science program.
+
+{\raggedright
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+}
+
+\end{document}

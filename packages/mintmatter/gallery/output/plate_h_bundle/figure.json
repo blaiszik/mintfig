@@ -1,0 +1,71 @@
+{
+  "schema_version": "0.2",
+  "journal": "wiley",
+  "display_name": "Wiley-VCH (Advanced Materials)",
+  "spec_version": "2026.1",
+  "spec_source_url": "https://advanced.onlinelibrary.wiley.com/hub/journal/15214095/author-guidelines",
+  "dimensions_mm": {
+    "width": 178.0,
+    "height": 168.7
+  },
+  "takeaway": "No gain in round 7: the best mass activity is still 0.64 A/mg Pt, and PtNi joins the Pt\u2013Ni hull",
+  "takeaway_subtitle": "The best value is one measurement (repeatability \u03c3 = 0.03 A/mg Pt); the search model puts Pt\u2083\u2080Ni\u2082\u2080Co\u2085\u2080 at 0.59 \u00b1 0.03 A/mg Pt (95% interval)",
+  "caption": "No gain in round 7: the best mass activity is still 0.64 A/mg Pt, and PtNi joins the Pt\u2013Ni hull. The best value is one measurement (repeatability \u03c3 = 0.03 A/mg Pt); the search model puts Pt\u2083\u2080Ni\u2082\u2080Co\u2085\u2080 at 0.59 \u00b1 0.03 A/mg Pt (95% interval). a) Best measured activity flat since round 5. Mass activity (A/mg Pt); band: batch range (lowest to highest activity measured in the round). b) 42 compositions sampled; the best is Pt\u2083\u2080Ni\u2082\u2080Co\u2085\u2080. Mole fraction; filled: stable; small dots: sampled compositions, coloured by mass activity (A/mg Pt) (key); ringed: best sample; grid: 20% steps. c) 9 alloys on the activity\u2013durability front. Activity retained (%); grey: 40 candidates; line: Pareto front (max x, max y); filled: named leads. d) Ordered PtNi joins the Pt\u2013Ni hull. Formation energy (eV/atom); filled: on the hull; open: above it (dashed: distance to the hull); shaded: within 20 meV/atom of the hull. Shaded bands indicate batch range (lowest to highest activity measured in the round). Source: SYNTHETIC closed-loop campaign simulated from stated parameters (seed 1, the first seed run, not selected); hull energies illustrative.",
+  "label": "fig:fig1",
+  "reproduce_sha256": null,
+  "panels": [
+    {
+      "key": "a",
+      "title": null,
+      "xlabel": "Round",
+      "ylabel": null,
+      "note": null,
+      "series": [
+        "Best measured",
+        "Batch median"
+      ],
+      "colormaps": [],
+      "has_colorbar": false,
+      "xscale": "linear",
+      "yscale": "linear"
+    },
+    {
+      "key": "b",
+      "title": null,
+      "xlabel": null,
+      "ylabel": null,
+      "note": null,
+      "series": [],
+      "colormaps": [
+        "mintmatter_ternary_samples"
+      ],
+      "has_colorbar": true,
+      "xscale": "linear",
+      "yscale": "linear"
+    },
+    {
+      "key": "c",
+      "title": null,
+      "xlabel": "Mass activity (A/mg Pt)",
+      "ylabel": "Activity retained (%)",
+      "note": null,
+      "series": [],
+      "colormaps": [],
+      "has_colorbar": false,
+      "xscale": "linear",
+      "yscale": "linear"
+    },
+    {
+      "key": "d",
+      "title": null,
+      "xlabel": "x in Pt$_{\\mathregular{1{-}x}}$Ni$_{\\mathregular{x}}$",
+      "ylabel": "\u0394H$_{\\mathregular{f}}$ (eV/atom)",
+      "note": null,
+      "series": [],
+      "colormaps": [],
+      "has_colorbar": false,
+      "xscale": "linear",
+      "yscale": "linear"
+    }
+  ]
+}

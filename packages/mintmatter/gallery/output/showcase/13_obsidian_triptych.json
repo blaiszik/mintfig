@@ -1,0 +1,168 @@
+{
+ "plate": "13",
+ "name": "obsidian_triptych",
+ "journal": null,
+ "columns": null,
+ "screen_width": "slide",
+ "expected_width_mm": 240.0,
+ "original": {
+  "file": "13_obsidian_3d_gallery_triptych.png",
+  "claimed_width_mm": null,
+  "actual_size_mm": [
+   239.9,
+   115.7
+  ]
+ },
+ "ship": {
+  "explain": true
+ },
+ "blocking": {
+  "explain": []
+ },
+ "warnings": {
+  "explain": []
+ },
+ "sizes_mm": {
+  "explain": [
+   240.0,
+   115.0
+  ]
+ },
+ "paths": {
+  "explain": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/showcase/13_obsidian_triptych.png"
+ },
+ "takeaway": "Three cages at three scales: a framework pore, a metal complex and a carbon cluster",
+ "facts": {
+  "a": [
+   {
+    "quantity": "formula",
+    "value": "C96H48O56Zn32",
+    "unit": "",
+    "item": null,
+    "method": "from the atoms drawn",
+    "provenance": "computed",
+    "text": "Formula C96H48O56Zn32 (from the atoms drawn)",
+    "sentence": "Formula C96H48O56Zn32 (from the atoms drawn)"
+   },
+   {
+    "quantity": "species",
+    "value": 4,
+    "unit": "",
+    "item": null,
+    "method": "",
+    "provenance": "computed",
+    "text": "4 species: Zn, H, C, O",
+    "sentence": "4 species: Zn, H, C, O"
+   },
+   {
+    "quantity": "molar_mass",
+    "value": 4189.54,
+    "unit": "g/mol",
+    "item": null,
+    "method": "IUPAC 2021 standard atomic weights",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Molar mass: 4190 g/mol (IUPAC 2021 standard atomic weights)"
+   },
+   {
+    "quantity": "atoms_drawn",
+    "value": 232,
+    "unit": "",
+    "item": null,
+    "method": "",
+    "provenance": "computed",
+    "text": "232 atoms drawn",
+    "sentence": "232 atoms drawn"
+   }
+  ],
+  "b": [
+   {
+    "quantity": "formula",
+    "value": "C30H24N6Ru",
+    "unit": "",
+    "item": null,
+    "method": "from the atoms drawn",
+    "provenance": "computed",
+    "text": "Formula C30H24N6Ru (from the atoms drawn)",
+    "sentence": "Formula C30H24N6Ru (from the atoms drawn)"
+   },
+   {
+    "quantity": "species",
+    "value": 4,
+    "unit": "",
+    "item": null,
+    "method": "",
+    "provenance": "computed",
+    "text": "4 species: H, Ru, C, N",
+    "sentence": "4 species: H, Ru, C, N"
+   },
+   {
+    "quantity": "molar_mass",
+    "value": 569.63,
+    "unit": "g/mol",
+    "item": null,
+    "method": "IUPAC 2021 standard atomic weights",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Molar mass: 569.6 g/mol (IUPAC 2021 standard atomic weights)"
+   },
+   {
+    "quantity": "atoms_drawn",
+    "value": 61,
+    "unit": "",
+    "item": null,
+    "method": "",
+    "provenance": "computed",
+    "text": "61 atoms drawn",
+    "sentence": "61 atoms drawn"
+   }
+  ],
+  "c": [
+   {
+    "quantity": "formula",
+    "value": "C60",
+    "unit": "",
+    "item": null,
+    "method": "from the atoms drawn",
+    "provenance": "computed",
+    "text": "Formula C60 (from the atoms drawn)",
+    "sentence": "Formula C60 (from the atoms drawn)"
+   },
+   {
+    "quantity": "species",
+    "value": 1,
+    "unit": "",
+    "item": null,
+    "method": "",
+    "provenance": "computed",
+    "text": "1 species: C",
+    "sentence": "1 species: C"
+   },
+   {
+    "quantity": "molar_mass",
+    "value": 720.66,
+    "unit": "g/mol",
+    "item": null,
+    "method": "IUPAC 2021 standard atomic weights",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Molar mass: 720.7 g/mol (IUPAC 2021 standard atomic weights)"
+   },
+   {
+    "quantity": "atoms_drawn",
+    "value": 60,
+    "unit": "",
+    "item": null,
+    "method": "",
+    "provenance": "computed",
+    "text": "60 atoms drawn",
+    "sentence": "60 atoms drawn"
+   }
+  ]
+ },
+ "values": {
+  "formula_a": "C96H48O56Zn32",
+  "formula_b": "C30H24N6Ru",
+  "c60_atoms": 60
+ }
+}

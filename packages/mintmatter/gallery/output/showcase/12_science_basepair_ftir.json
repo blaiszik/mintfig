@@ -1,0 +1,136 @@
+{
+ "plate": "12",
+ "name": "science_basepair_ftir",
+ "journal": "science",
+ "columns": "full",
+ "screen_width": null,
+ "expected_width_mm": 184.0,
+ "original": {
+  "file": "12_science_supramolecular_hbond_and_ftir.png",
+  "claimed_width_mm": 184.0,
+  "actual_size_mm": [
+   239.9,
+   111.2
+  ]
+ },
+ "ship": {
+  "explain": true,
+  "manuscript": true
+ },
+ "blocking": {
+  "explain": [],
+  "manuscript": []
+ },
+ "warnings": {
+  "explain": [],
+  "manuscript": []
+ },
+ "sizes_mm": {
+  "explain": [
+   184.0,
+   92.4
+  ],
+  "manuscript": [
+   184.0,
+   63.6
+  ]
+ },
+ "paths": {
+  "explain": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/showcase/12_science_basepair_ftir.png",
+  "manuscript": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/showcase/12_science_basepair_ftir_manuscript.png"
+ },
+ "takeaway": "Base pairing lowers the C=O stretch by 47 cm⁻¹ and broadens the N–H stretches",
+ "facts": {
+  "a": [
+   {
+    "quantity": "formula",
+    "value": "C9H10N8O2",
+    "unit": "",
+    "item": null,
+    "method": "from the atoms drawn",
+    "provenance": "computed",
+    "text": "Formula C9H10N8O2 (from the atoms drawn)",
+    "sentence": "Formula C9H10N8O2 (from the atoms drawn)"
+   },
+   {
+    "quantity": "species",
+    "value": 4,
+    "unit": "",
+    "item": null,
+    "method": "",
+    "provenance": "computed",
+    "text": "4 species: H, C, N, O",
+    "sentence": "4 species: H, C, N, O"
+   },
+   {
+    "quantity": "molar_mass",
+    "value": 262.23,
+    "unit": "g/mol",
+    "item": null,
+    "method": "IUPAC 2021 standard atomic weights",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Molar mass: 262.2 g/mol (IUPAC 2021 standard atomic weights)"
+   },
+   {
+    "quantity": "atoms_drawn",
+    "value": 29,
+    "unit": "",
+    "item": null,
+    "method": "",
+    "provenance": "computed",
+    "text": "29 atoms drawn",
+    "sentence": "29 atoms drawn"
+   }
+  ],
+  "b": [
+   {
+    "quantity": "peak_position",
+    "value": 1714.9133,
+    "unit": "cm^-1",
+    "item": "Free G and C",
+    "method": "strongest maximum of the trace",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Peak position of Free G and C: 1715 cm⁻¹ (strongest maximum of the trace)"
+   },
+   {
+    "quantity": "fwhm",
+    "value": 44.7823,
+    "unit": "cm^-1",
+    "item": "Free G and C",
+    "method": "full width at half height above the local minimum",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "FWHM of Free G and C: 44.78 cm⁻¹ (full width at half height above the local minimum)"
+   },
+   {
+    "quantity": "peak_position",
+    "value": 1667.7936,
+    "unit": "cm^-1",
+    "item": "G·C pair",
+    "method": "strongest maximum of the trace",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Peak position of G·C pair: 1668 cm⁻¹ (strongest maximum of the trace)"
+   },
+   {
+    "quantity": "fwhm",
+    "value": 53.9051,
+    "unit": "cm^-1",
+    "item": "G·C pair",
+    "method": "full width at half height above the local minimum",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "FWHM of G·C pair: 53.91 cm⁻¹ (full width at half height above the local minimum)"
+   }
+  ]
+ },
+ "values": {
+  "c_o_free": 1714.9133,
+  "c_o_pair": 1667.7936,
+  "c_o_shift": 47.119699999999966,
+  "formula": "C9H10N8O2"
+ },
+ "caption": "Base pairing lowers the C=O stretch by 47 cm⁻¹ and broadens the N–H stretches. The Watson–Crick G·C pair with its hydrogen bonds dashed, and FTIR of free and paired bases. (A) G·C pair, C₉H₁₀N₈O₂, held by 3 hydrogen bonds. C₉H₁₀N₈O₂, ball-and-stick; C dark grey, N blue, O red, H white; dashed: non-covalent contacts. (B) Pairing lowers ν(C=O) from 1715 to 1668 cm⁻¹. Absorbance (a.u.); reversed axis (FTIR convention); G·C pair (highlighted), Free G and C (grey). Source: Geometry: mintmatter example builder. FTIR: synthetic spectra, not measurements."
+}

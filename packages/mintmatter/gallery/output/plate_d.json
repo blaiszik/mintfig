@@ -1,0 +1,472 @@
+{
+ "plate": "D",
+ "journal": "nature",
+ "columns": "double",
+ "ship": {
+  "explain": true,
+  "manuscript": true
+ },
+ "takeaway": "The MLIP predicts held-out forces to 29.6 meV/Å MAE and energies to 6.0 meV/atom",
+ "facts": {
+  "a": [
+   {
+    "quantity": "n_points",
+    "value": 25000,
+    "unit": "",
+    "item": null,
+    "method": "finite (reference, prediction) pairs",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Points compared: 25000 (finite (reference, prediction) pairs)"
+   },
+   {
+    "quantity": "mae",
+    "value": 5.991,
+    "unit": "meV/atom",
+    "item": null,
+    "method": "mean |prediction − reference| over 25,000 pairs",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "MAE: 5.991 meV/atom (mean |prediction − reference| over 25,000 pairs)"
+   },
+   {
+    "quantity": "rmse",
+    "value": 8.491,
+    "unit": "meV/atom",
+    "item": null,
+    "method": "root-mean-square error over 25,000 pairs",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "RMSE: 8.491 meV/atom (root-mean-square error over 25,000 pairs)"
+   },
+   {
+    "quantity": "r2",
+    "value": 0.999975,
+    "unit": "",
+    "item": null,
+    "method": "1 − SS_res/SS_tot about the reference mean",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "R²: 1 (1 − SSres/SStot about the reference mean)"
+   },
+   {
+    "quantity": "p95_abs_error",
+    "value": 17.87,
+    "unit": "meV/atom",
+    "item": null,
+    "method": "95% of pairs have a smaller |error|",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "95th-percentile absolute error: 17.87 meV/atom (95% of pairs have a smaller |error|)"
+   },
+   {
+    "quantity": "max_abs_error",
+    "value": 67.24,
+    "unit": "meV/atom",
+    "item": null,
+    "method": "at reference −5.659 eV/atom, prediction −5.726 eV/atom (pair index 9260)",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Largest absolute error: 67.24 meV/atom (at reference −5.659 eV/atom, prediction −5.726 eV/atom (pair index 9260))"
+   },
+   {
+    "quantity": "spec_storage",
+    "value": "binned counts",
+    "unit": "",
+    "item": null,
+    "method": "",
+    "provenance": "computed",
+    "text": "The saved figure holds 58 × 58 binned counts and the metrics computed from all 25,000 pairs, not the pairs themselves",
+    "sentence": "The saved figure holds 58 × 58 binned counts and the metrics computed from all 25,000 pairs, not the pairs themselves"
+   }
+  ],
+  "b": [
+   {
+    "quantity": "n_points",
+    "value": 240000,
+    "unit": "",
+    "item": null,
+    "method": "finite (reference, prediction) pairs",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Points compared: 240000 (finite (reference, prediction) pairs)"
+   },
+   {
+    "quantity": "mae",
+    "value": 29.63,
+    "unit": "meV/Å",
+    "item": null,
+    "method": "mean |prediction − reference| over 240,000 pairs",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "MAE: 29.63 meV/Å (mean |prediction − reference| over 240,000 pairs)"
+   },
+   {
+    "quantity": "rmse",
+    "value": 49.65,
+    "unit": "meV/Å",
+    "item": null,
+    "method": "root-mean-square error over 240,000 pairs",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "RMSE: 49.65 meV/Å (root-mean-square error over 240,000 pairs)"
+   },
+   {
+    "quantity": "r2",
+    "value": 0.996569,
+    "unit": "",
+    "item": null,
+    "method": "1 − SS_res/SS_tot about the reference mean",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "R²: 0.9966 (1 − SSres/SStot about the reference mean)"
+   },
+   {
+    "quantity": "p95_abs_error",
+    "value": 94.43,
+    "unit": "meV/Å",
+    "item": null,
+    "method": "95% of pairs have a smaller |error|",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "95th-percentile absolute error: 94.43 meV/Å (95% of pairs have a smaller |error|)"
+   },
+   {
+    "quantity": "max_abs_error",
+    "value": 1980.0,
+    "unit": "meV/Å",
+    "item": null,
+    "method": "at reference 0.02837 eV/Å, prediction −1.952 eV/Å (pair index 139101)",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Largest absolute error: 1980 meV/Å (at reference 0.02837 eV/Å, prediction −1.952 eV/Å (pair index 139101))"
+   },
+   {
+    "quantity": "fraction_beyond_tolerance",
+    "value": 4.352,
+    "unit": "%",
+    "item": "|error| > 100 meV/Å",
+    "method": "10,444 of 240,000 pairs",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Fraction beyond the tolerance of |error| > 100 meV/Å: 4.352% (10,444 of 240,000 pairs)"
+   },
+   {
+    "quantity": "mae",
+    "value": 28.96,
+    "unit": "meV/Å",
+    "item": "O",
+    "method": "51,369 pairs; RMSE 46.3 meV/Å",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "MAE of O: 28.96 meV/Å (51,369 pairs; RMSE 46.3 meV/Å)"
+   },
+   {
+    "quantity": "mae",
+    "value": 12.38,
+    "unit": "meV/Å",
+    "item": "Li",
+    "method": "19,611 pairs; RMSE 19.8 meV/Å",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "MAE of Li: 12.38 meV/Å (19,611 pairs; RMSE 19.8 meV/Å)"
+   },
+   {
+    "quantity": "mae",
+    "value": 35.18,
+    "unit": "meV/Å",
+    "item": "S",
+    "method": "12,993 pairs; RMSE 54.2 meV/Å",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "MAE of S: 35.18 meV/Å (12,993 pairs; RMSE 54.2 meV/Å)"
+   },
+   {
+    "quantity": "mae",
+    "value": 20.75,
+    "unit": "meV/Å",
+    "item": "H",
+    "method": "12,855 pairs; RMSE 32.2 meV/Å",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "MAE of H: 20.75 meV/Å (12,855 pairs; RMSE 32.2 meV/Å)"
+   },
+   {
+    "quantity": "mae",
+    "value": 31.21,
+    "unit": "meV/Å",
+    "item": "C",
+    "method": "12,663 pairs; RMSE 49.7 meV/Å",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "MAE of C: 31.21 meV/Å (12,663 pairs; RMSE 49.7 meV/Å)"
+   },
+   {
+    "quantity": "mae",
+    "value": 30.41,
+    "unit": "meV/Å",
+    "item": "P",
+    "method": "9,852 pairs; RMSE 49.8 meV/Å",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "MAE of P: 30.41 meV/Å (9,852 pairs; RMSE 49.8 meV/Å)"
+   },
+   {
+    "quantity": "mae",
+    "value": 24.17,
+    "unit": "meV/Å",
+    "item": "Si",
+    "method": "9,672 pairs; RMSE 34.7 meV/Å",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "MAE of Si: 24.17 meV/Å (9,672 pairs; RMSE 34.7 meV/Å)"
+   },
+   {
+    "quantity": "mae",
+    "value": 22.52,
+    "unit": "meV/Å",
+    "item": "F",
+    "method": "7,875 pairs; RMSE 35.2 meV/Å",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "MAE of F: 22.52 meV/Å (7,875 pairs; RMSE 35.2 meV/Å)"
+   },
+   {
+    "quantity": "mae",
+    "value": 14.12,
+    "unit": "meV/Å",
+    "item": "Na",
+    "method": "6,630 pairs; RMSE 21.7 meV/Å",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "MAE of Na: 14.12 meV/Å (6,630 pairs; RMSE 21.7 meV/Å)"
+   },
+   {
+    "quantity": "mae",
+    "value": 15.66,
+    "unit": "meV/Å",
+    "item": "K",
+    "method": "6,585 pairs; RMSE 25.7 meV/Å",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "MAE of K: 15.66 meV/Å (6,585 pairs; RMSE 25.7 meV/Å)"
+   },
+   {
+    "quantity": "mae",
+    "value": 38.85,
+    "unit": "meV/Å",
+    "item": "Cu",
+    "method": "6,561 pairs; RMSE 59 meV/Å",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "MAE of Cu: 38.85 meV/Å (6,561 pairs; RMSE 59 meV/Å)"
+   },
+   {
+    "quantity": "mae",
+    "value": 17.51,
+    "unit": "meV/Å",
+    "item": "Ca",
+    "method": "6,546 pairs; RMSE 26.8 meV/Å",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "MAE of Ca: 17.51 meV/Å (6,546 pairs; RMSE 26.8 meV/Å)"
+   },
+   {
+    "quantity": "groups",
+    "value": 24,
+    "unit": "",
+    "item": null,
+    "method": "",
+    "provenance": "computed",
+    "text": "24 groups; per-group metrics for all are in the panel data",
+    "sentence": "24 groups; per-group metrics for all are in the panel data"
+   },
+   {
+    "quantity": "spec_storage",
+    "value": "binned counts",
+    "unit": "",
+    "item": null,
+    "method": "",
+    "provenance": "computed",
+    "text": "The saved figure holds 124 × 124 binned counts and the metrics computed from all 240,000 pairs, not the pairs themselves",
+    "sentence": "The saved figure holds 124 × 124 binned counts and the metrics computed from all 240,000 pairs, not the pairs themselves"
+   }
+  ],
+  "c": [
+   {
+    "quantity": "final_error",
+    "value": 29.42,
+    "unit": "meV/Å",
+    "item": "Equivariant",
+    "method": "N = 100,000, mean of 5 repeats ± 1.26 (1 s.d.)",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Error at the largest training set of Equivariant: 29.42 meV/Å (N = 100,000, mean of 5 repeats ± 1.26 (1 s.d.))"
+   },
+   {
+    "quantity": "learning_exponent",
+    "value": -0.45,
+    "unit": "",
+    "item": "Equivariant",
+    "method": "power law fitted by log–log least squares over 7 sizes ± 0.0018 (standard error)",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Learning-curve exponent of Equivariant: −0.45 (power law fitted by log–log least squares over 7 sizes ± 0.0018 (standard error))"
+   },
+   {
+    "quantity": "target_training_size",
+    "value": 37600.0,
+    "unit": "training points",
+    "item": "Equivariant",
+    "method": "error = 45 meV/Å; interpolated between measured sizes",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Training-set size to reach the target of Equivariant: 3.76e+04 training points (error = 45 meV/Å; interpolated between measured sizes)"
+   },
+   {
+    "quantity": "final_error",
+    "value": 55.71,
+    "unit": "meV/Å",
+    "item": "Invariant",
+    "method": "N = 100,000, mean of 5 repeats ± 1.34 (1 s.d.)",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Error at the largest training set of Invariant: 55.71 meV/Å (N = 100,000, mean of 5 repeats ± 1.34 (1 s.d.))"
+   },
+   {
+    "quantity": "learning_exponent",
+    "value": -0.301,
+    "unit": "",
+    "item": "Invariant",
+    "method": "power law fitted by log–log least squares over 7 sizes ± 0.0022 (standard error)",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Learning-curve exponent of Invariant: −0.301 (power law fitted by log–log least squares over 7 sizes ± 0.0022 (standard error))"
+   },
+   {
+    "quantity": "target_training_size",
+    "value": 208000.0,
+    "unit": "training points",
+    "item": "Invariant",
+    "method": "error = 45 meV/Å; extrapolated from the power-law fit",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Training-set size to reach the target of Invariant: 2.080e+05 training points (error = 45 meV/Å; extrapolated from the power-law fit)"
+   },
+   {
+    "quantity": "data_efficiency_ratio",
+    "value": 5.52,
+    "unit": "",
+    "item": "Equivariant vs Invariant",
+    "method": "Invariant needs 5.52× the training points of Equivariant to reach 45 meV/Å (Invariant extrapolated)",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Data-efficiency ratio of Equivariant vs Invariant: 5.52 (Invariant needs 5.52× the training points of Equivariant to reach 45 meV/Å (Invariant extrapolated))"
+   }
+  ],
+  "d": [
+   {
+    "quantity": "elements_covered",
+    "value": 24,
+    "unit": "",
+    "item": null,
+    "method": "elements with a finite Force MAE",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Elements mapped: 24 (elements with a finite Force MAE)"
+   },
+   {
+    "quantity": "maximum",
+    "value": 60.365471502314946,
+    "unit": "meV/Å",
+    "item": "Fe",
+    "method": "",
+    "provenance": "computed",
+    "text": "Highest Force MAE: Fe (60 meV/Å)",
+    "sentence": "Highest Force MAE: Fe (60 meV/Å)"
+   },
+   {
+    "quantity": "minimum",
+    "value": 12.380162250446624,
+    "unit": "meV/Å",
+    "item": "Li",
+    "method": "",
+    "provenance": "computed",
+    "text": "Lowest Force MAE: Li (12 meV/Å)",
+    "sentence": "Lowest Force MAE: Li (12 meV/Å)"
+   }
+  ],
+  "e": [
+   {
+    "quantity": "max_frequency",
+    "value": 15.4402,
+    "unit": "THz",
+    "item": "DFT",
+    "method": "highest branch, at Γ",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Highest phonon frequency of DFT: 15.44 THz (highest branch, at Γ)"
+   },
+   {
+    "quantity": "imaginary_modes",
+    "value": "none",
+    "unit": "",
+    "item": "DFT",
+    "method": "",
+    "provenance": "computed",
+    "text": "DFT has no imaginary modes (lowest frequency 0 THz; tolerance 0.05 THz)",
+    "sentence": "DFT has no imaginary modes (lowest frequency 0 THz; tolerance 0.05 THz)"
+   },
+   {
+    "quantity": "max_frequency",
+    "value": 15.2068,
+    "unit": "THz",
+    "item": "MLIP",
+    "method": "highest branch, at Γ",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Highest phonon frequency of MLIP: 15.21 THz (highest branch, at Γ)"
+   },
+   {
+    "quantity": "imaginary_modes",
+    "value": "none",
+    "unit": "",
+    "item": "MLIP",
+    "method": "",
+    "provenance": "computed",
+    "text": "MLIP has no imaginary modes (lowest frequency 0 THz; tolerance 0.05 THz)",
+    "sentence": "MLIP has no imaginary modes (lowest frequency 0 THz; tolerance 0.05 THz)"
+   },
+   {
+    "quantity": "rms_frequency_difference",
+    "value": 0.2808,
+    "unit": "THz",
+    "item": "MLIP vs DFT",
+    "method": "over 6 branches × 240 q-points, branches in ascending order",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "RMS frequency difference of MLIP vs DFT: 0.2808 THz (over 6 branches × 240 q-points, branches in ascending order)"
+   },
+   {
+    "quantity": "max_frequency_difference",
+    "value": 0.4676,
+    "unit": "THz",
+    "item": "MLIP vs DFT",
+    "method": "MLIP below DFT, branch 5 at Γ",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Largest frequency difference of MLIP vs DFT: 0.4676 THz (MLIP below DFT, branch 5 at Γ)"
+   }
+  ]
+ },
+ "sizes_mm": {
+  "explain": [
+   183.0,
+   153.0
+  ],
+  "manuscript": [
+   183.0,
+   121.1
+  ]
+ }
+}

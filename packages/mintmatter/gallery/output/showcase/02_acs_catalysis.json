@@ -1,0 +1,227 @@
+{
+ "plate": "02",
+ "name": "acs_catalysis",
+ "journal": "acs",
+ "columns": "double",
+ "screen_width": null,
+ "expected_width_mm": 177.8,
+ "original": {
+  "file": "02_jacs_catalysis_with_molecule.png",
+  "claimed_width_mm": 178.0,
+  "actual_size_mm": [
+   239.9,
+   115.7
+  ]
+ },
+ "ship": {
+  "explain": true,
+  "manuscript": true
+ },
+ "blocking": {
+  "explain": [],
+  "manuscript": []
+ },
+ "warnings": {
+  "explain": [],
+  "manuscript": []
+ },
+ "sizes_mm": {
+  "explain": [
+   177.8,
+   95.1
+  ],
+  "manuscript": [
+   177.8,
+   63.6
+  ]
+ },
+ "paths": {
+  "explain": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/showcase/02_acs_catalysis.png",
+  "manuscript": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/showcase/02_acs_catalysis_manuscript.png"
+ },
+ "takeaway": "Dual-site Ni–Fe–N₆ stabilises *OOH and cuts the OER limiting step from 0.56 to 0.26 eV",
+ "facts": {
+  "a": [
+   {
+    "quantity": "formula",
+    "value": "C22H15FeN6NiO2",
+    "unit": "",
+    "item": null,
+    "method": "atom labels plus implicit hydrogens on carbon",
+    "provenance": "computed",
+    "text": "Formula C22H15FeN6NiO2 (atom labels plus implicit hydrogens on carbon)",
+    "sentence": "Formula C22H15FeN6NiO2 (atom labels plus implicit hydrogens on carbon)"
+   },
+   {
+    "quantity": "molar_mass",
+    "value": 509.94,
+    "unit": "g/mol",
+    "item": null,
+    "method": "IUPAC 2021 standard atomic weights",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Molar mass: 509.9 g/mol (IUPAC 2021 standard atomic weights)"
+   },
+   {
+    "quantity": "rings",
+    "value": 6,
+    "unit": "",
+    "item": null,
+    "method": "smallest set of rings up to 7 atoms",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Rings: 6 (smallest set of rings up to 7 atoms)"
+   },
+   {
+    "quantity": "wedge_stereocentres",
+    "value": 1,
+    "unit": "",
+    "item": null,
+    "method": "atoms at the narrow end of a wedge or hash bond",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Stereocentres drawn with wedges: 1 (atoms at the narrow end of a wedge or hash bond)"
+   }
+  ],
+  "b": [
+   {
+    "quantity": "limiting_step",
+    "value": "*O → *OOH",
+    "unit": "",
+    "item": "RuO2(110)",
+    "method": "largest ΔG between consecutive intermediates",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Limiting step of RuO2(110): *O → *OOH (largest ΔG between consecutive intermediates)"
+   },
+   {
+    "quantity": "limiting_step_dg",
+    "value": 0.56,
+    "unit": "eV",
+    "item": "RuO2(110)",
+    "method": "step *O → *OOH",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Limiting-step ΔG of RuO2(110): 0.56 eV (step *O → *OOH)"
+   },
+   {
+    "quantity": "overpotential",
+    "value": 0.56,
+    "unit": "V",
+    "item": "RuO2(110)",
+    "method": "computational hydrogen electrode, one e⁻ per step: ΔGmax/e + (U − Ueq), U = 1.23 V, Ueq = 1.23 V",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Overpotential η of RuO2(110): 0.56 V (computational hydrogen electrode, one e⁻ per step: ΔGmax/e + (U − Ueq), U = 1.23 V, Ueq = 1.23 V)"
+   },
+   {
+    "quantity": "limiting_step",
+    "value": "*O → *OOH",
+    "unit": "",
+    "item": "Ni–Fe–N₆",
+    "method": "largest ΔG between consecutive intermediates",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Limiting step of Ni–Fe–N6: *O → *OOH (largest ΔG between consecutive intermediates)"
+   },
+   {
+    "quantity": "limiting_step_dg",
+    "value": 0.26,
+    "unit": "eV",
+    "item": "Ni–Fe–N₆",
+    "method": "step *O → *OOH",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Limiting-step ΔG of Ni–Fe–N6: 0.26 eV (step *O → *OOH)"
+   },
+   {
+    "quantity": "overpotential",
+    "value": 0.26,
+    "unit": "V",
+    "item": "Ni–Fe–N₆",
+    "method": "computational hydrogen electrode, one e⁻ per step: ΔGmax/e + (U − Ueq), U = 1.23 V, Ueq = 1.23 V",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Overpotential η of Ni–Fe–N6: 0.26 V (computational hydrogen electrode, one e⁻ per step: ΔGmax/e + (U − Ueq), U = 1.23 V, Ueq = 1.23 V)"
+   }
+  ],
+  "c": [
+   {
+    "quantity": "volcano_apex",
+    "value": 1.6,
+    "unit": "eV",
+    "item": null,
+    "method": "maximum of the volcano curve (parabola-refined)",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Volcano apex: 1.6 eV (maximum of the volcano curve (parabola-refined))"
+   },
+   {
+    "quantity": "apex_activity",
+    "value": -0.37,
+    "unit": "V",
+    "item": null,
+    "method": "curve value at its maximum",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Activity at the apex: −0.37 V (curve value at its maximum)"
+   },
+   {
+    "quantity": "catalysts",
+    "value": 7,
+    "unit": "",
+    "item": null,
+    "method": "0 experimental, 7 computed",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Catalysts compared: 7 (0 experimental, 7 computed)"
+   },
+   {
+    "quantity": "best_catalyst",
+    "value": "Ni–Fe–N6",
+    "unit": "",
+    "item": null,
+    "method": "highest activity, −0.26 V",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Most active catalyst: Ni–Fe–N6 (highest activity, −0.26 V)"
+   },
+   {
+    "quantity": "apex_distance",
+    "value": -0.19,
+    "unit": "eV",
+    "item": "Ni–Fe–N₆",
+    "method": "descriptor − apex; left of the apex",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Descriptor offset from the apex of Ni–Fe–N6: −0.19 eV (descriptor − apex; left of the apex)"
+   },
+   {
+    "quantity": "activity_gap",
+    "value": -0.11,
+    "unit": "V",
+    "item": "Ni–Fe–N₆",
+    "method": "apex activity − catalyst activity",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Activity below the apex of Ni–Fe–N6: −0.11 V (apex activity − catalyst activity)"
+   },
+   {
+    "quantity": "volcano_apex",
+    "value": 1.6,
+    "unit": "eV",
+    "item": null,
+    "method": "supplied by the caller",
+    "provenance": "supplied",
+    "text": null,
+    "sentence": "Volcano apex: 1.6 eV (supplied by the caller; supplied, not computed from the plotted data)"
+   }
+  ]
+ },
+ "values": {
+  "limiting_bench": 0.56,
+  "limiting_site": 0.26,
+  "activity_gap": -0.11
+ },
+ "caption": "Dual-site Ni–Fe–N₆ stabilises *OOH and cuts the OER limiting step from 0.56 to 0.26 eV. Active-site motif, free-energy profile at the equilibrium potential, and the OER activity volcano. (a) Ni–Fe–N₆ site with *OOH bound. Skeletal formula of C₂₂H₁₅FeN₆NiO₂; wedges: 1 stereocentre; shaded: Ni–Fe–N₆ core (teal), *OOH (orange); dashed: coordination or hydrogen bonds. (b) Limiting step falls from 0.56 to 0.26 eV. ΔG (eV); U = 1.23 V vs. RHE, 298 K; bars: intermediates; Ni–Fe–N₆ (highlighted), RuO₂(110) (grey); arrow: limiting step. (c) Ni–Fe–N₆ sits 0.11 V above the volcano. Negative overpotential −ηOER (V); dashed: scaling-relation volcano; dotted: apex; open diamonds: computed. Source: Synthetic free energies (computational hydrogen electrode bookkeeping); not DFT results."
+}

@@ -1,0 +1,314 @@
+{
+  "ship": true,
+  "ship_by_mode": {
+    "explain": true,
+    "manuscript": true
+  },
+  "takeaway": "Fringes at 0.391 nm index to SrTiO3 (100), and the cubes carry a Ti-rich surface",
+  "titles": {
+    "a": "Lattice fringes 0.391 nm apart: the (100) spacing",
+    "b": "Every cube holds Sr, Ti and O inside a Sr-free rim",
+    "c": "Sr falls off before Ti and O at the particle edge",
+    "d": "Edge length median 13.7 nm, n = 116"
+  },
+  "journal": "science",
+  "columns": "double",
+  "size_mm": {
+    "explain": [
+      121.0,
+      170.1
+    ],
+    "manuscript": [
+      121.0,
+      121.7
+    ]
+  },
+  "facts": {
+    "a": [
+      {
+        "quantity": "field_of_view",
+        "value": "8 × 8 nm",
+        "unit": "",
+        "item": null,
+        "method": "",
+        "provenance": "computed",
+        "text": "Field of view: 8 × 8 nm (400 × 400 px at 0.02 nm per px)",
+        "sentence": "Field of view: 8 × 8 nm (400 × 400 px at 0.02 nm per px)"
+      },
+      {
+        "quantity": "scale_bar",
+        "value": 1.0,
+        "unit": "nm",
+        "item": null,
+        "method": "",
+        "provenance": "computed",
+        "text": "Scale bar: 1 nm = 50.0 px",
+        "sentence": "Scale bar: 1 nm = 50.0 px"
+      },
+      {
+        "quantity": "d_spacing",
+        "value": 0.3907,
+        "unit": "nm",
+        "item": "SrTiO3 (100) (lowest-order FFT spot)",
+        "method": "2D FFT of the image (Hann window, 2× padding), 2.560 nm⁻¹ at 81°",
+        "provenance": "computed",
+        "text": null,
+        "sentence": "d-spacing of SrTiO3 (100) (lowest-order FFT spot): 0.3907 nm (2D FFT of the image (Hann window, 2× padding), 2.560 nm⁻¹ at 81°)"
+      }
+    ],
+    "b": [
+      {
+        "quantity": "field_of_view",
+        "value": "80 × 80 nm",
+        "unit": "",
+        "item": null,
+        "method": "",
+        "provenance": "computed",
+        "text": "Field of view: 80 × 80 nm (320 × 320 px)",
+        "sentence": "Field of view: 80 × 80 nm (320 × 320 px)"
+      },
+      {
+        "quantity": "pixel_size",
+        "value": 0.25,
+        "unit": "nm",
+        "item": null,
+        "method": "calibration supplied with the maps",
+        "provenance": "computed",
+        "text": null,
+        "sentence": "Pixel size: 0.25 nm (calibration supplied with the maps)"
+      },
+      {
+        "quantity": "mean_intensity",
+        "value": 7.559,
+        "unit": "counts",
+        "item": "Sr",
+        "method": "mean over the field",
+        "provenance": "computed",
+        "text": null,
+        "sentence": "Mean intensity of Sr: 7.559 counts (mean over the field)"
+      },
+      {
+        "quantity": "area_fraction",
+        "value": 24.56,
+        "unit": "%",
+        "item": "Sr",
+        "method": "pixels at or above 17.5 counts, 50% of the Sr 99.5th percentile",
+        "provenance": "computed",
+        "text": null,
+        "sentence": "Area fraction of Sr: 24.56% (pixels at or above 17.5 counts, 50% of the Sr 99.5th percentile)"
+      },
+      {
+        "quantity": "mean_intensity",
+        "value": 9.13,
+        "unit": "counts",
+        "item": "Ti",
+        "method": "mean over the field",
+        "provenance": "computed",
+        "text": null,
+        "sentence": "Mean intensity of Ti: 9.13 counts (mean over the field)"
+      },
+      {
+        "quantity": "area_fraction",
+        "value": 30.3,
+        "unit": "%",
+        "item": "Ti",
+        "method": "pixels at or above 17.5 counts, 50% of the Ti 99.5th percentile",
+        "provenance": "computed",
+        "text": null,
+        "sentence": "Area fraction of Ti: 30.3% (pixels at or above 17.5 counts, 50% of the Ti 99.5th percentile)"
+      },
+      {
+        "quantity": "mean_intensity",
+        "value": 17.22,
+        "unit": "counts",
+        "item": "O",
+        "method": "mean over the field",
+        "provenance": "computed",
+        "text": null,
+        "sentence": "Mean intensity of O: 17.22 counts (mean over the field)"
+      },
+      {
+        "quantity": "area_fraction",
+        "value": 33.14,
+        "unit": "%",
+        "item": "O",
+        "method": "pixels at or above 30.5 counts, 50% of the O 99.5th percentile",
+        "provenance": "computed",
+        "text": null,
+        "sentence": "Area fraction of O: 33.14% (pixels at or above 30.5 counts, 50% of the O 99.5th percentile)"
+      },
+      {
+        "quantity": "correlation",
+        "value": 0.876,
+        "unit": "",
+        "item": "Sr and Ti",
+        "method": "Pearson r of the pixel values over the field",
+        "provenance": "computed",
+        "text": null,
+        "sentence": "Pixel correlation of Sr and Ti: 0.876 (Pearson r of the pixel values over the field)"
+      },
+      {
+        "quantity": "correlation",
+        "value": 0.891,
+        "unit": "",
+        "item": "Sr and O",
+        "method": "Pearson r of the pixel values over the field",
+        "provenance": "computed",
+        "text": null,
+        "sentence": "Pixel correlation of Sr and O: 0.891 (Pearson r of the pixel values over the field)"
+      },
+      {
+        "quantity": "correlation",
+        "value": 0.943,
+        "unit": "",
+        "item": "Ti and O",
+        "method": "Pearson r of the pixel values over the field",
+        "provenance": "computed",
+        "text": null,
+        "sentence": "Pixel correlation of Ti and O: 0.943 (Pearson r of the pixel values over the field)"
+      }
+    ],
+    "c": [
+      {
+        "quantity": "profile_length",
+        "value": 12.0121,
+        "unit": "nm",
+        "item": null,
+        "method": "end to end along the line",
+        "provenance": "computed",
+        "text": null,
+        "sentence": "Profile length: 12.01 nm (end to end along the line)"
+      },
+      {
+        "quantity": "integration_width",
+        "value": 3.0,
+        "unit": "nm",
+        "item": null,
+        "method": "",
+        "provenance": "computed",
+        "text": "Integration width: 3 nm (12 px across the line)",
+        "sentence": "Integration width: 3 nm (12 px across the line)"
+      },
+      {
+        "quantity": "interface_position",
+        "value": 6.024,
+        "unit": "nm",
+        "item": "the interface",
+        "method": "",
+        "provenance": "computed",
+        "text": "Interface at 6.02 nm (median 50% point of the error-function fits)",
+        "sentence": "Interface at 6.02 nm (median 50% point of the error-function fits)"
+      },
+      {
+        "quantity": "plateau_left",
+        "value": 24.9901,
+        "unit": "",
+        "item": "Sr",
+        "method": "",
+        "provenance": "computed",
+        "text": "Sr plateau left of the interface: 25  (error-function fit)",
+        "sentence": "Sr plateau left of the interface: 25  (error-function fit)"
+      },
+      {
+        "quantity": "plateau_right",
+        "value": 0.6432,
+        "unit": "",
+        "item": "Sr",
+        "method": "",
+        "provenance": "computed",
+        "text": "Sr plateau right of the interface: 0.643  (error-function fit)",
+        "sentence": "Sr plateau right of the interface: 0.643  (error-function fit)"
+      },
+      {
+        "quantity": "interface_width",
+        "value": 1.3305,
+        "unit": "nm",
+        "item": "Sr",
+        "method": "",
+        "provenance": "computed",
+        "text": "Sr 10–90% width at the interface: 1.33 nm (error-function fit, 2.563σ; 50% point at 5.213 nm)",
+        "sentence": "Sr 10–90% width at the interface: 1.33 nm (error-function fit, 2.563σ; 50% point at 5.213 nm)"
+      },
+      {
+        "quantity": "plateau_left",
+        "value": 24.7131,
+        "unit": "",
+        "item": "Ti",
+        "method": "",
+        "provenance": "computed",
+        "text": "Ti plateau left of the interface: 24.7  (error-function fit)",
+        "sentence": "Ti plateau left of the interface: 24.7  (error-function fit)"
+      },
+      {
+        "quantity": "plateau_right",
+        "value": 0.6074,
+        "unit": "",
+        "item": "Ti",
+        "method": "",
+        "provenance": "computed",
+        "text": "Ti plateau right of the interface: 0.607  (error-function fit)",
+        "sentence": "Ti plateau right of the interface: 0.607  (error-function fit)"
+      },
+      {
+        "quantity": "interface_width",
+        "value": 1.1891,
+        "unit": "nm",
+        "item": "Ti",
+        "method": "",
+        "provenance": "computed",
+        "text": "Ti 10–90% width at the interface: 1.19 nm (error-function fit, 2.563σ; 50% point at 6.042 nm)",
+        "sentence": "Ti 10–90% width at the interface: 1.19 nm (error-function fit, 2.563σ; 50% point at 6.042 nm)"
+      },
+      {
+        "quantity": "plateau_left",
+        "value": 46.0397,
+        "unit": "",
+        "item": "O",
+        "method": "",
+        "provenance": "computed",
+        "text": "O plateau left of the interface: 46  (error-function fit)",
+        "sentence": "O plateau left of the interface: 46  (error-function fit)"
+      },
+      {
+        "quantity": "plateau_right",
+        "value": 1.145,
+        "unit": "",
+        "item": "O",
+        "method": "",
+        "provenance": "computed",
+        "text": "O plateau right of the interface: 1.15  (error-function fit)",
+        "sentence": "O plateau right of the interface: 1.15  (error-function fit)"
+      },
+      {
+        "quantity": "interface_width",
+        "value": 1.24,
+        "unit": "nm",
+        "item": "O",
+        "method": "",
+        "provenance": "computed",
+        "text": "O 10–90% width at the interface: 1.24 nm (error-function fit, 2.563σ; 50% point at 6.024 nm)",
+        "sentence": "O 10–90% width at the interface: 1.24 nm (error-function fit, 2.563σ; 50% point at 6.024 nm)"
+      }
+    ],
+    "d": []
+  },
+  "check": {
+    "d_measured_nm": 0.3907,
+    "d_cif_100_nm": 0.39050999999999997,
+    "edge_median_generated_nm": 14.0,
+    "edge_median_measured_nm": 13.658765193919994,
+    "edge_median_generated_sample_nm": 14.094767411433756,
+    "n_measured": 116,
+    "n_generated": 109,
+    "shell_generated_nm": 0.8,
+    "sr_inset_from_ti_edge_nm": 0.8288369207811632,
+    "edge_width_10_90_nm": {
+      "Sr": 1.3305,
+      "Ti": 1.1891,
+      "O": 1.24
+    },
+    "edge_width_expected_nm": 1.2815,
+    "pixel_size_written_nm": 0.02,
+    "pixel_size_read_nm": 0.02
+  }
+}

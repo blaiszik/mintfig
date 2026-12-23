@@ -1,0 +1,371 @@
+{
+ "plate": "01",
+ "name": "nature_perovskite",
+ "journal": "nature",
+ "columns": "double",
+ "screen_width": null,
+ "expected_width_mm": 183.0,
+ "original": {
+  "file": "01_nature_perovskite_4panel.png",
+  "claimed_width_mm": 183.0,
+  "actual_size_mm": [
+   239.9,
+   193.0
+  ]
+ },
+ "ship": {
+  "explain": true,
+  "manuscript": true
+ },
+ "blocking": {
+  "explain": [],
+  "manuscript": []
+ },
+ "warnings": {
+  "explain": [],
+  "manuscript": []
+ },
+ "sizes_mm": {
+  "explain": [
+   183.0,
+   155.9
+  ],
+  "manuscript": [
+   183.0,
+   121.1
+  ]
+ },
+ "paths": {
+  "explain": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/showcase/01_nature_perovskite.png",
+  "manuscript": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/showcase/01_nature_perovskite_manuscript.png"
+ },
+ "takeaway": "Cubic α-CsPbI₃ (a = 6.29 Å) has a direct 1.73 eV band gap at R",
+ "facts": {
+  "a": [
+   {
+    "quantity": "formula",
+    "value": "CsPbI3",
+    "unit": "",
+    "item": null,
+    "method": "reduced, from one cell's atoms",
+    "provenance": "computed",
+    "text": "Formula CsPbI3 (reduced, from one cell's atoms)",
+    "sentence": "Formula CsPbI3 (reduced, from one cell's atoms)"
+   },
+   {
+    "quantity": "space_group",
+    "value": "Pm-3m",
+    "unit": "",
+    "item": null,
+    "method": "as given with the structure",
+    "provenance": "supplied",
+    "text": "Space group Pm-3m (as given with the structure)",
+    "sentence": "Space group Pm-3m (as given with the structure)"
+   },
+   {
+    "quantity": "species",
+    "value": 3,
+    "unit": "",
+    "item": null,
+    "method": "",
+    "provenance": "computed",
+    "text": "3 species: Cs, Pb, I",
+    "sentence": "3 species: Cs, Pb, I"
+   },
+   {
+    "quantity": "atoms_per_cell",
+    "value": 5,
+    "unit": "",
+    "item": null,
+    "method": "",
+    "provenance": "computed",
+    "text": "5 atoms per cell",
+    "sentence": "5 atoms per cell"
+   },
+   {
+    "quantity": "cell_a",
+    "value": 6.29,
+    "unit": "Å",
+    "item": null,
+    "method": "from the cell vectors",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "a: 6.29 Å (from the cell vectors)"
+   },
+   {
+    "quantity": "cell_b",
+    "value": 6.29,
+    "unit": "Å",
+    "item": null,
+    "method": "from the cell vectors",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "b: 6.29 Å (from the cell vectors)"
+   },
+   {
+    "quantity": "cell_c",
+    "value": 6.29,
+    "unit": "Å",
+    "item": null,
+    "method": "from the cell vectors",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "c: 6.29 Å (from the cell vectors)"
+   },
+   {
+    "quantity": "cell_alpha",
+    "value": 90.0,
+    "unit": "°",
+    "item": null,
+    "method": "from the cell vectors",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "α: 90° (from the cell vectors)"
+   },
+   {
+    "quantity": "cell_beta",
+    "value": 90.0,
+    "unit": "°",
+    "item": null,
+    "method": "from the cell vectors",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "β: 90° (from the cell vectors)"
+   },
+   {
+    "quantity": "cell_gamma",
+    "value": 90.0,
+    "unit": "°",
+    "item": null,
+    "method": "from the cell vectors",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "γ: 90° (from the cell vectors)"
+   },
+   {
+    "quantity": "cell_volume",
+    "value": 248.858,
+    "unit": "Å³",
+    "item": null,
+    "method": "|det(cell)|",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Cell volume: 248.9 Å³ (|det(cell)|)"
+   },
+   {
+    "quantity": "atoms_drawn",
+    "value": 45,
+    "unit": "",
+    "item": null,
+    "method": "",
+    "provenance": "computed",
+    "text": "45 atoms drawn",
+    "sentence": "45 atoms drawn"
+   },
+   {
+    "quantity": "coordination_number",
+    "value": 6,
+    "unit": "",
+    "item": "Pb",
+    "method": "octahedron, 1 per cell",
+    "provenance": "computed",
+    "text": "PbI6 octahedron: Pb coordination 6, 1 per cell",
+    "sentence": "PbI6 octahedron: Pb coordination 6, 1 per cell"
+   },
+   {
+    "quantity": "polyhedron_shape",
+    "value": "octahedron",
+    "unit": "",
+    "item": "PbI6",
+    "method": "ligand-angle match to ideal polyhedra",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Polyhedron of PbI6: octahedron (ligand-angle match to ideal polyhedra)"
+   },
+   {
+    "quantity": "mean_bond_length",
+    "value": 3.145,
+    "unit": "Å",
+    "item": "Pb–I",
+    "method": "mean centre–ligand distance over 6 bonds",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Mean bond length of Pb–I: 3.145 Å (mean centre–ligand distance over 6 bonds)"
+   }
+  ],
+  "b": [
+   {
+    "quantity": "field_of_view",
+    "value": "8.19 × 8.19 nm",
+    "unit": "",
+    "item": null,
+    "method": "",
+    "provenance": "computed",
+    "text": "Field of view: 8.19 × 8.19 nm (256 × 256 px at 0.032 nm per px)",
+    "sentence": "Field of view: 8.19 × 8.19 nm (256 × 256 px at 0.032 nm per px)"
+   },
+   {
+    "quantity": "scale_bar",
+    "value": 2.0,
+    "unit": "nm",
+    "item": null,
+    "method": "",
+    "provenance": "computed",
+    "text": "Scale bar: 2 nm = 62.5 px",
+    "sentence": "Scale bar: 2 nm = 62.5 px"
+   },
+   {
+    "quantity": "d_spacing",
+    "value": 0.6293,
+    "unit": "nm",
+    "item": "α-CsPbI3 (100) (lowest-order FFT spot)",
+    "method": "2D FFT of the image (Hann window, 2× padding), 1.589 nm⁻¹ at 79°",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "d-spacing of α-CsPbI3 (100) (lowest-order FFT spot): 0.6293 nm (2D FFT of the image (Hann window, 2× padding), 1.589 nm⁻¹ at 79°)"
+   },
+   {
+    "quantity": "caliper_length",
+    "value": 2.516,
+    "unit": "nm",
+    "item": null,
+    "method": "caliper end points × pixel size",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Caliper length: 2.516 nm (caliper end points × pixel size)"
+   },
+   {
+    "quantity": "caliper_length",
+    "value": 2.52,
+    "unit": "nm",
+    "item": null,
+    "method": "supplied by the caller",
+    "provenance": "supplied",
+    "text": null,
+    "sentence": "Caliper length: 2.52 nm (supplied by the caller; supplied, not computed from the plotted data)"
+   },
+   {
+    "quantity": "d_spacing",
+    "value": 0.63,
+    "unit": "nm",
+    "item": "α-CsPbI3 (100) (lowest-order FFT spot)",
+    "method": "supplied by the caller",
+    "provenance": "supplied",
+    "text": null,
+    "sentence": "d-spacing of α-CsPbI3 (100) (lowest-order FFT spot): 0.63 nm (supplied by the caller; supplied, not computed from the plotted data)"
+   }
+  ],
+  "c": [
+   {
+    "quantity": "k_path",
+    "value": "Γ–X–M–R–Γ",
+    "unit": "",
+    "item": null,
+    "method": "7 bands",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "k-path: Γ–X–M–R–Γ (7 bands)"
+   },
+   {
+    "quantity": "band_gap",
+    "value": 1.73,
+    "unit": "eV",
+    "item": null,
+    "method": "direct, at R; lowest band energy above E_F minus highest below",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Band gap: 1.73 eV (direct, at R; lowest band energy above EF minus highest below)"
+   },
+   {
+    "quantity": "gap_type",
+    "value": "direct",
+    "unit": "",
+    "item": null,
+    "method": "at R",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Gap type: direct (at R)"
+   },
+   {
+    "quantity": "vbm",
+    "value": 0.0,
+    "unit": "eV",
+    "item": "R",
+    "method": "",
+    "provenance": "computed",
+    "text": "Valence-band maximum at R: -0.000 eV relative to E_F",
+    "sentence": "Valence-band maximum at R: -0.000 eV relative to EF"
+   },
+   {
+    "quantity": "cbm",
+    "value": 1.73,
+    "unit": "eV",
+    "item": "R",
+    "method": "",
+    "provenance": "computed",
+    "text": "Conduction-band minimum at R: 1.730 eV relative to E_F",
+    "sentence": "Conduction-band minimum at R: 1.730 eV relative to EF"
+   }
+  ],
+  "d": [
+   {
+    "quantity": "strongest_reflection",
+    "value": 14.06,
+    "unit": "°",
+    "item": "(100)",
+    "method": "maximum of the observed intensity",
+    "provenance": "computed",
+    "text": "Strongest reflection (100) at 2θ = 14.06°, Cu Kα1",
+    "sentence": "Strongest reflection (100) at 2θ = 14.06°, Cu Kα1"
+   },
+   {
+    "quantity": "indexed_reflections",
+    "value": 8,
+    "unit": "",
+    "item": null,
+    "method": "labelled reflections",
+    "provenance": "computed",
+    "text": "8 indexed reflections",
+    "sentence": "8 indexed reflections"
+   },
+   {
+    "quantity": "r_wp",
+    "value": 12.293,
+    "unit": "%",
+    "item": null,
+    "method": "from observed and calculated profiles, weights 1/σ²",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Rwp: 12.29% (from observed and calculated profiles, weights 1/σ²)"
+   },
+   {
+    "quantity": "r_p",
+    "value": 6.216,
+    "unit": "%",
+    "item": null,
+    "method": "from observed and calculated profiles",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Rp: 6.216% (from observed and calculated profiles)"
+   },
+   {
+    "quantity": "chi2",
+    "value": 3.4558,
+    "unit": "",
+    "item": null,
+    "method": "Σw(Yobs − Ycalc)²/(N − 0), weights 1/σ²",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "χ²: 3.456 (Σw(Yobs − Ycalc)²/(N − 0), weights 1/σ²)"
+   }
+  ]
+ },
+ "values": {
+  "cell_a": 6.29,
+  "band_gap": 1.73,
+  "gap_type": "direct",
+  "r_wp": 12.293,
+  "d_100_nm": 0.6293
+ },
+ "caption": "Cubic α-CsPbI₃ (a = 6.29 Å) has a direct 1.73 eV band gap at R. Structure, [001] lattice image, model bands with projected DOS, and powder diffraction. a, α-CsPbI₃ (Pm-3m), a = 6.29 Å: corner-sharing PbI₆ octahedra. CsPbI₃ (Pm-3m), 45 atoms viewed 12° from [012]; PbI₆ octahedra shaded; Cs gold, Pb grey, I violet; unit cell outlined. b, [001] lattice image: (100) fringes, d = 6.29 Å from the FFT. Scale bar 2 nm; caliper: 4 × d100 = 2.52 nm; inset: FFT power (log); grey levels linear from the image minimum (0) to maximum (0.9005); <0.1% of pixels at the low end, <0.1% at the high end. c, Model bands: direct 1.73 eV gap at R, I 5p to Pb 6p. E − EF (eV); energies relative to the Fermi level (dashed); grey: total DOS. d, Pm-3m model fits with Rwp = 12.3%; one unindexed δ-phase peak. Relative intensity (%); Cu Kα1; observed (circles), calculated (line), α-CsPbI₃ (Pm-3m) Bragg positions (ticks), difference (lower trace); Rwp = 12.3%, Rp = 6.2%, χ² = 3.46. Source: Synthetic data (seeded): model bands, simulated lattice image and Cu Kα1 pattern; not measurements."
+}

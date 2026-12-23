@@ -1,0 +1,232 @@
+{
+  "ship": true,
+  "ship_by_mode": {
+    "explain": true,
+    "manuscript": true
+  },
+  "takeaway": "No gain in round 7: the best mass activity is still 0.64 A/mg Pt, and PtNi joins the Pt–Ni hull",
+  "titles": {
+    "a": "Best measured activity flat since round 5",
+    "b": "42 compositions sampled; the best is Pt30Ni20Co50",
+    "c": "9 alloys on the activity–durability front",
+    "d": "Ordered PtNi joins the Pt–Ni hull"
+  },
+  "chat_panels": [
+    "b",
+    "d"
+  ],
+  "subtitle": "The best value is one measurement (repeatability σ = 0.03 A/mg Pt); the search model puts Pt30Ni20Co50 at 0.59 ± 0.03 A/mg Pt (95% interval)",
+  "journal": "wiley",
+  "columns": "double",
+  "chat_width": "chat",
+  "size_mm": {
+    "explain": [
+      140.0,
+      129.0
+    ],
+    "manuscript": [
+      178.0,
+      168.7
+    ]
+  },
+  "facts": {
+    "a": [
+      "Best measured: 0.455 A/mg Pt → 0.642 A/mg Pt from 1 to 7 (+41%); peak 0.642 A/mg Pt at 5",
+      "Batch median: 0.278 A/mg Pt → 0.542 A/mg Pt from 1 to 7 (+95%); peak 0.555 A/mg Pt at 5",
+      "at 7: Best measured is 0.1 A/mg Pt above Batch median",
+      "bands read as absolute bounds (low, high)"
+    ],
+    "b": [
+      {
+        "quantity": "stable_phases",
+        "value": "Pt, Ni, Co, Pt3Ni, PtNi, PtNi3, CoPt3, CoPt",
+        "unit": "",
+        "item": "Pt–Ni–Co",
+        "method": "",
+        "provenance": "computed",
+        "text": "8 stable phases in Pt–Ni–Co: Pt, Ni, Co, Pt3Ni, PtNi, PtNi3, CoPt3, CoPt",
+        "sentence": "8 stable phases in Pt–Ni–Co: Pt, Ni, Co, Pt3Ni, PtNi, PtNi3, CoPt3, CoPt"
+      },
+      {
+        "quantity": "n_samples",
+        "value": 42,
+        "unit": "",
+        "item": "Pt–Ni–Co",
+        "method": "sampled compositions drawn",
+        "provenance": "computed",
+        "text": "42 sampled compositions in Pt–Ni–Co",
+        "sentence": "42 sampled compositions in Pt–Ni–Co"
+      },
+      {
+        "quantity": "composition",
+        "value": "Pt 0.300, Ni 0.200, Co 0.500",
+        "unit": "",
+        "item": "best sample",
+        "method": "normalised mole fractions",
+        "provenance": "computed",
+        "text": null,
+        "sentence": "Composition of best sample: Pt 0.300, Ni 0.200, Co 0.500 (normalised mole fractions)"
+      },
+      {
+        "quantity": "best_sample_value",
+        "value": 0.642,
+        "unit": "A/mg Pt",
+        "item": "Mass activity",
+        "method": "best='max' of the sampled values",
+        "provenance": "computed",
+        "text": null,
+        "sentence": "Best sample of Mass activity: 0.642 A/mg Pt (best='max' of the sampled values)"
+      }
+    ],
+    "c": [
+      {
+        "quantity": "candidates",
+        "value": 40,
+        "unit": "",
+        "item": null,
+        "method": "",
+        "provenance": "computed",
+        "text": "40 candidates and 2 named leads",
+        "sentence": "40 candidates and 2 named leads"
+      },
+      {
+        "quantity": "pareto_front",
+        "value": 9,
+        "unit": "",
+        "item": null,
+        "method": "max x, max y",
+        "provenance": "computed",
+        "text": "9 points on the Pareto front (max x, max y), including Pt45Ni10Co45, Pt30Ni20Co50",
+        "sentence": "9 points on the Pareto front (max x, max y), including Pt45Ni10Co45, Pt30Ni20Co50"
+      }
+    ],
+    "d": [
+      {
+        "quantity": "hull_phases",
+        "value": "Pt, Pt3Ni, PtNi, PtNi3, Ni",
+        "unit": "",
+        "item": "Pt–Ni",
+        "method": "lower convex hull of the formation energies",
+        "provenance": "computed",
+        "text": "5 phases on the Pt–Ni hull: Pt, Pt3Ni, PtNi, PtNi3, Ni",
+        "sentence": "5 phases on the Pt–Ni hull: Pt, Pt3Ni, PtNi, PtNi3, Ni"
+      },
+      {
+        "quantity": "formation_energy",
+        "value": -0.108,
+        "unit": "eV/atom",
+        "item": "PtNi",
+        "method": "deepest point on the hull",
+        "provenance": "computed",
+        "text": null,
+        "sentence": "Formation energy of PtNi: −0.108 eV/atom (deepest point on the hull)"
+      },
+      {
+        "quantity": "energy_above_hull",
+        "value": 28.0,
+        "unit": "meV/atom",
+        "item": "fcc 62",
+        "method": "vertical distance to the hull",
+        "provenance": "computed",
+        "text": null,
+        "sentence": "Energy above hull of fcc 62: 28 meV/atom (vertical distance to the hull)"
+      },
+      {
+        "quantity": "energy_above_hull",
+        "value": 31.0,
+        "unit": "meV/atom",
+        "item": "fcc 10",
+        "method": "vertical distance to the hull",
+        "provenance": "computed",
+        "text": null,
+        "sentence": "Energy above hull of fcc 10: 31 meV/atom (vertical distance to the hull)"
+      },
+      {
+        "quantity": "energy_above_hull",
+        "value": 36.0,
+        "unit": "meV/atom",
+        "item": "fcc 35",
+        "method": "vertical distance to the hull",
+        "provenance": "computed",
+        "text": null,
+        "sentence": "Energy above hull of fcc 35: 36 meV/atom (vertical distance to the hull)"
+      },
+      {
+        "quantity": "energy_above_hull",
+        "value": 40.0,
+        "unit": "meV/atom",
+        "item": "fcc 88",
+        "method": "vertical distance to the hull",
+        "provenance": "computed",
+        "text": null,
+        "sentence": "Energy above hull of fcc 88: 40 meV/atom (vertical distance to the hull)"
+      },
+      {
+        "quantity": "near_hull",
+        "value": 0,
+        "unit": "",
+        "item": "Pt–Ni",
+        "method": "within 20 meV/atom",
+        "provenance": "computed",
+        "text": "0 phase(s) off the hull lie within 20 meV/atom",
+        "sentence": "0 phase(s) off the hull lie within 20 meV/atom"
+      }
+    ]
+  },
+  "check": {
+    "best_measured": 0.642,
+    "best_composition": "Pt30Ni20Co50",
+    "true_activity_at_best": 0.580937919959479,
+    "true_optimum_on_grid": 0.7420885464333172,
+    "true_optimum_composition": "Pt50Ni40Co10",
+    "improvement_last_round": 0.0,
+    "model_mean_at_best": 0.5897984724549463,
+    "model_sd_at_best": 0.013900940627414503,
+    "best_sample_value_fact": 0.642,
+    "new_phase": "PtNi",
+    "new_phase_on_hull": true
+  },
+  "loop": {
+    "round_n": {
+      "ship": true,
+      "png": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/plate_h_round6.png",
+      "size_mm": [
+        178.0,
+        168.7
+      ]
+    },
+    "round_n1": {
+      "ship": true,
+      "png": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/plate_h_round7.png",
+      "size_mm": [
+        178.0,
+        168.7
+      ]
+    },
+    "changed": {
+      "figure": [
+        "takeaway"
+      ],
+      "a": [
+        "band",
+        "series",
+        "x"
+      ],
+      "b": [
+        "points",
+        "samples"
+      ],
+      "c": [
+        "x_vals",
+        "y_vals"
+      ],
+      "d": [
+        "formation_energy",
+        "highlight",
+        "labels",
+        "x"
+      ]
+    },
+    "issues_n1": []
+  }
+}

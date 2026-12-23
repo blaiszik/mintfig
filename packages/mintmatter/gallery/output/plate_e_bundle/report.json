@@ -1,0 +1,30 @@
+{
+  "schema_version": "0.2",
+  "ok": true,
+  "journal": "nature",
+  "spec_version": "2025.1",
+  "spec_source_url": "https://www.nature.com/nature/for-authors/final-submission",
+  "dimensions_mm": {
+    "width": 183.0,
+    "height": 118.0
+  },
+  "summary": {
+    "errors": 0,
+    "warnings": 0,
+    "passed": 16
+  },
+  "recommended_max_loops": 2,
+  "issues": [],
+  "artifacts": {
+    "out_dir": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/plate_e_bundle",
+    "figure_pdf": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/plate_e_bundle/figure.pdf",
+    "figure_svg": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/plate_e_bundle/figure.svg",
+    "preview_png": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/plate_e_bundle/preview.png",
+    "proof_png": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/plate_e_bundle/proof.png",
+    "figure_tex": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/plate_e_bundle/figure.tex",
+    "caption_txt": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/plate_e_bundle/caption.txt",
+    "reproduce_py": null,
+    "report_json": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/plate_e_bundle/report.json",
+    "figure_json": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/plate_e_bundle/figure.json"
+  }
+}

@@ -1,0 +1,228 @@
+{
+ "plate": "B",
+ "journal": "nature",
+ "columns": "double",
+ "ship": {
+  "explain": true,
+  "manuscript": true
+ },
+ "takeaway": "Rock-salt NaCl from two files: all 8 reflections index to the CIF cell (a = 5.6402 Å) and the profile fit reaches Rwp = 8.3%",
+ "facts": {
+  "a": [
+   {
+    "quantity": "formula",
+    "value": "NaCl",
+    "unit": "",
+    "item": null,
+    "method": "reduced, from one cell's atoms",
+    "provenance": "computed",
+    "text": "Formula NaCl (reduced, from one cell's atoms)",
+    "sentence": "Formula NaCl (reduced, from one cell's atoms)"
+   },
+   {
+    "quantity": "space_group",
+    "value": "Fm-3m",
+    "unit": "",
+    "item": null,
+    "method": "as given with the structure",
+    "provenance": "supplied",
+    "text": "Space group Fm-3m (as given with the structure)",
+    "sentence": "Space group Fm-3m (as given with the structure)"
+   },
+   {
+    "quantity": "species",
+    "value": 2,
+    "unit": "",
+    "item": null,
+    "method": "",
+    "provenance": "computed",
+    "text": "2 species: Na, Cl",
+    "sentence": "2 species: Na, Cl"
+   },
+   {
+    "quantity": "atoms_per_cell",
+    "value": 8,
+    "unit": "",
+    "item": null,
+    "method": "",
+    "provenance": "computed",
+    "text": "8 atoms per cell",
+    "sentence": "8 atoms per cell"
+   },
+   {
+    "quantity": "cell_a",
+    "value": 5.6402,
+    "unit": "Å",
+    "item": null,
+    "method": "from the cell vectors",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "a: 5.64 Å (from the cell vectors)"
+   },
+   {
+    "quantity": "cell_b",
+    "value": 5.6402,
+    "unit": "Å",
+    "item": null,
+    "method": "from the cell vectors",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "b: 5.64 Å (from the cell vectors)"
+   },
+   {
+    "quantity": "cell_c",
+    "value": 5.6402,
+    "unit": "Å",
+    "item": null,
+    "method": "from the cell vectors",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "c: 5.64 Å (from the cell vectors)"
+   },
+   {
+    "quantity": "cell_alpha",
+    "value": 90.0,
+    "unit": "°",
+    "item": null,
+    "method": "from the cell vectors",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "α: 90° (from the cell vectors)"
+   },
+   {
+    "quantity": "cell_beta",
+    "value": 90.0,
+    "unit": "°",
+    "item": null,
+    "method": "from the cell vectors",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "β: 90° (from the cell vectors)"
+   },
+   {
+    "quantity": "cell_gamma",
+    "value": 90.0,
+    "unit": "°",
+    "item": null,
+    "method": "from the cell vectors",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "γ: 90° (from the cell vectors)"
+   },
+   {
+    "quantity": "cell_volume",
+    "value": 179.425,
+    "unit": "Å³",
+    "item": null,
+    "method": "|det(cell)|",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Cell volume: 179.4 Å³ (|det(cell)|)"
+   },
+   {
+    "quantity": "atoms_drawn",
+    "value": 27,
+    "unit": "",
+    "item": null,
+    "method": "",
+    "provenance": "computed",
+    "text": "27 atoms drawn",
+    "sentence": "27 atoms drawn"
+   },
+   {
+    "quantity": "coordination_number",
+    "value": 6,
+    "unit": "",
+    "item": "Na",
+    "method": "octahedron, 4 per cell",
+    "provenance": "computed",
+    "text": "NaCl6 octahedron: Na coordination 6, 4 per cell",
+    "sentence": "NaCl6 octahedron: Na coordination 6, 4 per cell"
+   },
+   {
+    "quantity": "polyhedron_shape",
+    "value": "octahedron",
+    "unit": "",
+    "item": "NaCl6",
+    "method": "ligand-angle match to ideal polyhedra",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Polyhedron of NaCl6: octahedron (ligand-angle match to ideal polyhedra)"
+   },
+   {
+    "quantity": "mean_bond_length",
+    "value": 2.82,
+    "unit": "Å",
+    "item": "Na–Cl",
+    "method": "mean centre–ligand distance over 24 bonds",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Mean bond length of Na–Cl: 2.82 Å (mean centre–ligand distance over 24 bonds)"
+   }
+  ],
+  "b": [
+   {
+    "quantity": "strongest_reflection",
+    "value": 31.72,
+    "unit": "°",
+    "item": "(200)",
+    "method": "maximum of the observed intensity",
+    "provenance": "computed",
+    "text": "Strongest reflection (200) at 2θ = 31.72°, Cu Kα1, λ = 1.5406 Å",
+    "sentence": "Strongest reflection (200) at 2θ = 31.72°, Cu Kα1, λ = 1.5406 Å"
+   },
+   {
+    "quantity": "indexed_reflections",
+    "value": 8,
+    "unit": "",
+    "item": null,
+    "method": "labelled reflections",
+    "provenance": "computed",
+    "text": "8 indexed reflections",
+    "sentence": "8 indexed reflections"
+   },
+   {
+    "quantity": "r_wp",
+    "value": 8.32,
+    "unit": "%",
+    "item": null,
+    "method": "from observed and calculated profiles, weights 1/σ²",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Rwp: 8.32% (from observed and calculated profiles, weights 1/σ²)"
+   },
+   {
+    "quantity": "r_p",
+    "value": 6.434,
+    "unit": "%",
+    "item": null,
+    "method": "from observed and calculated profiles",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Rp: 6.434% (from observed and calculated profiles)"
+   },
+   {
+    "quantity": "chi2",
+    "value": 1.0437,
+    "unit": "",
+    "item": null,
+    "method": "Σw(Yobs − Ycalc)²/(N − 15), weights 1/σ²",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "χ²: 1.044 (Σw(Yobs − Ycalc)²/(N − 15), weights 1/σ²)"
+   }
+  ],
+  "c": [],
+  "d": []
+ },
+ "sizes_mm": {
+  "explain": [
+   183.0,
+   142.6
+  ],
+  "manuscript": [
+   183.0,
+   116.5
+  ]
+ }
+}

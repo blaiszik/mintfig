@@ -1,0 +1,286 @@
+{
+ "plate": "06",
+ "name": "wiley_structures",
+ "journal": "wiley",
+ "columns": "double",
+ "screen_width": null,
+ "expected_width_mm": 178.0,
+ "original": {
+  "file": "06_vesta_chimerax_3d_materials.png",
+  "claimed_width_mm": 180.0,
+  "actual_size_mm": [
+   239.9,
+   117.3
+  ]
+ },
+ "ship": {
+  "explain": true,
+  "manuscript": true
+ },
+ "blocking": {
+  "explain": [],
+  "manuscript": []
+ },
+ "warnings": {
+  "explain": [],
+  "manuscript": []
+ },
+ "sizes_mm": {
+  "explain": [
+   178.0,
+   158.6
+  ],
+  "manuscript": [
+   178.0,
+   88.3
+  ]
+ },
+ "paths": {
+  "explain": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/showcase/06_wiley_structures.png",
+  "manuscript": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/showcase/06_wiley_structures_manuscript.png"
+ },
+ "takeaway": "A layered oxide, a carbon cage and a small molecule, each in the convention that suits it",
+ "facts": {
+  "a": [
+   {
+    "quantity": "formula",
+    "value": "LiCoO2",
+    "unit": "",
+    "item": null,
+    "method": "reduced, from one cell's atoms",
+    "provenance": "computed",
+    "text": "Formula LiCoO2 (reduced, from one cell's atoms)",
+    "sentence": "Formula LiCoO2 (reduced, from one cell's atoms)"
+   },
+   {
+    "quantity": "space_group",
+    "value": "R-3m",
+    "unit": "",
+    "item": null,
+    "method": "as given with the structure",
+    "provenance": "supplied",
+    "text": "Space group R-3m (as given with the structure)",
+    "sentence": "Space group R-3m (as given with the structure)"
+   },
+   {
+    "quantity": "species",
+    "value": 3,
+    "unit": "",
+    "item": null,
+    "method": "",
+    "provenance": "computed",
+    "text": "3 species: Li, Co, O",
+    "sentence": "3 species: Li, Co, O"
+   },
+   {
+    "quantity": "atoms_per_cell",
+    "value": 12,
+    "unit": "",
+    "item": null,
+    "method": "",
+    "provenance": "computed",
+    "text": "12 atoms per cell",
+    "sentence": "12 atoms per cell"
+   },
+   {
+    "quantity": "cell_a",
+    "value": 2.8161,
+    "unit": "Å",
+    "item": null,
+    "method": "from the cell vectors",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "a: 2.816 Å (from the cell vectors)"
+   },
+   {
+    "quantity": "cell_b",
+    "value": 2.8161,
+    "unit": "Å",
+    "item": null,
+    "method": "from the cell vectors",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "b: 2.816 Å (from the cell vectors)"
+   },
+   {
+    "quantity": "cell_c",
+    "value": 14.0536,
+    "unit": "Å",
+    "item": null,
+    "method": "from the cell vectors",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "c: 14.05 Å (from the cell vectors)"
+   },
+   {
+    "quantity": "cell_alpha",
+    "value": 90.0,
+    "unit": "°",
+    "item": null,
+    "method": "from the cell vectors",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "α: 90° (from the cell vectors)"
+   },
+   {
+    "quantity": "cell_beta",
+    "value": 90.0,
+    "unit": "°",
+    "item": null,
+    "method": "from the cell vectors",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "β: 90° (from the cell vectors)"
+   },
+   {
+    "quantity": "cell_gamma",
+    "value": 120.0,
+    "unit": "°",
+    "item": null,
+    "method": "from the cell vectors",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "γ: 120° (from the cell vectors)"
+   },
+   {
+    "quantity": "cell_volume",
+    "value": 96.519,
+    "unit": "Å³",
+    "item": null,
+    "method": "|det(cell)|",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Cell volume: 96.52 Å³ (|det(cell)|)"
+   },
+   {
+    "quantity": "atoms_drawn",
+    "value": 194,
+    "unit": "",
+    "item": null,
+    "method": "",
+    "provenance": "computed",
+    "text": "194 atoms drawn",
+    "sentence": "194 atoms drawn"
+   },
+   {
+    "quantity": "coordination_number",
+    "value": 6,
+    "unit": "",
+    "item": "Co",
+    "method": "octahedron, 3 per cell",
+    "provenance": "computed",
+    "text": "CoO6 octahedron: Co coordination 6, 3 per cell",
+    "sentence": "CoO6 octahedron: Co coordination 6, 3 per cell"
+   },
+   {
+    "quantity": "polyhedron_shape",
+    "value": "octahedron",
+    "unit": "",
+    "item": "CoO6",
+    "method": "ligand-angle match to ideal polyhedra",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Polyhedron of CoO6: octahedron (ligand-angle match to ideal polyhedra)"
+   },
+   {
+    "quantity": "mean_bond_length",
+    "value": 1.921,
+    "unit": "Å",
+    "item": "Co–O",
+    "method": "mean centre–ligand distance over 18 bonds",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Mean bond length of Co–O: 1.921 Å (mean centre–ligand distance over 18 bonds)"
+   }
+  ],
+  "b": [
+   {
+    "quantity": "formula",
+    "value": "C60",
+    "unit": "",
+    "item": null,
+    "method": "from the atoms drawn",
+    "provenance": "computed",
+    "text": "Formula C60 (from the atoms drawn)",
+    "sentence": "Formula C60 (from the atoms drawn)"
+   },
+   {
+    "quantity": "species",
+    "value": 1,
+    "unit": "",
+    "item": null,
+    "method": "",
+    "provenance": "computed",
+    "text": "1 species: C",
+    "sentence": "1 species: C"
+   },
+   {
+    "quantity": "molar_mass",
+    "value": 720.66,
+    "unit": "g/mol",
+    "item": null,
+    "method": "IUPAC 2021 standard atomic weights",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Molar mass: 720.7 g/mol (IUPAC 2021 standard atomic weights)"
+   },
+   {
+    "quantity": "atoms_drawn",
+    "value": 60,
+    "unit": "",
+    "item": null,
+    "method": "",
+    "provenance": "computed",
+    "text": "60 atoms drawn",
+    "sentence": "60 atoms drawn"
+   }
+  ],
+  "c": [
+   {
+    "quantity": "formula",
+    "value": "C8H10N4O2",
+    "unit": "",
+    "item": null,
+    "method": "from the atoms drawn",
+    "provenance": "computed",
+    "text": "Formula C8H10N4O2 (from the atoms drawn)",
+    "sentence": "Formula C8H10N4O2 (from the atoms drawn)"
+   },
+   {
+    "quantity": "species",
+    "value": 4,
+    "unit": "",
+    "item": null,
+    "method": "",
+    "provenance": "computed",
+    "text": "4 species: H, C, N, O",
+    "sentence": "4 species: H, C, N, O"
+   },
+   {
+    "quantity": "molar_mass",
+    "value": 194.19,
+    "unit": "g/mol",
+    "item": null,
+    "method": "IUPAC 2021 standard atomic weights",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Molar mass: 194.2 g/mol (IUPAC 2021 standard atomic weights)"
+   },
+   {
+    "quantity": "atoms_drawn",
+    "value": 24,
+    "unit": "",
+    "item": null,
+    "method": "",
+    "provenance": "computed",
+    "text": "24 atoms drawn",
+    "sentence": "24 atoms drawn"
+   }
+  ]
+ },
+ "values": {
+  "co_o": 1.921,
+  "c60_atoms": 60
+ },
+ "caption": "A layered oxide, a carbon cage and a small molecule, each in the convention that suits it. Coordination polyhedra, ball-and-stick, and van der Waals spheres. a) LiCoO₂ (R-3m): CoO₆ layers, Co–O 1.92 Å. LiCoO₂ (R-3m), 3 × 3 × 1 cells viewed along [100]; CoO₆ octahedra shaded; Li gold, Co teal, O red; unit cell outlined. b) C₆₀ cage, 60 atoms. C₆₀, ball-and-stick; C dark grey. c) Caffeine, C₈H₁₀N₄O₂, space-filling. C₈H₁₀N₄O₂, space-filling; C dark grey, N blue, O red, H white. Source: LiCoO2 from LiCoO2.cif (Akimoto 1998); C60 and caffeine from the mintmatter example builders."
+}

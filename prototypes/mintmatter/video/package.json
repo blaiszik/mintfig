@@ -1,0 +1,19 @@
+{
+  "name": "mintmatter-showcase-video",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts MintMatterShowcase out/mintmatter-showcase-1080p.mp4 --concurrency=2"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.547",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "4.0.547"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "typescript": "5.9.3"
+  }
+}

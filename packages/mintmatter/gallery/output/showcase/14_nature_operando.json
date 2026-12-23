@@ -1,0 +1,308 @@
+{
+ "plate": "14",
+ "name": "nature_operando",
+ "journal": "nature",
+ "columns": "double",
+ "screen_width": null,
+ "expected_width_mm": 183.0,
+ "original": {
+  "file": "14_nature_energy_operando_cathode.png",
+  "claimed_width_mm": 183.0,
+  "actual_size_mm": [
+   239.9,
+   121.0
+  ]
+ },
+ "ship": {
+  "explain": true,
+  "manuscript": true
+ },
+ "blocking": {
+  "explain": [],
+  "manuscript": []
+ },
+ "warnings": {
+  "explain": [],
+  "manuscript": []
+ },
+ "sizes_mm": {
+  "explain": [
+   183.0,
+   89.0
+  ],
+  "manuscript": [
+   183.0,
+   59.5
+  ]
+ },
+ "paths": {
+  "explain": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/showcase/14_nature_operando.png",
+  "manuscript": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/showcase/14_nature_operando_manuscript.png"
+ },
+ "takeaway": "LGPS conducts 12.0 mS cm⁻¹ at 25 °C, above a liquid electrolyte, with Ea = 0.24 eV",
+ "facts": {
+  "a": [
+   {
+    "quantity": "formula",
+    "value": "LiCoO2",
+    "unit": "",
+    "item": null,
+    "method": "reduced, from one cell's atoms",
+    "provenance": "computed",
+    "text": "Formula LiCoO2 (reduced, from one cell's atoms)",
+    "sentence": "Formula LiCoO2 (reduced, from one cell's atoms)"
+   },
+   {
+    "quantity": "space_group",
+    "value": "R-3m",
+    "unit": "",
+    "item": null,
+    "method": "as given with the structure",
+    "provenance": "supplied",
+    "text": "Space group R-3m (as given with the structure)",
+    "sentence": "Space group R-3m (as given with the structure)"
+   },
+   {
+    "quantity": "species",
+    "value": 3,
+    "unit": "",
+    "item": null,
+    "method": "",
+    "provenance": "computed",
+    "text": "3 species: Li, Co, O",
+    "sentence": "3 species: Li, Co, O"
+   },
+   {
+    "quantity": "atoms_per_cell",
+    "value": 12,
+    "unit": "",
+    "item": null,
+    "method": "",
+    "provenance": "computed",
+    "text": "12 atoms per cell",
+    "sentence": "12 atoms per cell"
+   },
+   {
+    "quantity": "cell_a",
+    "value": 2.8161,
+    "unit": "Å",
+    "item": null,
+    "method": "from the cell vectors",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "a: 2.816 Å (from the cell vectors)"
+   },
+   {
+    "quantity": "cell_b",
+    "value": 2.8161,
+    "unit": "Å",
+    "item": null,
+    "method": "from the cell vectors",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "b: 2.816 Å (from the cell vectors)"
+   },
+   {
+    "quantity": "cell_c",
+    "value": 14.0536,
+    "unit": "Å",
+    "item": null,
+    "method": "from the cell vectors",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "c: 14.05 Å (from the cell vectors)"
+   },
+   {
+    "quantity": "cell_alpha",
+    "value": 90.0,
+    "unit": "°",
+    "item": null,
+    "method": "from the cell vectors",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "α: 90° (from the cell vectors)"
+   },
+   {
+    "quantity": "cell_beta",
+    "value": 90.0,
+    "unit": "°",
+    "item": null,
+    "method": "from the cell vectors",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "β: 90° (from the cell vectors)"
+   },
+   {
+    "quantity": "cell_gamma",
+    "value": 120.0,
+    "unit": "°",
+    "item": null,
+    "method": "from the cell vectors",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "γ: 120° (from the cell vectors)"
+   },
+   {
+    "quantity": "cell_volume",
+    "value": 96.519,
+    "unit": "Å³",
+    "item": null,
+    "method": "|det(cell)|",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Cell volume: 96.52 Å³ (|det(cell)|)"
+   },
+   {
+    "quantity": "atoms_drawn",
+    "value": 194,
+    "unit": "",
+    "item": null,
+    "method": "",
+    "provenance": "computed",
+    "text": "194 atoms drawn",
+    "sentence": "194 atoms drawn"
+   },
+   {
+    "quantity": "coordination_number",
+    "value": 6,
+    "unit": "",
+    "item": "Co",
+    "method": "octahedron, 3 per cell",
+    "provenance": "computed",
+    "text": "CoO6 octahedron: Co coordination 6, 3 per cell",
+    "sentence": "CoO6 octahedron: Co coordination 6, 3 per cell"
+   },
+   {
+    "quantity": "polyhedron_shape",
+    "value": "octahedron",
+    "unit": "",
+    "item": "CoO6",
+    "method": "ligand-angle match to ideal polyhedra",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Polyhedron of CoO6: octahedron (ligand-angle match to ideal polyhedra)"
+   },
+   {
+    "quantity": "mean_bond_length",
+    "value": 1.921,
+    "unit": "Å",
+    "item": "Co–O",
+    "method": "mean centre–ligand distance over 18 bonds",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Mean bond length of Co–O: 1.921 Å (mean centre–ligand distance over 18 bonds)"
+   }
+  ],
+  "b": [
+   {
+    "quantity": "peak_range",
+    "value": "18.446° to 18.960°",
+    "unit": "",
+    "item": null,
+    "method": "half-maximum centroid of the strongest reflection in the tracked window, per scan",
+    "provenance": "computed",
+    "text": "Tracked reflection moves between 2θ = 18.446° (t = 4.94382 h) and 18.960° (t = 0 h)",
+    "sentence": "Tracked reflection moves between 2θ = 18.446° (t = 4.94382 h) and 18.960° (t = 0 h)"
+   },
+   {
+    "quantity": "peak_shift",
+    "value": -0.514,
+    "unit": "°",
+    "item": null,
+    "method": "from the first scan, at t = 4.94382 h, 4.575 V",
+    "provenance": "computed",
+    "text": "Largest shift of the tracked reflection: −0.514° from the first scan, at t = 4.94382 h and 4.575 V",
+    "sentence": "Largest shift of the tracked reflection: −0.514° from the first scan, at t = 4.94382 h and 4.575 V"
+   },
+   {
+    "quantity": "voltage_range",
+    "value": "3.710 to 4.575 V",
+    "unit": "",
+    "item": null,
+    "method": "",
+    "provenance": "computed",
+    "text": "Voltage spans 3.710 to 4.575 V over 90 scans",
+    "sentence": "Voltage spans 3.710 to 4.575 V over 90 scans"
+   }
+  ],
+  "c": [
+   {
+    "quantity": "activation_energy",
+    "value": 0.239,
+    "unit": "eV",
+    "item": "LGPS",
+    "method": "fit of ln σ against 1/kBT, 6 points ± 0.004 eV (standard error)",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Activation energy of LGPS: 0.239 eV (fit of ln σ against 1/kBT, 6 points ± 0.004 eV (standard error))"
+   },
+   {
+    "quantity": "conductivity",
+    "value": 12.0,
+    "unit": "mS cm⁻¹",
+    "item": "LGPS",
+    "method": "Arrhenius fit at 25 °C",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Conductivity of LGPS: 12 mS cm⁻¹ (Arrhenius fit at 25 °C)"
+   },
+   {
+    "quantity": "activation_energy",
+    "value": 0.31,
+    "unit": "eV",
+    "item": "Li6PS5Cl",
+    "method": "fit of ln σ against 1/kBT, 6 points ± 0.004 eV (standard error)",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Activation energy of Li6PS5Cl: 0.31 eV (fit of ln σ against 1/kBT, 6 points ± 0.004 eV (standard error))"
+   },
+   {
+    "quantity": "conductivity",
+    "value": 3.44,
+    "unit": "mS cm⁻¹",
+    "item": "Li6PS5Cl",
+    "method": "Arrhenius fit at 25 °C",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Conductivity of Li6PS5Cl: 3.44 mS cm⁻¹ (Arrhenius fit at 25 °C)"
+   },
+   {
+    "quantity": "activation_energy",
+    "value": 0.363,
+    "unit": "eV",
+    "item": "LLZO",
+    "method": "fit of ln σ against 1/kBT, 6 points ± 0.003 eV (standard error)",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Activation energy of LLZO: 0.363 eV (fit of ln σ against 1/kBT, 6 points ± 0.003 eV (standard error))"
+   },
+   {
+    "quantity": "conductivity",
+    "value": 0.556,
+    "unit": "mS cm⁻¹",
+    "item": "LLZO",
+    "method": "Arrhenius fit at 25 °C",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Conductivity of LLZO: 0.556 mS cm⁻¹ (Arrhenius fit at 25 °C)"
+   },
+   {
+    "quantity": "above_target",
+    "value": "LGPS",
+    "unit": "",
+    "item": null,
+    "method": "",
+    "provenance": "computed",
+    "text": "Above 10 mS cm⁻¹ at 25 °C (fit): LGPS",
+    "sentence": "Above 10 mS cm⁻¹ at 25 °C (fit): LGPS"
+   }
+  ]
+ },
+ "values": {
+  "peak_shift": -0.514,
+  "lgps_sigma25": 12.0,
+  "lgps_ea": 0.239,
+  "cell_c": 14.0536
+ },
+ "caption": "LGPS conducts 12.0 mS cm⁻¹ at 25 °C, above a liquid electrolyte, with Ea = 0.24 eV. Layered LiCoO₂, its (003) reflection through one charge and discharge, and electrolyte conductivity. a, LiCoO₂: CoO₆ layers stacked along c = 14.05 Å. LiCoO₂ (R-3m), 3 × 3 × 1 cells viewed along [100]; CoO₆ octahedra shaded; Li gold, Co teal, O red; unit cell outlined. b, Operando (003): −0.51° on charge, then back. Intensity (I/Imax); Cu Kα1 (λ = 1.5406 Å); left: voltage; right: intensity map; E vs. Li/Li⁺. c, LGPS: 12.0 mS cm⁻¹ at 25 °C, Ea = 0.24 eV. Ionic conductivity σ (mS cm⁻¹); points: measured; lines: Arrhenius fits of σ; labels: activation energy; top axis: T; dashed: Liquid electrolyte, 10 mS cm⁻¹. Source: LiCoO2 from LiCoO2.cif (Akimoto 1998). Operando map and conductivities: synthetic, seeded."
+}

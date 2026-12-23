@@ -1,0 +1,30 @@
+{
+  "schema_version": "0.2",
+  "ok": true,
+  "journal": "acs",
+  "spec_version": "2026.1",
+  "spec_source_url": "https://researcher-resources.acs.org/publish/author_guidelines?coden=jacsat",
+  "dimensions_mm": {
+    "width": 177.8,
+    "height": 125.0
+  },
+  "summary": {
+    "errors": 0,
+    "warnings": 0,
+    "passed": 16
+  },
+  "recommended_max_loops": 2,
+  "issues": [],
+  "artifacts": {
+    "out_dir": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/plate_g_bundle",
+    "figure_pdf": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/plate_g_bundle/figure.pdf",
+    "figure_svg": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/plate_g_bundle/figure.svg",
+    "preview_png": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/plate_g_bundle/preview.png",
+    "proof_png": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/plate_g_bundle/proof.png",
+    "figure_tex": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/plate_g_bundle/figure.tex",
+    "caption_txt": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/plate_g_bundle/caption.txt",
+    "reproduce_py": null,
+    "report_json": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/plate_g_bundle/report.json",
+    "figure_json": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/plate_g_bundle/figure.json"
+  }
+}

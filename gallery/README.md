@@ -893,6 +893,20 @@ Exact physical millimetre geometry, uniform sans-serif typography and math, Type
 | ![NeurIPS Tufte plate](output/neurips_frontier_tufte/preview.png) | ![Cell lineage bifurcation](output/cell_lineage_bifurcation/preview.png) |
 | [`neurips_frontier_tufte.py`](neurips_frontier_tufte.py) | [`cell_lineage_bifurcation.py`](cell_lineage_bifurcation.py) |
 
+### A breathing skyrmion
+
+The same analytical field drives a five-panel Nature plate and a short animation.
+The wall moves outward as the spins turn. The gold point tracks the radius enclosing
+half the charge. Both profiles end at −1.
+
+![Spin texture, sphere of directions and charge profiles on a Nature double-column plate](output/skyrmion/plate.png)
+
+![A model magnetic skyrmion turns from radial to tangential and back](output/skyrmion/skyrmion.webp)
+
+The generator uses `mint.Plate` for the 183 × 138 mm manuscript and `mintmatter.save_animation`
+for the loop. With the sibling [mintmatter](https://github.com/blaiszik/mintmatter) checkout,
+run `python ../mintmatter/gallery/plate_q_skyrmion.py` to rebuild the plate, caption, PDF and movies.
+
 ### Automated CVD + grayscale proof sheet (`plate.bundle(...)`)
 
 ![Nature 4-panel plate CVD and grayscale proof sheet](output/example2_nature_proof.png)

@@ -1,0 +1,306 @@
+{
+ "plate": "04",
+ "name": "science_xps_mlip",
+ "journal": "science",
+ "columns": "full",
+ "screen_width": null,
+ "expected_width_mm": 184.0,
+ "original": {
+  "file": "04_science_xps_and_mlip.png",
+  "claimed_width_mm": 184.0,
+  "actual_size_mm": [
+   239.9,
+   114.5
+  ]
+ },
+ "ship": {
+  "explain": true,
+  "manuscript": true
+ },
+ "blocking": {
+  "explain": [],
+  "manuscript": []
+ },
+ "warnings": {
+  "explain": [],
+  "manuscript": []
+ },
+ "sizes_mm": {
+  "explain": [
+   184.0,
+   92.4
+  ],
+  "manuscript": [
+   184.0,
+   63.6
+  ]
+ },
+ "paths": {
+  "explain": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/showcase/04_science_xps_mlip.png",
+  "manuscript": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/showcase/04_science_xps_mlip_manuscript.png"
+ },
+ "takeaway": "The reduced surface holds 21% Ti³⁺, and the MLIP reproduces reference forces to 19 meV/Å MAE",
+ "facts": {
+  "a": [
+   {
+    "quantity": "peak_position",
+    "value": 458.6,
+    "unit": "eV",
+    "item": "Ti^{4+} 2p_{3/2}",
+    "method": "parabola-refined maximum of the fitted component",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Peak position of Ti⁴⁺ 2p3/2: 458.6 eV (parabola-refined maximum of the fitted component)"
+   },
+   {
+    "quantity": "fwhm",
+    "value": 1.12,
+    "unit": "eV",
+    "item": "Ti^{4+} 2p_{3/2}",
+    "method": "full width at half maximum of the component",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "FWHM of Ti⁴⁺ 2p3/2: 1.12 eV (full width at half maximum of the component)"
+   },
+   {
+    "quantity": "area_fraction",
+    "value": 52.46,
+    "unit": "%",
+    "item": "Ti^{4+} 2p_{3/2}",
+    "method": "share of the summed component areas",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Area fraction of Ti⁴⁺ 2p3/2: 52.46% (share of the summed component areas)"
+   },
+   {
+    "quantity": "peak_position",
+    "value": 464.3,
+    "unit": "eV",
+    "item": "Ti^{4+} 2p_{1/2}",
+    "method": "parabola-refined maximum of the fitted component",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Peak position of Ti⁴⁺ 2p1/2: 464.3 eV (parabola-refined maximum of the fitted component)"
+   },
+   {
+    "quantity": "fwhm",
+    "value": 1.44,
+    "unit": "eV",
+    "item": "Ti^{4+} 2p_{1/2}",
+    "method": "full width at half maximum of the component",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "FWHM of Ti⁴⁺ 2p1/2: 1.44 eV (full width at half maximum of the component)"
+   },
+   {
+    "quantity": "area_fraction",
+    "value": 26.23,
+    "unit": "%",
+    "item": "Ti^{4+} 2p_{1/2}",
+    "method": "share of the summed component areas",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Area fraction of Ti⁴⁺ 2p1/2: 26.23% (share of the summed component areas)"
+   },
+   {
+    "quantity": "peak_position",
+    "value": 457.0,
+    "unit": "eV",
+    "item": "Ti^{3+} 2p_{3/2}",
+    "method": "parabola-refined maximum of the fitted component",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Peak position of Ti³⁺ 2p3/2: 457 eV (parabola-refined maximum of the fitted component)"
+   },
+   {
+    "quantity": "fwhm",
+    "value": 1.241,
+    "unit": "eV",
+    "item": "Ti^{3+} 2p_{3/2}",
+    "method": "full width at half maximum of the component",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "FWHM of Ti³⁺ 2p3/2: 1.241 eV (full width at half maximum of the component)"
+   },
+   {
+    "quantity": "area_fraction",
+    "value": 14.21,
+    "unit": "%",
+    "item": "Ti^{3+} 2p_{3/2}",
+    "method": "share of the summed component areas",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Area fraction of Ti³⁺ 2p3/2: 14.21% (share of the summed component areas)"
+   },
+   {
+    "quantity": "peak_position",
+    "value": 462.7,
+    "unit": "eV",
+    "item": "Ti^{3+} 2p_{1/2}",
+    "method": "parabola-refined maximum of the fitted component",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Peak position of Ti³⁺ 2p1/2: 462.7 eV (parabola-refined maximum of the fitted component)"
+   },
+   {
+    "quantity": "fwhm",
+    "value": 1.561,
+    "unit": "eV",
+    "item": "Ti^{3+} 2p_{1/2}",
+    "method": "full width at half maximum of the component",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "FWHM of Ti³⁺ 2p1/2: 1.561 eV (full width at half maximum of the component)"
+   },
+   {
+    "quantity": "area_fraction",
+    "value": 7.1,
+    "unit": "%",
+    "item": "Ti^{3+} 2p_{1/2}",
+    "method": "share of the summed component areas",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Area fraction of Ti³⁺ 2p1/2: 7.1% (share of the summed component areas)"
+   },
+   {
+    "quantity": "area_fraction",
+    "value": 78.69,
+    "unit": "%",
+    "item": "Ti⁴⁺ 2p",
+    "method": "both doublet components",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Area fraction of Ti⁴⁺ 2p: 78.69% (both doublet components)"
+   },
+   {
+    "quantity": "doublet_splitting",
+    "value": 5.7,
+    "unit": "eV",
+    "item": "Ti⁴⁺ 2p",
+    "method": "BE(Ti⁴⁺ 2p1/2) − BE(Ti⁴⁺ 2p3/2)",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Spin-orbit splitting of Ti⁴⁺ 2p: 5.7 eV (BE(Ti⁴⁺ 2p1/2) − BE(Ti⁴⁺ 2p3/2))"
+   },
+   {
+    "quantity": "doublet_area_ratio",
+    "value": 2.0,
+    "unit": "",
+    "item": "Ti⁴⁺ 2p",
+    "method": "major/minor component area; expected 2:1 for a p level (2j+1)",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Doublet area ratio of Ti⁴⁺ 2p: 2 (major/minor component area; expected 2:1 for a p level (2j+1))"
+   },
+   {
+    "quantity": "area_fraction",
+    "value": 21.31,
+    "unit": "%",
+    "item": "Ti³⁺ 2p",
+    "method": "both doublet components",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Area fraction of Ti³⁺ 2p: 21.31% (both doublet components)"
+   },
+   {
+    "quantity": "doublet_splitting",
+    "value": 5.7,
+    "unit": "eV",
+    "item": "Ti³⁺ 2p",
+    "method": "BE(Ti³⁺ 2p1/2) − BE(Ti³⁺ 2p3/2)",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Spin-orbit splitting of Ti³⁺ 2p: 5.7 eV (BE(Ti³⁺ 2p1/2) − BE(Ti³⁺ 2p3/2))"
+   },
+   {
+    "quantity": "doublet_area_ratio",
+    "value": 2.0,
+    "unit": "",
+    "item": "Ti³⁺ 2p",
+    "method": "major/minor component area; expected 2:1 for a p level (2j+1)",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Doublet area ratio of Ti³⁺ 2p: 2 (major/minor component area; expected 2:1 for a p level (2j+1))"
+   },
+   {
+    "quantity": "doublet_splitting",
+    "value": 5.7,
+    "unit": "eV",
+    "item": "Ti⁴⁺ 2p",
+    "method": "supplied by the caller",
+    "provenance": "supplied",
+    "text": null,
+    "sentence": "Spin-orbit splitting of Ti⁴⁺ 2p: 5.7 eV (supplied by the caller; supplied, not computed from the plotted data)"
+   },
+   {
+    "quantity": "calibration",
+    "value": "C 1s = 284.8 eV",
+    "unit": "",
+    "item": null,
+    "method": "binding-energy scale reference",
+    "provenance": "supplied",
+    "text": null,
+    "sentence": "Binding-energy reference: C 1s = 284.8 eV (binding-energy scale reference; supplied, not computed from the plotted data)"
+   }
+  ],
+  "b": [
+   {
+    "quantity": "n_points",
+    "value": 4000,
+    "unit": "",
+    "item": null,
+    "method": "finite (reference, prediction) pairs",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Points compared: 4000 (finite (reference, prediction) pairs)"
+   },
+   {
+    "quantity": "mae",
+    "value": 19.2582,
+    "unit": "meV/Å",
+    "item": null,
+    "method": "mean |prediction − reference| over 4,000 finite pairs",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "MAE: 19.26 meV/Å (mean |prediction − reference| over 4,000 finite pairs)"
+   },
+   {
+    "quantity": "rmse",
+    "value": 24.2955,
+    "unit": "meV/Å",
+    "item": null,
+    "method": "root-mean-square error over 4,000 finite pairs",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "RMSE: 24.3 meV/Å (root-mean-square error over 4,000 finite pairs)"
+   },
+   {
+    "quantity": "r2",
+    "value": 0.999676,
+    "unit": "",
+    "item": null,
+    "method": "1 − SS_res/SS_tot about the reference mean",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "R²: 0.9997 (1 − SSres/SStot about the reference mean)"
+   },
+   {
+    "quantity": "max_abs_error",
+    "value": 105.339,
+    "unit": "meV/Å",
+    "item": null,
+    "method": "at reference = 2.147 eV/Å",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Largest absolute error: 105.3 meV/Å (at reference = 2.147 eV/Å)"
+   }
+  ]
+ },
+ "values": {
+  "ti3_share": 21.31,
+  "mae": 19.2582,
+  "ti4_area_ratio": 2.0,
+  "ti3_area_ratio": 2.0
+ },
+ "caption": "The reduced surface holds 21% Ti³⁺, and the MLIP reproduces reference forces to 19 meV/Å MAE. Ti 2p spectrum with Shirley background, and force parity on held-out components. (A) Ti 2p: 21% of the titanium is Ti³⁺. Intensity (a.u.); calibrated to C 1s = 284.8 eV; measured (circles), envelope (line), Shirley background (dashed); area: Ti⁴⁺ 2p 79%, Ti³⁺ 2p 21%. (B) MLIP forces: MAE 19 meV/Å on 4,000 held-out components. MLIP force (eV/Å); held-out set, n = 4,000; dashed: y = x; log-count hexbin density. Source: Synthetic data (seeded): Ti 2p spectrum and reference/MLIP forces; not measurements or DFT."
+}

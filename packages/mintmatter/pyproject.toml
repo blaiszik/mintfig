@@ -1,0 +1,58 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mintmatter"
+version = "0.1.0.dev0"
+description = "Journal-grade materials and chemistry figures for agents and scientists, built on mintfig: data-carrying panels, computed facts, a domain audit, and exact-millimetre plates."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{ name = "Ben Blaiszik" }]
+keywords = ["materials science", "chemistry", "matplotlib", "scientific figures", "agents", "publication"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Chemistry",
+    "Topic :: Scientific/Engineering :: Visualization",
+]
+dependencies = [
+    "mintfig>=0.4.0",
+    "matplotlib>=3.8",
+    "numpy>=1.24",
+    "pillow>=10.0",
+]
+
+[project.optional-dependencies]
+io = [
+    "pymatgen>=2024.1",
+    "ase>=3.22",
+    "rdkit>=2023.9",
+    "rosettasciio>=0.4",
+]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.4",
+]
+
+[project.scripts]
+mintmatter = "mintmatter.cli:main"
+
+# mintfig loads this module the first time a spec names a "matter.*" panel kind.
+[project.entry-points."mintfig.panels"]
+matter = "mintmatter"
+
+# `mintfig mcp` calls this to add the matter_inspect / matter_figure / matter_check / matter_edit tools.
+[project.entry-points."mintfig.mcp"]
+matter = "mintmatter.mcp:register"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mintmatter"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "slow: exhaustive kind x journal x width sweeps",
+]

@@ -1,0 +1,177 @@
+{
+ "plate": "15",
+ "name": "science_moire",
+ "journal": "science",
+ "columns": "full",
+ "screen_width": null,
+ "expected_width_mm": 184.0,
+ "original": {
+  "file": "15_science_twisted_graphene_moire.png",
+  "claimed_width_mm": 184.0,
+  "actual_size_mm": [
+   239.9,
+   116.5
+  ]
+ },
+ "ship": {
+  "explain": true,
+  "manuscript": true
+ },
+ "blocking": {
+  "explain": [],
+  "manuscript": []
+ },
+ "warnings": {
+  "explain": [],
+  "manuscript": []
+ },
+ "sizes_mm": {
+  "explain": [
+   184.0,
+   99.4
+  ],
+  "manuscript": [
+   184.0,
+   65.3
+  ]
+ },
+ "paths": {
+  "explain": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/showcase/15_science_moire.png",
+  "manuscript": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/showcase/15_science_moire_manuscript.png"
+ },
+ "takeaway": "Near the magic angle the bilayer forms a 13.4 nm moiré, and flat bands pin the DOS at EF",
+ "facts": {
+  "a": [
+   {
+    "quantity": "formula",
+    "value": "C104",
+    "unit": "",
+    "item": null,
+    "method": "from the atoms drawn",
+    "provenance": "computed",
+    "text": "Formula C104 (from the atoms drawn)",
+    "sentence": "Formula C104 (from the atoms drawn)"
+   },
+   {
+    "quantity": "species",
+    "value": 1,
+    "unit": "",
+    "item": null,
+    "method": "",
+    "provenance": "computed",
+    "text": "1 species: C",
+    "sentence": "1 species: C"
+   },
+   {
+    "quantity": "molar_mass",
+    "value": 1249.14,
+    "unit": "g/mol",
+    "item": null,
+    "method": "IUPAC 2021 standard atomic weights",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Molar mass: 1249 g/mol (IUPAC 2021 standard atomic weights)"
+   },
+   {
+    "quantity": "atoms_drawn",
+    "value": 104,
+    "unit": "",
+    "item": null,
+    "method": "",
+    "provenance": "computed",
+    "text": "104 atoms drawn",
+    "sentence": "104 atoms drawn"
+   }
+  ],
+  "b": [
+   {
+    "quantity": "field_of_view",
+    "value": "41 × 41 nm",
+    "unit": "",
+    "item": null,
+    "method": "",
+    "provenance": "computed",
+    "text": "Field of view: 41 × 41 nm (256 × 256 px at 0.16 nm per px)",
+    "sentence": "Field of view: 41 × 41 nm (256 × 256 px at 0.16 nm per px)"
+   },
+   {
+    "quantity": "scale_bar",
+    "value": 10.0,
+    "unit": "nm",
+    "item": null,
+    "method": "",
+    "provenance": "computed",
+    "text": "Scale bar: 10 nm = 62.5 px",
+    "sentence": "Scale bar: 10 nm = 62.5 px"
+   },
+   {
+    "quantity": "d_spacing",
+    "value": 11.6207,
+    "unit": "nm",
+    "item": "lowest-order FFT spot",
+    "method": "2D FFT of the image (Hann window, 2× padding), 0.086 nm⁻¹ at 0°",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "d-spacing of lowest-order FFT spot: 11.62 nm (2D FFT of the image (Hann window, 2× padding), 0.086 nm⁻¹ at 0°)"
+   },
+   {
+    "quantity": "caliper_length",
+    "value": 13.4238,
+    "unit": "nm",
+    "item": null,
+    "method": "caliper end points × pixel size",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Caliper length: 13.42 nm (caliper end points × pixel size)"
+   },
+   {
+    "quantity": "caliper_length",
+    "value": 13.4,
+    "unit": "nm",
+    "item": null,
+    "method": "supplied by the caller",
+    "provenance": "supplied",
+    "text": null,
+    "sentence": "Caliper length: 13.4 nm (supplied by the caller; supplied, not computed from the plotted data)"
+   }
+  ],
+  "c": [
+   {
+    "quantity": "k_path",
+    "value": "K–Γ–M–K′",
+    "unit": "",
+    "item": null,
+    "method": "6 bands",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "k-path: K–Γ–M–K′ (6 bands)"
+   },
+   {
+    "quantity": "band_gap",
+    "value": 0.0,
+    "unit": "eV",
+    "item": null,
+    "method": "2 band(s) cross E_F: metallic",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Band gap: 0 eV (2 band(s) cross EF: metallic)"
+   },
+   {
+    "quantity": "metallic",
+    "value": "yes",
+    "unit": "",
+    "item": null,
+    "method": "a band runs from below to above E_F",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Metallic: yes (a band runs from below to above EF)"
+   }
+  ]
+ },
+ "values": {
+  "moire_period_nm": 13.4238,
+  "d_fft_nm": 11.6207,
+  "twist_deg": 1.05
+ },
+ "caption": "Near the magic angle the bilayer forms a 13.4 nm moiré, and flat bands pin the DOS at EF. Atoms at an AA site, the STM moiré with its FFT, and the model band structure. (A) AA site of the twisted bilayer, 104 C atoms. C104, ball-and-stick; top layer teal, bottom layer blue. (B) STM: AA sites repeat every 13.4 nm. Scale bar 10 nm; caliper: λ = 13.4 nm; inset: FFT power (log); grey levels linear from the image minimum (0.07055) to maximum (0.9623); <0.1% of pixels at the low end, <0.1% at the high end. (C) Model bands, metallic: flat bands cross EF. E − EF (eV); energies relative to the Fermi level (dashed); bands crossing EF highlighted. Source: Twist θ = 1.05° (stated). STM image and bands: synthetic model data, not measurements or calculations."
+}

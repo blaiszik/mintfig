@@ -1,0 +1,56 @@
+{
+  "schema_version": "0.2",
+  "journal": "nature",
+  "display_name": "Nature Portfolio",
+  "spec_version": "2025.1",
+  "spec_source_url": "https://www.nature.com/nature/for-authors/final-submission",
+  "dimensions_mm": {
+    "width": 89.0,
+    "height": 87.4
+  },
+  "takeaway": "Charging LiCoO\u2082 expands its layers: the (003) reflection moves \u22120.47\u00b0 in 2\u03b8",
+  "takeaway_subtitle": null,
+  "caption": "Charging LiCoO\u2082 expands its layers: the (003) reflection moves \u22120.47\u00b0 in 2\u03b8. a, LiCoO\u2082 (R-3m), c = 14.05 \u00c5. LiCoO\u2082 (R-3m), 3 \u00d7 3 \u00d7 1 cells viewed 8\u00b0 from [1\u221210]; CoO\u2086 octahedra shaded; Li gold, Co teal, O red; unit cell outlined. b, Operando XRD: (003) shifts \u22120.47\u00b0 on charge. Intensity (I/Imax); Cu K\u03b11 (\u03bb = 1.5406 \u00c5); left: voltage; right: intensity map; E vs. Li/Li\u207a. Source: Structure: LiCoO2.cif (Akimoto et al. 1998). Operando data: synthetic, generated from stated parameters (c expands 2.5% by Li0.5CoO2; Cu K\u03b11; Poisson noise, seed 3).",
+  "label": "fig:fig1",
+  "reproduce_sha256": null,
+  "panels": [
+    {
+      "key": "a",
+      "title": null,
+      "xlabel": null,
+      "ylabel": null,
+      "note": null,
+      "series": [],
+      "colormaps": [],
+      "has_colorbar": false,
+      "xscale": "linear",
+      "yscale": "linear"
+    },
+    {
+      "key": "b",
+      "title": null,
+      "xlabel": "2\u03b8 (\u00b0)",
+      "ylabel": null,
+      "note": null,
+      "series": [],
+      "colormaps": [
+        "cividis"
+      ],
+      "has_colorbar": true,
+      "xscale": "linear",
+      "yscale": "linear"
+    },
+    {
+      "key": "b",
+      "title": null,
+      "xlabel": "E (V)",
+      "ylabel": "Time (h)",
+      "note": null,
+      "series": [],
+      "colormaps": [],
+      "has_colorbar": false,
+      "xscale": "linear",
+      "yscale": "linear"
+    }
+  ]
+}

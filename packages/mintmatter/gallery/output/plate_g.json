@@ -1,0 +1,474 @@
+{
+  "ship": true,
+  "ship_by_mode": {
+    "explain": true,
+    "manuscript": true
+  },
+  "takeaway": "At 0.90 V vs. RHE the single Fe site sits at +2.6, bound to four N at 2.00 Å",
+  "titles": {
+    "a": "Edge moves +1.80 eV from 0.30 to 0.90 V: Fe at +2.6",
+    "b": "First shell: 3.9 N at 2.00 Å, R-factor 0.003",
+    "c": "Square-planar FeN4, Fe–N 2.00 Å",
+    "d": "*OH removal limits ORR: η = 0.43 V"
+  },
+  "journal": "acs",
+  "columns": "double",
+  "size_mm": {
+    "explain": [
+      177.8,
+      164.0
+    ],
+    "manuscript": [
+      177.8,
+      125.0
+    ]
+  },
+  "facts": {
+    "a": [
+      {
+        "quantity": "e0",
+        "value": 7121.35,
+        "unit": "eV",
+        "item": "FeN4, 0.90 V",
+        "method": "maximum of dμ/dE",
+        "provenance": "computed",
+        "text": "E0 of FeN4, 0.90 V: 7121.35 eV (maximum of dμ/dE)",
+        "sentence": "E0 of FeN4, 0.90 V: 7121.35 eV (maximum of dμ/dE)"
+      },
+      {
+        "quantity": "white_line_energy",
+        "value": 7130.33,
+        "unit": "eV",
+        "item": "FeN4, 0.90 V",
+        "method": "",
+        "provenance": "computed",
+        "text": "White line of FeN4, 0.90 V at 7130.33 eV, normalised intensity 1.25",
+        "sentence": "White line of FeN4, 0.90 V at 7130.33 eV, normalised intensity 1.25"
+      },
+      {
+        "quantity": "white_line_intensity",
+        "value": 1.251,
+        "unit": "",
+        "item": "FeN4, 0.90 V",
+        "method": "normalised μ at the white line",
+        "provenance": "computed",
+        "text": null,
+        "sentence": "White-line intensity of FeN4, 0.90 V: 1.251 (normalised μ at the white line)"
+      },
+      {
+        "quantity": "pre_edge_energy",
+        "value": 7112.99,
+        "unit": "eV",
+        "item": "FeN4, 0.90 V",
+        "method": "",
+        "provenance": "computed",
+        "text": "Pre-edge peak of FeN4, 0.90 V at 7112.99 eV (−8.4 eV from E0), normalised intensity 0.077",
+        "sentence": "Pre-edge peak of FeN4, 0.90 V at 7112.99 eV (−8.4 eV from E0), normalised intensity 0.077"
+      },
+      {
+        "quantity": "e0",
+        "value": 7112.05,
+        "unit": "eV",
+        "item": "Fe foil",
+        "method": "maximum of dμ/dE",
+        "provenance": "computed",
+        "text": "E0 of Fe foil: 7112.05 eV (maximum of dμ/dE)",
+        "sentence": "E0 of Fe foil: 7112.05 eV (maximum of dμ/dE)"
+      },
+      {
+        "quantity": "white_line_energy",
+        "value": 7121.6,
+        "unit": "eV",
+        "item": "Fe foil",
+        "method": "",
+        "provenance": "computed",
+        "text": "White line of Fe foil at 7121.60 eV, normalised intensity 1.07",
+        "sentence": "White line of Fe foil at 7121.60 eV, normalised intensity 1.07"
+      },
+      {
+        "quantity": "white_line_intensity",
+        "value": 1.069,
+        "unit": "",
+        "item": "Fe foil",
+        "method": "normalised μ at the white line",
+        "provenance": "computed",
+        "text": null,
+        "sentence": "White-line intensity of Fe foil: 1.069 (normalised μ at the white line)"
+      },
+      {
+        "quantity": "e0",
+        "value": 7119.18,
+        "unit": "eV",
+        "item": "FeO",
+        "method": "maximum of dμ/dE",
+        "provenance": "computed",
+        "text": "E0 of FeO: 7119.18 eV (maximum of dμ/dE)",
+        "sentence": "E0 of FeO: 7119.18 eV (maximum of dμ/dE)"
+      },
+      {
+        "quantity": "white_line_energy",
+        "value": 7128.03,
+        "unit": "eV",
+        "item": "FeO",
+        "method": "",
+        "provenance": "computed",
+        "text": "White line of FeO at 7128.03 eV, normalised intensity 1.21",
+        "sentence": "White line of FeO at 7128.03 eV, normalised intensity 1.21"
+      },
+      {
+        "quantity": "white_line_intensity",
+        "value": 1.211,
+        "unit": "",
+        "item": "FeO",
+        "method": "normalised μ at the white line",
+        "provenance": "computed",
+        "text": null,
+        "sentence": "White-line intensity of FeO: 1.211 (normalised μ at the white line)"
+      },
+      {
+        "quantity": "pre_edge_energy",
+        "value": 7110.83,
+        "unit": "eV",
+        "item": "FeO",
+        "method": "",
+        "provenance": "computed",
+        "text": "Pre-edge peak of FeO at 7110.83 eV (−8.4 eV from E0), normalised intensity 0.069",
+        "sentence": "Pre-edge peak of FeO at 7110.83 eV (−8.4 eV from E0), normalised intensity 0.069"
+      },
+      {
+        "quantity": "e0",
+        "value": 7122.84,
+        "unit": "eV",
+        "item": "Fe2O3",
+        "method": "maximum of dμ/dE",
+        "provenance": "computed",
+        "text": "E0 of Fe2O3: 7122.84 eV (maximum of dμ/dE)",
+        "sentence": "E0 of Fe2O3: 7122.84 eV (maximum of dμ/dE)"
+      },
+      {
+        "quantity": "white_line_energy",
+        "value": 7132.04,
+        "unit": "eV",
+        "item": "Fe2O3",
+        "method": "",
+        "provenance": "computed",
+        "text": "White line of Fe2O3 at 7132.04 eV, normalised intensity 1.28",
+        "sentence": "White line of Fe2O3 at 7132.04 eV, normalised intensity 1.28"
+      },
+      {
+        "quantity": "white_line_intensity",
+        "value": 1.279,
+        "unit": "",
+        "item": "Fe2O3",
+        "method": "normalised μ at the white line",
+        "provenance": "computed",
+        "text": null,
+        "sentence": "White-line intensity of Fe2O3: 1.279 (normalised μ at the white line)"
+      },
+      {
+        "quantity": "pre_edge_energy",
+        "value": 7114.62,
+        "unit": "eV",
+        "item": "Fe2O3",
+        "method": "",
+        "provenance": "computed",
+        "text": "Pre-edge peak of Fe2O3 at 7114.62 eV (−8.2 eV from E0), normalised intensity 0.080",
+        "sentence": "Pre-edge peak of Fe2O3 at 7114.62 eV (−8.2 eV from E0), normalised intensity 0.080"
+      },
+      {
+        "quantity": "e0",
+        "value": 7119.55,
+        "unit": "eV",
+        "item": "FeN4, 0.30 V",
+        "method": "maximum of dμ/dE",
+        "provenance": "computed",
+        "text": "E0 of FeN4, 0.30 V: 7119.55 eV (maximum of dμ/dE)",
+        "sentence": "E0 of FeN4, 0.30 V: 7119.55 eV (maximum of dμ/dE)"
+      },
+      {
+        "quantity": "white_line_energy",
+        "value": 7128.7,
+        "unit": "eV",
+        "item": "FeN4, 0.30 V",
+        "method": "",
+        "provenance": "computed",
+        "text": "White line of FeN4, 0.30 V at 7128.70 eV, normalised intensity 1.22",
+        "sentence": "White line of FeN4, 0.30 V at 7128.70 eV, normalised intensity 1.22"
+      },
+      {
+        "quantity": "white_line_intensity",
+        "value": 1.216,
+        "unit": "",
+        "item": "FeN4, 0.30 V",
+        "method": "normalised μ at the white line",
+        "provenance": "computed",
+        "text": null,
+        "sentence": "White-line intensity of FeN4, 0.30 V: 1.216 (normalised μ at the white line)"
+      },
+      {
+        "quantity": "pre_edge_energy",
+        "value": 7111.44,
+        "unit": "eV",
+        "item": "FeN4, 0.30 V",
+        "method": "",
+        "provenance": "computed",
+        "text": "Pre-edge peak of FeN4, 0.30 V at 7111.44 eV (−8.1 eV from E0), normalised intensity 0.070",
+        "sentence": "Pre-edge peak of FeN4, 0.30 V at 7111.44 eV (−8.1 eV from E0), normalised intensity 0.070"
+      },
+      {
+        "quantity": "edge_shift",
+        "value": 9.3,
+        "unit": "eV",
+        "item": "FeN4, 0.90 V relative to Fe foil",
+        "method": "maximum of dμ/dE",
+        "provenance": "computed",
+        "text": "Edge shift of FeN4, 0.90 V relative to Fe foil: +9.30 eV (E0 by maximum of dμ/dE)",
+        "sentence": "Edge shift of FeN4, 0.90 V relative to Fe foil: +9.30 eV (E0 by maximum of dμ/dE)"
+      },
+      {
+        "quantity": "edge_shift",
+        "value": 2.17,
+        "unit": "eV",
+        "item": "FeN4, 0.90 V relative to FeO",
+        "method": "maximum of dμ/dE",
+        "provenance": "computed",
+        "text": "Edge shift of FeN4, 0.90 V relative to FeO: +2.17 eV (E0 by maximum of dμ/dE)",
+        "sentence": "Edge shift of FeN4, 0.90 V relative to FeO: +2.17 eV (E0 by maximum of dμ/dE)"
+      },
+      {
+        "quantity": "edge_shift",
+        "value": -1.48,
+        "unit": "eV",
+        "item": "FeN4, 0.90 V relative to Fe2O3",
+        "method": "maximum of dμ/dE",
+        "provenance": "computed",
+        "text": "Edge shift of FeN4, 0.90 V relative to Fe2O3: −1.48 eV (E0 by maximum of dμ/dE)",
+        "sentence": "Edge shift of FeN4, 0.90 V relative to Fe2O3: −1.48 eV (E0 by maximum of dμ/dE)"
+      },
+      {
+        "quantity": "edge_shift",
+        "value": 1.8,
+        "unit": "eV",
+        "item": "FeN4, 0.90 V relative to FeN4, 0.30 V",
+        "method": "maximum of dμ/dE",
+        "provenance": "computed",
+        "text": "Edge shift of FeN4, 0.90 V relative to FeN4, 0.30 V: +1.80 eV (E0 by maximum of dμ/dE)",
+        "sentence": "Edge shift of FeN4, 0.90 V relative to FeN4, 0.30 V: +1.80 eV (E0 by maximum of dμ/dE)"
+      },
+      {
+        "quantity": "oxidation_state",
+        "value": 2.59,
+        "unit": "",
+        "item": "FeN4, 0.90 V",
+        "method": "a linear interpolation of E0 between the references; edge position is assumed linear in oxidation state",
+        "provenance": "computed",
+        "text": "Oxidation state of FeN4, 0.90 V: +2.59 from the E0 least-squares line through Fe foil (0), FeO (+2), Fe2O3 (+3) (a linear interpolation of E0 between the references; edge position is assumed linear in oxidation state)",
+        "sentence": "Oxidation state of FeN4, 0.90 V: +2.59 from the E0 least-squares line through Fe foil (0), FeO (+2), Fe2O3 (+3) (a linear interpolation of E0 between the references; edge position is assumed linear in oxidation state)"
+      }
+    ],
+    "b": [
+      {
+        "quantity": "k_range",
+        "value": "1.0–13.0 Å^-1",
+        "unit": "",
+        "item": null,
+        "method": "",
+        "provenance": "computed",
+        "text": "k range: data 1.0–13.0 Å^-1; transform window 3.0–11.5 Å^-1 (Hanning sills dk = 1 Å^-1), k^{2}-weighted",
+        "sentence": "k range: data 1.0–13.0 Å⁻¹; transform window 3.0–11.5 Å⁻¹ (Hanning sills dk = 1 Å⁻¹), k²-weighted"
+      },
+      {
+        "quantity": "r_range",
+        "value": "0–5.0 Å",
+        "unit": "",
+        "item": null,
+        "method": "",
+        "provenance": "computed",
+        "text": "R range shown: 0–5.0 Å (not phase-corrected); fit window 1.00–2.10 Å",
+        "sentence": "R range shown: 0–5.0 Å (not phase-corrected); fit window 1.00–2.10 Å"
+      },
+      {
+        "quantity": "r_peak",
+        "value": 1.603,
+        "unit": "Å",
+        "item": "peak 1",
+        "method": "local maximum of |χ(R)|, not phase-corrected",
+        "provenance": "computed",
+        "text": "R-space peak 1 at 1.60 Å (|χ(R)| = 3.53; not phase-corrected, so it sits short of the bond length)",
+        "sentence": "R-space peak 1 at 1.60 Å (|χ(R)| = 3.53; not phase-corrected, so it sits short of the bond length)"
+      },
+      {
+        "quantity": "r_peak",
+        "value": 2.736,
+        "unit": "Å",
+        "item": "peak 2",
+        "method": "local maximum of |χ(R)|, not phase-corrected",
+        "provenance": "computed",
+        "text": "R-space peak 2 at 2.74 Å (|χ(R)| = 1.66; not phase-corrected, so it sits short of the bond length)",
+        "sentence": "R-space peak 2 at 2.74 Å (|χ(R)| = 1.66; not phase-corrected, so it sits short of the bond length)"
+      },
+      {
+        "quantity": "exafs_r_factor",
+        "value": 0.0025,
+        "unit": "",
+        "item": null,
+        "method": "Σ|χd(R) − χf(R)|²/Σ|χd(R)|², real and imaginary parts, R = 1–2.1 Å",
+        "provenance": "computed",
+        "text": null,
+        "sentence": "EXAFS R-factor: 0.0025 (Σ|χd(R) − χf(R)|²/Σ|χd(R)|², real and imaginary parts, R = 1–2.1 Å)"
+      },
+      {
+        "quantity": "coordination_number",
+        "value": 3.86,
+        "unit": "",
+        "item": "Fe–N",
+        "method": "from the caller's fit",
+        "provenance": "supplied",
+        "text": null,
+        "sentence": "Coordination number of Fe–N: 3.86 (from the caller's fit; supplied, not computed from the plotted data)"
+      },
+      {
+        "quantity": "path_length",
+        "value": 2.0,
+        "unit": "Å",
+        "item": "Fe–N",
+        "method": "from the caller's fit; a bond distance, unlike the uncorrected peak positions",
+        "provenance": "supplied",
+        "text": null,
+        "sentence": "Path distance R of Fe–N: 2 Å (from the caller's fit; a bond distance, unlike the uncorrected peak positions; supplied, not computed from the plotted data)"
+      },
+      {
+        "quantity": "sigma2",
+        "value": 0.0054,
+        "unit": "Å^2",
+        "item": "Fe–N",
+        "method": "from the caller's fit",
+        "provenance": "supplied",
+        "text": null,
+        "sentence": "Debye–Waller factor σ² of Fe–N: 0.0054 Å² (from the caller's fit; supplied, not computed from the plotted data)"
+      }
+    ],
+    "c": [
+      {
+        "quantity": "formula",
+        "value": "C20H12FeN4",
+        "unit": "",
+        "item": null,
+        "method": "from the atoms drawn",
+        "provenance": "computed",
+        "text": "Formula C20H12FeN4 (from the atoms drawn)",
+        "sentence": "Formula C20H12FeN4 (from the atoms drawn)"
+      },
+      {
+        "quantity": "species",
+        "value": 4,
+        "unit": "",
+        "item": null,
+        "method": "",
+        "provenance": "computed",
+        "text": "4 species: Fe, H, C, N",
+        "sentence": "4 species: Fe, H, C, N"
+      },
+      {
+        "quantity": "molar_mass",
+        "value": 364.19,
+        "unit": "g/mol",
+        "item": null,
+        "method": "IUPAC 2021 standard atomic weights",
+        "provenance": "computed",
+        "text": null,
+        "sentence": "Molar mass: 364.2 g/mol (IUPAC 2021 standard atomic weights)"
+      },
+      {
+        "quantity": "atoms_drawn",
+        "value": 37,
+        "unit": "",
+        "item": null,
+        "method": "",
+        "provenance": "computed",
+        "text": "37 atoms drawn",
+        "sentence": "37 atoms drawn"
+      },
+      {
+        "quantity": "coordination_number",
+        "value": 4,
+        "unit": "",
+        "item": "Fe",
+        "method": "square planar, 1 drawn",
+        "provenance": "computed",
+        "text": "FeN4 square planar: Fe coordination 4, 1 drawn",
+        "sentence": "FeN4 square planar: Fe coordination 4, 1 drawn"
+      },
+      {
+        "quantity": "polyhedron_shape",
+        "value": "square planar",
+        "unit": "",
+        "item": "FeN4",
+        "method": "ligand-angle match to ideal polyhedra",
+        "provenance": "computed",
+        "text": null,
+        "sentence": "Polyhedron of FeN4: square planar (ligand-angle match to ideal polyhedra)"
+      },
+      {
+        "quantity": "mean_bond_length",
+        "value": 2.0,
+        "unit": "Å",
+        "item": "Fe–N",
+        "method": "mean centre–ligand distance over 4 bonds",
+        "provenance": "computed",
+        "text": null,
+        "sentence": "Mean bond length of Fe–N: 2 Å (mean centre–ligand distance over 4 bonds)"
+      }
+    ],
+    "d": [
+      {
+        "quantity": "limiting_step",
+        "value": "*OH → * + H2O",
+        "unit": "",
+        "item": "FeN4",
+        "method": "largest ΔG between consecutive intermediates",
+        "provenance": "computed",
+        "text": null,
+        "sentence": "Limiting step of FeN4: *OH → * + H2O (largest ΔG between consecutive intermediates)"
+      },
+      {
+        "quantity": "limiting_step_dg",
+        "value": 0.43,
+        "unit": "eV",
+        "item": "FeN4",
+        "method": "step *OH → * + H2O",
+        "provenance": "computed",
+        "text": null,
+        "sentence": "Limiting-step ΔG of FeN4: 0.43 eV (step *OH → * + H2O)"
+      },
+      {
+        "quantity": "overpotential",
+        "value": 0.43,
+        "unit": "V",
+        "item": "FeN4",
+        "method": "computational hydrogen electrode, one e⁻ per step: ΔGmax/e − (U − Ueq), U = 1.23 V, Ueq = 1.23 V",
+        "provenance": "computed",
+        "text": null,
+        "sentence": "Overpotential η of FeN4: 0.43 V (computational hydrogen electrode, one e⁻ per step: ΔGmax/e − (U − Ueq), U = 1.23 V, Ueq = 1.23 V)"
+      }
+    ]
+  },
+  "check": {
+    "ox_generated": 2.6,
+    "ox_recovered": 2.59,
+    "edge_shift_generated_ev": 1.8,
+    "edge_shift_recovered_ev": 1.8,
+    "r_fen_generated": 2.0,
+    "r_fen_structure": 2.0,
+    "r_fen_exafs_fit": 2.0,
+    "n_fen_exafs_fit": 3.86,
+    "sigma2_generated": 0.0055,
+    "sigma2_fit": 0.0054,
+    "r_peak_uncorrected": 1.603,
+    "phase_shift_length": 0.4,
+    "r_factor": 0.0025,
+    "limiting_dg_generated": 0.42999999999999994,
+    "limiting_dg_recovered": 0.43,
+    "eta_recovered": 0.43
+  }
+}

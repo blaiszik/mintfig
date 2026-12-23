@@ -1,0 +1,171 @@
+{
+ "plate": "03a",
+ "name": "wiley_phase_stability",
+ "journal": "wiley",
+ "columns": "double",
+ "screen_width": null,
+ "expected_width_mm": 178.0,
+ "original": {
+  "file": "03_adv_mater_battery_4panel.png",
+  "claimed_width_mm": 180.0,
+  "actual_size_mm": [
+   239.9,
+   193.5
+  ]
+ },
+ "ship": {
+  "explain": true,
+  "manuscript": true
+ },
+ "blocking": {
+  "explain": [],
+  "manuscript": []
+ },
+ "warnings": {
+  "explain": [
+   {
+    "rule": "chartjunk_hints",
+    "severity": "warning",
+    "blocks_ship": false,
+    "message": "Tufte data-ink hint(s): 1 heavy gridline axes (> 0.65 pt)"
+   }
+  ],
+  "manuscript": []
+ },
+ "sizes_mm": {
+  "explain": [
+   178.0,
+   139.9
+  ],
+  "manuscript": [
+   178.0,
+   88.3
+  ]
+ },
+ "paths": {
+  "explain": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/showcase/03a_wiley_phase_stability.png",
+  "manuscript": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/showcase/03a_wiley_phase_stability_manuscript.png"
+ },
+ "takeaway": "Li₁₅Si₄ is the deepest Li–Si phase, at −0.38 eV/atom",
+ "facts": {
+  "a": [
+   {
+    "quantity": "hull_phases",
+    "value": "Si, Li12Si7, Li9Si4, Li15Si4, Li22Si5, Li",
+    "unit": "",
+    "item": "Si–Li",
+    "method": "lower convex hull of the formation energies",
+    "provenance": "computed",
+    "text": "6 phases on the Si–Li hull: Si, Li12Si7, Li9Si4, Li15Si4, Li22Si5, Li",
+    "sentence": "6 phases on the Si–Li hull: Si, Li12Si7, Li9Si4, Li15Si4, Li22Si5, Li"
+   },
+   {
+    "quantity": "formation_energy",
+    "value": -0.38,
+    "unit": "eV/atom",
+    "item": "Li15Si4",
+    "method": "deepest point on the hull",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Formation energy of Li15Si4: −0.38 eV/atom (deepest point on the hull)"
+   },
+   {
+    "quantity": "energy_above_hull",
+    "value": 37.7,
+    "unit": "meV/atom",
+    "item": "LiSi",
+    "method": "vertical distance to the hull",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Energy above hull of LiSi: 37.7 meV/atom (vertical distance to the hull)"
+   },
+   {
+    "quantity": "energy_above_hull",
+    "value": 83.9,
+    "unit": "meV/atom",
+    "item": "LiSi3",
+    "method": "vertical distance to the hull",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Energy above hull of LiSi3: 83.9 meV/atom (vertical distance to the hull)"
+   },
+   {
+    "quantity": "energy_above_hull",
+    "value": 87.0,
+    "unit": "meV/atom",
+    "item": "Li7Si",
+    "method": "vertical distance to the hull",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Energy above hull of Li7Si: 87 meV/atom (vertical distance to the hull)"
+   },
+   {
+    "quantity": "energy_above_hull",
+    "value": 115.7,
+    "unit": "meV/atom",
+    "item": "Li13Si8",
+    "method": "vertical distance to the hull",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Energy above hull of Li13Si8: 115.7 meV/atom (vertical distance to the hull)"
+   },
+   {
+    "quantity": "near_hull",
+    "value": 1,
+    "unit": "",
+    "item": "Si–Li",
+    "method": "within 50 meV/atom",
+    "provenance": "computed",
+    "text": "1 phase(s) off the hull lie within 50 meV/atom: LiSi",
+    "sentence": "1 phase(s) off the hull lie within 50 meV/atom: LiSi"
+   }
+  ],
+  "b": [
+   {
+    "quantity": "stable_phases",
+    "value": "Li, P, S, Li2S, Li3P, P2S5, Li3PS4",
+    "unit": "",
+    "item": "Li–P–S",
+    "method": "",
+    "provenance": "computed",
+    "text": "7 stable phases in Li–P–S: Li, P, S, Li2S, Li3P, P2S5, Li3PS4",
+    "sentence": "7 stable phases in Li–P–S: Li, P, S, Li2S, Li3P, P2S5, Li3PS4"
+   },
+   {
+    "quantity": "metastable_phases",
+    "value": 2,
+    "unit": "",
+    "item": "Li–P–S",
+    "method": "",
+    "provenance": "computed",
+    "text": "2 metastable: Li7P3S11, Li10P3S7",
+    "sentence": "2 metastable: Li7P3S11, Li10P3S7"
+   },
+   {
+    "quantity": "composition",
+    "value": "Li 0.375, P 0.125, S 0.500",
+    "unit": "",
+    "item": "Li3PS4",
+    "method": "normalised mole fractions",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Composition of Li3PS4: Li 0.375, P 0.125, S 0.500 (normalised mole fractions)"
+   },
+   {
+    "quantity": "on_join",
+    "value": "S–Li3P, Li2S–P2S5",
+    "unit": "",
+    "item": "Li3PS4",
+    "method": "collinear with two other stable phases",
+    "provenance": "computed",
+    "text": "Li3PS4 lies on the S–Li3P and Li2S–P2S5 joins",
+    "sentence": "Li3PS4 lies on the S–Li3P and Li2S–P2S5 joins"
+   }
+  ]
+ },
+ "values": {
+  "formation_energy_li15si4": -0.38,
+  "li3ps4_joins": "S–Li3P, Li2S–P2S5"
+ },
+ "caption": "Li₁₅Si₄ is the deepest Li–Si phase, at −0.38 eV/atom. Li–Si convex hull and the Li–P–S ternary. a) Li₁₅Si₄ is the hull minimum, −0.38 eV/atom. Formation energy (eV/atom); filled: on the hull; open: above it (dashed: distance to the hull); shaded: within 50 meV/atom of the hull. b) Li₃PS₄ lies on the Li₂S–P₂S₅ join. Mole fraction; filled: stable; open: metastable; lines: tie-lines; grid: 20% steps; shaded: glass-forming window. Source: Synthetic formation energies and phase diagram; not calculations or measurements."
+}

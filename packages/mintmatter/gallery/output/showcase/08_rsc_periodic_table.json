@@ -1,0 +1,82 @@
+{
+ "plate": "08",
+ "name": "rsc_periodic_table",
+ "journal": "rsc",
+ "columns": "double",
+ "screen_width": null,
+ "expected_width_mm": 171.0,
+ "original": {
+  "file": "08_rsc_nordic_periodic_table.png",
+  "claimed_width_mm": 171.0,
+  "actual_size_mm": [
+   239.9,
+   133.8
+  ]
+ },
+ "ship": {
+  "explain": true,
+  "manuscript": true
+ },
+ "blocking": {
+  "explain": [],
+  "manuscript": []
+ },
+ "warnings": {
+  "explain": [],
+  "manuscript": []
+ },
+ "sizes_mm": {
+  "explain": [
+   171.0,
+   110.0
+  ],
+  "manuscript": [
+   171.0,
+   78.5
+  ]
+ },
+ "paths": {
+  "explain": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/showcase/08_rsc_periodic_table.png",
+  "manuscript": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/showcase/08_rsc_periodic_table_manuscript.png"
+ },
+ "takeaway": "Os (462 GPa) and diamond carbon (442 GPa) are the least compressible elements",
+ "facts": {
+  "a": [
+   {
+    "quantity": "elements_covered",
+    "value": 72,
+    "unit": "",
+    "item": null,
+    "method": "elements with a finite Bulk modulus K",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Elements mapped: 72 (elements with a finite Bulk modulus K)"
+   },
+   {
+    "quantity": "maximum",
+    "value": 462.0,
+    "unit": "GPa",
+    "item": "Os",
+    "method": "",
+    "provenance": "computed",
+    "text": "Highest Bulk modulus K: Os (462 GPa)",
+    "sentence": "Highest Bulk modulus K: Os (462 GPa)"
+   },
+   {
+    "quantity": "minimum",
+    "value": 2.0,
+    "unit": "GPa",
+    "item": "Cs",
+    "method": "",
+    "provenance": "computed",
+    "text": "Lowest Bulk modulus K: Cs (2 GPa)",
+    "sentence": "Lowest Bulk modulus K: Cs (2 GPa)"
+   }
+  ]
+ },
+ "values": {
+  "maximum": 462.0,
+  "element": "Os"
+ },
+ "caption": "Os (462 GPa) and diamond carbon (442 GPa) are the least compressible elements. Bulk modulus K of the elements at ambient conditions; grey tiles: no value. Bulk modulus across 72 elements; Os is stiffest at 462 GPa. Bulk modulus K (GPa); grey tiles: no data; outlined: highlighted elements. Source: Rounded reference values for the elemental solids (C as diamond), as tabulated in the prototype."
+}

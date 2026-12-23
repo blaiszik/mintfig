@@ -1,0 +1,151 @@
+{
+ "plate": "16",
+ "name": "wiley_ashby_pareto",
+ "journal": "wiley",
+ "columns": "double",
+ "screen_width": null,
+ "expected_width_mm": 178.0,
+ "original": {
+  "file": "16_adv_mater_ashby_and_discovery_pareto.png",
+  "claimed_width_mm": 180.0,
+  "actual_size_mm": [
+   239.9,
+   117.6
+  ]
+ },
+ "ship": {
+  "explain": true,
+  "manuscript": true
+ },
+ "blocking": {
+  "explain": [],
+  "manuscript": []
+ },
+ "warnings": {
+  "explain": [
+   {
+    "rule": "chartjunk_hints",
+    "severity": "warning",
+    "blocks_ship": false,
+    "message": "Tufte data-ink hint(s): 4 heavy gridline axes (> 0.65 pt)"
+   }
+  ],
+  "manuscript": []
+ },
+ "sizes_mm": {
+  "explain": [
+   178.0,
+   158.8
+  ],
+  "manuscript": [
+   178.0,
+   93.0
+  ]
+ },
+ "paths": {
+  "explain": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/showcase/16_wiley_ashby_pareto.png",
+  "manuscript": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/showcase/16_wiley_ashby_pareto_manuscript.png"
+ },
+ "takeaway": "Lattices lead on specific stiffness, and a screen of 1,200 candidates leaves a short Pareto front",
+ "facts": {
+  "a": [
+   {
+    "quantity": "extreme",
+    "value": 500.17,
+    "unit": "GPa",
+    "item": "Ceramics",
+    "method": "highest Young's modulus E, envelope",
+    "provenance": "computed",
+    "text": "Highest Young's modulus E: Ceramics (500 GPa, envelope)",
+    "sentence": "Highest Young's modulus E: Ceramics (500 GPa, envelope)"
+   },
+   {
+    "quantity": "extreme",
+    "value": 0.062,
+    "unit": "GPa",
+    "item": "Foams",
+    "method": "lowest Young's modulus E, envelope",
+    "provenance": "computed",
+    "text": "Lowest Young's modulus E: Foams (0.062 GPa, envelope)",
+    "sentence": "Lowest Young's modulus E: Foams (0.062 GPa, envelope)"
+   },
+   {
+    "quantity": "extreme",
+    "value": 0.0645,
+    "unit": "Mg m⁻³",
+    "item": "Foams",
+    "method": "lowest Density ρ, envelope",
+    "provenance": "computed",
+    "text": "Lowest Density ρ: Foams (0.0645 Mg m⁻³, envelope)",
+    "sentence": "Lowest Density ρ: Foams (0.0645 Mg m⁻³, envelope)"
+   },
+   {
+    "quantity": "extreme",
+    "value": 13.891,
+    "unit": "Mg m⁻³",
+    "item": "Metals",
+    "method": "highest Density ρ, envelope",
+    "provenance": "computed",
+    "text": "Highest Density ρ: Metals (13.9 Mg m⁻³, envelope)",
+    "sentence": "Highest Density ρ: Metals (13.9 Mg m⁻³, envelope)"
+   },
+   {
+    "quantity": "best_merit",
+    "value": 158.333,
+    "unit": "",
+    "item": "Carbon nanolattice",
+    "method": "largest y^(1/1)/x (material)",
+    "provenance": "computed",
+    "text": "Best E/ρ: Carbon nanolattice (158, material)",
+    "sentence": "Best E/ρ: Carbon nanolattice (158, material)"
+   },
+   {
+    "quantity": "best_merit",
+    "value": 25.685,
+    "unit": "",
+    "item": "Carbon nanolattice",
+    "method": "largest y^(1/2)/x (material)",
+    "provenance": "computed",
+    "text": "Best E½/ρ: Carbon nanolattice (25.7, material)",
+    "sentence": "Best E½/ρ: Carbon nanolattice (25.7, material)"
+   }
+  ],
+  "b": [
+   {
+    "quantity": "candidates",
+    "value": 1200,
+    "unit": "",
+    "item": null,
+    "method": "",
+    "provenance": "computed",
+    "text": "1,200 candidates and 3 named leads",
+    "sentence": "1,200 candidates and 3 named leads"
+   },
+   {
+    "quantity": "pareto_front",
+    "value": 7,
+    "unit": "",
+    "item": null,
+    "method": "min x, max y",
+    "provenance": "computed",
+    "text": "7 points on the Pareto front (min x, max y), including Co2FeP, Ni3MoN",
+    "sentence": "7 points on the Pareto front (min x, max y), including Co2FeP, Ni3MoN"
+   },
+   {
+    "quantity": "in_target",
+    "value": 4,
+    "unit": "",
+    "item": "target window",
+    "method": "",
+    "provenance": "computed",
+    "text": "4 of 1,200 candidates (0.3%) fall in the target window; leads inside: Ni3MoN, Co2FeP",
+    "sentence": "4 of 1,200 candidates (0.3%) fall in the target window; leads inside: Ni3MoN, Co2FeP"
+   }
+  ]
+ },
+ "values": {
+  "candidates": 1200,
+  "pareto_front": 7
+ },
+ "caption": "Lattices lead on specific stiffness, and a screen of 1,200 candidates leaves a short Pareto front. Modulus–density map with merit lines, and a stability–activity screen. a) Carbon nanolattice has the highest E/ρ, 158 GPa m³ Mg⁻¹. Young's modulus E (GPa); log–log axes; shaded: family envelopes; stars: highlighted materials; dashed: constant merit index. b) 2 of 3 named leads on the 7-member Pareto front. Log10 TOF (s⁻¹); grey: 1,200 candidates; line: Pareto front (min x, max y); filled: named leads; dashed box: target window. Source: Ashby envelopes: approximate family bounds. Screen: synthetic candidates (seed 108), not predictions."
+}

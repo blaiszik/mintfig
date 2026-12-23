@@ -1,0 +1,135 @@
+{
+ "plate": "05",
+ "name": "nature_molecules",
+ "journal": "nature",
+ "columns": "double",
+ "screen_width": null,
+ "expected_width_mm": 183.0,
+ "original": {
+  "file": "05_nature_chem_iconic_molecules.png",
+  "claimed_width_mm": 183.0,
+  "actual_size_mm": [
+   239.9,
+   112.3
+  ]
+ },
+ "ship": {
+  "explain": true,
+  "manuscript": true
+ },
+ "blocking": {
+  "explain": [],
+  "manuscript": []
+ },
+ "warnings": {
+  "explain": [],
+  "manuscript": []
+ },
+ "sizes_mm": {
+  "explain": [
+   183.0,
+   86.4
+  ],
+  "manuscript": [
+   183.0,
+   59.5
+  ]
+ },
+ "paths": {
+  "explain": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/showcase/05_nature_molecules.png",
+  "manuscript": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/showcase/05_nature_molecules_manuscript.png"
+ },
+ "takeaway": "Oseltamivir's 3 stereocentres read from wedges in 2D; caffeine's shape reads in 3D",
+ "facts": {
+  "a": [
+   {
+    "quantity": "formula",
+    "value": "C16H28N2O4",
+    "unit": "",
+    "item": null,
+    "method": "atom labels plus implicit hydrogens on carbon",
+    "provenance": "computed",
+    "text": "Formula C16H28N2O4 (atom labels plus implicit hydrogens on carbon)",
+    "sentence": "Formula C16H28N2O4 (atom labels plus implicit hydrogens on carbon)"
+   },
+   {
+    "quantity": "molar_mass",
+    "value": 312.41,
+    "unit": "g/mol",
+    "item": null,
+    "method": "IUPAC 2021 standard atomic weights",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Molar mass: 312.4 g/mol (IUPAC 2021 standard atomic weights)"
+   },
+   {
+    "quantity": "rings",
+    "value": 1,
+    "unit": "",
+    "item": null,
+    "method": "smallest set of rings up to 7 atoms",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Rings: 1 (smallest set of rings up to 7 atoms)"
+   },
+   {
+    "quantity": "wedge_stereocentres",
+    "value": 3,
+    "unit": "",
+    "item": null,
+    "method": "atoms at the narrow end of a wedge or hash bond",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Stereocentres drawn with wedges: 3 (atoms at the narrow end of a wedge or hash bond)"
+   }
+  ],
+  "b": [
+   {
+    "quantity": "formula",
+    "value": "C8H10N4O2",
+    "unit": "",
+    "item": null,
+    "method": "from the atoms drawn",
+    "provenance": "computed",
+    "text": "Formula C8H10N4O2 (from the atoms drawn)",
+    "sentence": "Formula C8H10N4O2 (from the atoms drawn)"
+   },
+   {
+    "quantity": "species",
+    "value": 4,
+    "unit": "",
+    "item": null,
+    "method": "",
+    "provenance": "computed",
+    "text": "4 species: H, C, N, O",
+    "sentence": "4 species: H, C, N, O"
+   },
+   {
+    "quantity": "molar_mass",
+    "value": 194.19,
+    "unit": "g/mol",
+    "item": null,
+    "method": "IUPAC 2021 standard atomic weights",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Molar mass: 194.2 g/mol (IUPAC 2021 standard atomic weights)"
+   },
+   {
+    "quantity": "atoms_drawn",
+    "value": 24,
+    "unit": "",
+    "item": null,
+    "method": "",
+    "provenance": "computed",
+    "text": "24 atoms drawn",
+    "sentence": "24 atoms drawn"
+   }
+  ]
+ },
+ "values": {
+  "stereocentres": 3,
+  "formula_a": "C16H28N2O4",
+  "molar_mass_b": 194.19
+ },
+ "caption": "Oseltamivir's 3 stereocentres read from wedges in 2D; caffeine's shape reads in 3D. Skeletal formula with wedge and hash bonds, and a ball-and-stick model. a, Oseltamivir, C₁₆H₂₈N₂O₄: 3 stereocentres on one ring. Skeletal formula of C₁₆H₂₈N₂O₄; wedges: 3 stereocentres; shaded: 3-pentyloxy group (teal), acetamido and amine (red). b, Caffeine, C₈H₁₀N₄O₂ (194.19 g/mol), in 3D. C₈H₁₀N₄O₂, ball-and-stick; C dark grey, N blue, O red, H white. Source: Structures from the mintmatter example builders (oseltamivir 2D, caffeine 3D coordinates)."
+}

@@ -1,0 +1,502 @@
+{
+ "plate": "E",
+ "journal": "nature_energy",
+ "columns": "double",
+ "ship": {
+  "explain": true,
+  "manuscript": true
+ },
+ "takeaway": "The cell keeps 85.0% of its capacity after 300 cycles as its charge-transfer resistance rises",
+ "facts": {
+  "a": [
+   {
+    "quantity": "charge_capacity",
+    "value": 210.2,
+    "unit": "mAh g^-1",
+    "item": "cycle 1",
+    "method": "end of the charge half-cycle",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Charge capacity of cycle 1: 210.2 mAh g⁻¹ (end of the charge half-cycle)"
+   },
+   {
+    "quantity": "discharge_capacity",
+    "value": 185.0,
+    "unit": "mAh g^-1",
+    "item": "cycle 1",
+    "method": "end of the discharge half-cycle",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Discharge capacity of cycle 1: 185 mAh g⁻¹ (end of the discharge half-cycle)"
+   },
+   {
+    "quantity": "charge_capacity",
+    "value": 157.6,
+    "unit": "mAh g^-1",
+    "item": "cycle 300",
+    "method": "end of the charge half-cycle",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Charge capacity of cycle 300: 157.6 mAh g⁻¹ (end of the charge half-cycle)"
+   },
+   {
+    "quantity": "discharge_capacity",
+    "value": 157.3,
+    "unit": "mAh g^-1",
+    "item": "cycle 300",
+    "method": "end of the discharge half-cycle",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Discharge capacity of cycle 300: 157.3 mAh g⁻¹ (end of the discharge half-cycle)"
+   },
+   {
+    "quantity": "coulombic_efficiency",
+    "value": 88.0,
+    "unit": "%",
+    "item": "cycle 1",
+    "method": "discharge ÷ charge capacity; the cycle starts on charge",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Coulombic efficiency of cycle 1: 88% (discharge ÷ charge capacity; the cycle starts on charge)"
+   },
+   {
+    "quantity": "average_discharge_voltage",
+    "value": 3.815,
+    "unit": "V vs. Li/Li^+",
+    "item": "cycle 1",
+    "method": "∫V dQ over the discharge capacity",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Average discharge voltage of cycle 1: 3.815 V vs. Li/Li⁺ (∫V dQ over the discharge capacity)"
+   },
+   {
+    "quantity": "voltage_hysteresis",
+    "value": 37.6,
+    "unit": "mV",
+    "item": "cycle 1",
+    "method": "charge minus discharge voltage, each at half its capacity",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Voltage hysteresis of cycle 1: 37.6 mV (charge minus discharge voltage, each at half its capacity)"
+   },
+   {
+    "quantity": "average_discharge_voltage",
+    "value": 3.791,
+    "unit": "V vs. Li/Li^+",
+    "item": "cycle 300",
+    "method": "∫V dQ over the discharge capacity",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Average discharge voltage of cycle 300: 3.791 V vs. Li/Li⁺ (∫V dQ over the discharge capacity)"
+   },
+   {
+    "quantity": "voltage_hysteresis",
+    "value": 91.4,
+    "unit": "mV",
+    "item": "cycle 300",
+    "method": "charge minus discharge voltage, each at half its capacity",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Voltage hysteresis of cycle 300: 91.4 mV (charge minus discharge voltage, each at half its capacity)"
+   }
+  ],
+  "b": [
+   {
+    "quantity": "dqdv_peak",
+    "value": 3.741,
+    "unit": "V vs. Li/Li^+",
+    "item": "charge, cycle 1",
+    "method": "local maximum of dQ/dV, 10 mV bins, 3-bin moving average",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "dQ/dV peak of charge, cycle 1: 3.741 V vs. Li/Li⁺ (local maximum of dQ/dV, 10 mV bins, 3-bin moving average)"
+   },
+   {
+    "quantity": "dqdv_peak",
+    "value": 4.04,
+    "unit": "V vs. Li/Li^+",
+    "item": "charge, cycle 1",
+    "method": "local maximum of dQ/dV, 10 mV bins, 3-bin moving average",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "dQ/dV peak of charge, cycle 1: 4.04 V vs. Li/Li⁺ (local maximum of dQ/dV, 10 mV bins, 3-bin moving average)"
+   },
+   {
+    "quantity": "dqdv_peak",
+    "value": 4.2,
+    "unit": "V vs. Li/Li^+",
+    "item": "charge, cycle 1",
+    "method": "local maximum of dQ/dV, 10 mV bins, 3-bin moving average",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "dQ/dV peak of charge, cycle 1: 4.2 V vs. Li/Li⁺ (local maximum of dQ/dV, 10 mV bins, 3-bin moving average)"
+   },
+   {
+    "quantity": "dqdv_peak",
+    "value": 3.7,
+    "unit": "V vs. Li/Li^+",
+    "item": "discharge, cycle 1",
+    "method": "local maximum of dQ/dV, 10 mV bins, 3-bin moving average",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "dQ/dV peak of discharge, cycle 1: 3.7 V vs. Li/Li⁺ (local maximum of dQ/dV, 10 mV bins, 3-bin moving average)"
+   },
+   {
+    "quantity": "dqdv_peak",
+    "value": 3.999,
+    "unit": "V vs. Li/Li^+",
+    "item": "discharge, cycle 1",
+    "method": "local maximum of dQ/dV, 10 mV bins, 3-bin moving average",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "dQ/dV peak of discharge, cycle 1: 3.999 V vs. Li/Li⁺ (local maximum of dQ/dV, 10 mV bins, 3-bin moving average)"
+   },
+   {
+    "quantity": "dqdv_peak",
+    "value": 4.158,
+    "unit": "V vs. Li/Li^+",
+    "item": "discharge, cycle 1",
+    "method": "local maximum of dQ/dV, 10 mV bins, 3-bin moving average",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "dQ/dV peak of discharge, cycle 1: 4.158 V vs. Li/Li⁺ (local maximum of dQ/dV, 10 mV bins, 3-bin moving average)"
+   },
+   {
+    "quantity": "dqdv_peak",
+    "value": 3.77,
+    "unit": "V vs. Li/Li^+",
+    "item": "charge, cycle 300",
+    "method": "local maximum of dQ/dV, 10 mV bins, 3-bin moving average",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "dQ/dV peak of charge, cycle 300: 3.77 V vs. Li/Li⁺ (local maximum of dQ/dV, 10 mV bins, 3-bin moving average)"
+   },
+   {
+    "quantity": "dqdv_peak",
+    "value": 4.071,
+    "unit": "V vs. Li/Li^+",
+    "item": "charge, cycle 300",
+    "method": "local maximum of dQ/dV, 10 mV bins, 3-bin moving average",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "dQ/dV peak of charge, cycle 300: 4.071 V vs. Li/Li⁺ (local maximum of dQ/dV, 10 mV bins, 3-bin moving average)"
+   },
+   {
+    "quantity": "dqdv_peak",
+    "value": 4.229,
+    "unit": "V vs. Li/Li^+",
+    "item": "charge, cycle 300",
+    "method": "local maximum of dQ/dV, 10 mV bins, 3-bin moving average",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "dQ/dV peak of charge, cycle 300: 4.229 V vs. Li/Li⁺ (local maximum of dQ/dV, 10 mV bins, 3-bin moving average)"
+   },
+   {
+    "quantity": "dqdv_peak",
+    "value": 3.67,
+    "unit": "V vs. Li/Li^+",
+    "item": "discharge, cycle 300",
+    "method": "local maximum of dQ/dV, 10 mV bins, 3-bin moving average",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "dQ/dV peak of discharge, cycle 300: 3.67 V vs. Li/Li⁺ (local maximum of dQ/dV, 10 mV bins, 3-bin moving average)"
+   },
+   {
+    "quantity": "dqdv_peak",
+    "value": 3.97,
+    "unit": "V vs. Li/Li^+",
+    "item": "discharge, cycle 300",
+    "method": "local maximum of dQ/dV, 10 mV bins, 3-bin moving average",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "dQ/dV peak of discharge, cycle 300: 3.97 V vs. Li/Li⁺ (local maximum of dQ/dV, 10 mV bins, 3-bin moving average)"
+   },
+   {
+    "quantity": "dqdv_peak",
+    "value": 4.128,
+    "unit": "V vs. Li/Li^+",
+    "item": "discharge, cycle 300",
+    "method": "local maximum of dQ/dV, 10 mV bins, 3-bin moving average",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "dQ/dV peak of discharge, cycle 300: 4.128 V vs. Li/Li⁺ (local maximum of dQ/dV, 10 mV bins, 3-bin moving average)"
+   },
+   {
+    "quantity": "dqdv_peak_shift",
+    "value": 29.3,
+    "unit": "mV",
+    "item": "charge peak near 3.74 V",
+    "method": "cycle 1 to cycle 300",
+    "provenance": "computed",
+    "text": "Charge peak near 3.74 V moves +29 mV from cycle 1 to cycle 300 (3.770 V)",
+    "sentence": "Charge peak near 3.74 V moves +29 mV from cycle 1 to cycle 300 (3.770 V)"
+   },
+   {
+    "quantity": "dqdv_peak_shift",
+    "value": 31.3,
+    "unit": "mV",
+    "item": "charge peak near 4.04 V",
+    "method": "cycle 1 to cycle 300",
+    "provenance": "computed",
+    "text": "Charge peak near 4.04 V moves +31 mV from cycle 1 to cycle 300 (4.071 V)",
+    "sentence": "Charge peak near 4.04 V moves +31 mV from cycle 1 to cycle 300 (4.071 V)"
+   },
+   {
+    "quantity": "dqdv_peak_shift",
+    "value": 29.8,
+    "unit": "mV",
+    "item": "charge peak near 4.20 V",
+    "method": "cycle 1 to cycle 300",
+    "provenance": "computed",
+    "text": "Charge peak near 4.20 V moves +30 mV from cycle 1 to cycle 300 (4.229 V)",
+    "sentence": "Charge peak near 4.20 V moves +30 mV from cycle 1 to cycle 300 (4.229 V)"
+   },
+   {
+    "quantity": "dqdv_peak_shift",
+    "value": -30.0,
+    "unit": "mV",
+    "item": "discharge peak near 3.70 V",
+    "method": "cycle 1 to cycle 300",
+    "provenance": "computed",
+    "text": "Discharge peak near 3.70 V moves −30 mV from cycle 1 to cycle 300 (3.670 V)",
+    "sentence": "Discharge peak near 3.70 V moves −30 mV from cycle 1 to cycle 300 (3.670 V)"
+   },
+   {
+    "quantity": "dqdv_peak_shift",
+    "value": -29.1,
+    "unit": "mV",
+    "item": "discharge peak near 4.00 V",
+    "method": "cycle 1 to cycle 300",
+    "provenance": "computed",
+    "text": "Discharge peak near 4.00 V moves −29 mV from cycle 1 to cycle 300 (3.970 V)",
+    "sentence": "Discharge peak near 4.00 V moves −29 mV from cycle 1 to cycle 300 (3.970 V)"
+   },
+   {
+    "quantity": "dqdv_peak_shift",
+    "value": -30.1,
+    "unit": "mV",
+    "item": "discharge peak near 4.16 V",
+    "method": "cycle 1 to cycle 300",
+    "provenance": "computed",
+    "text": "Discharge peak near 4.16 V moves −30 mV from cycle 1 to cycle 300 (4.128 V)",
+    "sentence": "Discharge peak near 4.16 V moves −30 mV from cycle 1 to cycle 300 (4.128 V)"
+   }
+  ],
+  "c": [
+   {
+    "quantity": "initial_capacity",
+    "value": 185.0,
+    "unit": "mAh g^-1",
+    "item": "plate e cell",
+    "method": "discharge, cycle 1",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Initial discharge capacity of plate e cell: 185 mAh g⁻¹ (discharge, cycle 1)"
+   },
+   {
+    "quantity": "discharge_capacity",
+    "value": 157.3,
+    "unit": "mAh g^-1",
+    "item": "plate e cell, cycle 300",
+    "method": "discharge",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Discharge capacity of plate e cell, cycle 300: 157.3 mAh g⁻¹ (discharge)"
+   },
+   {
+    "quantity": "capacity_retention",
+    "value": 85.0,
+    "unit": "%",
+    "item": "plate e cell, cycle 300",
+    "method": "discharge capacity relative to cycle 1",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Capacity retention of plate e cell, cycle 300: 85% (discharge capacity relative to cycle 1)"
+   },
+   {
+    "quantity": "mean_coulombic_efficiency",
+    "value": 99.81,
+    "unit": "%",
+    "item": "plate e cell",
+    "method": "mean over cycles 2 to 300, discharge ÷ charge capacity",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Mean coulombic efficiency of plate e cell: 99.81% (mean over cycles 2 to 300, discharge ÷ charge capacity)"
+   },
+   {
+    "quantity": "retention_threshold_cycle",
+    "value": "not reached",
+    "unit": "",
+    "item": "plate e cell",
+    "method": "",
+    "provenance": "computed",
+    "text": "plate e cell stays above 80% retention through cycle 300",
+    "sentence": "plate e cell stays above 80% retention through cycle 300"
+   }
+  ],
+  "d": [
+   {
+    "quantity": "rate_capacity",
+    "value": 193.9,
+    "unit": "mAh g^-1",
+    "item": "Cell model at 0.1C",
+    "method": "mean over the first block at this rate",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Mean capacity of Cell model at 0.1C: 193.9 mAh g⁻¹ (mean over the first block at this rate)"
+   },
+   {
+    "quantity": "rate_capacity",
+    "value": 192.0,
+    "unit": "mAh g^-1",
+    "item": "Cell model at 0.2C",
+    "method": "mean over the first block at this rate",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Mean capacity of Cell model at 0.2C: 192 mAh g⁻¹ (mean over the first block at this rate)"
+   },
+   {
+    "quantity": "rate_capacity",
+    "value": 185.1,
+    "unit": "mAh g^-1",
+    "item": "Cell model at 0.5C",
+    "method": "mean over the first block at this rate",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Mean capacity of Cell model at 0.5C: 185.1 mAh g⁻¹ (mean over the first block at this rate)"
+   },
+   {
+    "quantity": "rate_capacity",
+    "value": 170.6,
+    "unit": "mAh g^-1",
+    "item": "Cell model at 1C",
+    "method": "mean over the first block at this rate",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Mean capacity of Cell model at 1C: 170.6 mAh g⁻¹ (mean over the first block at this rate)"
+   },
+   {
+    "quantity": "rate_capacity",
+    "value": 141.5,
+    "unit": "mAh g^-1",
+    "item": "Cell model at 2C",
+    "method": "mean over the first block at this rate",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Mean capacity of Cell model at 2C: 141.5 mAh g⁻¹ (mean over the first block at this rate)"
+   },
+   {
+    "quantity": "rate_capacity",
+    "value": 82.22,
+    "unit": "mAh g^-1",
+    "item": "Cell model at 5C",
+    "method": "mean over the first block at this rate",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Mean capacity of Cell model at 5C: 82.22 mAh g⁻¹ (mean over the first block at this rate)"
+   },
+   {
+    "quantity": "high_rate_retention",
+    "value": 42.4,
+    "unit": "%",
+    "item": "Cell model",
+    "method": "mean at 5C over mean at 0.1C",
+    "provenance": "computed",
+    "text": "Cell model keeps 42.4% of its 0.1C capacity at 5C (block means)",
+    "sentence": "Cell model keeps 42.4% of its 0.1C capacity at 5C (block means)"
+   },
+   {
+    "quantity": "capacity_recovery",
+    "value": 100.0,
+    "unit": "%",
+    "item": "Cell model",
+    "method": "last block at 0.1C over the first block at 0.1C",
+    "provenance": "computed",
+    "text": "Cell model recovers 100.0% of its first 0.1C capacity when the rate returns to 0.1C",
+    "sentence": "Cell model recovers 100.0% of its first 0.1C capacity when the rate returns to 0.1C"
+   }
+  ],
+  "e": [
+   {
+    "quantity": "r_s",
+    "value": 3.46204,
+    "unit": "Ω",
+    "item": "After formation",
+    "method": "Kåsa circle fit to points 1–31 of 57 (high-frequency arc, apex to the following minimum); real-axis intercepts",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Series resistance Rs of After formation: 3.462 Ω (Kåsa circle fit to points 1–31 of 57 (high-frequency arc, apex to the following minimum); real-axis intercepts)"
+   },
+   {
+    "quantity": "r_ct",
+    "value": 15.6038,
+    "unit": "Ω",
+    "item": "After formation",
+    "method": "Kåsa circle fit to points 1–31 of 57 (high-frequency arc, apex to the following minimum); real-axis intercepts",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Charge-transfer resistance Rct of After formation: 15.6 Ω (Kåsa circle fit to points 1–31 of 57 (high-frequency arc, apex to the following minimum); real-axis intercepts)"
+   },
+   {
+    "quantity": "apex_frequency",
+    "value": 749.894,
+    "unit": "Hz",
+    "item": "After formation",
+    "method": "frequency of the high-frequency arc's apex",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Arc apex frequency of After formation: 749.9 Hz (frequency of the high-frequency arc's apex)"
+   },
+   {
+    "quantity": "r_s",
+    "value": 3.4209,
+    "unit": "Ω",
+    "item": "After 300 cycles",
+    "method": "Kåsa circle fit to points 1–36 of 57 (high-frequency arc, apex to the following minimum); real-axis intercepts",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Series resistance Rs of After 300 cycles: 3.421 Ω (Kåsa circle fit to points 1–36 of 57 (high-frequency arc, apex to the following minimum); real-axis intercepts)"
+   },
+   {
+    "quantity": "r_ct",
+    "value": 43.1611,
+    "unit": "Ω",
+    "item": "After 300 cycles",
+    "method": "Kåsa circle fit to points 1–36 of 57 (high-frequency arc, apex to the following minimum); real-axis intercepts",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Charge-transfer resistance Rct of After 300 cycles: 43.16 Ω (Kåsa circle fit to points 1–36 of 57 (high-frequency arc, apex to the following minimum); real-axis intercepts)"
+   },
+   {
+    "quantity": "apex_frequency",
+    "value": 237.137,
+    "unit": "Hz",
+    "item": "After 300 cycles",
+    "method": "frequency of the high-frequency arc's apex",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Arc apex frequency of After 300 cycles: 237.1 Hz (frequency of the high-frequency arc's apex)"
+   },
+   {
+    "quantity": "rct_change",
+    "value": 176.61,
+    "unit": "%",
+    "item": "After 300 cycles vs After formation",
+    "method": "(Rct of After 300 cycles − Rct of After formation) / Rct of After formation",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Change in Rct of After 300 cycles vs After formation: 176.6% ((Rct of After 300 cycles − Rct of After formation) / Rct of After formation)"
+   }
+  ]
+ },
+ "sizes_mm": {
+  "explain": [
+   183.0,
+   157.7
+  ],
+  "manuscript": [
+   183.0,
+   118.0
+  ]
+ }
+}

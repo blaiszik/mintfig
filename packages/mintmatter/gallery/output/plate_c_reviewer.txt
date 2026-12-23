@@ -1,0 +1,29 @@
+mintmatter review: 9 findings, 5 blocking; the figure does not ship.
+ 1. [BLOCKS SHIP] Rainbow colour map (axes 0): This panel uses the colour map 'jet', which is not perceptually uniform.
+    Fix: Use 'viridis', 'cividis', 'inferno' or 'gray' for one-sided values, a diverging map centred on 0 ('RdBu_r') for signed ones; mm.fix() swaps the map.
+ 2. [BLOCKS SHIP] No scale bar (axes 0): This panel shows a micrograph without a scale bar (no length such as '50 nm' is drawn on it).
+    Fix: Draw a calibrated scale bar: mm.micrograph(image, nm_per_px=..., scalebar_nm=...).
+ 3. [BLOCKS SHIP] Axis runs the wrong way (axes 1): This panel plots its XPS x axis ascending (525.5 to 536.5); XPS is drawn high to low.
+    Fix: Reverse the x axis (ax.invert_xaxis(); mm.fix() does it), or rebuild with the right modality=.
+ 4. [WARNING] No binding-energy reference (axes 1): This panel plots XPS binding energy without stating the charge reference.
+    Fix: State the reference: calibration='C 1s = 284.8 eV' (or Au 4f7/2 = 84.0 eV).
+ 5. [BLOCKS SHIP] Parity plot not square (axes 2): This panel is a parity plot with x -3.37 to 0.37 but y -3.478 to 0.4561.
+    Fix: Set identical xlim and ylim and ax.set_aspect('equal', adjustable='box') (mm.fix() does both).
+ 6. [WARNING] No n beside the metric (axes 2): This panel is a parity plot that never states n.
+    Fix: Print 'n = <count>' with the metrics (and the split, e.g. test set).
+ 7. [WARNING] R² without an error metric (axes 2): This panel reports R² with no error metric (MAE, RMSE).
+    Fix: Report MAE or RMSE (with its unit) beside R².
+ 8. [BLOCKS SHIP] Nyquist axes not equal (axes 3): This panel draws a Nyquist plot with unequal Z' and −Z'' scales, which distorts the arcs.
+    Fix: ax.set_aspect('equal', adjustable='box') (mm.fix() does it).
+ 9. [WARNING] No frequency range (axes 3): This panel plots impedance without a frequency range.
+    Fix: Pass frequencies= (Hz, per series) or label points with freq_markers=, or state the range.
+After mm.fix on a copy (pickle round trip): 4 repaired, 5 need a person; the copy does not ship.
+ 1. [REPAIRED] Rainbow colour map: Replaced the colour map jet with 'viridis'.
+ 3. [REPAIRED] Axis runs the wrong way: Reversed the x axis (536.5 to 525.5, high to low).
+ 5. [REPAIRED] Parity plot not square: Set equal limits (-4 to 1) and equal aspect.
+ 8. [REPAIRED] Nyquist axes not equal: Set equal aspect (one Z' unit as long as one −Z'' unit).
+ 2. [BLOCKS SHIP] No scale bar: still needs a person. Fix: Draw a calibrated scale bar: mm.micrograph(image, nm_per_px=..., scalebar_nm=...).
+ 4. [WARNING] No binding-energy reference: still needs a person. Fix: State the reference: calibration='C 1s = 284.8 eV' (or Au 4f7/2 = 84.0 eV).
+ 6. [WARNING] No n beside the metric: still needs a person. Fix: Print 'n = <count>' with the metrics (and the split, e.g. test set).
+ 7. [WARNING] R² without an error metric: still needs a person. Fix: Report MAE or RMSE (with its unit) beside R².
+ 9. [WARNING] No frequency range: still needs a person. Fix: Pass frequencies= (Hz, per series) or label points with freq_markers=, or state the range.

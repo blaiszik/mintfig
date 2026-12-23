@@ -1,0 +1,134 @@
+{
+ "plate": "11",
+ "name": "acs_coordination",
+ "journal": "acs",
+ "columns": "double",
+ "screen_width": null,
+ "expected_width_mm": 177.8,
+ "original": {
+  "file": "11_jacs_photoredox_and_esp_map.png",
+  "claimed_width_mm": 178.0,
+  "actual_size_mm": [
+   239.9,
+   112.3
+  ]
+ },
+ "ship": {
+  "explain": true,
+  "manuscript": true
+ },
+ "blocking": {
+  "explain": [],
+  "manuscript": []
+ },
+ "warnings": {
+  "explain": [],
+  "manuscript": []
+ },
+ "sizes_mm": {
+  "explain": [
+   177.8,
+   95.5
+  ],
+  "manuscript": [
+   177.8,
+   63.6
+  ]
+ },
+ "paths": {
+  "explain": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/showcase/11_acs_coordination.png",
+  "manuscript": "/Users/blaiszik/Desktop/git/mintfig/packages/mintmatter/gallery/output/showcase/11_acs_coordination_manuscript.png"
+ },
+ "takeaway": "The acetyl carbonyl carbon is aspirin's most positive site, where Ser530 attacks",
+ "facts": {
+  "a": [
+   {
+    "quantity": "formula",
+    "value": "C30H24N6Ru",
+    "unit": "",
+    "item": null,
+    "method": "from the atoms drawn",
+    "provenance": "computed",
+    "text": "Formula C30H24N6Ru (from the atoms drawn)",
+    "sentence": "Formula C30H24N6Ru (from the atoms drawn)"
+   },
+   {
+    "quantity": "species",
+    "value": 4,
+    "unit": "",
+    "item": null,
+    "method": "",
+    "provenance": "computed",
+    "text": "4 species: H, Ru, C, N",
+    "sentence": "4 species: H, Ru, C, N"
+   },
+   {
+    "quantity": "molar_mass",
+    "value": 569.63,
+    "unit": "g/mol",
+    "item": null,
+    "method": "IUPAC 2021 standard atomic weights",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Molar mass: 569.6 g/mol (IUPAC 2021 standard atomic weights)"
+   },
+   {
+    "quantity": "atoms_drawn",
+    "value": 61,
+    "unit": "",
+    "item": null,
+    "method": "",
+    "provenance": "computed",
+    "text": "61 atoms drawn",
+    "sentence": "61 atoms drawn"
+   }
+  ],
+  "b": [
+   {
+    "quantity": "formula",
+    "value": "C9H8O4",
+    "unit": "",
+    "item": null,
+    "method": "atom labels plus implicit hydrogens on carbon",
+    "provenance": "computed",
+    "text": "Formula C9H8O4 (atom labels plus implicit hydrogens on carbon)",
+    "sentence": "Formula C9H8O4 (atom labels plus implicit hydrogens on carbon)"
+   },
+   {
+    "quantity": "molar_mass",
+    "value": 180.16,
+    "unit": "g/mol",
+    "item": null,
+    "method": "IUPAC 2021 standard atomic weights",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Molar mass: 180.2 g/mol (IUPAC 2021 standard atomic weights)"
+   },
+   {
+    "quantity": "rings",
+    "value": 1,
+    "unit": "",
+    "item": null,
+    "method": "smallest set of rings up to 7 atoms",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Rings: 1 (smallest set of rings up to 7 atoms)"
+   },
+   {
+    "quantity": "wedge_stereocentres",
+    "value": 0,
+    "unit": "",
+    "item": null,
+    "method": "atoms at the narrow end of a wedge or hash bond",
+    "provenance": "computed",
+    "text": null,
+    "sentence": "Stereocentres drawn with wedges: 0 (atoms at the narrow end of a wedge or hash bond)"
+   }
+  ]
+ },
+ "values": {
+  "formula_a": "C30H24N6Ru",
+  "formula_b": "C9H8O4"
+ },
+ "caption": "The acetyl carbonyl carbon is aspirin's most positive site, where Ser530 attacks. The D₃ [Ru(bpy)₃]²⁺ photoredox complex in 3D, and aspirin coloured by model atom charges. (a) [Ru(bpy)₃]²⁺: Ru chelated by 6 bipyridine N atoms. C₃₀H₂₄N₆Ru, ball-and-stick; Ru teal, N blue, C dark grey, H white. (b) Aspirin, model partial charges: the acetyl carbonyl C is most positive. Skeletal formula of C₉H₈O₄; field: Model partial charge (e) (blue negative, red positive). Source: Structures and charges from the mintmatter example builders; the charges are model values, not DFT."
+}

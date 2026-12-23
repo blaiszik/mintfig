@@ -1,0 +1,78 @@
+{
+  "schema_version": "0.2",
+  "journal": "nature",
+  "display_name": "Nature Portfolio",
+  "spec_version": "2025.1",
+  "spec_source_url": "https://www.nature.com/nature/for-authors/final-submission",
+  "dimensions_mm": {
+    "width": 183.0,
+    "height": 118.0
+  },
+  "takeaway": "The cell keeps 85.0% of its capacity after 300 cycles as its charge-transfer resistance rises",
+  "takeaway_subtitle": null,
+  "caption": "The cell keeps 85.0% of its capacity after 300 cycles as its charge-transfer resistance rises. a, Hysteresis widens from 38 to 91 mV. Voltage vs. Li/Li\u207a (V); rising curves: charge (positive current); falling: discharge; colour: cycle number, faint (cycle 1) to strong (cycle 300); capacity per gram of active material (m = 12 mg); capacity from the file's capacity column. b, Redox peaks drift apart; the largest moves 31 mV. DQ/dV (mAh g\u207b\u00b9 V\u207b\u00b9); dQ/dV from the voltage curves, 10 mV bins, 3-bin moving average; charge positive, discharge negative; colour: cycle number, faint (cycle 1) to strong (cycle 300); capacity per gram of active material (m = 12 mg); capacity from the file's capacity column. c, 85.0% retained after 300 cycles, mean CE 99.81%. Specific capacity (mAh g\u207b\u00b9); filled: discharge capacity (left); open: coulombic efficiency (CE, right); CE = discharge \u00f7 charge capacity; dashed: 80% retention; capacity per gram of active material (m = 12 mg); capacity from the file's capacity column. d, 42% of the C/10 capacity survives 5C; 100% recovers. Specific capacity (mAh g\u207b\u00b9); blocks labelled with the C-rate. e, Charge-transfer resistance grows 177% over 300 cycles. \u2212Z'' (\u03a9); 1:1 axes; filled: After 300 cycles; open: After formation; lines: circle fit to each high-frequency arc (gives Rs, Rct). Source: Synthetic half cell from one stated model (see the plate script); cycling read back from a BioLogic .mpt export.",
+  "label": "fig:fig1",
+  "reproduce_sha256": null,
+  "panels": [
+    {
+      "key": "a",
+      "title": null,
+      "xlabel": "Specific capacity (mAh g$^{\\mathregular{{-}1}}$)",
+      "ylabel": "Voltage (V vs. Li/Li$^{\\mathregular{{+}}}$)",
+      "note": null,
+      "series": [],
+      "colormaps": [],
+      "has_colorbar": false,
+      "xscale": "linear",
+      "yscale": "linear"
+    },
+    {
+      "key": "b",
+      "title": null,
+      "xlabel": "Voltage (V vs. Li/Li$^{\\mathregular{{+}}}$)",
+      "ylabel": "dQ/dV (mAh g$^{\\mathregular{{-}1}}$ V$^{\\mathregular{{-}1}}$)",
+      "note": null,
+      "series": [],
+      "colormaps": [],
+      "has_colorbar": false,
+      "xscale": "linear",
+      "yscale": "linear"
+    },
+    {
+      "key": "c",
+      "title": null,
+      "xlabel": "Cycle number",
+      "ylabel": "Capacity (mAh g$^{\\mathregular{{-}1}}$)",
+      "note": null,
+      "series": [],
+      "colormaps": [],
+      "has_colorbar": false,
+      "xscale": "linear",
+      "yscale": "linear"
+    },
+    {
+      "key": "d",
+      "title": null,
+      "xlabel": "Cycle number",
+      "ylabel": "Specific capacity (mAh g$^{\\mathregular{{-}1}}$)",
+      "note": null,
+      "series": [],
+      "colormaps": [],
+      "has_colorbar": false,
+      "xscale": "linear",
+      "yscale": "linear"
+    },
+    {
+      "key": "e",
+      "title": null,
+      "xlabel": "Z' (\u03a9)",
+      "ylabel": "\u2212Z'' (\u03a9)",
+      "note": null,
+      "series": [],
+      "colormaps": [],
+      "has_colorbar": false,
+      "xscale": "linear",
+      "yscale": "linear"
+    }
+  ]
+}
