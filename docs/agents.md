@@ -16,11 +16,12 @@
 
 `mintfig mcp` is a stdio JSON-RPC server with no dependencies beyond mintfig. `mintfig mcp --install` merges a `mintfig` entry into the `mcpServers` object of `~/.claude.json`, the Claude Desktop config, `~/.cursor/mcp.json`, `~/.gemini/settings.json` and `~/.gemini/antigravity/mcp_config.json`, creating files that do not exist; `--dry-run` shows the plan, `--target` narrows it, `--status` reports it and `--print-config` prints the JSON for manual setup. With Claude Code alone you can run `claude mcp add mintfig -- uvx --from "mintfig[chip]" mintfig mcp`.
 
-It exposes seven tools, which return a verified PNG, a 72-column text rendering, computed `facts`, a `ship` verdict and, in hosts that support MCP Apps, an interactive `ui://mintfig/figure` view with hover-to-cite:
+It exposes eleven tools. The figure tools return a verified PNG, a 72-column text rendering, computed `facts`, a `ship` verdict and, in hosts that support MCP Apps, an interactive `ui://mintfig/figure` view with hover-to-cite:
 
 - `mint_explain`: a figure from a JSON spec (takeaway and panels).
 - `mint_check` runs the script or notebook you name and audits its figures. It executes that file's code in a subprocess with a timeout and closed stdin, with your user's permissions; it is not a sandbox. Only `.py` and `.ipynb` are accepted, the timeout is `MINTFIG_MCP_CHECK_TIMEOUT` (default 60 s), the optional `python` argument must be a Python interpreter (use it when the script needs the project's packages), unknown arguments are errors, and `strict_claims: true` (also on `mint_explain`) makes a `claim_number_mismatch` block `ship`. When no `python` is given, `mint_check` and `mintfig check` use a `.venv/bin/python` found next to the script.
-- `mint_plot_file`, `mint_card`, `mint_edit`, `mint_diff` and `mint_chip`: plot a data file, build a KPI card, edit a saved figure, diff two benchmark runs, and draw a mintchip chip or table.
+- `mint_plot_file`, `mint_card`, `mint_poster`, `mint_bento`, `mint_edit`, `mint_diff` and `mint_chip`: plot a data file, build a KPI card, a poster or a keynote-style board, edit a saved figure, diff two benchmark runs, and draw a mintchip chip or table.
+- `mint_config` and `mint_memory`: read or set preferences, and recall recent figures.
 
 ## Hook
 

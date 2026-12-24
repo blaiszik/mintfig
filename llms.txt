@@ -17,13 +17,14 @@
 - `PostToolUse` hook: `mintfig hook --install --global`. After a Write/Edit/MultiEdit/NotebookEdit of a plotting script or notebook it runs nothing; it asks the agent to run `mintfig check <file>`. Other files and Bash commands get no response. Automatic checking is opt-in (`mintfig hook --install --auto-run` plus `MINTFIG_HOOK_AUTORUN=1`), which executes the file's code with the user's permissions in a subprocess with a timeout, behind a filter that skips obvious non-plot scripts (not a sandbox).
 - MCP server (stdio + `ui://mintfig/figure` interactive App): `uvx --from "mintfig[chip]" mintfig mcp` (or `mintfig mcp --install`)
 
-## MCP Tools (10)
+## MCP Tools (11)
 
 - `mint_explain` — Render a message-first 1–4 panel figure from a JSON spec (`takeaway`, `panels`, optional `kicker`, `subtitle`, `source`, `style`, `palette`, `width`, `density`, `layout`, `color_names`, `strict`).
 - `mint_check` — Runs the `.py` script or `.ipynb` notebook you name and audits its figures; it executes that file's code in a subprocess with a timeout and closed stdin, with your user's permissions, and is not a sandbox. Audits it against its plotted data and reading-width legibility (`path`, optional `claim`, `width`, `python`, which must be a Python interpreter, for the project's packages; other file types and unknown arguments are errors), returning rendered PNG preview(s) and `fix_hint`s.
 - `mint_plot_file` — Auto-infer and render a figure from CSV, TSV, JSON, hyperfine, pytest-benchmark, or JUnit files (`path`, optional `takeaway`, `kind`, `style`, `palette`).
 - `mint_card` — Build a PR/release KPI summary card with bold tiles, deltas, inline sparklines, and an optional companion panel.
 - `mint_poster` — Render a Swiss editorial poster card (`square` 1:1, `portrait` 4:5, or `landscape` 16:9) framing 1–4 panels with an uppercase monospace kicker, bold headline, subtitle, optional `01/02/03` numbered takeaway columns, and a dual-corner footer.
+- `mint_bento` — Render a keynote-style board of rounded tiles (`tiles`, optional `style` `keynote`/`sheet`/`dashboard`, `cols`, `aspect`, `accent`, `source`, `out`): big numbers, bars, columns, lines, rings, gauges, waffles and isometric blocks.
 - `mint_edit` — Round-trip edit an existing `mintfig` PNG (embedded spec) or JSON spec without regenerating data (`figure`, optional `takeaway`, `style`, `palette`, `highlight`, `drop_panel`, `width`, `out`).
 - `mint_diff` — Noise-gated before/after benchmark diff from two JSON/CSV/hyperfine/pytest-benchmark runs (`base`, `head`, optional `metric`, `higher_is_better`, `takeaway`, `fail_on_regression`, `style`, `out`).
 - `mint_chip` — Render an inline `mintchip` micro-graphic or shared-scale terminal/Markdown table (`kind`, optional `args`, `kwargs`, `matrix`, `theme`, `format`).

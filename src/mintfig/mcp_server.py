@@ -1046,6 +1046,13 @@ html, body {{
 # --------------------------------------------------------------------------- #
 
 
+#: Copies of the ``mintfig.bento`` options (a test keeps them equal): importing it loads Matplotlib,
+#: which listing the tools does not need. ``draw`` is left out because it takes a Python function.
+_BENTO_KINDS = ("stat", "text", "title", "chip", "bars", "columns", "line", "ring", "gauge", "waffle", "blocks")
+_BENTO_STYLES = ("keynote", "sheet", "dashboard")
+_BENTO_ASPECTS = ("landscape", "tall", "square", "portrait")
+
+
 def _style_and_palette_enums() -> tuple[list[str], list[str]]:
     """Derive canonical style and palette enums dynamically from ``mintfig.themes``."""
     from .themes import EXPLAIN_PALETTES, THEMES
@@ -1422,6 +1429,67 @@ def _tool_definitions() -> list[dict[str, Any]]:
             "_meta": dict(_UI_META),
         },
         {
+            "name": "mint_bento",
+            "title": "Render Keynote-Style Board",
+            "description": (
+                "Render a keynote-style board of rounded tiles, one fact or one small chart in each, for a "
+                "launch, a talk or a results page with about six to twelve good numbers (use mint_explain when "
+                "one message matters). Tiles pack themselves on a 12-column grid and text is sized to its tile. "
+                "Returns a PNG image, computed facts, a ship verdict, and interactive MCP App UI."
+            ),
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "tiles": {
+                        "type": "array",
+                        "minItems": 1,
+                        "description": (
+                            "Tiles in reading order. Fields by kind: stat {value, label, above, accent}; "
+                            "title, text, chip {text, label}; bars {values: {name: v} or {name: [v, comparison]} "
+                            "with names: [two labels]}; columns {values: {name: v}}; line {x: [labels], series: "
+                            "{name: [v]}, one or two}; ring {values: {name: share 0-1}}; gauge {value, max, "
+                            "reference with reference_label, unit}; waffle {value, total}; blocks {values, unit, "
+                            "per}. Chart tiles also take title and note; most take fmt, a Python format such as "
+                            "',.1f'. Fill the grid: 12 columns per row."
+                        ),
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "kind": {"type": "string", "enum": list(_BENTO_KINDS), "description": "Default stat."},
+                                "size": {
+                                    "type": "array", "items": {"type": "integer", "minimum": 1}, "minItems": 2, "maxItems": 2,
+                                    "description": "[columns, rows] of the grid this tile takes, e.g. [4, 3].",
+                                },
+                                "at": {
+                                    "type": "array", "items": {"type": "integer", "minimum": 0}, "minItems": 2, "maxItems": 2,
+                                    "description": "Optional [column, row] that pins the tile in place.",
+                                },
+                            },
+                        },
+                    },
+                    "style": {
+                        "type": "string",
+                        "enum": list(_BENTO_STYLES),
+                        "description": "keynote (black, glowing title; default), sheet (light gray, one gradient) or dashboard (white cards).",
+                    },
+                    "cols": {"type": "integer", "minimum": 1, "maximum": 24, "description": "Grid columns (default 12)."},
+                    "aspect": {
+                        "type": "string",
+                        "enum": list(_BENTO_ASPECTS),
+                        "description": "landscape 16:9 (default), tall (about 4:3), square, or portrait 4:5.",
+                    },
+                    "accent": {
+                        "type": "array", "items": {"type": "string"}, "minItems": 2,
+                        "description": "Optional gradient of two or more hex colors that replaces the style's own.",
+                    },
+                    "source": {"type": "string", "description": "Where the numbers come from, printed under the tiles."},
+                    "out": {"type": "string", "description": _OUT_DESCRIPTION},
+                },
+                "required": ["tiles"],
+            },
+            "_meta": dict(_UI_META),
+        },
+        {
             "name": "mint_edit",
             "title": "Edit Existing mintfig Figure",
             "description": (
@@ -1736,6 +1804,7 @@ _TOOL_ANNOTATIONS: dict[str, dict[str, bool]] = {
     "mint_plot_file": _WRITES_OUT,
     "mint_card": _WRITES_OUT,
     "mint_poster": _WRITES_OUT,
+    "mint_bento": _WRITES_OUT,
     "mint_edit": _WRITES_OUT,
     "mint_diff": _WRITES_OUT,
     "mint_chip": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
@@ -2175,6 +2244,7 @@ class MCPServer:
             "mint_plot_file": self._tool_mint_plot_file,
             "mint_card": self._tool_mint_card,
             "mint_poster": self._tool_mint_poster,
+            "mint_bento": self._tool_mint_bento,
             "mint_edit": self._tool_mint_edit,
             "mint_diff": self._tool_mint_diff,
             "mint_chip": self._tool_mint_chip,
@@ -2675,6 +2745,36 @@ class MCPServer:
             }
         finally:
             plt.close(poster_card.fig)
+
+    def _tool_mint_bento(self, args: Mapping[str, Any]) -> dict[str, Any]:
+        from .bento import bento_from_json
+
+        out_path = _validate_out(args.get("out"), "mint_bento")
+        board = bento_from_json({k: v for k, v in args.items() if k != "out" and v is not None})
+        if out_path:
+            board.save(out_path)
+        png, text = board.to_png(scale=2 / 3), board.to_text()  # 1280 px wide, the size it was audited at
+        meta: dict[str, Any] = {
+            "takeaway": board.headline,
+            "style": board.summary()["style"],
+            "ship": board.ship,
+            "facts": board.facts,
+            "issues": board.issues,
+            "advisories": board.advisories,
+        }
+        if out_path:
+            meta["out"] = out_path
+        result = {
+            "isError": False,
+            "content": [
+                {"type": "text", "text": f"{text}\n\n```json\n{json.dumps(meta, indent=2, ensure_ascii=False)}\n```"},
+                {"type": "image", "data": base64.b64encode(png).decode("ascii"), "mimeType": "image/png"},
+            ],
+            "structuredContent": {"tool": "mint_bento", **meta, "html": board.to_html(png=png), "text": text},
+            "_meta": dict(_UI_META),
+        }
+        self._last_figure = _viewer_figure(result, "mint_bento")
+        return result
 
     def _tool_mint_edit(self, args: Mapping[str, Any]) -> dict[str, Any]:
         _ensure_agg_backend()

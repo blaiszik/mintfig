@@ -4,7 +4,7 @@ Every primary function, visual theme, color palette, and publication plate in `m
 
 | Section | Jump to |
 | :--- | :--- |
-| **Highlights** | [Iconic Posters](#iconic-posters-on-real-data) · [Editorial Masterpiece](#editorial-masterpiece-3-panel-briefing) · [Editorial × Terminal Matrix](#editorial--24-dot-matrix-terminal) · [Terminal Matrix & True-Color](#terminal-matrix--true-color-gallery) |
+| **Highlights** | [Iconic Posters](#iconic-posters-on-real-data) · [Star Atlas in Motion](#the-star-atlas-in-motion) · [Bento Boards](#bento-boards-on-real-data) · [Editorial Masterpiece](#editorial-masterpiece-3-panel-briefing) · [Editorial × Terminal Matrix](#editorial--24-dot-matrix-terminal) · [Terminal Matrix & True-Color](#terminal-matrix--true-color-gallery) |
 | **Conversation Forms (`mint.explain`)** | [`mint.explain`](#mintexplain--multi-panel-arguments) · [`mint.compare`](#mintcompare--size-and-intervals) · [`mint.trend`](#minttrend--change-over-time-dose-or-scale) · [`mint.change`](#mintchange--paired-before-and-after) · [`mint.distribution`](#mintdistribution--raw-observations-and-spread) · [`mint.histogram`](#minthistogram--binned-distributions) · [`mint.relate`](#mintrelate--two-continuous-measures) · [`mint.share`](#mintshare--part-of-a-whole) · [`mint.matrix`](#mintmatrix--two-categorical-dimensions) · [`mint.forest`](#mintforest--effect-sizes-and-meta-analysis) · [`mint.table`](#minttable--exact-lookups-and-scorecards) · [`mint.card`](#mintcard--pr-and-release-kpi-summary-cards) · [Agent Workflow Forms & Briefings](#agent-workflow-forms--multi-turn-briefings) · [Visual-Science & Harness Delivery](#visual-science--harness-adaptive-delivery) · [Table-Graphics & Words on Marks](#table-graphics-words-on-marks--compact-density) · [Model Release Hero Charts](#model-release-hero-charts) · [Model Launches & Terminal-Bench (Dec 2026)](#model-launches--terminal-bench-dec-2026) · [Editorial Launch Scorecards & Effort Curves](#editorial-launch-scorecards--effort-curves) · [AI Engineering Showcase (Real Public Data)](#ai-engineering-showcase-real-public-data) |
 | **Themes, Palettes & CLI** | [Themes (`style=`)](#themes-style) · [Color Palettes (`palette=`)](#color-palettes-palette) · [Editing & CLI (`mint.load`)](#editing-returned-figures-and-cli) |
 | **Publication Plates** | [Before vs. After](#before-vs-after-default-matplotlib) · [Journal Switch](#one-line-journal-switch-nature-183-mm-vs-science-184-mm) · [Multi-Panel Plates](#multi-panel-publication-plates) · [CVD Proof Sheet](#automated-cvd--grayscale-proof-sheet-platebundle) |
@@ -56,6 +56,8 @@ Four keynote-style boards: rounded tiles, one fact or one small chart in each. E
 | <img src="output/bento/03_power_dashboard.png" width="420" alt="Dashboard of AI data center power with isometric blocks, a gauge, bars, lines, rings and a site grid"> | The power behind AI data centers, with isometric blocks, a gauge and paired bars. [`fig03_power_dashboard.py`](bento/fig03_power_dashboard.py) | A results page readers will study |
 
 The first board is a list of tiles passed to `mint.bento`. The other three place every mark by hand on the same canvas ([`mintfig/_board.py`](../src/mintfig/_board.py)). Text that does not fit its tile raises an error, and `mint.check` audits each board at slide width before it is saved.
+
+All four on one page to download: [`bento_boards.html`](output/bento/bento_boards.html).
 
 *Generator: [`bento_showcase.py`](bento_showcase.py)*
 

@@ -4,13 +4,16 @@ from __future__ import annotations
 
 import importlib
 import json
+import re
 import sys
 from pathlib import Path
 
 import pytest
 
 import mintfig as mint
-from mintfig.bento import KINDS, bento_from_json, cli_bento
+from mintfig import mcp_server
+from mintfig.bento import ASPECTS, KINDS, STYLES, bento_from_json, cli_bento
+from mintfig.mcp_server import MCPServer
 
 GALLERY = Path(__file__).resolve().parents[1] / "gallery"
 if str(GALLERY) not in sys.path:
@@ -112,3 +115,41 @@ def test_cli_example_renders(tmp_path: Path, capsys: pytest.CaptureFixture[str])
     said = json.loads(capsys.readouterr().out)
     assert said["ship"] and said["style"] == "dashboard" and (tmp_path / "s.png").exists()
     assert cli_bento([str(tmp_path / "missing.json")]) == 2
+
+
+def _call_mcp(server: MCPServer, **arguments: object) -> dict:
+    message = {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "mint_bento", "arguments": arguments}}
+    return server.handle_message(message)["result"]
+
+
+def test_mcp_tool_returns_the_board(tmp_path: Path) -> None:
+    server = MCPServer(plugins=False)
+    result = _call_mcp(server, tiles=TILES, style="dashboard", aspect="tall", source="Synthetic", out=str(tmp_path / "b.html"))
+    said = result["structuredContent"]
+    assert result["isError"] is False and said["ship"] and said["takeaway"] == "Everything at once"
+    assert "81 of 101" in said["facts"] and said["html"].startswith("<img")
+    assert [c["type"] for c in result["content"]] == ["text", "image"]
+    assert "<title>Everything at once</title>" in (tmp_path / "b.html").read_text(encoding="utf-8")
+    assert server._last_figure["tool"] == "mint_bento"
+
+
+@pytest.mark.parametrize(("arguments", "says"), [
+    ({"tiles": []}, "non-empty"),
+    ({"tiles": [{"kind": "guage", "value": 1, "max": 2}]}, "Unknown|unknown kind"),
+    ({"tiles": [{"kind": "draw", "draw": "print(1)"}]}, "needs a function"),
+    ({"tiles": [{"value": "1"}], "sytle": "sheet"}, "sytle"),
+])
+def test_mcp_tool_rejects_bad_boards_with_a_fix(arguments: dict, says: str) -> None:
+    result = _call_mcp(MCPServer(plugins=False), **arguments)
+    assert result["isError"] is True and result["structuredContent"]["fix_hint"]
+    assert re.search(says, result["structuredContent"]["error"])
+
+
+def test_html_escapes_what_the_tiles_say() -> None:
+    page = mint.bento([{"kind": "title", "text": '"><script>x</script>', "size": [12, 2]}]).to_html()
+    assert "<script" not in page and page.count("<") == 1
+
+
+def test_mcp_schema_lists_the_same_options_as_the_library() -> None:
+    assert set(mcp_server._BENTO_KINDS) == set(KINDS) - {"draw"}
+    assert mcp_server._BENTO_STYLES == tuple(STYLES) and mcp_server._BENTO_ASPECTS == tuple(ASPECTS)

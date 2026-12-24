@@ -17,7 +17,9 @@ that is too small to read raises with a fix::
 from __future__ import annotations
 
 import argparse
+import base64
 import difflib
+import html
 import io
 import json
 import math
@@ -557,7 +559,7 @@ def _pack(tiles: Sequence[Mapping[str, Any]], cols: int) -> tuple[list[tuple[int
 
 
 class BentoCard:
-    """A rendered board. ``summary()`` reports it, ``save()`` writes PNG, SVG or PDF."""
+    """A rendered board. ``summary()`` reports it, ``save()`` writes PNG, SVG, PDF or HTML."""
 
     def __init__(self, fig: Any, spec: dict[str, Any], tiles: list[dict[str, Any]], report: Mapping[str, Any],
                  advisories: list[dict[str, Any]]) -> None:
@@ -574,6 +576,12 @@ class BentoCard:
     @property
     def facts(self) -> list[str]:
         return [f for t in self.tiles for f in t["facts"]]
+
+    @property
+    def headline(self) -> str:
+        """The board's title tile, else the first thing it says."""
+        texts = [str(s["text"]) for s in self._spec["tiles"] if s["kind"] == "title"]
+        return " ".join((texts or self.facts or ["Board"])[0].split())
 
     @property
     def alt_text(self) -> str:
@@ -598,11 +606,17 @@ class BentoCard:
         return out
 
     def save(self, path: str | Path, *, scale: float = 4 / 3) -> dict[str, Any]:
-        """Write PNG, SVG or PDF. A PNG carries its spec, so ``bento_from_json`` can reopen it."""
+        """Write PNG, SVG, PDF or HTML. A PNG carries its spec, so ``bento_from_json`` can reopen it."""
         out = Path(path)
-        if out.suffix.lower() not in {".png", ".svg", ".pdf"}:
-            raise _bad(f"A board cannot be saved as {out.suffix or 'a file with no extension'!r}.", "Use .png, .svg or .pdf.")
+        if out.suffix.lower() not in {".png", ".svg", ".pdf", ".html"}:
+            raise _bad(f"A board cannot be saved as {out.suffix or 'a file with no extension'!r}.", "Use .png, .svg, .pdf or .html.")
         out.parent.mkdir(parents=True, exist_ok=True)
+        if out.suffix.lower() == ".html":
+            page = (f'<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><title>{html.escape(self.headline)}</title></head>'
+                    f'<body style="margin:0;background:{STYLES[self._spec["style"]]["ground"]}">{self.to_html(scale=scale)}</body></html>\n')
+            out.write_text(page, encoding="utf-8")
+            self.saved_path = out.resolve()
+            return self.summary()
         self.fig.savefig(out, dpi=100 * scale, facecolor=self.fig.get_facecolor())
         if out.suffix.lower() == ".png":
             text = {"mintfig:alt_text": self.alt_text}
@@ -612,10 +626,23 @@ class BentoCard:
         self.saved_path = out.resolve()
         return self.summary()
 
-    def _repr_png_(self) -> bytes:
+    def to_png(self, *, scale: float = 1.0) -> bytes:
         buffer = io.BytesIO()
-        self.fig.savefig(buffer, format="png", dpi=100, facecolor=self.fig.get_facecolor())
+        self.fig.savefig(buffer, format="png", dpi=100 * scale, facecolor=self.fig.get_facecolor())
         return buffer.getvalue()
+
+    def to_html(self, *, scale: float = 1.0, png: bytes | None = None) -> str:
+        """The board as one ``<img>`` with its alt text and the picture inside it."""
+        data = base64.b64encode(png or self.to_png(scale=scale)).decode("ascii")
+        return (f'<img class="mf-bento" alt="{html.escape(self.alt_text, quote=True)}" '
+                f'style="display:block;width:100%;height:auto" src="data:image/png;base64,{data}">')
+
+    def to_text(self) -> str:
+        """What the board says, one fact a line."""
+        return "\n".join([self.headline, *(f"  {f}" for f in self.facts if f != self.headline)])
+
+    def _repr_png_(self) -> bytes:
+        return self.to_png()
 
 
 def bento(
@@ -648,7 +675,7 @@ def bento(
     source
         Where the numbers come from, printed under the tiles.
     out
-        Save here as well (``.png``, ``.svg`` or ``.pdf``).
+        Save here as well (``.png``, ``.svg``, ``.pdf`` or ``.html``).
     """
     from .figcheck import check
 
@@ -758,7 +785,7 @@ def cli_bento(argv: Sequence[str] | None = None) -> int:
     """``mintfig bento``: a JSON spec in, a board out."""
     parser = argparse.ArgumentParser(prog="mintfig bento", description="Render a keynote-style board of tiles from a JSON spec.")
     parser.add_argument("spec", nargs="?", help="Bento JSON file, a PNG saved by mint.bento, or '-' for stdin.")
-    parser.add_argument("--out", "-o", help="Output path (.png, .svg or .pdf).")
+    parser.add_argument("--out", "-o", help="Output path (.png, .svg, .pdf or .html).")
     parser.add_argument("--style", choices=sorted(STYLES), help="Override the spec's style.")
     parser.add_argument("--example", action="store_true", help="Print an example spec and exit.")
     args = parser.parse_args(argv)

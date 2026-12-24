@@ -216,7 +216,7 @@ board = mint.bento(
     ],
     style="keynote", source="CI run 4121",   # or "sheet", "dashboard"
 )
-board.save("board.png")                      # also .svg, .pdf
+board.save("board.png")                      # also .svg, .pdf, .html
 ```
 
 | Kind | Fields |
