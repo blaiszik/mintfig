@@ -41,6 +41,12 @@ In Jupyter or IPython, `%load_ext mintfig` checks each new Matplotlib figure aft
 
 `mintfig plot` reads CSV, TSV and JSON, plus the output formats of `hyperfine`, `pytest-benchmark`, `go test -bench`, `cargo bench` and JUnit XML, picks a form with `--kind auto`, and can draft the takeaway with `--takeaway auto`.
 
+## `mintfig compose`
+
+`mintfig compose [plate.json | fig.png | data files...] [--takeaway T] [--out F]... [--bundle DIR] [--page PNG] [--journal J] [--look L] [--layout "aab/ccd"] [--control C] [--focus A,B] [--set b.log=true] [--review] [--json]`
+
+Draws a finished journal plate. `--blueprint NAME --into DIR` writes a starter plate with its data files, `--blueprint list` names them, and `--kinds [KIND]` lists the panel forms or one form's arguments. A PNG saved by compose is also an input. Exit `0` ready, `1` blocked by a check, `2` error.
+
 ## Colour
 
 The CLI colours output only when stdout is a terminal, so piped output and log files stay plain. `FORCE_COLOR=1` keeps colour in a pipe; `--no-color`, `NO_COLOR=1` or `TERM=dumb` always turn it off. Without colour, terminal charts tell series apart by glyph and line texture.

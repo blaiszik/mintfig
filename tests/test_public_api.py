@@ -15,7 +15,7 @@ TOP_LEVEL = {
     "explain", "compare", "trend", "change", "distribution", "histogram", "relate", "share",
     "matrix", "table", "waterfall", "timeline", "flow", "forest", "custom", "Explanation", "Panel",
     "ExplainError", "lenient", "load", "edit", "Session", "brief", "Brief", "card", "SummaryCard",
-    "poster", "PosterCard",
+    "poster", "PosterCard", "compose", "recompose", "Composition",
     "inspect_data", "auto_panel", "load_table_file", "Plate", "figure", "__version__",
     "inline", "InlineGraphic", "check", "style", "notebook",
 }  # fmt: skip

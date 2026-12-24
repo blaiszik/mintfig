@@ -16,6 +16,7 @@ BUILTINS = [
     "mint_plot_file",
     "mint_card",
     "mint_poster",
+    "mint_compose",
     "mint_edit",
     "mint_diff",
     "mint_chip",

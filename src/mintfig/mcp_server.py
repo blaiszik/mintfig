@@ -1098,7 +1098,9 @@ def _strict_claims_env(strict_claims: Any) -> Any:
 
 
 def _tool_definitions() -> list[dict[str, Any]]:
-    """Return the 7 MCP tool definitions with live-synced JSON Schemas."""
+    """Return the built-in MCP tool definitions with live-synced JSON Schemas."""
+    from ._compose.mcp_tool import definition as compose_definition
+
     style_names, palette_names = _style_and_palette_enums()
     style_desc = f"Visual theme (flagships first: {', '.join(style_names)})."
     palette_desc = f"Color palette override ({', '.join(palette_names)})."
@@ -1421,6 +1423,7 @@ def _tool_definitions() -> list[dict[str, Any]]:
             },
             "_meta": dict(_UI_META),
         },
+        compose_definition(_OUT_DESCRIPTION),
         {
             "name": "mint_edit",
             "title": "Edit Existing mintfig Figure",
@@ -1736,6 +1739,7 @@ _TOOL_ANNOTATIONS: dict[str, dict[str, bool]] = {
     "mint_plot_file": _WRITES_OUT,
     "mint_card": _WRITES_OUT,
     "mint_poster": _WRITES_OUT,
+    "mint_compose": _WRITES_OUT,
     "mint_edit": _WRITES_OUT,
     "mint_diff": _WRITES_OUT,
     "mint_chip": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
@@ -2175,6 +2179,7 @@ class MCPServer:
             "mint_plot_file": self._tool_mint_plot_file,
             "mint_card": self._tool_mint_card,
             "mint_poster": self._tool_mint_poster,
+            "mint_compose": self._tool_mint_compose,
             "mint_edit": self._tool_mint_edit,
             "mint_diff": self._tool_mint_diff,
             "mint_chip": self._tool_mint_chip,
@@ -2675,6 +2680,12 @@ class MCPServer:
             }
         finally:
             plt.close(poster_card.fig)
+
+    def _tool_mint_compose(self, args: Mapping[str, Any]) -> dict[str, Any]:
+        _ensure_agg_backend()
+        from ._compose.mcp_tool import run
+
+        return run(args, _validate_out)
 
     def _tool_mint_edit(self, args: Mapping[str, Any]) -> dict[str, Any]:
         _ensure_agg_backend()

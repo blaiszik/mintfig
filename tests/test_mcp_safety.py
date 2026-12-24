@@ -299,6 +299,7 @@ TOOL_ARGS = {
     "mint_explain": dict(SPEC),
     "mint_card": {"takeaway": "Latency fell 38%", "metrics": [{"label": "p99", "value": "248 ms", "delta": "-38%"}]},
     "mint_poster": dict(SPEC),
+    "mint_compose": dict(SPEC),
     "mint_edit": {"figure": dict(SPEC), "takeaway": "B is 2x A"},
     "mint_diff": {"base": {"parse": 100.0, "route": 50.0}, "head": {"parse": 80.0, "route": 75.0}},
 }

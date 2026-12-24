@@ -1124,6 +1124,12 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Render a Swiss editorial poster card (square 1:1, portrait 4:5, or landscape 16:9; PNG, SVG, PDF, HTML, or pair).",
     )
 
+    # `mintfig compose plate.json|fig.png|data files... --out fig1.pdf [--journal science] [--page proof.png]`
+    subparsers.add_parser(
+        "compose",
+        help="Draw a finished journal plate from a spec, a saved plate or data files (solved layout, statistics, legend).",
+    )
+
     # `mintfig config show|get|set|unset|validate|reset|path|schema|favorite ...`
     subparsers.add_parser(
         "config",
@@ -2594,6 +2600,11 @@ def _main(argv: Sequence[str] | None = None) -> int:
         from .poster import cli_poster
 
         return cli_poster(raw_argv[1:])
+
+    if raw_argv[:1] == ["compose"]:
+        from ._compose.command import cli_compose
+
+        return cli_compose(raw_argv[1:])
 
     if raw_argv[:1] == ["config"]:
         return _cli_config(raw_argv[1:])

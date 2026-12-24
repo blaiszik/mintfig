@@ -1,5 +1,7 @@
 # Publication figures
 
+**Start with [`mint.compose`](https://github.com/blaiszik/mintfig/blob/main/skills/mintfig/references/compose.md)** (`mintfig compose`, or the `mint_compose` MCP tool). It draws a whole plate from data and one sentence, with the layout solved, the statistics computed and the legend drafted. The rest of this page covers `mint.Plate`, for figures you draw yourself in Matplotlib.
+
 `mint.Plate` and `mintfig run` build figures at a journal's exact column width in millimetres, with sans-serif TrueType (Type 42) fonts embedded in the PDF or SVG, Illustrator-friendly `gid=` layer names, a CMYK gamut preflight, a drafted caption, and colour-blind and greyscale proof sheets. Install the PDF checks with `pip install "mintfig[pub]"`.
 
 Convert an existing `mint.explain` figure with `mint.pub.to_publication(fig, journal="nature")`, or build a multi-panel plate with `mint.Plate(...)`. For a script, expose `build(journal="nature") -> mint.Plate` and run:

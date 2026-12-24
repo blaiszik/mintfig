@@ -4,6 +4,19 @@ All notable changes to `mintfig` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once 1.0 is reached.
 
+## [Unreleased]
+
+### Added
+- **Journal plates in one call (`mint.compose`, `mintfig compose`, `mint_compose` MCP tool):** Takes the finding and the data, and returns a finished figure at the journal's exact width. The layout is solved, every condition keeps one colour across panels, and the legend is drafted with the tests, intervals and n that were used.
+- **Sixteen panel forms:** `groups` (raincloud), `lines`, `bars`, `scatter`, `dose`, `survival`, `forest`, `ridges`, `stack`, `embedding`, `volcano`, `heatmap`, `dotplot`, `field`, `surface` (rendered 3-D) and `schematic` (26 vector pictograms). Statistics are computed in NumPy and tested against reference values.
+- **Data files as panels:** `mint.compose("Finding", "assay.csv", "scan.cif")` picks the form from the columns, and passes lab files to mintmatter. `mint.*` panels and all `matter.*` kinds can join a plate.
+- **Blueprints:** `mintfig compose --blueprint omics --into fig1/` writes a finished plate and its data files to overwrite (omics, clinical, microbiology, imaging, materials, ml).
+- **Five looks:** `atlas`, `ember`, `lagoon`, `orchid` and `mineral`, with colours tested for separation in normal, deuteranope and protanope vision.
+- **`mint.recompose`:** Edits a plate from its PNG alone. **`Composition.review()`** gives a measured design critique, and **`save_page()`** sets the plate at true size on a page with its legend.
+
+### Fixed
+- **False `text_overlaps` on slanted labels:** Neighbouring 35° or 45° tick labels were compared by their upright boxes, which always overlap. The check now uses the rectangle each string covers.
+
 ## [0.7.0] - 2026-12-21
 
 ### Added

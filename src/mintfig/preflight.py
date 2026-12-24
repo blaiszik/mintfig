@@ -796,6 +796,35 @@ def _overlap_elements(
     return elements, _locate(located), panels
 
 
+def _oriented_corners(rec: _TextRecord) -> np.ndarray:
+    """The four corners of the rectangle a (possibly rotated) string really covers, in px."""
+    art = rec.artist
+    fig = art.get_figure(root=True)
+    flat = Text(0, 0, art.get_text(), fontproperties=art.get_fontproperties(), figure=fig)
+    size = flat.get_window_extent(fig.canvas.get_renderer())  # type: ignore[union-attr, attr-defined]
+    theta = np.deg2rad(art.get_rotation())
+    turn = np.array([[np.cos(theta), np.sin(theta)], [-np.sin(theta), np.cos(theta)]])
+    half = np.array([[-1, -1], [1, -1], [1, 1], [-1, 1]]) * (size.width / 2, size.height / 2)
+    return np.asarray(half @ turn) + ((rec.bbox.x0 + rec.bbox.x1) / 2, (rec.bbox.y0 + rec.bbox.y1) / 2)
+
+
+def _slanted_apart(a: _TextRecord, b: _TextRecord) -> bool:
+    """True when slanted strings only share the empty corners of their upright boxes.
+
+    Neighbouring 35° or 45° tick labels always do; whether they touch is decided on their
+    own rectangles (separating axes, with 1 px of grace)."""
+    if all(rec.artist.get_rotation() % 90 == 0 for rec in (a, b)):
+        return False
+    pa, pb = _oriented_corners(a), _oriented_corners(b)
+    for box in (pa, pb):
+        for edge in (box[1] - box[0], box[2] - box[1]):
+            axis = edge / (np.hypot(*edge) or 1.0)
+            qa, qb = pa @ axis, pb @ axis
+            if min(qa.max(), qb.max()) - max(qa.min(), qb.min()) < 1.0:
+                return True
+    return False
+
+
 def _check_text_overlaps(visible_texts: list[_TextRecord]) -> CheckResult:
     """Detect colliding visible Text artists with high precision (zero grazing FPs)."""
     severe: list[dict[str, Any]] = []
@@ -828,7 +857,7 @@ def _check_text_overlaps(visible_texts: list[_TextRecord]) -> CheckResult:
             inter_area = iw * ih
             min_area = min(area_a, area_b)
             ratio = inter_area / min_area if min_area > 0.0 else 0.0
-            if ratio < 0.20:
+            if ratio < 0.20 or _slanted_apart(rec_a, rec_b):
                 continue
 
             panel = rec_a.panel if rec_a.panel == rec_b.panel else (rec_a.panel or rec_b.panel)
