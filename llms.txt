@@ -41,6 +41,7 @@
 - [Journal plates with `mint.compose` (`compose.md`)](https://github.com/blaiszik/mintfig/blob/main/skills/mintfig/references/compose.md): Panel forms by question, plate settings, blueprints, autopilot from data files, and the draw, look, fix loop.
 - [Publication Figures (`publication.md`)](https://github.com/blaiszik/mintfig/blob/main/skills/mintfig/references/publication.md): Exact-mm journal specs (`nature`, `science`, `science_advances`, `cell`, `pnas`, `neurips`, `acs`, `wiley`, `rsc`, `aps`), Tufte primitives, and `mintfig run --bundle`.
 - [Terminal Matrix & 24-bit True-Color (`terminal-matrix.md`)](https://github.com/blaiszik/mintfig/blob/main/docs/terminal-matrix.md): 8 runnable 2×4 dot-matrix and true-color terminal examples.
+- [Journal plates, an interactive guide](https://blaiszik.github.io/mintfig/plates/): Seven `mint.compose` plates with their legends, the 16 forms, five looks and the same figure at three journal widths.
 - [Interactive Showcase & Leaderboard](https://blaiszik.github.io/mintfig/): Live 6-surface interactive HTML demo and `figure-bench v0.1` explorer.
 - [Visual Gallery](https://github.com/blaiszik/mintfig/blob/main/gallery/README.md): 45+ rendered figures with copy-pasteable Python snippets.
 - [Stability Policy](https://github.com/blaiszik/mintfig/blob/main/docs/STABILITY_POLICY.md): 1.0 SemVer contract, exit codes (`0` ship / `1` fix / `2` error), and embedded PNG spec round-trip guarantee.

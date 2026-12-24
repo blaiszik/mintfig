@@ -12,6 +12,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **Data files as panels:** `mint.compose("Finding", "assay.csv", "scan.cif")` picks the form from the columns, and passes lab files to mintmatter. `mint.*` panels and all `matter.*` kinds can join a plate.
 - **Blueprints:** `mintfig compose --blueprint omics --into fig1/` writes a finished plate and its data files to overwrite (omics, clinical, microbiology, imaging, materials, ml).
 - **Five looks:** `atlas`, `ember`, `lagoon`, `orchid` and `mineral`, with colours tested for separation in normal, deuteranope and protanope vision.
+- **Interactive guide ([journal plates](https://blaiszik.github.io/mintfig/plates/)):** Seven plates with legends that light up their panels, a slider against a converted chat figure, five looks, three journal widths and every form. `gallery/plates_page.py` redraws it.
 - **`mint.recompose`:** Edits a plate from its PNG alone. **`Composition.review()`** gives a measured design critique, and **`save_page()`** sets the plate at true size on a page with its legend.
 
 ### Fixed

@@ -7,6 +7,7 @@ on:
       - "src/mintfig/demo.py"
       - "evals/figure_bench/site/**"
       - "gallery/output/**"
+      - "gallery/plates/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -43,6 +44,7 @@ jobs:
           mkdir -p _site/bench _site/gallery
           uv run mintfig demo --html _site/index.html
           cp evals/figure_bench/site/index.html _site/bench/index.html
+          cp -R gallery/plates _site/plates
           if [ -d gallery/output ]; then
             find gallery/output -maxdepth 2 -name '*.html' -exec cp {} _site/gallery/ \;
           fi
@@ -58,6 +60,7 @@ jobs:
               "font:500 13px/1.4 system-ui,-apple-system,sans-serif;\">"
               "<strong>mintfig</strong>"
               "<a href=\"./\">6-Surface Showcase</a>"
+              "<a href=\"./plates/\">Journal Plates</a>"
               "<a href=\"./bench/\">figure-bench v0.1 Leaderboard</a>"
               "<a href=\"./gallery/\">Interactive Gallery Exports</a>"
               "<a href=\"https://github.com/blaiszik/mintfig\">GitHub</a>"
