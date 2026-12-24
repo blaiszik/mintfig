@@ -46,7 +46,7 @@ The GIF runs at 10 fps. For the smooth version with playback controls, download 
 
 ## Bento boards on real data
 
-Four keynote-style boards: rounded tiles, one fact or one small chart in each. Every data-derived number is computed from the rows or the model shape when the script runs.
+Six keynote-style boards: rounded tiles, one fact or one small chart in each. Every data-derived number is computed from the rows, the model shape or the package when the script runs; the Open Scientific Intelligence board quotes its [public site](https://scientificintelligence.org).
 
 | Board | What it shows | Use it for |
 | :---: | :--- | :--- |
@@ -54,10 +54,12 @@ Four keynote-style boards: rounded tiles, one fact or one small chart in each. E
 | <img src="output/bento/01_night_board.png" width="420" alt="Dark board of tiles about 39,987 Gaia stars around a glowing color-brightness chart"> | 39,987 nearby stars, on black with a spectrum glow. [`fig01_night_board.py`](bento/fig01_night_board.py) | Opening a talk or a launch with one dataset and many good numbers |
 | <img src="output/bento/02_spec_sheet.png" width="420" alt="Light board of GPT-2 small specifications around a glowing chip"> | GPT-2 small as a spec sheet, one gradient across the whole board. [`fig02_spec_sheet.py`](bento/fig02_spec_sheet.py) | A model, device or release defined by its specification |
 | <img src="output/bento/03_power_dashboard.png" width="420" alt="Dashboard of AI data center power with isometric blocks, a gauge, bars, lines, rings and a site grid"> | The power behind AI data centers, with isometric blocks, a gauge and paired bars. [`fig03_power_dashboard.py`](bento/fig03_power_dashboard.py) | A results page readers will study |
+| <img src="output/bento/05_mintfig.png" width="420" alt="Dark board about mintfig with a star chart printed as terminal text, benchmark bars, 19 looks and journal widths"> | mintfig itself, from one `mint.bento` call with two `draw` tiles. [`fig05_mintfig.py`](bento/fig05_mintfig.py) | A software project, with your own drawings beside the built-in tiles |
+| <img src="output/bento/06_osi.png" width="420" alt="Navy board about Open Scientific Intelligence with a five-petal star, hackathon growth, six lit neurons, research results and principles"> | Open Scientific Intelligence, in the lab's own navy, periwinkle and cream. [`fig06_osi.py`](bento/fig06_osi.py) | An organization, in its own colors |
 
-The first board is a list of tiles passed to `mint.bento`. The other three place every mark by hand on the same canvas ([`mintfig/_board.py`](../src/mintfig/_board.py)). Text that does not fit its tile raises an error, and `mint.check` audits each board at slide width before it is saved.
+The first and fifth boards are lists of tiles passed to `mint.bento`. The others are placed by hand on the same canvas ([`mintfig/_board.py`](../src/mintfig/_board.py)). Text that does not fit its tile raises an error, and `mint.check` audits each board at slide width before it is saved.
 
-All four on one page to download: [`bento_boards.html`](output/bento/bento_boards.html).
+All six on one page to download: [`bento_boards.html`](output/bento/bento_boards.html).
 
 *Generator: [`bento_showcase.py`](bento_showcase.py)*
 

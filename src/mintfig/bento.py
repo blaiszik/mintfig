@@ -311,15 +311,19 @@ def _columns(p: _Pen, t: Tile, s: Mapping[str, Any]) -> list[str]:
     most = max(data.values()) or 1.0
     every = math.ceil((max(b.width(k, 19) for k in data) + 12) / step)
     best = max(data, key=lambda k: data[k])
+    fmt = _shared(list(data.values()), s.get("fmt"))
+    said = {k: _fmt(v, fmt) for k, v in data.items()}
+    every_value = len(data) <= 6 and max(b.width(x, 21, "semibold") for x in said.values()) + 8 <= step
     for i, (name, v) in enumerate(data.items()):
         x, h = t.x + PAD + i * step, max(2.0, v / most * height)
         at = (x + step / 2) / W if p.across else i / max(1, len(data) - 1)
         b.box(x + step * 0.1, floor - h, step * 0.8, h, ramp(look["accent"], float(at)), min(6, step * 0.25), z=3)
         if i % every == 0:
             b.text(x + step / 2, t.bottom - 18, name, 19, b.muted, ha="center", within=t)
-        if name == best:
-            b.text(x + step / 2, floor - h - 10, _fmt(v, s.get("fmt")), 21, look["flat"], weight="semibold", ha="center", within=t)
-    return [f"{best} is highest at {_fmt(data[best], s.get('fmt'))}"]
+        if name == best or every_value:
+            b.text(x + step / 2, floor - h - 10, said[name], 21, look["flat"] if name == best else b.muted, weight="semibold",
+                   ha="center", within=t)
+    return [f"{k}: {x}" for k, x in said.items()] if every_value else [f"{best} is highest at {said[best]}"]
 
 
 def _line(p: _Pen, t: Tile, s: Mapping[str, Any]) -> list[str]:

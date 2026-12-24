@@ -1,4 +1,4 @@
-"""Build the bento gallery: four keynote-style boards of rounded tiles, on real data.
+"""Build the bento gallery: six keynote-style boards of rounded tiles, on real data.
 
 Run from the repository root; name stems to build only some of them::
 
@@ -19,7 +19,7 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-MODULES = ("fig01_night_board", "fig02_spec_sheet", "fig03_power_dashboard", "fig04_one_call")
+MODULES = ("fig01_night_board", "fig02_spec_sheet", "fig03_power_dashboard", "fig04_one_call", "fig05_mintfig", "fig06_osi")
 
 
 BOARDS = (
@@ -31,6 +31,10 @@ BOARDS = (
      "Light board of GPT-2 small specifications around a glowing chip"),
     ("03_power_dashboard", "The power behind AI data centers", "Block heights are to scale.",
      "Dashboard of AI data center power with isometric blocks, a gauge, bars, lines, rings and a site grid"),
+    ("05_mintfig", "mintfig itself", "Counts are read from the package.",
+     "Dark board about mintfig: 14 kinds of figure, a star chart printed as terminal text, benchmark bars, 19 looks and journal widths"),
+    ("06_osi", "Open Scientific Intelligence", "The lab’s own colors, from its public site.",
+     "Navy board about Open Scientific Intelligence: a five-petal star, hackathon growth, six lit neurons, research results and principles"),
 )
 STYLE = """
 body { margin: 0; background: #F4F5F7; color: #14161A; font: 17px/1.5 system-ui, -apple-system, sans-serif; }
@@ -44,7 +48,7 @@ img { display: block; width: 100%; height: auto; border-radius: 14px; }
 
 
 def page() -> Path:
-    """All four boards in one self-contained page, which the docs site picks up."""
+    """All the boards in one self-contained page, which the docs site picks up."""
     folder = Path(__file__).resolve().parent / "output" / "bento"
     parts = []
     for stem, title, note, alt in BOARDS:
@@ -58,7 +62,7 @@ def page() -> Path:
         '<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
         f"<title>mintfig bento boards</title><style>{STYLE}</style></head>\n<body><main>\n<h1>Bento boards</h1>\n"
-        "<p>Keynote-style boards on real data, drawn with mintfig.</p>\n" + "\n".join(parts) + "\n</main></body></html>\n",
+        "<p>Keynote-style boards, drawn with mintfig.</p>\n" + "\n".join(parts) + "\n</main></body></html>\n",
         encoding="utf-8",
     )
     print(f"OK  {out.name}")

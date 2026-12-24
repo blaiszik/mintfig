@@ -7,8 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Added
-- **Keynote boards (`mint.bento`, `mintfig bento`, `mint_bento` MCP tool):** Packs a list of tiles into a slide-sized board. Twelve tile kinds, three styles (`keynote`, `sheet`, `dashboard`), text sized to its tile, computed facts, an audit at slide width, and a spec that round-trips through JSON and PNG.
-- **Bento gallery (`gallery/bento_showcase.py`):** Four boards on real data: one `mint.bento` call, and three placed by hand on the same canvas.
+- **Keynote boards (`mint.bento`, `mintfig bento`, `mint_bento` MCP tool):** Packs a list of tiles into a slide-sized board. Twelve tile kinds, three styles (`keynote`, `sheet`, `dashboard`), text sized to its tile, computed facts, an audit at slide width, and a spec that round-trips through JSON and PNG. A `columns` tile labels every column when there are six or fewer.
+- **Bento gallery (`gallery/bento_showcase.py`):** Six boards: four on real data, one about mintfig and one about Open Scientific Intelligence. Two are single `mint.bento` calls; four are placed by hand on the same canvas.
 
 ## [0.7.0] - 2026-12-21
 

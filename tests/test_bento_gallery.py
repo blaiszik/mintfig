@@ -20,7 +20,7 @@ if str(GALLERY) not in sys.path:
     sys.path.insert(0, str(GALLERY))
 
 
-@pytest.mark.parametrize("module", ["fig01_night_board", "fig02_spec_sheet", "fig03_power_dashboard"])
+@pytest.mark.parametrize("module", ["fig01_night_board", "fig02_spec_sheet", "fig03_power_dashboard", "fig06_osi"])
 def test_bento_boards_ship(module: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     board = importlib.import_module("bento._board").Board
     ship = board.ship
@@ -36,8 +36,9 @@ def test_text_wider_than_its_tile_is_refused() -> None:
         board.stack(board.tile(0, 0, 1, 2), [("far too long for this", 40, "bold", board.ink)])
 
 
-def test_one_call_board_ships(tmp_path: Path) -> None:
-    assert importlib.import_module("bento.fig04_one_call").build(out_dir=tmp_path)["ship"]
+@pytest.mark.parametrize("module", ["fig04_one_call", "fig05_mintfig"])
+def test_one_call_boards_ship(module: str, tmp_path: Path) -> None:
+    assert importlib.import_module(f"bento.{module}").build(out_dir=tmp_path)["ship"]
 
 
 TILES = [
@@ -153,3 +154,10 @@ def test_html_escapes_what_the_tiles_say() -> None:
 def test_mcp_schema_lists_the_same_options_as_the_library() -> None:
     assert set(mcp_server._BENTO_KINDS) == set(KINDS) - {"draw"}
     assert mcp_server._BENTO_STYLES == tuple(STYLES) and mcp_server._BENTO_ASPECTS == tuple(ASPECTS)
+
+
+def test_a_few_columns_are_all_labeled_and_many_are_not() -> None:
+    few = mint.bento([{"kind": "columns", "values": {"2023": 14, "2024": 34, "2025": 120}}])
+    many = mint.bento([{"kind": "columns", "values": {str(i): i for i in range(1, 13)}, "size": [12, 3]}])
+    assert few.facts == ["2023: 14", "2024: 34", "2025: 120"]
+    assert many.facts == ["12 is highest at 12"]
