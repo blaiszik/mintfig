@@ -44,6 +44,22 @@ The GIF runs at 10 fps. For the smooth version with playback controls, download 
 
 ---
 
+## Bento boards on real data
+
+Three keynote-style boards: rounded tiles, one fact or one small chart in each. Every data-derived number is computed from the rows or the model shape when the script runs.
+
+| Board | What it shows | Use it for |
+| :---: | :--- | :--- |
+| <img src="output/bento/01_night_board.png" width="420" alt="Dark board of tiles about 39,987 Gaia stars around a glowing color-brightness chart"> | 39,987 nearby stars, on black with a spectrum glow. [`fig01_night_board.py`](bento/fig01_night_board.py) | Opening a talk or a launch with one dataset and many good numbers |
+| <img src="output/bento/02_spec_sheet.png" width="420" alt="Light board of GPT-2 small specifications around a glowing chip"> | GPT-2 small as a spec sheet, one gradient across the whole board. [`fig02_spec_sheet.py`](bento/fig02_spec_sheet.py) | A model, device or release defined by its specification |
+| <img src="output/bento/03_power_dashboard.png" width="420" alt="Dashboard of AI data center power with isometric blocks, a gauge, bars, lines, rings and a site grid"> | The power behind AI data centers, with isometric blocks, a gauge and paired bars. [`fig03_power_dashboard.py`](bento/fig03_power_dashboard.py) | A results page readers will study |
+
+The tiles, gradients, glows and isometric blocks live in [`bento/_board.py`](bento/_board.py), plain Matplotlib that you can copy. Text that does not fit its tile raises an error, and `mint.check` audits each board at slide width before it is saved.
+
+*Generator: [`bento_showcase.py`](bento_showcase.py)*
+
+---
+
 ## Editorial Masterpiece (3-Panel Briefing)
 
 One `mint.explain(..., style="prism", density="compact", width="slide")` call combining a log-scale ECDF with labeled `p50`/`p95` guides, a deterministic beeswarm with tabular medians, and a clean booktabs table-graphics scorecard (in-cell CI whiskers, shared-scale bars, and sparklines). The data are synthetic (seeded lognormal draws); the p95 whiskers are bootstrap 95% CIs and the sparklines are daily p95s, all computed from those draws by the generator:

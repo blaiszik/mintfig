@@ -4,6 +4,11 @@ All notable changes to `mintfig` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once 1.0 is reached.
 
+## [Unreleased]
+
+### Added
+- **Bento gallery (`gallery/bento_showcase.py`):** Three keynote-style boards on real data: a dark board, a light spec sheet and a dashboard with isometric blocks and a gauge.
+
 ## [0.7.0] - 2026-12-21
 
 ### Added
