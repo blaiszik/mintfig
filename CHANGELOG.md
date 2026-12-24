@@ -4,7 +4,7 @@ All notable changes to `mintfig` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once 1.0 is reached.
 
-## [Unreleased]
+## [0.8.0] - 2026-12-24
 
 ### Added
 - **Journal plates in one call (`mint.compose`, `mintfig compose`, `mint_compose` MCP tool):** Takes the finding and the data, and returns a finished figure at the journal's exact width. The layout is solved, every condition keeps one colour across panels, and the legend is drafted with the tests, intervals and n that were used.
@@ -14,6 +14,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **Five looks:** `atlas`, `ember`, `lagoon`, `orchid` and `mineral`, with colours tested for separation in normal, deuteranope and protanope vision.
 - **Interactive guide ([journal plates](https://blaiszik.github.io/mintfig/plates/)):** Seven plates with legends that light up their panels, a slider against a converted chat figure, five looks, three journal widths and every form. `gallery/plates_page.py` redraws it.
 - **`mint.recompose`:** Edits a plate from its PNG alone. **`Composition.review()`** gives a measured design critique, and **`save_page()`** sets the plate at true size on a page with its legend.
+- **Animated star atlas (`gallery/iconic/motion/`):** The Gaia poster now traces a 4 Gyr PARSEC model, and has an animation that sorts the sky into it, as a GIF and an HTML page.
 
 ### Fixed
 - **False `text_overlaps` on slanted labels:** Neighbouring 35° or 45° tick labels were compared by their upright boxes, which always overlap. The check now uses the rectangle each string covers.

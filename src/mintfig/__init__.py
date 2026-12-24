@@ -53,7 +53,7 @@ def _ensure_writable_mplconfigdir() -> None:
 
 _ensure_writable_mplconfigdir()
 
-__version__ = "0.7.0"
+__version__ = "0.8.0"
 
 __all__ = [
     "Brief",
