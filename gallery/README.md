@@ -46,15 +46,16 @@ The GIF runs at 10 fps. For the smooth version with playback controls, download 
 
 ## Bento boards on real data
 
-Three keynote-style boards: rounded tiles, one fact or one small chart in each. Every data-derived number is computed from the rows or the model shape when the script runs.
+Four keynote-style boards: rounded tiles, one fact or one small chart in each. Every data-derived number is computed from the rows or the model shape when the script runs.
 
 | Board | What it shows | Use it for |
 | :---: | :--- | :--- |
+| <img src="output/bento/04_one_call.png" width="420" alt="Dark board of tiles about 7,671 earthquakes with columns, rings, bars and a grid of squares"> | A year of earthquakes from one `mint.bento` call. [`fig04_one_call.py`](bento/fig04_one_call.py) | **Start here.** Any board made of the built-in tiles |
 | <img src="output/bento/01_night_board.png" width="420" alt="Dark board of tiles about 39,987 Gaia stars around a glowing color-brightness chart"> | 39,987 nearby stars, on black with a spectrum glow. [`fig01_night_board.py`](bento/fig01_night_board.py) | Opening a talk or a launch with one dataset and many good numbers |
 | <img src="output/bento/02_spec_sheet.png" width="420" alt="Light board of GPT-2 small specifications around a glowing chip"> | GPT-2 small as a spec sheet, one gradient across the whole board. [`fig02_spec_sheet.py`](bento/fig02_spec_sheet.py) | A model, device or release defined by its specification |
 | <img src="output/bento/03_power_dashboard.png" width="420" alt="Dashboard of AI data center power with isometric blocks, a gauge, bars, lines, rings and a site grid"> | The power behind AI data centers, with isometric blocks, a gauge and paired bars. [`fig03_power_dashboard.py`](bento/fig03_power_dashboard.py) | A results page readers will study |
 
-The tiles, gradients, glows and isometric blocks live in [`bento/_board.py`](bento/_board.py), plain Matplotlib that you can copy. Text that does not fit its tile raises an error, and `mint.check` audits each board at slide width before it is saved.
+The first board is a list of tiles passed to `mint.bento`. The other three place every mark by hand on the same canvas ([`mintfig/_board.py`](../src/mintfig/_board.py)). Text that does not fit its tile raises an error, and `mint.check` audits each board at slide width before it is saved.
 
 *Generator: [`bento_showcase.py`](bento_showcase.py)*
 

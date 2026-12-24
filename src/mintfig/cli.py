@@ -1124,6 +1124,12 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Render a Swiss editorial poster card (square 1:1, portrait 4:5, or landscape 16:9; PNG, SVG, PDF, HTML, or pair).",
     )
 
+    # `mintfig bento spec.json --out board.png [--style keynote|sheet|dashboard]`
+    subparsers.add_parser(
+        "bento",
+        help="Render a keynote-style board of tiles (stats, bars, gauge, rings, blocks) from a JSON spec.",
+    )
+
     # `mintfig config show|get|set|unset|validate|reset|path|schema|favorite ...`
     subparsers.add_parser(
         "config",
@@ -2594,6 +2600,11 @@ def _main(argv: Sequence[str] | None = None) -> int:
         from .poster import cli_poster
 
         return cli_poster(raw_argv[1:])
+
+    if raw_argv[:1] == ["bento"]:
+        from .bento import cli_bento
+
+        return cli_bento(raw_argv[1:])
 
     if raw_argv[:1] == ["config"]:
         return _cli_config(raw_argv[1:])

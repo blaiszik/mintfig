@@ -56,6 +56,7 @@ _ensure_writable_mplconfigdir()
 __version__ = "0.7.0"
 
 __all__ = [
+    "BentoCard",
     "Brief",
     "ExplainError",
     "Explanation",
@@ -67,6 +68,7 @@ __all__ = [
     "SummaryCard",
     "__version__",
     "auto_panel",
+    "bento",
     "brief",
     "card",
     "change",
@@ -118,10 +120,12 @@ _LAZY_SUBMODULES: frozenset[str] = frozenset(
 # Top-level re-exports loaded on first access so `import mintfig` does not eagerly
 # pull in matplotlib, numpy, or PIL.
 _LAZY_ATTRS: dict[str, tuple[str, str]] = {
+    "BentoCard": (".bento", "BentoCard"),
     "Brief": (".brief", "Brief"),
     "Session": (".brief", "Session"),
     "SummaryCard": (".card", "SummaryCard"),
     "PosterCard": (".poster", "PosterCard"),
+    "bento": (".bento", "bento"),
     "brief": (".brief", "brief"),
     "card": (".card", "card"),
     "poster": (".poster", "poster"),
@@ -240,7 +244,7 @@ _HINTS: dict[str, str] = {
 
 
 _CALLABLE_SUBMODULE_NAMES: frozenset[str] = frozenset(
-    {"brief", "card", "edit", "inspect_data", "poster", "style"}
+    {"bento", "brief", "card", "edit", "inspect_data", "poster", "style"}
 )
 
 

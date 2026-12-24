@@ -200,6 +200,44 @@ mint.flow(
 )
 ```
 
+## Keynote boards: many numbers on one slide
+
+`mint.bento` draws a grid of rounded tiles, one fact or one small chart in each. Use it for a launch,
+a talk or a results page with six to twelve good numbers; use `mint.explain` when one message matters.
+
+```python
+board = mint.bento(
+    [
+        {"kind": "title", "text": "Release 2.0", "size": [8, 2]},
+        {"value": "3.1×", "above": "Up to", "label": "faster cold start", "size": [4, 2]},
+        {"kind": "bars", "title": "Every stage got faster", "note": "Seconds, lower is better",
+         "values": {"Load": [1.2, 3.4], "Parse": [0.8, 1.9]}, "names": ["2.0", "1.0"], "size": [6, 3]},
+        {"kind": "ring", "title": "Tests that pass", "values": {"2.0": 0.98, "1.0": 0.91}, "size": [6, 3]},
+    ],
+    style="keynote", source="CI run 4121",   # or "sheet", "dashboard"
+)
+board.save("board.png")                      # also .svg, .pdf
+```
+
+| Kind | Fields |
+| :--- | :--- |
+| `stat` (default) | `value`, `label`, `above`, `accent=True` for the gradient |
+| `title`, `text`, `chip` | `text`, `label` |
+| `bars` | `values={name: v}` or `{name: [v, comparison]}` with `names=[...]` |
+| `columns` | `values={name: v}` in order; the highest is labeled |
+| `line` | `x`, `series` (one or two) |
+| `ring` | `values={name: share}`, shares from 0 to 1 |
+| `gauge` | `value`, `max`, `reference` with `reference_label`, `unit` |
+| `waffle` | `value`, `total`: one square per item, up to 400 |
+| `blocks` | `values`, `unit`, `per`: isometric piles of counted blocks |
+| `draw` | `draw=lambda board, tile: ...` for anything else |
+
+- `size=[columns, rows]` on a 12-column grid. Tiles fill in reading order; `at=[column, row]` pins one.
+- Chart tiles take `title` and `note`. Color marks the subject; gray always marks the comparison.
+- Compute every value from the data. `board.facts` lists what the tiles say, so check it against the source.
+- A `bento_gap` advisory means the sizes leave holes. Text that cannot be read raises with a fix.
+- Shell: `mintfig bento --example > spec.json`, then `mintfig bento spec.json --out board.png`.
+
 ## Iconic forms: one memorable silhouette
 
 `mint.iconic` holds six forms for figures that should be recognised at a glance. They are ordinary

@@ -1,4 +1,4 @@
-"""Build the bento gallery: three keynote-style boards of rounded tiles, on real data.
+"""Build the bento gallery: four keynote-style boards of rounded tiles, on real data.
 
 Run from the repository root; name stems to build only some of them::
 
@@ -14,7 +14,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-MODULES = ("fig01_night_board", "fig02_spec_sheet", "fig03_power_dashboard")
+MODULES = ("fig01_night_board", "fig02_spec_sheet", "fig03_power_dashboard", "fig04_one_call")
 
 
 def main(argv: list[str]) -> None:

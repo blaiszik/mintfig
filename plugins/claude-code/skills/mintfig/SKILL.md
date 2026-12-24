@@ -81,7 +81,7 @@ Zero-script CLI: `mintfig inspect data.csv` and `mintfig plot data.csv --kind au
 | Artifact / inline HTML | `fig.save("fig.html", compact=True)` | single-SVG HTML (`themechange`); never hand-write SVG |
 | Terminal (Ghostty/Kitty/SSH) | `fig.to_text(mode="matrix", width="auto")` | 2×4 dot-matrix + 24-bit ANSI (`NO_COLOR`-safe); `mode="ascii"` for 7-bit |
 | PR / release KPI card | `mint.card(takeaway, metrics, panel=...)` | `.save_pair("pr")` or `.to_terminal()` |
-| Poster | `mint.poster(takeaway, panel)`, `mint.iconic` | `references/recipes.md` |
+| Poster | `mint.poster(...)`, `mint.iconic`, `mint.bento` | `references/recipes.md` |
 | Notebook / Slide | return `fig` / `width="slide"` (1280 px) | inline / PNG |
 | Animated / movie figure | frame loop → `mm.save_animation(frames, "movie.webp"\|".gif"\|".mp4")` or Pillow | `references/recipes.md` |
 

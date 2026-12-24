@@ -31,6 +31,12 @@ Six extension forms under `mint.iconic`, built for `mint.poster(...)`. Each has 
 | `mint.iconic.coil` | How is a yearly cycle changing? One turn a year; `highlight=`, `label_years=`. | — |
 | `mint.iconic.mechanism` | What are the parts of a system, and how large is each? | <img src="https://raw.githubusercontent.com/blaiszik/mintfig/main/gallery/output/iconic/09_inside_gpt2.png" width="360" alt="Hand-drawn sketch of GPT-2 small with parts to scale"> |
 
+## Keynote boards
+
+`mint.bento(tiles)` draws a board of rounded tiles, one fact or one small chart in each: `stat`, `title`, `text`, `chip`, `bars`, `columns`, `line`, `ring`, `gauge`, `waffle`, `blocks`, and `draw` for your own Matplotlib. Three looks: `style="keynote"`, `"sheet"` and `"dashboard"`. Tiles pack themselves, text is sized to its tile, and the board is audited at slide width. Fields are listed in the [recipes](https://github.com/blaiszik/mintfig/blob/main/skills/mintfig/references/recipes.md).
+
+<img src="https://raw.githubusercontent.com/blaiszik/mintfig/main/gallery/output/bento/04_one_call.png" width="640" alt="Dark keynote board of tiles about earthquakes in 2026">
+
 ## Emphasis
 
 `highlight=` (up to three items) draws those in colour and the rest in grey; `baseline=` draws a control in ink. When a one-colour panel gets neither, mintfig reads emphasis from the takeaway: items it names are highlighted, and a reference named after "vs" or "over" (or called "baseline" or "control") is drawn in ink. The summary reports this under `emphasis_inferred`; pass `highlight=` yourself, or `highlight=[]` for no emphasis, to override it.
