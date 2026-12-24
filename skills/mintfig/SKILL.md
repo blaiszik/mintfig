@@ -12,7 +12,7 @@ Install: `pip install mintfig` (`"mintfig[pub]"` for publication bundles), `mint
 | Chat figure or table (most tasks) | This file down to "Publication Figures" |
 | Intervals, replicates, log axes, units, small n, styles | `references/science.md` |
 | Tidy rows, scorecards, `mint.edit`, `Session`, `brief`, movies, HTML/terminal | `references/recipes.md` |
-| Manuscript or journal plate | `references/publication.md` |
+| Journal plate (`mint.compose`) | `references/compose.md` |
 
 ## Explain in a Conversation (`mint.explain`)
 
@@ -147,9 +147,23 @@ mint.custom(draw_fn, height_mm=48.0, describe="...")
 
 ## Publication Figures
 
-For manuscripts (`nature`, `science`, `science_advances`, `cell`, `pnas`, `neurips`, `screen`), read `references/publication.md` for journal specs, the script contract and Tufte primitives. In short:
+For a paper (Nature, Science, Cell, PNAS and others), call `mint.compose`. It solves the layout at the journal's exact width, keeps one colour per condition across panels, computes P values and intervals from raw data, and drafts the legend. Read `references/compose.md` first.
 
-1. Write `plot.py` exposing `def build(journal="nature") -> mint.Plate` (or a top-level `plate`/`fig`).
-2. Run `mintfig run plot.py --journal nature --bundle out/ --json`.
-3. Exit `0` means show `out/preview.png`. Exit `1` means fix each `severity == "error"` issue with its `fix_hint`, for at most 2 rounds. Exit `2` means fix the script contract or the exception.
-4. Use the Tufte helpers `mint.pub.ghost_context`, `mint.pub.slopegraph`, `mint.pub.range_frame` and `mint.pub.direct_labels`. Never use rainbow/jet colormaps or `bbox_inches="tight"`.
+```python
+plate = mint.compose(
+    "Losing RpoS thins the biofilm by a third",                 # the finding; opens the legend
+    {"kind": "lines", "data": "growth.csv", "x": "hours", "y": "biomass", "group": "strain",
+     "y_label": "Biomass", "unit": "OD", "x_unit": "h", "n_of": "cultures", "hero": True},
+    {"kind": "groups", "data": "thickness.csv", "group": "strain", "value": "thickness",
+     "compare": "Wild type", "y_label": "Thickness", "unit": "µm", "n_of": "fields of view"},
+    "dose_response.csv",                                        # a bare file: the form is chosen for you
+    control="Wild type", journal="nature", look="atlas")
+print(plate.ship, plate.issues, plate.caption)
+plate.bundle("fig1/")                                           # PDF, SVG, PNG, legend, checks
+```
+
+1. No data in the right shape yet? `mintfig compose --blueprint omics --into fig1/` (also clinical, microbiology, imaging, materials, ml) writes a finished plate and its data files; replace the data.
+2. `mintfig compose --kinds` lists the 16 forms and `--kinds groups` one form's arguments. `matter.*` kinds and lab files (CIF, XRD, electrochemistry) work when `mintmatter` is installed.
+3. Look at the image. Fix what blocks `ship`, then read `plate.review()`. Edit with `mint.recompose("fig1.png", look="ember", panel={"b": {"log": True}})`.
+
+For your own Matplotlib code, expose `build(journal="nature") -> mint.Plate` and run `mintfig run plot.py --journal nature --bundle out/ --json` (`references/publication.md`). The Tufte helpers `mint.pub.ghost_context`, `mint.pub.slopegraph`, `mint.pub.range_frame` and `mint.pub.direct_labels` are for that code. Never use rainbow or jet colormaps, or `bbox_inches="tight"`.

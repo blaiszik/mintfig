@@ -681,7 +681,7 @@ class TestClaudeCodePluginPackage:
 
         src_refs = sorted(p.name for p in (src_assets / "references").glob("*.md"))
         plugin_refs = sorted(p.name for p in (plugin_skill / "references").glob("*.md"))
-        assert src_refs == ["publication.md", "recipes.md", "science.md"]
+        assert src_refs == ["compose.md", "publication.md", "recipes.md", "science.md"]
         assert plugin_refs == src_refs
         for name in src_refs:
             assert (plugin_skill / "references" / name).read_text(encoding="utf-8") == (

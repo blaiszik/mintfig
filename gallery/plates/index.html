@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<!-- The words live here; gallery/plates_page.py redraws img/ and the data block. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Journal plates with mintfig</title>
+<meta name="description" content="Give mintfig a finding and your data files, and get back a finished journal figure with its layout, statistics and legend. Seven example plates, 16 chart forms and five color looks.">
+<link rel="canonical" href="https://blaiszik.github.io/mintfig/plates/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://blaiszik.github.io/mintfig/plates/">
+<meta property="og:title" content="Journal plates with mintfig">
+<meta property="og:description" content="Give mintfig a finding and your data files, and get back a finished journal figure with its layout, statistics and legend. Seven example plates, 16 chart forms and five color looks.">
+<meta property="og:image" content="https://blaiszik.github.io/mintfig/plates/card.jpg">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="A rendered three-dimensional energy surface in orange and purple beside the words: Hand over the finding and the data. Get back a journal plate.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#131314);--ink:light-dark(#16191d,#ececea);--mute:light-dark(#59626c,#a5abb2);--hair:light-dark(#d9dee4,#34373b);--soft:light-dark(#f3f4f5,#1d1e20);--field:#3a0d18;--glow:#ffd7a0;--mark:light-dark(#b02a30,#f08a7e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-look=atlas]{--field:#0c2747;--glow:#c9efd2;--mark:light-dark(#1c5595,#8fb8ec)}
+:root[data-look=lagoon]{--field:#062f39;--glow:#c5f0e4;--mark:light-dark(#0b7285,#6fc7d8)}
+:root[data-look=orchid]{--field:#26123f;--glow:#ffd3c4;--mark:light-dark(#54378f,#c2a8f0)}
+:root[data-look=mineral]{--field:#0f2b26;--glow:#f1e2b4;--mark:light-dark(#26594f,#8fc7b8)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(36px,5vw,76px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:auto}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.06;margin:0;letter-spacing:-.012em;text-wrap:balance}
+h1{font-size:clamp(36px,5vw,58px)}h2{font-size:clamp(29px,3.4vw,42px)}
+h3{font-size:16px;margin:0 0 4px}p{margin:.8em 0 0;max-width:66ch}a{color:inherit;text-underline-offset:3px}
+img{display:block;max-width:100%;height:auto}
+.mute,small{color:var(--mute)}small{font-size:14px;line-height:1.45;display:block}
+.deep{background:var(--field);color:#fff;transition:background .5s}
+.deep .mute,.deep small{color:#ffffffc4}.deep .code{background:#ffffff14;border-color:#ffffff40}.deep .code button{background:none;border-color:#ffffff66}
+.hero .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(16px,3vw,48px);align-items:center}
+.hero{padding-block:clamp(32px,4vw,60px)}.hero p{font-size:clamp(17px,1.5vw,20px);text-wrap:pretty}
+.land{position:relative}.land img{width:100%}.land svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.land text{font:600 34px "Helvetica Neue",Helvetica,Arial,sans-serif;fill:#fff;paint-order:stroke;stroke:#14101ad0;stroke-width:9px;stroke-linejoin:round;text-anchor:middle}
+.go{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}.go code{background:#ffffff1f;padding:9px 14px;border-radius:4px}
+.looks{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border:1px solid currentColor;background:none;border-radius:4px;padding:6px 14px}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--mark);outline-offset:3px}.deep :focus-visible{outline-color:#fff}
+.looks button{display:flex;align-items:center;gap:9px;border-color:#ffffff66}
+.looks button[aria-pressed=true]{background:#fff;color:#16191d;border-color:#fff}
+.dots{display:flex}.dots i{width:14px;height:14px;border-radius:50%;margin-right:-4px;border:1.5px solid #fff}
+nav{display:flex;gap:22px;overflow-x:auto;padding:14px max(5vw,16px);border-bottom:1px solid var(--hair);font-size:15px}nav a{flex:none;text-decoration:none;color:var(--mute);padding:6px 0}nav a:hover{color:var(--ink);text-decoration:underline}
+.paper{background:#fff;color:#16191d;padding:clamp(10px,1.8vw,26px);border-radius:3px;box-shadow:0 0 0 1px light-dark(#d9dee4,transparent)}
+.ba{position:relative;margin-top:26px;overflow:hidden;touch-action:pan-y}
+.ba .top{position:absolute;inset:0;background:#fff;clip-path:inset(0 calc(100% - var(--x,52%)) 0 0);padding:inherit}
+.ba .bar{position:absolute;top:0;bottom:0;left:var(--x,52%);width:3px;margin-left:-1.5px;background:var(--mark)}
+.ba .bar::after{content:"";position:absolute;top:50%;left:50%;width:42px;height:42px;margin:-21px;border-radius:50%;background:var(--mark) center/22px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 6l-5 5 5 5M14 6l5 5-5 5'/%3E%3C/svg%3E")}
+.ba input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+.ends{display:flex;justify-content:space-between;margin-top:10px;font-size:15px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,56px);margin-top:30px}
+.legend{font-size:15px;line-height:1.5}
+.view{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,330px);gap:clamp(18px,3vw,40px);margin-top:26px;align-items:start}
+.fig{position:relative}.fig img{width:100%}.hot{position:absolute;border:0;border-radius:3px;padding:0;min-height:0;background:#fff0;transition:background .2s}
+.fig.on .hot{background:#ffffffd6}.fig.on .hot[data-on]{background:none;box-shadow:0 0 0 2.5px var(--mark)}
+.say button{display:block;width:100%;text-align:left;border:0;border-radius:3px;padding:8px 10px;margin-inline:-10px;font-size:14.5px;line-height:1.45;min-height:0}
+.say button:hover,.say button[aria-pressed=true]{background:var(--soft);box-shadow:inset 0 0 0 1px var(--hair)}
+.thumbs{display:flex;gap:12px;overflow-x:auto;margin-top:24px;padding:4px 4px 12px;scroll-snap-type:x proximity}
+.thumbs button{flex:0 0 156px;scroll-snap-align:start;padding:8px;border-color:var(--hair);background:#fff;color:#16191d;font-size:14px;text-align:left}
+.thumbs button[aria-pressed=true]{box-shadow:0 0 0 3px var(--mark)}.thumbs img{height:112px;width:100%;object-fit:cover;object-position:top left;margin-bottom:6px}
+.jour{display:flex;gap:clamp(12px,2.4vw,34px);align-items:flex-start;margin-top:28px}
+.jour figure{margin:0;flex:var(--w) 1 0}.jour .paper{padding:clamp(4px,1vw,14px)}figcaption{margin-top:9px;font-size:15px}
+.forms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.8vw,24px);margin-top:28px}
+.forms figure{margin:0}.forms .paper{height:clamp(150px,17vw,226px);padding:10px;display:grid;place-items:center}.forms img{max-height:100%;width:100%;height:100%;object-fit:contain}
+.forms figcaption b{display:block}.forms figcaption{line-height:1.4;font-size:14px;color:var(--mute)}.forms b{color:var(--ink);font-size:16px}
+.gly{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:14px 8px;margin-top:22px;font-size:13px;text-align:center}.gly img{width:min(62px,100%);margin:auto}
+.code{display:flex;align-items:flex-start;background:var(--soft);border:1px solid var(--hair);border-radius:4px;margin-top:14px}.code pre{flex:1;margin:0;padding:16px;overflow-x:auto;font:14px/1.6 ui-monospace,Menlo,Consolas,monospace}.code button{flex:none;margin:8px 8px 8px 0;background:var(--bg);border-color:var(--hair);font-size:14px;min-height:36px;padding:3px 12px}
+.how{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);margin-top:26px}
+ul{padding-left:1.15em;margin:.6em 0 0;max-width:68ch}li{margin:.35em 0}
+code{font:.92em ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+@media(max-width:900px){.hero .in{grid-template-columns:minmax(0,1fr)}.view{grid-template-columns:minmax(0,1fr)}.forms{grid-template-columns:repeat(3,minmax(0,1fr))}.gly{grid-template-columns:repeat(7,minmax(0,1fr))}.how{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}.forms{grid-template-columns:repeat(2,minmax(0,1fr))}.gly{grid-template-columns:repeat(4,minmax(0,1fr))}.jour{flex-wrap:wrap}.jour figure{flex:0 0 var(--p)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.ball{display:none}}
+</style>
+</head>
+<body>
+<header class="band deep hero"><div class="in">
+<div><h1>Hand over the finding and the data. Get back a journal plate.</h1>
+<p><code>mint.compose</code> lays out the figure at the journal’s exact width, runs the statistics, writes the legend and checks the result. Any agent can call it from Python, the shell or MCP.</p>
+<p class="go"><code>pip install mintfig</code> <a href="https://github.com/blaiszik/mintfig">mintfig on GitHub</a></p>
+<div class="looks" role="group" aria-label="Color look"></div>
+<p><small>Five looks ship with it. Picking one recolors this energy surface, which mintfig renders itself, and the plate further down.</small></p></div>
+<div class="land"><img id="land" src="img/land_ember.webp" width="1500" height="1217" alt="A rendered three-dimensional potential energy surface with contour lines and a white reaction path running from reactant through an intermediate to product"><svg id="path" aria-hidden="true"></svg></div>
+</div></header>
+<nav aria-label="Sections"><a href="#before">Chat figure to plate</a><a href="#plates">Plates</a><a href="#looks">Looks</a><a href="#journals">Journals</a><a href="#forms">Forms</a><a href="#proof">Proof and checks</a><a href="#use">Use it</a><a href="#start">Get started</a></nav>
+
+<section class="band" id="before"><div class="in">
+<h2>From chat figure to journal plate, on the same data</h2>
+<p>Drag across the figure. Left is a <code>mint.explain</code> figure, made for reading in a chat and then converted to Nature’s 183 mm width. Right is one <code>mint.compose</code> call at the same width.</p>
+<div class="ba paper" id="ba"><img id="after" src="img/after.webp" alt="mint.compose: a large growth panel with labeled curves, a raincloud plot with exact P values, a clustered heatmap and a correlation with its confidence band"><div class="top"><img src="img/before.webp" alt="mint.explain, converted: four equal panels with chat-style titles"></div><div class="bar"></div><input id="slide" type="range" min="0" max="100" value="52" aria-label="Share of the converted chat figure shown"></div>
+<div class="ends"><span>Converted chat figure</span><span>mint.compose</span></div>
+<div class="two"><div><h3>The converted figure’s legend</h3><p class="legend mute" id="capb"></p></div><div><h3>The <code>mint.compose</code> legend</h3><p class="legend" id="capa"></p></div></div>
+</div></section>
+
+<section class="band" id="plates" style="background:var(--soft)"><div class="in">
+<h2>Seven plates, each from one call</h2>
+<p>Select a sentence in the legend to see the panel it describes. You write the finding, the panel titles and the closing note; the tool writes the rest from the data. The first six are blueprints you can copy and refill; the last is built from raw instrument files through <a href="https://github.com/blaiszik/mintmatter">mintmatter</a>, whose panels can all join a plate. All data are synthetic.</p>
+<div class="view"><div class="paper"><div class="fig" id="fig"></div></div><div><h3 id="head"></h3><small id="meta"></small><div class="say" id="say"></div></div></div>
+<div class="thumbs" id="thumbs" role="group" aria-label="Choose a plate"></div>
+</div></section>
+
+<section class="band deep" id="looks"><div class="in">
+<h2>One word changes the whole figure’s color</h2>
+<p>A look sets the categories, the ramps, the image maps and the pictograms together. The control stays gray, and each condition keeps its color in every panel. Tests hold every set apart in normal, deuteranope and protanope vision.</p>
+<div class="looks" role="group" aria-label="Color look"></div>
+<div class="paper" style="margin-top:24px"><img id="lookfig" src="img/look_ember.webp" alt="The microbiology plate drawn in the selected look" loading="lazy"></div>
+</div></section>
+
+<section class="band" id="journals"><div class="in">
+<h2>Change the journal or the width and the layout is solved again</h2>
+<p>These three are to scale. Column width, type size, panel letters and the arrangement all follow the journal. You can still fix the arrangement yourself with <code>layout="aab/ccd"</code>.</p>
+<div class="jour" id="jour"></div>
+</div></section>
+
+<section class="band" id="forms" style="background:var(--soft)"><div class="in">
+<h2>Sixteen forms, chosen by the question</h2>
+<p>Give raw observations and each form works out its own means, intervals, fits and exact P values, in NumPy, checked against reference values. Hand over a bare CSV and the form is picked from its columns.</p>
+<div class="forms" id="grid"></div>
+<h3 style="margin-top:44px">26 pictograms for the opening schematic</h3>
+<div class="gly" id="gly"></div>
+</div></section>
+
+<section class="band" id="proof"><div class="in how" style="margin-top:0;align-items:center">
+<div><h2>See it on the page before you submit</h2>
+<p><code>--page proof.png</code> sets the figure at true size above its legend, so type that is too small shows up now and not in review.</p>
+<h3 style="margin-top:26px">Checks that block a plate</h3>
+<ul><li>Text that overlaps, is clipped, or is too small at print size</li><li>A width or height the journal does not allow</li><li>Claims that disagree with the data, when you ask for <code>strict_claims</code></li></ul>
+<h3 style="margin-top:22px">Advice from <code>plate.review()</code></h3>
+<ul><li>No panel leads, or much of the page is unused</li><li>Colors too close to tell apart, or too many of them</li><li>An axis has no title, or n is given without saying what one observation is</li></ul>
+<h3 style="margin-top:22px">Still your judgment</h3>
+<ul><li>Whether n counts animals or cells. The tool states what you tell it.</li><li>Which comparisons you planned. It corrects for the ones you name.</li></ul></div>
+<div class="paper" style="padding:0"><img src="img/page.webp" alt="A page proof: the materials plate at true size on a page with its three-column legend beneath" loading="lazy"></div>
+</div></section>
+
+<section class="band" id="use" style="background:var(--soft)"><div class="in">
+<h2>Three ways in, the same plate out</h2>
+<div class="how"><div>
+<h3>Shell: start from a finished plate, then swap in your data</h3>
+<div class="code"><pre>mintfig compose --blueprint clinical --into fig2/
+mintfig compose fig2/plate.json --out fig2.pdf \
+  --page proof.png --review</pre></div>
+<h3 style="margin-top:26px">Shell: straight from files</h3>
+<div class="code"><pre>mintfig compose growth.csv counts.csv scan.cif \
+  -t "Losing RpoS thins the biofilm by a third" --out fig1.png</pre></div>
+<h3 style="margin-top:26px">Change a saved figure, from the PNG alone</h3>
+<div class="code"><pre>mintfig compose fig1.png --look ember \
+  --set b.log=true --out fig1b.png</pre></div>
+</div><div>
+<h3>Python</h3>
+<div class="code"><pre>import mintfig as mint
+
+plate = mint.compose(
+    "Losing RpoS thins the biofilm by a third",
+    {"kind": "lines", "data": "growth.csv", "x": "hours",
+     "y": "biomass", "group": "strain", "hero": True},
+    {"kind": "groups", "data": "thickness.csv",
+     "group": "strain", "value": "thickness",
+     "compare": "Wild type", "unit": "µm"},
+    control="Wild type", journal="nature")
+
+plate.bundle("fig1/")   # PDF, SVG, PNG, legend, checks</pre></div>
+<h3 style="margin-top:26px">MCP, for any agent that speaks it</h3>
+<div class="code"><pre>{"name": "mint_compose", "arguments": {
+  "takeaway": "Losing RpoS thins the biofilm by a third",
+  "panels": ["growth.csv", "thickness.csv"],
+  "journal": "science", "look": "lagoon"}}</pre></div>
+</div></div></div></section>
+
+<section class="band deep" id="start"><div class="in">
+<h2>Draw your first plate</h2>
+<div class="how"><div>
+<div class="code"><pre>pip install mintfig
+mintfig compose --blueprint omics --into fig1/
+mintfig compose fig1/plate.json --out fig1.png</pre></div>
+<p>That writes a finished figure and the data files behind it. Replace the files with yours and run the last line again. For PDF checks, install <code>"mintfig[pub]"</code>.</p>
+</div><div>
+<ul><li><a href="https://github.com/blaiszik/mintfig/blob/main/skills/mintfig/references/compose.md">The full guide to <code>mint.compose</code></a></li>
+<li><a href="https://github.com/blaiszik/mintfig/blob/main/docs/agents.md">Set it up for your agent</a>: Claude Code, Codex, Cursor, Gemini CLI and others</li>
+<li><a href="https://github.com/blaiszik/mintfig/blob/main/gallery/plates_page.py">The script that drew this page</a></li>
+<li><a href="../">mintfig’s live demo</a>, for chat, terminal and slide figures</li></ul>
+<p><small>Every figure here uses synthetic data. Journal names refer to mintfig’s size and type presets; the journals and their publishers have no part in this project.</small></p>
+</div></div>
+</div></section>
+<script type="application/json" id="data">{"looks": {"atlas": ["#1C5595", "#D4472F", "#008F82"], "ember": ["#B02A30", "#2D4A6D", "#E89739"], "lagoon": ["#0B7285", "#E8694A", "#2B3A67"], "orchid": ["#54378F", "#E0566F", "#6EC2BA"], "mineral": ["#26594F", "#C5652F", "#3E6FA7"]}, "land": {"size": [1500, 1268], "path": [[0.3, 0.5435], [0.3007, 0.5452], [0.3014, 0.547], [0.3022, 0.5489], [0.3031, 0.5509], [0.304, 0.553], [0.3049, 0.555], [0.3059, 0.557], [0.307, 0.5589], [0.3081, 0.5608], [0.3093, 0.5625], [0.3106, 0.5641], [0.3119, 0.5654], [0.3133, 0.5667], [0.3147, 0.5676], [0.3162, 0.5684], [0.3178, 0.5689], [0.3195, 0.5692], [0.3213, 0.5692], [0.3231, 0.5689], [0.325, 0.5684], [0.327, 0.5677], [0.329, 0.5668], [0.3312, 0.5656], [0.3334, 0.5644], [0.3358, 0.5632], [0.3382, 0.5621], [0.3406, 0.5611], [0.3432, 0.5603], [0.3458, 0.5597], [0.3485, 0.5594], [0.3512, 0.5595], [0.3541, 0.56], [0.357, 0.561], [0.36, 0.5625], [0.363, 0.5644], [0.3661, 0.5667], [0.3693, 0.5694], [0.3726, 0.5725], [0.3759, 0.5757], [0.3793, 0.579], [0.3828, 0.5823], [0.3863, 0.5855], [0.3899, 0.5886], [0.3936, 0.5914], [0.3973, 0.5939], [0.4011, 0.5961], [0.4051, 0.5981], [0.4092, 0.6], [0.4135, 0.6017], [0.4179, 0.6032], [0.4224, 0.6046], [0.427, 0.6059], [0.4317, 0.607], [0.4364, 0.608], [0.4412, 0.609], [0.446, 0.6098], [0.4509, 0.6104], [0.4558, 0.611], [0.4607, 0.6115], [0.4655, 0.6118], [0.4704, 0.6121], [0.4752, 0.6123], [0.4799, 0.6124], [0.4846, 0.6124], [0.4891, 0.6123], [0.4936, 0.6121], [0.498, 0.6119], [0.5022, 0.6116], [0.5063, 0.6113], [0.5104, 0.6108], [0.5144, 0.6102], [0.5183, 0.6095], [0.5222, 0.6086], [0.526, 0.6076], [0.5297, 0.6065], [0.5335, 0.6053], [0.5372, 0.6039], [0.5408, 0.6024], [0.5445, 0.6007], [0.5481, 0.5989], [0.5517, 0.5969], [0.5553, 0.5949], [0.5589, 0.5927], [0.5624, 0.5904], [0.5661, 0.5882], [0.5697, 0.5859], [0.5733, 0.5837], [0.577, 0.5817], [0.5807, 0.5798], [0.5844, 0.5781], [0.5882, 0.5766], [0.5919, 0.5754], [0.5957, 0.5743], [0.5996, 0.5733], [0.6034, 0.5724], [0.6072, 0.5717], [0.611, 0.571], [0.6149, 0.5704], [0.6187, 0.5699], [0.6226, 0.5694], [0.6264, 0.5689], [0.6303, 0.5685], [0.6342, 0.5681], [0.638, 0.5678], [0.6419, 0.5675], [0.6457, 0.5672], [0.6496, 0.567], [0.6534, 0.5669], [0.6573, 0.5668], [0.6611, 0.5667], [0.6649, 0.5667], [0.6687, 0.5668], [0.6725, 0.5669], [0.6763, 0.5671], [0.6802, 0.5673], [0.6841, 0.5678], [0.688, 0.5684], [0.692, 0.5692], [0.696, 0.5703], [0.7, 0.5715], [0.704, 0.5728], [0.7081, 0.5744], [0.7121, 0.576], [0.7161, 0.5779], [0.72, 0.5798], [0.7239, 0.5818], [0.7278, 0.5839], [0.7316, 0.586], [0.7354, 0.5881], [0.7391, 0.5901], [0.7427, 0.5922], [0.7462, 0.5941], [0.7496, 0.5959], [0.753, 0.5976], [0.7561, 0.5992], [0.7592, 0.6006], [0.7622, 0.6018], [0.7651, 0.6029], [0.7679, 0.6038], [0.7708, 0.6047], [0.7735, 0.6054], [0.7762, 0.606], [0.7788, 0.6064], [0.7814, 0.6068], [0.7839, 0.6071], [0.7863, 0.6073], [0.7886, 0.6074], [0.7909, 0.6074], [0.7931, 0.6073], [0.7952, 0.6072], [0.7972, 0.6071], [0.7991, 0.6069], [0.8009, 0.6067], [0.8026, 0.6064], [0.8042, 0.6062], [0.8057, 0.6059], [0.8071, 0.6057], [0.8083, 0.6054], [0.8095, 0.6053]], "seen": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "marks": [[0.3, 0.5435, "Reactant"], [0.5876, 0.5768, "Intermediate"], [0.8095, 0.6053, "Product"]]}, "plates": [{"name": "omics", "w": 183, "h": 170, "journal": "Nature Portfolio", "look": "lagoon", "head": "Lipid-handling microglia expand with disease.", "say": {"a": "Cortical nuclei. UMAP embedding of 2,880 points, colored by 7 clusters.", "b": "Microglia, disease against control. Volcano plot of 2,600 features. Colored points pass |log2 fold change| ≥ 1 and adjusted P < 0.05 (dashed lines): 144 up and 112 down.", "c": "Dot color shows mean expression and dot area shows % of nuclei for 7 rows in 7 columns.", "d": "Row z-scores of expression for 24 rows and 12 columns; rows ordered by average-linkage clustering of correlation distance; colors saturate at −1.91 and 1.91.", "e": "Share of 7 parts per sample. All data are synthetic, for illustration."}, "box": {"a": [0.44, 0.47, 62.93, 62.48], "b": [66.1, 0.47, 33.47, 34.41], "c": [66.1, 37.24, 33.47, 25.71], "d": [0.44, 65.31, 51.17, 34.22], "e": [54.34, 65.31, 45.22, 34.22]}, "secs": 0.6, "kinds": ["embedding", "volcano", "dotplot", "heatmap", "stack"]}, {"name": "clinical", "w": 183, "h": 154, "journal": "Nature Portfolio", "look": "ember", "head": "Treatment nearly halves the risk of progression.", "say": {"a": "Primary endpoint. Kaplan–Meier estimates with 95% confidence bands; ticks mark censored observations (n = 206 per group). P value from a two-sided log-rank test. Hazard ratio 0.568 (95% confidence interval 0.444–0.726; Treatment against Placebo; Peto method).", "b": "Prespecified subgroups. Hazard ratio (squares) with 95% confidence intervals (lines); square area scales with n. Gray rows include no effect (dashed line).", "c": "Circulating tumor DNA. ctDNA against week for Treatment and Placebo. Lines are means and shading shows 95% confidence intervals of the mean (n = 40 patients per point).", "d": "Best response. Change in target lesions in Treatment and Placebo. Points are individual observations; white circles and bars show means with 95% confidence intervals; shaded curves are kernel densities (n = 60 patients per group). P values from two-sided Welch’s t-test.", "e": "Adverse events. Patients for Fatigue, Nausea, Rash, Diarrhea and Headache, by Treatment and Placebo. All data are synthetic, for illustration."}, "box": {"a": [0.44, 0.52, 64.06, 58.64], "b": [67.23, 0.52, 32.33, 29.5], "c": [67.23, 32.62, 32.33, 26.54], "d": [0.44, 61.76, 35.22, 37.72], "e": [38.39, 61.76, 61.17, 37.72]}, "secs": 0.3, "kinds": ["survival", "forest", "lines", "groups", "bars"]}, {"name": "microbiology", "w": 183, "h": 156, "journal": "Nature Portfolio", "look": "atlas", "head": "Losing RpoS thins the biofilm by a third.", "say": {"a": "Study design: Grow (three strains); seed biofilm (flow cells); image (confocal stacks); quantify (thickness, curli).", "b": "Biofilm growth. Biomass against time for Wild type, ΔrpoS and ΔrpoS + pRpoS. Lines are means and shading shows 95% confidence intervals of the mean (n = 6 cultures per point).", "c": "Thickness at 24 h. Biofilm thickness in Wild type, ΔrpoS and ΔrpoS + pRpoS. Points are individual observations; white circles and bars show means with 95% confidence intervals; shaded curves are kernel densities (n = 24 fields of view per group). P values from two-sided Welch’s t-test with Holm correction.", "d": "Curli predicts thickness. Thickness against curli intensity (n = 60). The line is a least-squares fit with its 95% confidence band; r, Pearson correlation; P from a two-sided t-test.", "e": "Curli for Wild type, ΔrpoS and ΔrpoS + pRpoS. Bars are means, points are individual observations and lines show 95% confidence intervals (n = 4 cultures per group).", "f": "Dose–response curves with four-parameter logistic fits. Circles are means and lines show 95% confidence intervals (n = 3 replicates per dose). IC50 (95% confidence interval): 0.203 µM (0.177–0.234; Compound 1); 5.82 µM (4.13–8.2; Compound 2). All data are synthetic, for illustration."}, "box": {"a": [0.44, 0.51, 99.13, 25.89], "b": [0.44, 28.96, 51.77, 37.09], "c": [54.94, 28.96, 44.63, 37.09], "d": [0.44, 68.61, 31.66, 30.88], "e": [34.83, 68.61, 27.7, 30.88], "f": [65.26, 68.61, 34.3, 30.88]}, "secs": 0.4, "kinds": ["schematic", "lines", "groups", "scatter", "bars", "dose"]}, {"name": "imaging", "w": 184, "h": 117, "journal": "Science (AAAS)", "look": "orchid", "head": "Blocking acidification traps autophagosomes around the nucleus.", "say": {"A": "Vehicle. Image over 75.6 × 75.6 µm. Scale bar, 20 µm.", "B": "Bafilomycin. Image over 75.6 × 75.6 µm; the inset magnifies the boxed region. Scale bar, 20 µm.", "C": "Count. Puncta per cell in Vehicle, Bafilomycin and Washout. Points are individual observations; white circles and bars show means with 95% confidence intervals; shaded curves are kernel densities (n = 46 cells per group). P values from two-sided Welch’s t-test with Holm correction.", "D": "Onset. Puncta per cell against time for Vehicle and Bafilomycin. Lines are means and shading shows 95% confidence intervals of the mean (n = 12 cells per point).", "E": "Size. Distributions of punctum diameter for Vehicle to Washout; white ticks mark medians. All data are synthetic, for illustration."}, "box": {"A": [0.43, 0.69, 28.83, 45.47], "B": [31.98, 0.69, 28.83, 45.47], "C": [63.53, 0.69, 36.04, 45.47], "D": [0.43, 49.59, 48.3, 49.72], "E": [51.45, 49.59, 48.11, 49.72]}, "secs": 0.6, "kinds": ["field", "field", "groups", "lines", "ridges"]}, {"name": "materials", "w": 184, "h": 169, "journal": "Science (AAAS)", "look": "mineral", "head": "The reaction crosses two barriers on its way to the product.", "say": {"A": "Potential energy surface. Energy as a function of reaction coordinate 1 and reaction coordinate 2; contour lines are evenly spaced. Values above 60 a.u. are leveled off. The white line is the path discussed in the text; dashes show where it is hidden.", "B": "Model against DFT. Predicted energy against DFT energy (n = 3,000). The dashed line marks perfect agreement; MAE, mean absolute error.", "C": "Spectra on heating. Traces for 100 K to 600 K, offset for clarity.", "D": "Surface topography. Height over 8 × 8 µm; the inset magnifies the boxed region. Scale bar, 2 µm.", "E": "Barrier by metal. Shift in barrier (eV) (squares) with 95% confidence intervals (lines); square area scales with n. Gray rows include no effect (dashed line). Panel A is the Müller–Brown model potential. All data are synthetic, for illustration."}, "box": {"A": [0.43, 0.47, 70.13, 62.47], "B": [73.28, 0.47, 26.28, 27.18], "C": [73.28, 30.01, 26.28, 32.93], "D": [0.43, 65.3, 37.43, 34.23], "E": [40.58, 65.3, 58.98, 34.23]}, "secs": 3.1, "kinds": ["surface", "scatter", "ridges", "field", "forest"]}, {"name": "ml", "w": 183, "h": 170, "journal": "Nature Portfolio", "look": "orchid", "head": "Closing the loop finds better photoabsorbers in fewer batches.", "say": {"a": "The loop. Study design: Synthesize (96 films per day); characterize (XRD and optical); record (open data store); learn (deep ensemble); choose (expected improvement); the cycle then repeats.", "b": "Search efficiency. Best photocurrent against batch for Active learning, Bayesian optimization and Random. Lines are means and shading shows 95% confidence intervals of the mean (n = 8 campaigns per point).", "c": "Final batches. Photocurrent in Random, Bayesian optimization and Active learning. Points are individual observations; white circles and bars show means with 95% confidence intervals; shaded curves are kernel densities (n = 70 films per group). P values from two-sided Welch’s t-test.", "d": "Held-out films. Predicted gap against measured gap (n = 420). The dashed line marks perfect agreement; MAE, mean absolute error.", "e": "What the model learned. PC embedding of 900 points, colored by Band gap (eV). All data are synthetic, for illustration."}, "box": {"a": [0.44, 0.47, 99.13, 19.51], "b": [0.44, 22.34, 99.13, 43.61], "c": [0.44, 68.3, 37.17, 31.23], "d": [40.34, 68.3, 31.22, 31.23], "e": [74.29, 68.3, 25.27, 31.23]}, "secs": 0.5, "kinds": ["schematic", "lines", "groups", "scatter", "embedding"]}, {"name": "labfiles", "w": 183, "h": 115, "journal": "Nature Portfolio", "look": "mineral", "head": "Five instrument files, read and drawn as one plate.", "say": {"a": "Crystal structure of LiCoO2 (194 atoms).", "b": "Powder X-ray diffraction. Powder XRD pattern.", "c": "Impedance (Nyquist). Nyquist impedance plot on equal axes (Ω).", "d": "Cyclic voltammetry (vs. Ag/AgCl (3 M KCl), 50 mV s⁻¹).", "e": "Galvanostatic charge–discharge curves, cycles 1, 2, 3, 4, 5 (vs. Li/Li⁺). All files are synthetic test fixtures in instrument formats."}, "box": {"a": [0.44, 0.7, 31.5, 44.55], "b": [34.67, 0.7, 30.65, 44.55], "c": [68.06, 0.7, 31.5, 44.55], "d": [0.44, 48.73, 48.2, 50.57], "e": [51.37, 48.73, 48.2, 50.57]}, "secs": 0.9, "kinds": ["matter.crystal", "matter.xrd", "matter.nyquist", "matter.cv", "matter.gcd"]}], "before": [{"name": "after", "w": 183, "h": 129, "journal": "Nature Portfolio", "look": "atlas", "head": "Losing RpoS thins the biofilm by a third.", "say": {"a": "Biofilm growth. Biomass against time for Wild type, ΔrpoS and ΔrpoS + pRpoS. Lines are means and shading shows 95% confidence intervals of the mean (n = 6 cultures per point).", "b": "Thickness at 24 h. Biofilm thickness in Wild type, ΔrpoS and ΔrpoS + pRpoS. Points are individual observations; white circles and bars show means with 95% confidence intervals; shaded curves are kernel densities (n = 24 fields of view per group). P values from two-sided Welch’s t-test with Holm correction.", "c": "Matrix genes fall first. log₂ fold change for 8 rows and 4 columns.", "d": "Curli predicts thickness. Thickness against curli intensity (n = 60). The line is a least-squares fit with its 95% confidence band; r, Pearson correlation; P from a two-sided t-test. All data are synthetic, for illustration."}, "box": {"a": [0.44, 0.62, 99.13, 58.84], "b": [0.44, 62.56, 32.49, 36.82], "c": [35.66, 62.56, 29.99, 36.82], "d": [68.38, 62.56, 31.19, 36.82]}, "secs": 0.0, "kinds": ["lines", "groups", "heatmap", "scatter"]}, {"name": "j183", "w": 183, "h": 129, "journal": "Nature Portfolio", "look": "atlas", "head": "Losing RpoS thins the biofilm by a third.", "say": {"a": "Biofilm growth. Biomass against time for Wild type, ΔrpoS and ΔrpoS + pRpoS. Lines are means and shading shows 95% confidence intervals of the mean (n = 6 cultures per point).", "b": "Thickness at 24 h. Biofilm thickness in Wild type, ΔrpoS and ΔrpoS + pRpoS. Points are individual observations; white circles and bars show means with 95% confidence intervals; shaded curves are kernel densities (n = 24 fields of view per group). P values from two-sided Welch’s t-test with Holm correction.", "c": "Matrix genes fall first. log₂ fold change for 8 rows and 4 columns.", "d": "Curli predicts thickness. Thickness against curli intensity (n = 60). The line is a least-squares fit with its 95% confidence band; r, Pearson correlation; P from a two-sided t-test. All data are synthetic, for illustration."}, "box": {"a": [0.44, 0.62, 99.13, 58.84], "b": [0.44, 62.56, 32.49, 36.82], "c": [35.66, 62.56, 29.99, 36.82], "d": [68.38, 62.56, 31.19, 36.82]}, "secs": 0.0, "kinds": ["lines", "groups", "heatmap", "scatter"]}, {"name": "j114", "w": 114, "h": 189, "journal": "Cell Press", "look": "atlas", "head": "Losing RpoS thins the biofilm by a third.", "say": {"A": "Biofilm growth. Biomass against time for Wild type, ΔrpoS and ΔrpoS + pRpoS. Lines are means and shading shows 95% confidence intervals of the mean (n = 6 cultures per point).", "B": "Thickness at 24 h. Biofilm thickness in Wild type, ΔrpoS and ΔrpoS + pRpoS. Points are individual observations; white circles and bars show means with 95% confidence intervals; shaded curves are kernel densities (n = 24 fields of view per group). P values from two-sided Welch’s t-test with Holm correction.", "C": "Matrix genes fall first. log₂ fold change for 8 rows and 4 columns.", "D": "Curli predicts thickness. Thickness against curli intensity (n = 60). The line is a least-squares fit with its 95% confidence band; r, Pearson correlation; P from a two-sided t-test. All data are synthetic, for illustration."}, "box": {"A": [0.7, 0.42, 98.6, 40.16], "B": [0.7, 42.7, 98.6, 30.65], "C": [0.7, 75.46, 46.18, 24.11], "D": [51.27, 75.46, 48.03, 24.11]}, "secs": 0.0, "kinds": ["lines", "groups", "heatmap", "scatter"]}, {"name": "j89", "w": 89, "h": 163, "journal": "Nature Portfolio", "look": "atlas", "head": "Losing RpoS thins the biofilm by a third.", "say": {"a": "Biofilm growth. Biomass against time for Wild type, ΔrpoS and ΔrpoS + pRpoS. Lines are means and shading shows 95% confidence intervals of the mean (n = 6 cultures per point).", "b": "Thickness at 24 h. Biofilm thickness in Wild type, ΔrpoS and ΔrpoS + pRpoS. Points are individual observations; white circles and bars show means with 95% confidence intervals; shaded curves are kernel densities (n = 24 fields of view per group). P values from two-sided Welch’s t-test with Holm correction.", "c": "Matrix genes fall first. log₂ fold change for 8 rows and 4 columns.", "d": "Curli predicts thickness. Thickness against curli intensity (n = 60). The line is a least-squares fit with its 95% confidence band; r, Pearson correlation; P from a two-sided t-test. All data are synthetic, for illustration."}, "box": {"a": [0.9, 0.49, 98.2, 37.01], "b": [0.9, 39.95, 98.2, 35.61], "c": [0.9, 78.02, 45.38, 21.49], "d": [51.9, 78.02, 47.2, 21.49]}, "secs": 0.0, "kinds": ["lines", "groups", "heatmap", "scatter"]}], "capb": "Losing RpoS thins the biofilm by a third. a, Biofilm growth; Line chart of Biofilm biomass (OD₅₉₅) over Time from 0 to 48, 3 series, shaded bands show 95% CI, n = 6. b, Thickness at 24 h; Dot strips of Biofilm thickness (µm) for 3 group(s), each with a median tick and a line over the middle half (interquartile range). c, Matrix genes fall first; Heat table of log₂ fold change, 8 rows by 4 columns, a number in every cell. d, Curli predicts thickness; Scatter plot of Thickness against Curli intensity, 60 points. Shaded bands indicate 95% CI, n = 6.", "forms": {"groups": {"q": "How does a measured value differ between conditions? (raw points, distribution, exact P)"}, "lines": {"q": "How does a value change along time, dose, distance or steps? (replicates become means with intervals)"}, "bars": {"q": "How large is a total, rate or count per category? (bars from zero, replicates drawn on top)"}, "scatter": {"q": "How do two measurements relate? (fit with 95% band, r and P; parity; marginal densities)"}, "dose": {"q": "What is the potency? (four-parameter Hill fits with EC50 and its confidence interval)"}, "survival": {"q": "Does time to an event differ between groups? (Kaplan–Meier, log-rank P, numbers at risk)"}, "forest": {"q": "How large is each effect, and does its interval exclude no effect?"}, "ridges": {"q": "How does a whole distribution, or a spectrum, shift along an ordered series?"}, "stack": {"q": "How does the make-up of a whole change between samples or along x?"}, "embedding": {"q": "Which groups exist in high-dimensional data? (UMAP, t-SNE or PCA maps with labels on the clusters)"}, "volcano": {"q": "Which features change, by how much, and how surely? (thresholds, counts, top names)"}, "heatmap": {"q": "What structure does a table of values have? (clustered rows, diverging scale, named callouts)"}, "dotplot": {"q": "Which marker is on in which group? (dot size = fraction or significance, colour = level)"}, "field": {"q": "What does a 2-D map or micrograph look like? (scale bar, contours, zoomed inset, labelled regions)"}, "surface": {"q": "What shape does a landscape have? (rendered 3-D energy, fitness or loss surface, with a path and named states)"}, "schematic": {"q": "How was the study done? (a workflow of pictograms with arrows, or a closed loop)"}}, "glyphs": ["cell", "bacteria", "virus", "dna", "protein", "mouse", "person", "people", "tube", "flask", "dish", "droplet", "leaf", "microscope", "beam", "telescope", "wave", "crystal", "battery", "chip", "robot", "network", "database", "gear", "chart", "document"]}</script>
+<script>{
+const D=JSON.parse(document.getElementById("data").textContent);
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const md=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<i>$1</i>');
+// looks
+all('.looks').forEach(g=>g.innerHTML=Object.entries(D.looks).map(([k,c])=>`<button type="button" data-l="${k}"><span class="dots">${c.map(x=>`<i style="background:${x}"></i>`).join('')}</span>${k[0].toUpperCase()+k.slice(1)}</button>`).join(''));
+const setLook=k=>{document.documentElement.dataset.look=k;$('#land').src=`img/land_${k}.webp`;$('#lookfig').src=`img/look_${k}.webp`;all('.looks button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===k))};
+all('.looks button').forEach(b=>b.onclick=()=>setLook(b.dataset.l));setLook('ember');
+// reaction path
+{const L=D.land,[W,H]=L.size,p=L.path.map(([x,y])=>[x*W,y*H]),line='M'+p.map(q=>q.map(v=>v.toFixed(1)).join(' ')).join('L');
+let vis='',pen=0;p.forEach((q,i)=>{if(L.seen[i]){vis+=(pen?'L':'M')+q.map(v=>v.toFixed(1)).join(' ');pen=1}else pen=0});
+const s=$('#path');s.setAttribute('viewBox',`0 0 ${W} ${H}`);
+s.innerHTML=`<path d="${line}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="4" stroke-dasharray="10 10"/><path d="${vis}" fill="none" stroke="#14101a" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><path d="${vis}" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`+L.marks.map(([x,y,t])=>`<path d="M${x*W} ${y*H}v-52" stroke="#14101a" stroke-width="5"/><circle cx="${x*W}" cy="${y*H}" r="10" fill="#fff" stroke="#14101a" stroke-width="4"/><text x="${x*W}" y="${y*H-64}">${esc(t)}</text>`).join('')+`<circle class="ball" r="15" fill="var(--glow)" stroke="#14101a" stroke-width="4"><animateMotion dur="7s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.45;.55;1" keyPoints="0;1;1;0" keySplines=".5 0 .5 1;0 0 1 1;.5 0 .5 1" path="${line}"/></circle>`}
+// before and after
+$('#slide').oninput=e=>$('#ba').style.setProperty('--x',e.target.value+'%');
+$('#capb').textContent=D.capb;
+const full=p=>`<b>${md(p.head)}</b> `+Object.entries(p.say).map(([k,t])=>`<b>${k}</b>, ${md(t)}`).join(' ');
+$('#capa').innerHTML=full(D.before[0]);
+// plates
+const names={omics:'Omics',clinical:'Clinical trial',microbiology:'Microbiology',imaging:'Imaging',materials:'Materials',ml:'Machine learning',labfiles:'Instrument files'};
+let cur;const hot=k=>{const same=cur===k;cur=same?null:k;$('#fig').classList.toggle('on',!same);all('#fig .hot').forEach(h=>h.toggleAttribute('data-on',h.dataset.k===cur));all('#say button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===cur))};
+const show=n=>{const p=D.plates.find(q=>q.name===n);cur=null;$('#fig').classList.remove('on');
+$('#fig').innerHTML=`<img src="img/${n}.webp" alt="${esc(names[n])} plate: ${esc(p.kinds.join(', '))}">`+Object.entries(p.box).map(([k,[x,y,w,h]])=>`<button type="button" class="hot" data-k="${k}" aria-label="Panel ${k}" style="left:${x-.4}%;top:${y-.4}%;width:${w+.8}%;height:${h+.8}%"></button>`).join('');
+$('#head').innerHTML=md(p.head);$('#meta').textContent=`${p.journal}, ${p.w} × ${p.h} mm, ${p.look} look. Drawn in ${p.secs} s on a laptop.`;
+$('#say').innerHTML=Object.entries(p.say).map(([k,t])=>`<button type="button" data-k="${k}"><b>${k}</b> ${md(t)}</button>`).join('');
+all('.hot,#say button').forEach(b=>b.onclick=()=>hot(b.dataset.k));all('#thumbs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.n===n))};
+$('#thumbs').innerHTML=D.plates.map(p=>`<button type="button" data-n="${p.name}"><img src="img/${p.name}.webp" alt="" loading="lazy">${names[p.name]}</button>`).join('');
+all('#thumbs button').forEach(b=>b.onclick=()=>show(b.dataset.n));show('omics');
+// journals
+$('#jour').innerHTML=D.before.slice(1).map(p=>`<figure style="--w:${p.w};--p:${p.w/1.83}%"><div class="paper"><img src="img/${p.name}.webp" loading="lazy" alt="The biofilm figure at ${p.w} mm for ${esc(p.journal)}"></div><figcaption><b>${esc(p.journal)}</b><br>${p.w} × ${p.h} mm</figcaption></figure>`).join('');
+// forms and glyphs
+$('#grid').innerHTML=Object.entries(D.forms).map(([k,f])=>`<figure><div class="paper"><img src="img/f_${k}.webp" loading="lazy" alt="${esc(k)} example"></div><figcaption><b>${k}</b>${esc(f.q)}</figcaption></figure>`).join('');
+$('#gly').innerHTML=D.glyphs.map(g=>`<div><img src="img/g_${g}.webp" alt="" loading="lazy">${g}</div>`).join('');
+all('.code').forEach(c=>{const b=document.createElement('button');b.type='button';b.textContent='Copy';b.onclick=()=>navigator.clipboard.writeText(c.querySelector('pre').textContent).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)},()=>b.textContent='Select the text');c.append(b)});
+}</script>
+</body>
+</html>

@@ -9,6 +9,11 @@
 ![A 20-second loop on synthetic ablation data: an agent's reply as a paragraph of 32 numbers; the same reply with mintchip sparkline and interval chips and a shared-scale table; the mintfig figure headed by its takeaway, hovered and cited; and the same figure spec in a terminal through mintfig show --matrix](https://raw.githubusercontent.com/blaiszik/mintfig/main/gallery/output/readme_comparison/opener.gif)
 
 <p align="center">
+  <a href="https://blaiszik.github.io/mintfig/plates/"><img src="https://raw.githubusercontent.com/blaiszik/mintfig/main/gallery/plates/card.jpg" width="100%" alt="A rendered three-dimensional energy surface in orange and purple beside the words: Hand over the finding and the data. Get back a journal plate. Opens the interactive guide to mint.compose"></a>
+</p>
+<p align="center"><sub>Whole journal figures from one <code>mint.compose</code> call. <a href="https://blaiszik.github.io/mintfig/plates/"><b>Explore seven of them in the interactive guide →</b></a></sub></p>
+
+<p align="center">
   <img src="https://raw.githubusercontent.com/blaiszik/mintfig/main/gallery/output/palette_matching/npg_editorial_serif.png" width="100%" alt="Three-panel editorial figure plate (style='folio') on synthetic checkout latency data: log-scale ECDF, deterministic beeswarm raw traces, and a booktabs scorecard table with 95% CI whiskers, p99 bars, and 7-day sparklines">
 </p>
 <p align="center">
@@ -16,7 +21,7 @@
 </p>
 <p align="center"><sub>Top: a three-panel editorial plate from one <code>mint.explain(..., style="folio")</code> call. Bottom: a 2×4 dot-matrix terminal chart (<code>--matrix</code>) with 24-bit colour. <a href="https://github.com/blaiszik/mintfig/blob/main/gallery/README.md">More in the gallery</a>.</sub></p>
 
-[Why `mintfig`?](#why-mintfig) · [Quickstart](#quickstart) · [Explain (`mint.explain`)](#mintexplain-build-a-figure-from-data-and-one-sentence) · [Terminal & Publication](#beyond-chat-figures) · [For Agents](#for-ai-coding-agents) · [Check (`mint.check`)](#mintcheck-sanity-check-a-figure-you-already-have) · **[Live Demo →](https://blaiszik.github.io/mintfig/)** · **[Gallery →](https://github.com/blaiszik/mintfig/blob/main/gallery/README.md)**
+[Why `mintfig`?](#why-mintfig) · [Quickstart](#quickstart) · [Explain (`mint.explain`)](#mintexplain-build-a-figure-from-data-and-one-sentence) · [Terminal & Publication](#beyond-chat-figures) · [For Agents](#for-ai-coding-agents) · [Check (`mint.check`)](#mintcheck-sanity-check-a-figure-you-already-have) · **[Journal Plates →](https://blaiszik.github.io/mintfig/plates/)** · **[Live Demo →](https://blaiszik.github.io/mintfig/)** · **[Gallery →](https://github.com/blaiszik/mintfig/blob/main/gallery/README.md)**
 
 ---
 
@@ -27,8 +32,9 @@ Reading results should feel effortless. Instead of skimming a wall of agent pros
 Pick up as much as you want:
 
 1. **Explain (`mint.explain`):** Turn experiment numbers into crisp 1–4 panel editorial figures from Python, CLI, or MCP — across retina PNG, hover-to-cite HTML, interactive MCP Apps (`ui://mintfig/figure`), and `--matrix` terminal charts.
-2. **Publish (`mint.Plate`):** Switch straight to exact-millimetre layouts for *Nature*, *Science*, *Cell*, PNAS, or NeurIPS with embedded-font PDFs and CVD/greyscale proof sheets — no publisher spec sheet wrangling required.
-3. **Check (`mint.check`):** Already have a Matplotlib or Seaborn script? Run a fast reading-width legibility check and optional `with mint.style(width="chat"):` polish before you share it.
+2. **Compose (`mint.compose`):** Hand over data files and the finding, and get back a finished journal plate: solved layout at the exact column width, one colour per condition, exact P values and intervals, and a drafted legend.
+3. **Publish (`mint.Plate`):** Switch straight to exact-millimetre layouts for *Nature*, *Science*, *Cell*, PNAS, or NeurIPS with embedded-font PDFs and CVD/greyscale proof sheets — no publisher spec sheet wrangling required.
+4. **Check (`mint.check`):** Already have a Matplotlib or Seaborn script? Run a fast reading-width legibility check and optional `with mint.style(width="chat"):` polish before you share it.
 
 `mintfig` pairs natively with [`mintchip`](https://github.com/blaiszik/mintchip) (inline micro-graphics) and [`mintmatter`](https://github.com/blaiszik/mintmatter) (materials & chemistry figures). Pick the lightest tool that makes your numbers shine:
 
@@ -37,7 +43,7 @@ Pick up as much as you want:
 | **1–3 bare scalars or routine code** (edits, tests, stack traces) | **Plain prose** | Keep quick updates crisp — no chart needed. |
 | **Inline sparklines, intervals, deltas, or compact terminal/PR tables** | **[`mintchip`](https://github.com/blaiszik/mintchip)** (`mint_chip`) | Word-sized micro-graphics inside Markdown, PRs, and SSH with zero dependencies. |
 | **Comparisons, trends, distributions, terminal charts, MCP Apps, or journal plates** | **`mintfig`** | Message-first editorial layouts, 15 CVD-safe themes, `--matrix` terminal charts, and exact-mm plates. |
-| **Materials & chemistry figures** (CIF, XRD, spectra, electrochemistry, microscopy) | **[`mintmatter`](https://github.com/blaiszik/mintmatter)** | 39 domain panel kinds, built-in scientific file readers, journal presets, and 16:9 talk slides. |
+| **Materials & chemistry figures** (CIF, XRD, spectra, electrochemistry, microscopy) | **[`mintmatter`](https://github.com/blaiszik/mintmatter)** | 56 domain panel kinds, built-in scientific file readers, journal presets, and 16:9 talk slides. |
 
 ---
 
@@ -88,6 +94,9 @@ print(summary["panels"][0]["facts"][1])  # lowest: High dose −1.4% (n=62)
 - **14 forms & 19 themes:** Zero-based bars, direct labels, and named intervals across compare, trend, change, distribution, histogram, relate, share, matrix, forest, table, card, waterfall, timeline, and flow — paired with 19 CVD/greyscale-verified styles (`style="folio"`, `"obsidian"`, `"prism"`, `"ink_paper"`, `"starlight"`, …) and 11 palettes. [Forms](https://github.com/blaiszik/mintfig/blob/main/docs/forms.md) · [Themes](https://github.com/blaiszik/mintfig/blob/main/docs/themes.md) · [Gallery with code](https://github.com/blaiszik/mintfig/blob/main/gallery/README.md).
 - **Iconic posters (`mint.poster` + `mint.iconic`):** Stripes, starfield, strata, relay, coil and mechanism forms for dense real data, with the headline checked against the plotted rows. [Ten worked posters](https://github.com/blaiszik/mintfig/blob/main/gallery/README.md#iconic-posters-on-real-data).
 - **Animated & movie figures:** Rasterize progressive `mintfig` frames (or pair live charts with 360° rotating 3D molecules and crystals via [`mintmatter`](https://github.com/blaiszik/mintmatter)) into flicker-free 24-bit `.webp`, locked-global-palette `.gif`, `.apng`, interactive `.html`, or `.mp4` movies (`mm.animate_structure` / `mm.save_animation`). [Movie recipes](https://github.com/blaiszik/mintfig/blob/main/skills/mintfig/references/recipes.md#animated-and-movie-figures).
+- **Whole journal plates (`mint.compose`):** `mintfig compose --blueprint omics --into fig1/` writes a finished plate with its data files; overwrite the data and run it again. Sixteen forms (raincloud groups, Kaplan–Meier, volcano, clustered heatmaps, micrographs with a scale bar and zoom, 3-D energy surfaces, pictogram schematics and more), five colour looks, and any `mintmatter` panel. [See them live](https://blaiszik.github.io/mintfig/plates/) · [Guide](https://github.com/blaiszik/mintfig/blob/main/skills/mintfig/references/compose.md).
+
+  <img src="https://raw.githubusercontent.com/blaiszik/mintfig/main/gallery/output/compose/materials.png" width="49%" alt="Science-width plate on synthetic data: a rendered 3-D energy surface with a reaction path, a parity plot, stacked spectra, a topography map with a zoomed inset, and a forest plot"> <img src="https://raw.githubusercontent.com/blaiszik/mintfig/main/gallery/output/compose/clinical.png" width="49%" alt="Nature-width plate on synthetic data: Kaplan–Meier curves with numbers at risk, a subgroup forest plot, a biomarker time course, best response, and adverse events">
 - **Publication plates (`mint.Plate`):** Skip the publisher formatting guide — `mintfig run plot.py --journal nature --bundle out/` locks exact millimetre column widths for *Nature*, *Science*, *Cell*, PNAS, and NeurIPS, embeds fonts in PDFs, and writes CVD/greyscale proof sheets (`pip install "mintfig[pub]"`). [Publication guide](https://github.com/blaiszik/mintfig/blob/main/docs/publication.md).
 
 ![The same three-panel figure built for Nature (183 mm) and Science (184 mm) by changing one journal argument](https://raw.githubusercontent.com/blaiszik/mintfig/main/gallery/output/nature_vs_science.png)
@@ -99,7 +108,7 @@ print(summary["panels"][0]["facts"][1])  # lowest: High dose −1.4% (n=62)
 Each integration works on its own; most people start with the skill or MCP server so their agent replies with clean visuals automatically.
 
 - **Skill:** `mintfig skill --install --global` installs `SKILL.md` and three reference guides for Claude Code, Codex, Gemini CLI, and Cursor (plus the `mintchip` skill when installed). Omit `--global` for project-local install.
-- **MCP Server + Interactive App (`ui://mintfig/figure`):** `mintfig mcp --install` wires `uvx --from "mintfig[chip]" mintfig mcp` across Claude Code, Claude Desktop, Cursor, Gemini CLI, and Antigravity (or `claude mcp add mintfig -- uvx --from "mintfig[chip]" mintfig mcp`). Exposes 7 tools (`mint_explain`, `mint_check`, `mint_plot_file`, `mint_card`, `mint_edit`, `mint_diff`, `mint_chip`). *Note: `mint_check` executes the named `.py`/`.ipynb` file in a subprocess with a timeout and your user permissions — it is not a sandbox.*
+- **MCP Server + Interactive App (`ui://mintfig/figure`):** `mintfig mcp --install` wires `uvx --from "mintfig[chip]" mintfig mcp` across Claude Code, Claude Desktop, Cursor, Gemini CLI, and Antigravity (or `claude mcp add mintfig -- uvx --from "mintfig[chip]" mintfig mcp`). Exposes 11 tools, among them `mint_explain`, `mint_compose`, `mint_check`, `mint_plot_file`, `mint_card`, `mint_edit`, `mint_diff` and `mint_chip`. *Note: `mint_check` executes the named `.py`/`.ipynb` file in a subprocess with a timeout and your user permissions — it is not a sandbox.*
 - **Claude Code Plugin:** `claude plugin install mintfig --marketplace https://github.com/blaiszik/mintfig.git` (or `/plugin marketplace add blaiszik/mintfig` then `/plugin install mintfig@mintfig`), bundling the skill, MCP server, hook, and `/mintfig:check` ([plugin guide](https://github.com/blaiszik/mintfig/blob/main/plugins/claude-code/README.md)).
 - **Suggest-only `PostToolUse` Hook:** `mintfig hook --install --global` watches writes/edits of `.py`/`.ipynb` files that import Matplotlib or Seaborn and reminds the agent to run `mintfig check <file>` (runs nothing itself, ignores Bash). Automatic subprocess checking is opt-in via `--auto-run` + `MINTFIG_HOOK_AUTORUN=1`.
 

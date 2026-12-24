@@ -45,3 +45,6 @@ htmlcov/
 evals/figure_bench/.venv/
 evals/figure_bench/runs/*/*/
 promo/demo-video/.cache/
+
+# Video exports are too large for git; gallery/iconic/motion rebuilds them
+gallery/output/iconic/motion/*.mp4

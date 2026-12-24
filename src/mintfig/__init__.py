@@ -53,10 +53,11 @@ def _ensure_writable_mplconfigdir() -> None:
 
 _ensure_writable_mplconfigdir()
 
-__version__ = "0.7.0"
+__version__ = "0.8.0"
 
 __all__ = [
     "Brief",
+    "Composition",
     "ExplainError",
     "Explanation",
     "InlineGraphic",
@@ -72,6 +73,7 @@ __all__ = [
     "change",
     "check",
     "compare",
+    "compose",
     "custom",
     "distribution",
     "edit",
@@ -88,6 +90,7 @@ __all__ = [
     "matrix",
     "notebook",
     "poster",
+    "recompose",
     "relate",
     "share",
     "style",
@@ -119,12 +122,15 @@ _LAZY_SUBMODULES: frozenset[str] = frozenset(
 # pull in matplotlib, numpy, or PIL.
 _LAZY_ATTRS: dict[str, tuple[str, str]] = {
     "Brief": (".brief", "Brief"),
+    "Composition": ("._compose.api", "Composition"),
     "Session": (".brief", "Session"),
     "SummaryCard": (".card", "SummaryCard"),
     "PosterCard": (".poster", "PosterCard"),
     "brief": (".brief", "brief"),
     "card": (".card", "card"),
+    "compose": ("._compose.api", "compose"),
     "poster": (".poster", "poster"),
+    "recompose": ("._compose.api", "recompose"),
     "load_ipython_extension": (".byo", "load_ipython_extension"),
     "style": (".byo", "style"),
     "unload_ipython_extension": (".byo", "unload_ipython_extension"),
